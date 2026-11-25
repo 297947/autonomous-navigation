@@ -2,35 +2,107 @@
 
 基于大语言模型多智能体协同的大型船舶自主航行路径规划研究工程。
 
-当前代码工程版本：0.4.0。项目采用 Python 3.11，核心依赖包括 NetworkX、NumPy、Pydantic；可选集成 ShipMMG、pymaneuvering、COLAV Simulator、LangGraph。完整模块、适配器、测试、配置和上游版本登记将在后续提交中逐步上传。
+**当前版本：0.4.0。** 本版本包含任务/导航数据结构、NetworkX 全局规划、航向状态搜索、CPA 与 CORALL 风险基线、双 MMG 后端适配、COLAV Simulator 模型/控制器/规划器接口，以及 LangGraph 工作流骨架。
 
-## 重要说明
+> 重要：这是研究仿真工程，不是实船控制软件。上游源码已通过连接的 GitHub 文件接口核对了版本、API 和许可证，但当前构建容器没有克隆或运行上游项目。55 项本地测试验证的是本项目代码和适配器契约，不等于所有上游项目已经端到端运行。
 
-本项目仅用于研究仿真，不是实船控制软件。上游源代码保存在独立的 repos/ 目录，项目自己的适配器和研究代码放在 src/shipnav。无许可证或许可证未核实的项目不复制。未实际运行上游示例和集成测试的项目不标记为 runtime-verified。
+## 1. 研究模块映射
 
-## 安装
+| 论文研究内容 | 工程模块 | 代码来源/接入方式 |
+|---|---|---|
+| 航行任务语义理解与动态约束建模 | `agents/task_agent.py`、`schemas/task.py` | LangGraph、Pydantic、LLM 结构化输出 |
+| 多候选航线生成与航行策略决策 | `global_planner/`、`ship_model/` | NetworkX A*/Yen、航向状态图、ShipMMG、pymaneuvering |
+| 动态避碰与多智能体协同重规划 | `local_planner/`、`simulation/`、`agents/` | CPA、COLREGs 接口、MPC/NMPC 接口、COLAV Simulator、LangGraph |
+| 仿真与实验 | `simulation/`、`experiments/` | COLAV Simulator 适配、CORALL/MPAPF/RLMPC 独立基线 |
 
-推荐 Python 3.11：
+## 2. 目录结构
 
-```bash
-uv sync --extra dev
-pytest
-python scripts/run_demo.py
+```text
+ship-autonomous-navigation/
+├── configs/                 # 默认参数、目标船参数模板、上游版本清单
+├── docs/                    # 架构、开源登记、许可证、验证报告
+├── repos/                   # 拉取的原始上游仓库（不混入本项目源码）
+├── scripts/                 # 上游拉取、状态检查、基线运行和 smoke tests
+├── src/shipnav/
+│   ├── agents/               # 三个专业智能体及 LangGraph 工作流
+│   ├── coordination/         # 共享状态、协同决策和重规划路由
+│   ├── experiments/          # 实验评价指标
+│   ├── global_planner/       # A*、Yen K、航向状态图、航线差异性
+│   ├── local_planner/        # CPA、风险基线、COLAV/RLMPC/MPC 接口
+│   ├── schemas/              # 任务、船舶状态、规划结果等数据结构
+│   ├── ship_model/           # ShipMMG/pymaneuvering 适配器、坐标变换
+│   └── simulation/           # COLAV Simulator IModel/IController/ICOLAV 适配器
+└── tests/                    # 单元测试和接口契约测试
 ```
 
-## 研究模块
+## 3. 安装
 
-- 任务理解与约束建模：Pydantic、LangGraph、LLM 结构化输出
-- 全局规划：NetworkX A*、Yen K、离散航向状态搜索
-- 船舶动力学：ShipMMG、pymaneuvering 适配器
-- 局部避碰：CPA/TCPA、COLREGs、MPC/NMPC 接口
-- 仿真：COLAV Simulator 适配器
-- 协同决策：共享状态、局部避碰反馈、航线恢复和全局重规划
+推荐 Python 3.11。
 
-## 坐标约定
+```bash
+uv python install 3.11
+uv sync --extra dev
+```
 
-内部统一使用局部 ENU：x=East、y=North，位置 m；航向从 East 轴逆时针计，单位 rad；sway 正方向为左舷；yaw rate 正方向为逆时针。速度 m/s，时间 s。不同上游坐标系必须通过显式适配器转换。
+按阶段安装可选依赖：
 
-## 安全边界
+```bash
+uv sync --extra dev --extra agents
+uv sync --extra dev --extra shipmmg
+uv sync --extra dev --extra pymaneuvering
+uv sync --extra dev --extra colav
+```
 
-LLM 负责语义理解、工具编排和反馈解释；碰撞检测、安全约束校验及控制输出验证必须由确定性模块完成。KVLCC2 基准船参数不能直接当作论文目标船参数，目标船参数需要可靠来源或标定。
+不要第一次就执行 `uv sync --all-extras`。CORALL、RLMPC 和 MATLAB MPAPF 保持独立环境/运行时。COLAV Simulator 要求 Python `>=3.10,<3.12`，所以使用 Python 3.11；RLMPC 还依赖 Acados、CasADi、RRT Rust bindings 和 PyTorch，建议按其官方 `install_project.sh` 建立隔离环境。
+
+## 4. 运行本地测试
+
+```bash
+pytest
+python scripts/run_demo.py
+python scripts/check_upstream_status.py
+```
+
+本地适配器测试使用 fake backend 检查数据结构、单位和接口契约。它们不代替真实上游测试。
+
+## 5. 上游项目拉取与验证
+
+先预览，再拉取许可证已核实且固定 commit 的仓库：
+
+```bash
+python scripts/fetch_upstreams.py --dry-run
+python scripts/fetch_upstreams.py
+python scripts/check_upstream_status.py
+```
+
+实际拉取记录会写入 `docs/upstream-lock.json`。脚本会检查 commit 与 LICENSE 文件。未取得许可证或来源不明确的项目不会被拉取。各项目的独立安装命令见 `docs/upstream_installation.md`。
+
+## 6. 船舶参数与模型选择
+
+`configs/ship_parameters.example.yaml` 只列出参数字段，不提供虚构的目标船参数。
+
+- `KVLCC2_L64` 是 64 m、1:5 比例的模型船；`KVLCC2_FULL` 是 320 m 全尺度 KVLCC2 基准船。二者都不是论文中的千吨级目标船。
+- pymaneuvering 必须显式选择 benchmark preset，或通过完整 `MMGVessel` 参数/目标船标定参数构造。
+- ShipMMG 需要完整的基本参数和操纵导数，当前 adapter 对外部风流扰动明确报错，不会静默忽略。
+- COLAV MMG 模型接入必须显式给出目标船几何、速度上限和转艏角速度上限。
+
+参数来源和验证要求见 `docs/mmg_parameter_provenance.md`。
+
+## 7. 坐标与单位约定
+
+项目内部统一使用局部 ENU：x=East、y=North，位置 m；航向从 East 轴逆时针计，单位 rad；sway 正方向为左舷；yaw rate 正方向为逆时针。速度 m/s、时间 s。
+
+COLAV Simulator 和 pymaneuvering 使用 NE 排列及相反的 sway/yaw 符号，必须经过适配器转换。不得在不同坐标约定之间直接传递裸数组。
+
+## 8. 开源复用原则
+
+1. `repos/` 保存原始上游仓库，保留 Git 历史和 LICENSE。
+2. `src/` 只保存本项目的适配器、接口和研究方法代码。
+3. 记录上游 URL、许可证、commit hash、运行命令和验证结果。
+4. 无许可证或许可证不明确的代码不复制、不集成。
+5. 未在目标环境实际运行的上游项目标记为“待验证”。
+6. 运动计算、碰撞检查和硬约束校验由确定性模块完成；LLM 负责语义理解、工具编排和反馈解释。
+
+## 9. 当前边界
+
+目前 NetworkX 算法、CPA、风险评分、航向状态图、任务 schema 和本地协同路由已通过测试；MMG 与 COLAV 接口已建立。真正的 MMG 模型参数校准、完整 MPC 求解器、COLAV ENC 场景端到端运行，以及 LangGraph 实际图编译，仍需在 Python 3.11 开发环境中安装上游依赖并完成验证。

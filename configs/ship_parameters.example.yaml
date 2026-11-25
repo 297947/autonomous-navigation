@@ -1,0 +1,68 @@
+# Do not fill these with KVLCC2 values unless the experiment explicitly uses KVLCC2.
+# Use the target vessel's technical documentation, model tests, or identified coefficients.
+# All values must carry units and provenance in docs/mmg_parameter_provenance.md.
+
+pymaneuvering_minimal_vessel:
+  m: null          # Displacement volume [m^3] in pymaneuvering MinimalVessel, not mass [kg]
+  C_b: null        # Block coefficient [-]
+  Lpp: null        # Length between perpendiculars [m]
+  B: null          # Breadth [m]
+  d: null          # Draft [m]
+  eta: null        # D_p / rudder span ratio [-]
+  A_R: null        # Movable rudder area [m^2]
+  D_p: null        # Propeller diameter [m]
+  f_alpha: null    # Rudder lift gradient coefficient [-], optional upstream estimate
+  x_G: null        # Longitudinal CG coordinate [m], optional
+  w_P0: null       # Wake fraction [-], optional
+  t_P: null        # Thrust deduction factor [-], optional
+
+shipmmg_coordinate_convention: null  # Must be explicitly selected as "enu" or "ne" after upstream validation.
+
+shipmmg_basic_params:
+  L_pp: null
+  B: null
+  d: null
+  x_G: null
+  D_p: null
+  m: null          # Mass [kg] in ShipMMG basic parameter object
+  I_zG: null       # Yaw moment of inertia [kg m^2]
+  A_R: null
+  η: null
+  m_x: null
+  m_y: null
+  J_z: null
+  f_α: null
+  ϵ: null
+  t_R: null
+  x_R: null
+  a_H: null
+  x_H: null
+  γ_R_minus: null
+  γ_R_plus: null
+  l_R: null
+  κ: null
+  t_P: null
+  w_P0: null
+  x_P: null
+
+shipmmg_maneuvering_params:
+  k_0: null
+  k_1: null
+  k_2: null
+  R_0_dash: null
+  X_vv_dash: null
+  X_vr_dash: null
+  X_rr_dash: null
+  X_vvvv_dash: null
+  Y_v_dash: null
+  Y_r_dash: null
+  Y_vvv_dash: null
+  Y_vvr_dash: null
+  Y_vrr_dash: null
+  Y_rrr_dash: null
+  N_v_dash: null
+  N_r_dash: null
+  N_vvv_dash: null
+  N_vvr_dash: null
+  N_vrr_dash: null
+  N_rrr_dash: null

@@ -9,14 +9,23 @@ description = "LLM multi-agent collaborative path planning framework for large s
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Research project; third-party components retain their original licenses." }
-dependencies = ["numpy>=1.26", "networkx>=3.2", "pydantic>=2.6", "PyYAML>=6.0"]
+dependencies = [
+  "numpy>=1.26",
+  "networkx>=3.2",
+  "pydantic>=2.6",
+  "PyYAML>=6.0",
+]
 
 [project.optional-dependencies]
 agents = ["langgraph>=0.2", "langchain-core>=0.3"]
 visualization = ["matplotlib>=3.8", "plotly>=5.20"]
 dev = ["pytest>=8.0", "ruff>=0.5"]
 shipmmg = ["shipmmg==0.0.11"]
-pymaneuvering = ["pymaneuvering @ git+https://github.com/nikpau/pymaneuvering.git@fa732c558b6d2cbfced5583c60969140bfe4a630"]
+# Pinned to pymaneuvering v2.0.1; this revision includes the MIT license file.
+pymaneuvering = [
+  "pymaneuvering @ git+https://github.com/nikpau/pymaneuvering.git@fa732c558b6d2cbfced5583c60969140bfe4a630"
+]
+# COLAV Simulator 1.0.0 requires Python >=3.10,<3.12; project target Python 3.11 is supported.
 colav = [
   "colav-simulator @ git+https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator.git@a385e0fcbcf7b7de3edaada35d37dd63f2b027c2; python_version < '3.12'",
   "seacharts @ git+https://github.com/trymte/seacharts.git@97cf289fcb0e891c53e6507ecee9827ff3b7acb1; python_version < '3.12'",

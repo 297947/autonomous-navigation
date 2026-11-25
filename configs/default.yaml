@@ -1,0 +1,38 @@
+project:
+  name: ship-autonomous-navigation
+  random_seed: 42
+  coordinate_system: local_enu
+  length_unit: m
+  speed_unit: m/s
+  angle_unit: rad
+  time_unit: s
+
+llm:
+  provider: null
+  model: null
+  temperature: 0.0
+  # API key must be supplied through environment variables, never committed here.
+
+ship:
+  model: mmg_3dof
+  # Replace these illustrative placeholders with the target ship's verified particulars.
+  length_m: null
+  beam_m: null
+  draft_m: null
+  max_rudder_angle_rad: null
+  max_speed_mps: null
+
+global_planner:
+  algorithm: heading_constrained_astar_yen
+  candidate_count: 5
+  max_edge_overlap_ratio: 0.80
+
+local_planner:
+  algorithm: mpc
+  prediction_horizon_s: 120.0
+  time_step_s: 2.0
+  safety_domain_m: null
+
+experiments:
+  output_dir: results
+  log_dir: logs

@@ -1,0 +1,88 @@
+{
+  "repositories": [
+    {
+      "name": "shipmmg",
+      "url": "https://github.com/ShipMMG/shipmmg.git",
+      "license": "MIT",
+      "fetch_allowed": true,
+      "role": "ShipMMG 0.0.11 batch ODE solver for MMG 3DOF",
+      "integration": "Python adapter",
+      "pinned_version": "0.0.11",
+      "pinned_revision": "b004dab9cbfcfd9543ad7e74b95570c6e8aa3c0e"
+    },
+    {
+      "name": "pymaneuvering",
+      "url": "https://github.com/nikpau/pymaneuvering.git",
+      "license": "MIT",
+      "fetch_allowed": true,
+      "role": "pymaneuvering v2.0.1 API: MMG pstep, wind/current/shallow-water options and custom-vessel calibration",
+      "integration": "Python adapter; explicit preset selection or target-vessel calibration",
+      "pinned_revision": "fa732c558b6d2cbfced5583c60969140bfe4a630",
+      "pinned_version": "2.0.1"
+    },
+    {
+      "name": "colav-simulator",
+      "url": "https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator.git",
+      "license": "MIT",
+      "fetch_allowed": true,
+      "role": "Simulator v1.0.0; NE coordinates; IModel/ICOLAV/IController interfaces",
+      "integration": "Python structural adapters",
+      "pinned_version": "1.0.0",
+      "python_requires": ">=3.10,<3.12",
+      "pinned_revision": "a385e0fcbcf7b7de3edaada35d37dd63f2b027c2"
+    },
+    {
+      "name": "seacharts",
+      "url": "https://github.com/trymte/seacharts.git",
+      "license": "MIT",
+      "fetch_allowed": true,
+      "role": "COLAV Simulator ENC/chart data and map support dependency",
+      "integration": "Pinned transitive/optional dependency of the COLAV extra",
+      "pinned_revision": "97cf289fcb0e891c53e6507ecee9827ff3b7acb1"
+    },
+    {
+      "name": "rlmpc",
+      "url": "https://github.com/ntnu-itk-autonomous-ship-lab/rlmpc.git",
+      "license": "MIT",
+      "fetch_allowed": true,
+      "role": "Acados-based NMPC; TrajectoryTrackingMPC implements COLAV ICOLAV directly",
+      "integration": "isolated optional benchmark; upstream notes Acados modernization work",
+      "pinned_revision": "73ef4b8cc3850a7a3b007ec14d18b962d134be34",
+      "pinned_version": "2.0.0"
+    },
+    {
+      "name": "CORALL",
+      "url": "https://github.com/Klins101/CORALL.git",
+      "license": "MIT",
+      "fetch_allowed": true,
+      "role": "LLM risk-aware COLREGs baseline and Imazu scenarios",
+      "integration": "risk-score baseline and isolated benchmark",
+      "pinned_revision": "0e302cfc73982b8efabff42ed3b58c5611f7f54a"
+    },
+    {
+      "name": "MPAPF-ship-collision-avoidance-method",
+      "url": "https://github.com/ZHIBO-HE/MPAPF-ship-collision-avoidance-method.git",
+      "license": "MIT",
+      "fetch_allowed": true,
+      "role": "MATLAB MPAPF/COLREGs baseline",
+      "integration": "isolated MATLAB benchmark; not imported into Python runtime",
+      "pinned_revision": "fb8ecaafb4e1865b26e6de61793b756d9d6f943d"
+    },
+    {
+      "name": "automanous-ship-navigation",
+      "url": "https://github.com/WilliamChidiac/automanous-ship-navigation.git",
+      "license": "NO LICENSE FILE FOUND (unlicensed repository)",
+      "fetch_allowed": false,
+      "role": "Theta*/finite-turn-rate MPC paper reimplementation; reference only",
+      "integration": "reference only until a valid license/permission is confirmed"
+    },
+    {
+      "name": "MARITIME-LLM-DATASET",
+      "url": "https://github.com/papilipa666/MARITIME-LLM-DATASET.git",
+      "license": "UNVERIFIED",
+      "fetch_allowed": false,
+      "role": "MARTIAN maritime dataset",
+      "integration": "data reference only until license and provenance are checked"
+    }
+  ]
+}
