@@ -58,3 +58,20 @@ The connected GitHub integration was used to inspect the pinned upstream source 
 ## Interpretation
 
 Local tests establish correctness of the tested project code paths and adapter contracts only. Do not mark an upstream project `runtime-verified` until its exact pinned commit is cloned, its own documented example/test passes, and the corresponding integration test passes in the target Python 3.11 environment.
+
+
+## GitHub repository upload acceptance
+
+Repository: https://github.com/297947/autonomous-navigation  
+Visibility: Private  
+Branch: `main`  
+Project snapshot commit: `d471102d5b1b41a81bd68deb5f6ae2682cb9eca2`  
+CI workflow commit: `3b258746b2ef9c367dfc4f46376393e76334c9d7`
+
+- All 86 project snapshot paths from the local source manifest are present in the GitHub tree.
+- The GitHub tree contains 87 files total: 86 project files plus `.github/workflows/tests.yml`.
+- Ten representative files (README, pyproject, upstream lock/config, MMG adapter, COLAV model adapter, CORALL risk module, heading graph, LangGraph workflow, tests, and this report) were fetched back from GitHub and compared byte-for-byte at the text level; all matched.
+- Repository metadata confirms private visibility and push/admin permission for the connected account.
+- GitHub Actions workflow configuration was committed. No workflow run was visible in the Actions runs API at acceptance time; therefore remote CI is configured but not yet reported as passed.
+
+The local 55-test result is separate from upstream runtime verification. The repository upload does not mean third-party source repositories have been copied into this project. Upstream projects remain separate, license-aware checkouts managed by the scripts and upstream register.
