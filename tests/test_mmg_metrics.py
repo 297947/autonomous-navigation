@@ -60,3 +60,50 @@ def test_compare_traces_rejects_mismatched_timestamps():
     candidate[1]["time_s"] = 2.0
     with pytest.raises(ValueError, match="timestamps"):
         compare_traces(reference, candidate)
+
+
+
+def test_turning_metrics_interpolate_advance_transfer_and_tactical_diameter():
+    rows = [
+        {
+            "time_s": 0.0, "x_m": 0.0, "y_m": 0.0,
+            "heading_rad": 0.0, "heading_unwrapped_rad": 0.0,
+            "surge_mps": 5.0, "sway_mps": 0.0, "yaw_rate_radps": 0.0,
+        },
+        {
+            "time_s": 1.0, "x_m": 10.0, "y_m": 5.0,
+            "heading_rad": math.pi / 2, "heading_unwrapped_rad": math.pi / 2,
+            "surge_mps": 4.0, "sway_mps": 0.2, "yaw_rate_radps": 0.01,
+        },
+        {
+            "time_s": 2.0, "x_m": 15.0, "y_m": 10.0,
+            "heading_rad": math.pi, "heading_unwrapped_rad": math.pi,
+            "surge_mps": 3.0, "sway_mps": 0.1, "yaw_rate_radps": 0.01,
+        },
+    ]
+    metrics = maneuver_metrics(rows, "turning")
+    assert metrics["advance_90_m"] == pytest.approx(10.0)
+    assert metrics["transfer_90_m"] == pytest.approx(5.0)
+    assert metrics["tactical_diameter_180_m"] == pytest.approx(10.0)
+    assert metrics["time_to_90_deg_s"] == pytest.approx(1.0)
+
+
+def test_zigzag_metrics_calculate_overshoot_for_both_turn_directions():
+    headings = [0.0, 12.0, 15.0, -12.0, -15.0, 12.0]
+    rows = []
+    for index, heading_deg in enumerate(headings):
+        rows.append({
+            "time_s": float(index), "x_m": float(index), "y_m": 0.0,
+            "heading_rad": math.radians(heading_deg),
+            "heading_unwrapped_rad": math.radians(heading_deg),
+            "surge_mps": 5.0, "sway_mps": 0.0, "yaw_rate_radps": 0.01,
+        })
+    switches = [
+        {"step_index": 1, "target_heading_change_rad": math.radians(10.0), "new_direction": -1},
+        {"step_index": 3, "target_heading_change_rad": math.radians(-10.0), "new_direction": 1},
+    ]
+    metrics = maneuver_metrics(rows, "zigzag", zigzag_switches=switches)
+    assert metrics["zigzag_switch_count"] == 2
+    assert metrics["overshoot_angles"][0]["overshoot_deg"] == pytest.approx(5.0)
+    assert metrics["overshoot_angles"][1]["overshoot_deg"] == pytest.approx(5.0)
+    assert metrics["max_overshoot_deg"] == pytest.approx(5.0)
