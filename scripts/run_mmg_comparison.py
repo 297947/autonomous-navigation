@@ -214,7 +214,6 @@ def main() -> int:
 
         if mode == "straight":
             controls = [0.0] * steps
-            switches: list[dict[str, float | int]] = []
             pym_rows = simulate_schedule(pym_adapter, initial, controls, nps, args.dt_s)
         elif mode == "turning":
             controls = [args.turn_rudder_deg * pi / 180.0] * steps
