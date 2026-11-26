@@ -79,6 +79,13 @@ def main() -> int:
     parser.add_argument("--duration-s", type=float, default=40.0)
     parser.add_argument("--dt-s", type=float, default=0.5)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--initial-heading-deg", type=float, default=60.0)
+    parser.add_argument(
+        "--expected-rudder-sign",
+        choices=["negative", "positive"],
+        default="negative",
+        help="Require the rudder and yaw-rate response to have this sign.",
+    )
     parser.add_argument("--output-dir", type=Path, default=Path("results/colav_mmg_smoke"))
     args = parser.parse_args()
 
@@ -90,6 +97,8 @@ def main() -> int:
         parser.error("--dt-s must be finite and positive.")
     if args.duration_s / args.dt_s < 4:
         parser.error("duration/dt must provide at least four simulation steps.")
+    if not np.isfinite(args.initial_heading_deg) or not 0.0 <= args.initial_heading_deg < 360.0:
+        parser.error("--initial-heading-deg must be finite and in [0, 360).")
 
     os.environ.setdefault("MPLBACKEND", "Agg")
 
@@ -186,7 +195,9 @@ def main() -> int:
     import yaml
 
     scenario_config = yaml.safe_load(scenario_source.read_text(encoding="utf-8"))
-    scenario_config["name"] = "shipnav_kvlcc2_colav_mmg_smoke"
+    scenario_config["name"] = (
+        f"shipnav_kvlcc2_colav_mmg_{args.expected_rudder_sign}_rudder_smoke"
+    )
     scenario_config["t_end"] = float(args.duration_s)
     scenario_config["dt_sim"] = float(args.dt_s)
     scenario_config["n_episodes"] = 1
@@ -194,9 +205,10 @@ def main() -> int:
     for ship_config in scenario_config["ship_list"][:2]:
         ship_config["csog_state"][2] = float(args.speed_mps)
         ship_config["speed_plan"] = [float(args.speed_mps)] * len(ship_config["speed_plan"])
-    # Start own-ship 15 degrees off the nominal route so the rudder/MMG yaw response
-    # is exercised, rather than only proving a zero-rudder straight-line integration.
-    scenario_config["ship_list"][0]["csog_state"][3] = 60.0
+    # Offset initial heading from the 45-degree nominal route to exercise one rudder
+    # direction. Run once from 60 degrees (negative rudder) and once from 30 degrees
+    # (positive rudder) to verify both actuator/yaw signs.
+    scenario_config["ship_list"][0]["csog_state"][3] = float(args.initial_heading_deg)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="shipnav-colav-") as temp_dir:
@@ -308,6 +320,23 @@ def main() -> int:
         raise RuntimeError(
             "The MMG yaw-rate response remained zero; the rudder/dynamics path was not exercised."
         )
+    heading_change = float(
+        np.arctan2(
+            np.sin(own_states[-1, 2] - own_states[0, 2]),
+            np.cos(own_states[-1, 2] - own_states[0, 2]),
+        )
+    )
+    sign_threshold = radians(1.0)
+    if args.expected_rudder_sign == "negative":
+        if np.max(own_controls[:, 0]) >= -sign_threshold:
+            raise RuntimeError("Expected a negative rudder command, but positive/near-zero values occurred.")
+        if np.max(own_states[:, 5]) >= 1e-4 or heading_change >= 0.0:
+            raise RuntimeError("Negative rudder did not produce the expected negative yaw/heading response.")
+    else:
+        if np.min(own_controls[:, 0]) <= sign_threshold:
+            raise RuntimeError("Expected a positive rudder command, but negative/near-zero values occurred.")
+        if np.min(own_states[:, 5]) <= -1e-4 or heading_change <= 0.0:
+            raise RuntimeError("Positive rudder did not produce the expected positive yaw/heading response.")
     if np.min(own_controls[:, 1]) < -1e-9 or np.max(own_controls[:, 1]) > propeller_rps_max + 1e-6:
         raise RuntimeError("MMG propeller command exceeded configured limits.")
     own_displacement = float(np.linalg.norm(own_states[-1, :2] - own_states[0, :2]))
@@ -326,8 +355,9 @@ def main() -> int:
         "preset": args.preset,
         "scale_note": "KVLCC2_L64 is the 1:5 KVLCC2 benchmark model, not the thesis target ship.",
         "initial_speed_mps": args.speed_mps,
-        "own_ship_initial_heading_deg": 60.0,
+        "own_ship_initial_heading_deg": args.initial_heading_deg,
         "nominal_route_heading_deg": 45.0,
+        "expected_rudder_sign": args.expected_rudder_sign,
         "equilibrium_propeller_rps_from_pymaneuvering": propeller_rps,
         "rudder_limit_rad": rudder_limit_rad,
         "propeller_rps_max": propeller_rps_max,
@@ -339,6 +369,7 @@ def main() -> int:
         "target_ship_displacement_m": target_displacement,
         "own_ship_max_abs_rudder_rad": max_abs_rudder,
         "own_ship_max_abs_yaw_rate_radps": max_abs_yaw_rate,
+        "own_ship_heading_change_rad": heading_change,
         "own_ship_final_state_ne": own_states[-1].tolist(),
         "target_ship_final_state_ne": target_states[-1].tolist(),
         "versions": {
@@ -350,8 +381,8 @@ def main() -> int:
         },
         "scope": (
             "Real upstream Simulator.run() + real pymaneuvering MMG model and "
-            "two-actuator controller + upstream LOS nominal route-following with a "
-            "nonzero initial heading error and measured rudder/yaw response. "
+            "two-actuator controller + upstream LOS reference generation with "
+            "measured rudder/yaw response in the requested sign direction. "
             "This is not a collision-avoidance/MPC/COLREGs validation."
         ),
     }

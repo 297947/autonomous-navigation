@@ -70,7 +70,7 @@ jobs:
         run: uv run --locked pytest -q
       - name: Check COLAV MMG runner CLI
         run: uv run --locked python scripts/run_colav_mmg_smoke.py --help
-      - name: Run real COLAV Simulator + pymaneuvering MMG scenario
+      - name: Run negative-rudder COLAV Simulator + MMG scenario
         run: |
           uv run --locked python scripts/run_colav_mmg_smoke.py \
             --preset KVLCC2_L64 \
@@ -78,7 +78,20 @@ jobs:
             --duration-s 40 \
             --dt-s 0.5 \
             --seed 42 \
-            --output-dir results/colav_mmg_smoke
+            --initial-heading-deg 60 \
+            --expected-rudder-sign negative \
+            --output-dir results/colav_mmg_smoke/negative_rudder
+      - name: Run positive-rudder COLAV Simulator + MMG scenario
+        run: |
+          uv run --locked python scripts/run_colav_mmg_smoke.py \
+            --preset KVLCC2_L64 \
+            --speed-mps 3.568 \
+            --duration-s 40 \
+            --dt-s 0.5 \
+            --seed 42 \
+            --initial-heading-deg 30 \
+            --expected-rudder-sign positive \
+            --output-dir results/colav_mmg_smoke/positive_rudder
       - name: Upload COLAV/MMG integration outputs
         if: always()
         uses: actions/upload-artifact@v4
