@@ -76,7 +76,7 @@ def simulate_schedule(
 
 
 def make_zigzag_schedule(
-    reference_adapter: PymaneuveringAdapter,
+    reference_adapter: Any,
     initial_state: ShipState,
     propeller_rps: float,
     dt_s: float,
@@ -217,8 +217,17 @@ def main() -> int:
             switches = []
             pym_rows = simulate_schedule(pym_adapter, initial, controls, nps, args.dt_s)
         else:
-            controls, switches, pym_rows = make_zigzag_schedule(
+            controls, pym_switches, pym_rows = make_zigzag_schedule(
                 pym_adapter,
+                initial,
+                nps,
+                args.dt_s,
+                steps,
+                args.zigzag_rudder_deg * pi / 180.0,
+                args.zigzag_heading_deg * pi / 180.0,
+            )
+            ship_independent_controls, ship_switches, ship_independent_rows = make_zigzag_schedule(
+                shipmmg_adapter,
                 initial,
                 nps,
                 args.dt_s,
@@ -228,6 +237,7 @@ def main() -> int:
             )
 
         # Replay exactly the same rudder and propeller schedule on both backends.
+        # This paired trace isolates response differences under identical inputs.
         shipmmg_rows = simulate_schedule(
             shipmmg_adapter, initial, controls, nps, args.dt_s
         )
@@ -247,21 +257,49 @@ def main() -> int:
         mode_summary: dict[str, Any] = {
             "step_count": steps,
             "actual_duration_s": steps * args.dt_s,
-            "switch_events": switches,
-            "pymaneuvering": maneuver_metrics(
-                pym_rows,
-                mode,
-                turn_sign=1 if args.turn_rudder_deg >= 0 else -1,
-                zigzag_switches=switches,
-            ),
-            "shipmmg": maneuver_metrics(
-                shipmmg_rows,
-                mode,
-                turn_sign=1 if args.turn_rudder_deg >= 0 else -1,
-                zigzag_switches=switches,
-            ),
-            "paired_difference": compare_traces(pym_rows, shipmmg_rows),
         }
+        if mode == "zigzag":
+            write_csv(mode_dir / "shipmmg_independent_zigzag.csv", ship_independent_rows)
+            with (mode_dir / "shipmmg_independent_control_schedule.csv").open(
+                "w", newline="", encoding="utf-8"
+            ) as handle:
+                writer = csv.DictWriter(
+                    handle, fieldnames=["step", "time_s", "rudder_angle_rad", "propeller_rps"]
+                )
+                writer.writeheader()
+                for index, rudder in enumerate(ship_independent_controls):
+                    writer.writerow({
+                        "step": index,
+                        "time_s": index * args.dt_s,
+                        "rudder_angle_rad": rudder,
+                        "propeller_rps": nps,
+                    })
+            mode_summary.update({
+                "pymaneuvering_independent_zigzag": maneuver_metrics(
+                    pym_rows, "zigzag", zigzag_switches=pym_switches
+                ),
+                "shipmmg_independent_zigzag": maneuver_metrics(
+                    ship_independent_rows, "zigzag", zigzag_switches=ship_switches
+                ),
+                "pymaneuvering_switch_events": pym_switches,
+                "shipmmg_switch_events": ship_switches,
+                "paired_input_difference": compare_traces(pym_rows, shipmmg_rows),
+                "paired_schedule_note": (
+                    "pymaneuvering-generated rudder schedule is replayed unchanged on ShipMMG "
+                    "for paired RMSE; each backend also has an independent threshold-triggered "
+                    "zig-zag run for its own overshoot metrics."
+                ),
+            })
+        else:
+            mode_summary.update({
+                "pymaneuvering": maneuver_metrics(
+                    pym_rows, mode, turn_sign=1 if args.turn_rudder_deg >= 0 else -1
+                ),
+                "shipmmg": maneuver_metrics(
+                    shipmmg_rows, mode, turn_sign=1 if args.turn_rudder_deg >= 0 else -1
+                ),
+                "paired_input_difference": compare_traces(pym_rows, shipmmg_rows),
+            })
         (mode_dir / "summary.json").write_text(
             json.dumps(mode_summary, ensure_ascii=False, indent=2, allow_nan=False),
             encoding="utf-8",
