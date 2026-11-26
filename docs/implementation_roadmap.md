@@ -16,7 +16,7 @@ No LLM output may directly command a rudder or propeller. The project is researc
 
 ## Execution stages
 
-### P0 — Engineering baseline and reproducibility (start here)
+### P0 — Engineering baseline and reproducibility (completed 2026-11-26)
 
 **Work**
 - Reconcile README, integration status and open-source register with actual CI evidence.
@@ -30,11 +30,14 @@ No LLM output may directly command a rudder or propeller. The project is researc
 - A clear status vocabulary separating source review, adapter presence, contract tests, real-backend integration and physical validation.
 
 **Acceptance**
-- Locked installation succeeds on Python 3.11.
-- Core tests and demo pass from the locked environment.
-- No documentation claims an unrun upstream package is runtime-verified.
+- [x] Locked installation succeeds on Python 3.11.
+- [x] Core tests (103 passed) and demo pass from the locked environment.
+- [x] Documentation distinguishes unrun upstream packages from real-backend verification.
+- [x] COLAV Simulator is pinned as a Git submodule; a packaging-only patch fixes the upstream duplicate wheel inclusion without changing algorithm code.
 
-### P1 — Real COLAV Simulator execution
+**Evidence:** [lockfile and reproducible baseline run 45786997069](https://github.com/297947/autonomous-navigation/actions/runs/45786997069). It resolved 105 packages, ran `uv sync --locked --extra dev`, passed 103 tests, ran the demo and CLI checks, and committed `uv.lock`.
+
+### P1 — Real COLAV Simulator execution (in progress)
 
 **Work**
 1. Install the pinned COLAV Simulator and seacharts revisions in Python 3.11.
@@ -47,6 +50,8 @@ No LLM output may directly command a rudder or propeller. The project is researc
 **Deliverables**
 - Runnable scenario script and pinned CI job.
 - Simulation config, logs, own-ship/target-ship CSV, plots and run metadata.
+
+**Current run:** [COLAV Simulator real MMG integration, run 45788103152](https://github.com/297947/autonomous-navigation/actions/runs/45788103152). This run is pending/in progress; no Simulator runtime success is claimed yet.
 
 **Acceptance**
 - The real upstream `Simulator.run()` completes, not merely adapter unit tests.

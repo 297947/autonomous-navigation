@@ -14,7 +14,7 @@ Project version: `0.8.3`
 | MMG CLI checks | Same CI run | passed |
 | Full KVLCC2_L64 real-backend benchmark | [run 45774133720](https://github.com/297947/autonomous-navigation/actions/runs/45774133720) | success |
 | Full benchmark artifact | Artifact ID `15095123109` | 61 files, including 30 PNG plots and both time-step campaigns |
-| Reproducible dependency lock | `uv.lock` | Not yet committed; P0 task |
+| Reproducible dependency lock | `uv.lock` | Committed; lockfile workflow resolved 105 packages, `uv sync --locked --extra dev`, 103 tests and demo passed |
 
 ## 2. Module-by-module status
 
@@ -28,7 +28,7 @@ Project version: `0.8.3`
 | CPA/TCPA | Constant-relative-velocity calculation | Project unit tests and CI | Target prediction, uncertainty, dynamic ship domain |
 | CORALL risk | SI-facing risk-score adaptation | Project unit tests and CI | Independent comparison on standardized scenarios |
 | COLREGs | Encounter enum only | Not implemented | Rule-grounded encounter classification and action constraints |
-| COLAV IModel/IController/ICOLAV | Structural adapters and two-input rudder/propeller baseline | Fake/stub contract tests | Real COLAV Simulator install, ENC scenario, Simulator.run() |
+| COLAV IModel/IController/ICOLAV | Structural adapters, two-input rudder/propeller baseline, pinned upstream submodule and packaging-only wheel patch | Fake/stub contract tests; upstream patch application and lock resolution passed | Real COLAV wheel installation, ENC scenario, Simulator.run() and MMG closed-loop smoke are running/pending |
 | MPC | `MPCPlanner` protocol | Interface tests only | Symbolic MMG model, CasADi/IPOPT NMPC, safety validator, fallback |
 | Route recovery | Four-condition deterministic decision function | Unit tests | Actual return-trajectory solver and event-triggered closed loop |
 | Speed planning | Speed profile field in PathCandidate | Schema only | Segment speed constraints, ETA, propulsion power/energy model |
@@ -49,10 +49,13 @@ Evidence:
 - [Reference data and scale conversion](mmg_reference_data.md)
 - [Audited upstream patch](upstream_pymaneuvering_patch.md)
 
-## 4. Immediate execution order
+## 4. P0 completion and immediate execution order
 
-1. P0: reconcile docs and create a reproducible `uv.lock`; verify locked install and tests.
-2. P1: run the real COLAV Simulator package against the existing MMG model/controller adapters; first a minimal single-ship scenario, then a dynamic target ship.
+P0 is complete on 2026-11-26. The project now has a pinned `uv.lock`, a pinned COLAV Simulator Git submodule, an auditable packaging-only patch for the upstream duplicate Hatch wheel inclusion, updated README/status/open-source records, and a locked Python 3.11 CI workflow. [Lockfile workflow 45786997069](https://github.com/297947/autonomous-navigation/actions/runs/45786997069) resolved 105 packages, installed the locked core development environment, ran 103 tests, ran the demo and checked the CLI entry points. The lockfile was committed to `main`.
+
+Current main: `9ba9c1a2d6de39a5f5bfe1f5b4aa1d9b0c9c622f`. The real COLAV integration workflow is [run 45788103152](https://github.com/297947/autonomous-navigation/actions/runs/45788103152); its completion is not yet claimed.
+
+1. P1: run the real COLAV Simulator package against the existing MMG model/controller adapters; first a minimal single-ship scenario, then a dynamic target ship.
 3. P2: import a small, licensed ENC test area through the pinned seacharts/COLAV stack; convert to project ENU occupancy/navigation graph.
 4. P3: run heading-constrained A* + Yen K on that chart and verify every route against land/depth buffers.
 5. P4: add MMG-based route-following feasibility checks and route scoring.
