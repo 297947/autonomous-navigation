@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/colav-integration.yml"
       - "uv.lock"
       - "src/shipnav/simulation/**"
       - "src/shipnav/ship_model/pymaneuvering_adapter.py"
