@@ -138,3 +138,15 @@ The next CI run completed package metadata generation and editable wheel install
 
 
 After pytest import paths were fixed, CI collected and ran the suite: 88 tests passed and two new plotter tests failed because their CSV fixture strings contained escaped backslash-n text rather than actual newline separators. The fixture literals have been corrected to write valid multi-row CSV content. This was a test-fixture defect, not a plotter implementation failure.
+
+
+## First complete GitHub Actions pass (2026-11-26)
+
+The push-triggered base CI workflow completed successfully on commit `b6711c030958e586acbcb0638775a055f541759f`:
+
+- Python 3.11 package metadata and editable wheel build: passed;
+- repository pytest suite: **90 passed**;
+- demo smoke test: passed;
+- MMG benchmark runner, preset inspector and backend smoke-test CLI checks: passed.
+
+The real-upstream MMG workflow now also triggers on pushes to `main) that modify the MMG adapters, benchmark/inspection/smoke scripts, project dependencies or the workflow itself. On push events it uses the upstream README KVLCC2_L64 smoke condition (3.85 m/s, 4.0 rps); it remains manually dispatchable with explicit speed/propeller inputs. The first real-upstream workflow run is pending.

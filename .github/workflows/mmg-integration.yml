@@ -1,6 +1,16 @@
 name: MMG upstream integration
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mmg-integration.yml"
+      - "pyproject.toml"
+      - "src/shipnav/ship_model/**"
+      - "scripts/run_mmg_comparison.py"
+      - "scripts/inspect_mmg_preset.py"
+      - "scripts/smoke_test_pymaneuvering.py"
+      - "scripts/smoke_test_shipmmg.py"
   workflow_dispatch:
     inputs:
       speed_mps:
@@ -17,13 +27,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: mmg-integration-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   mmg-integration:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      SPEED_MPS: ${{ inputs.speed_mps }}
-      PROPELLER_RPS: ${{ inputs.propeller_rps }}
+      SPEED_MPS: ${{ inputs.speed_mps || '3.85' }}
+      PROPELLER_RPS: ${{ inputs.propeller_rps || '4.0' }}
       MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@v4
