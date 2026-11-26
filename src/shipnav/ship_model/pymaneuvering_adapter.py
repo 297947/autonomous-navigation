@@ -224,7 +224,7 @@ class PymaneuveringAdapter:
         return ShipState(
             x_m=x_east,
             y_m=y_north,
-            heading_rad=ne_heading_to_enu(float(new_eta[2])),
+            heading_rad=ne_heading_to_enu(float(eta[2])),
             surge_mps=surge_enu,
             sway_mps=sway_port,
             yaw_rate_radps=yaw_ccw,
