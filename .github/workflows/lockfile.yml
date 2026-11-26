@@ -46,7 +46,7 @@ jobs:
           uv run --locked python scripts/validate_mmg_benchmark.py --help
       - name: Commit lockfile when it changed
         run: |
-          if git diff --quiet -- uv.lock; then
+          if [[ -z "$(git status --porcelain -- uv.lock)" ]]; then
             echo "uv.lock is already current."
             exit 0
           fi
