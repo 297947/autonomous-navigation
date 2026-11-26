@@ -1,6 +1,6 @@
 import math
 
-from scripts.run_mmg_comparison import make_zigzag_schedule, simulate_schedule
+from scripts.run_mmg_comparison import experiment_run_tag, make_zigzag_schedule, simulate_schedule
 from shipnav.schemas.navigation import ShipState
 
 
@@ -61,3 +61,27 @@ def test_simulate_schedule_records_state_at_each_step():
     assert rows[0]["time_s"] == 0.0
     assert rows[-1]["time_s"] == 1.5
     assert rows[-1]["rudder_angle_rad"] == 0.0
+
+
+
+def test_experiment_run_tag_is_deterministic_and_changes_with_trial_inputs():
+    base = {
+        "initial_speed_mps": 7.5,
+        "propeller_rps": 0.85,
+        "rudder_x_over_lpp": -0.5,
+        "time_step_s": 0.5,
+        "duration_s": {"straight": 120.0, "turning": 600.0, "zigzag": 800.0},
+        "turn_rudder_deg": 35.0,
+        "zigzag_rudder_deg": 10.0,
+        "zigzag_heading_deg": 10.0,
+    }
+    first = experiment_run_tag("KVLCC2_FULL", base)
+    assert experiment_run_tag("KVLCC2_FULL", base) == first
+
+    changed_rudder = {**base, "turn_rudder_deg": 30.0}
+    changed_duration = {
+        **base,
+        "duration_s": {**base["duration_s"], "turning": 500.0},
+    }
+    assert experiment_run_tag("KVLCC2_FULL", changed_rudder) != first
+    assert experiment_run_tag("KVLCC2_FULL", changed_duration) != first

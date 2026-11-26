@@ -98,3 +98,10 @@ The new MMG CSV plotting utility was also exercised in an isolated harness: 3 te
 
 
 The interpolated reference-trace comparison helper was checked in an isolated harness: 3 tests passed for differing sample rates, common-interval-only comparison without extrapolation, and rejection of non-monotonic timestamps. This enables later comparison against trusted model-test data sampled at a different rate; no such reference dataset has been added yet.
+
+
+## Experiment output collision prevention (2026-11-26)
+
+The benchmark runner now computes a deterministic SHA-256 experiment identifier from all result-affecting inputs (preset, initial speed, propeller rate and its source, time step, maneuver durations, rudder amplitudes, zig-zag heading threshold, rudder arm and integration methods). The readable output directory name includes this identifier, so nearby floating-point values and changed maneuver schedules cannot silently collide.
+
+If the exact experiment directory already exists, the runner stops by default. Replacing a previous run requires the explicit `--overwrite` flag. Regression tests cover deterministic IDs and changes in rudder angle/duration. These are source-level tests pending the target Python 3.11 full-suite run.

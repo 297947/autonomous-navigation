@@ -10,8 +10,10 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import platform
+import shutil
 from dataclasses import asdict, is_dataclass
 from importlib.metadata import PackageNotFoundError, version
 from math import isfinite, pi
@@ -140,6 +142,24 @@ def make_zigzag_schedule(
     return controls, switches, rows
 
 
+def experiment_run_tag(preset: str, experiment_config: dict[str, Any]) -> str:
+    """Create a readable, collision-resistant directory name from all result-affecting inputs."""
+    payload = json.dumps(
+        experiment_config,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=True,
+        allow_nan=False,
+    ).encode("utf-8")
+    digest = hashlib.sha256(payload).hexdigest()[:12]
+    return (
+        f"{preset}_U{float(experiment_config['initial_speed_mps']):.3f}"
+        f"_nps{float(experiment_config['propeller_rps']):.4f}"
+        f"_xR{float(experiment_config['rudder_x_over_lpp']):.3f}"
+        f"_dt{float(experiment_config['time_step_s']):.3f}_{digest}"
+    )
+
+
 def write_csv(path: Path, rows: list[dict[str, float]]) -> None:
     if not rows:
         raise ValueError("Cannot write an empty maneuver trace.")
@@ -168,6 +188,11 @@ def main() -> int:
     parser.add_argument("--zigzag-rudder-deg", type=float, default=10.0)
     parser.add_argument("--zigzag-heading-deg", type=float, choices=[10.0, 20.0], default=10.0)
     parser.add_argument("--output-dir", type=Path, default=Path("results/mmg_validation"))
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Delete and replace an existing directory for the exact same experiment configuration.",
+    )
     parser.add_argument("--max-steps", type=int, default=10000)
     args = parser.parse_args()
 
@@ -238,12 +263,39 @@ def main() -> int:
         surge_mps=speed, sway_mps=0.0, yaw_rate_radps=0.0,
     )
 
-    run_tag = (
-        f"{args.preset}_U{speed:.3f}_nps{nps:.4f}_xR{args.rudder_x_over_lpp:.3f}_dt{args.dt_s:.3f}"
-    )
+    experiment_config: dict[str, Any] = {
+        "preset": args.preset,
+        "initial_speed_mps": speed,
+        "propeller_rps": nps,
+        "propeller_rate_source": (
+            "explicit --propeller-rps"
+            if args.propeller_rps is not None
+            else "pymaneuvering.nps_from_u(initial_speed)"
+        ),
+        "time_step_s": args.dt_s,
+        "duration_s": durations,
+        "turn_rudder_deg": args.turn_rudder_deg,
+        "zigzag_rudder_deg": args.zigzag_rudder_deg,
+        "zigzag_heading_deg": args.zigzag_heading_deg,
+        "rudder_x_over_lpp": args.rudder_x_over_lpp,
+        "integration_methods": {
+            "pymaneuvering": "MMGModel.pstep",
+            "shipmmg": "scipy.solve_ivp/RK45",
+        },
+    }
+    run_tag = experiment_run_tag(args.preset, experiment_config)
     run_root = args.output_dir / run_tag
+    if run_root.exists() and any(run_root.iterdir()):
+        if not args.overwrite:
+            parser.error(
+                f"Experiment output already exists: {run_root}. "
+                "Use a different configuration/output directory or pass --overwrite explicitly."
+            )
+        shutil.rmtree(run_root)
     run_root.mkdir(parents=True, exist_ok=True)
     summary: dict[str, Any] = {
+        "experiment_id": run_tag.rsplit("_", 1)[-1],
+        "experiment_config": experiment_config,
         "preset": args.preset,
         "initial_speed_mps": speed,
         "propeller_rps": nps,

@@ -63,7 +63,7 @@ python scripts/run_mmg_comparison.py \
   --output-dir results/mmg_validation
 ```
 
-必须显式指定初始航速 `--speed-mps`，使试验工况有明确来源；螺旋桨转速默认由 pymaneuvering 的 `nps_from_u()` 根据该速度估算，也可以通过 `--propeller-rps` 显式指定。每次运行都会记录该 nps 下 pymaneuvering 的初始纵向加速度残差；该残差只说明 pymaneuvering 自身的初始平衡程度，不代表 ShipMMG 在相同 nps 下也处于平衡。ShipMMG 还需要 x_R，而 pymaneuvering 的 MMGVessel 没有该字段；因此 `--rudder-x-over-lpp` 必须作为独立假设记录。默认值 -0.5 同时复现当前 pymaneuvering 偏航力矩方程中硬编码的 x_R=-0.5*Lpp，并与 ShipMMG 自身 KVLCC2 示例一致。配对适配器拒绝其他 x_R/Lpp，以避免两套模型使用不同舵力矩臂；若目标船的实际舵纵向位置不同，必须先修改/验证 pymaneuvering 上游方程或更换主模型。不得把未注明来源的默认航速作为论文工况。 命令中的 `<reference_speed_mps>` 和 `<reference_model_speed_mps>` 是占位符，执行前必须替换为已选定并记录来源的数值，不能原样复制尖括号。 输出目录名包含船型、初始航速、螺旋桨转速、x_R/Lpp 假设和积分步长，重复执行不同工况不会覆盖之前的结果。建议至少用 `dt=1.0 s`、`0.5 s` 和 `0.25 s` 做步长敏感性检查，再确定用于正式实验的积分步长。
+必须显式指定初始航速 `--speed-mps`，使试验工况有明确来源；螺旋桨转速默认由 pymaneuvering 的 `nps_from_u()` 根据该速度估算，也可以通过 `--propeller-rps` 显式指定。每次运行都会记录该 nps 下 pymaneuvering 的初始纵向加速度残差；该残差只说明 pymaneuvering 自身的初始平衡程度，不代表 ShipMMG 在相同 nps 下也处于平衡。ShipMMG 还需要 x_R，而 pymaneuvering 的 MMGVessel 没有该字段；因此 `--rudder-x-over-lpp` 必须作为独立假设记录。默认值 -0.5 同时复现当前 pymaneuvering 偏航力矩方程中硬编码的 x_R=-0.5*Lpp，并与 ShipMMG 自身 KVLCC2 示例一致。配对适配器拒绝其他 x_R/Lpp，以避免两套模型使用不同舵力矩臂；若目标船的实际舵纵向位置不同，必须先修改/验证 pymaneuvering 上游方程或更换主模型。不得把未注明来源的默认航速作为论文工况。 命令中的 `<reference_speed_mps>` 和 `<reference_model_speed_mps>` 是占位符，执行前必须替换为已选定并记录来源的数值，不能原样复制尖括号。 输出目录名包含所有影响结果的试验输入及配置摘要哈希（包括各操纵时长和舵角），不同工况不会相互覆盖。相同配置的目录已存在时，脚本默认拒绝覆盖；只有显式添加 `--overwrite` 才会删除并重建该次实验目录。建议至少用 `dt=1.0 s`、`0.5 s` 和 `0.25 s` 做步长敏感性检查，再确定用于正式实验的积分步长。
 
 若要单独测试 ShipMMG 自定义参数接口，先从 configs/ship_parameters.example.yaml 复制并填写完整的主尺度、质量/惯性、舵/推进器参数、水动力导数、坐标约定和水密度，再运行：
 
