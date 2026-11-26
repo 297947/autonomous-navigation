@@ -89,3 +89,6 @@ The actual pymaneuvering and ShipMMG packages are not installed in this runtime.
 
 
 The paired adapter now rejects any x_R/Lpp value other than -0.5. This is deliberate: the inspected pymaneuvering yaw-moment equation hard-codes that rudder arm. Accepting another x_R in ShipMMG alone would create a non-equivalent model comparison. Supporting a target ship with a different rudder arm requires a controlled fork/patch of the pymaneuvering equation and a regression test against its original -0.5 behavior.
+
+
+The new MMG preset inspector was also exercised in an isolated fake-pymaneuvering harness: 1 test passed for parameter JSON serialization, optional equilibrium estimate output, and newline-terminated file writing. Its CLI help path was syntax-checked separately. This still does not constitute an upstream preset import or real MMG calculation.
