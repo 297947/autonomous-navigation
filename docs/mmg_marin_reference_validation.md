@@ -96,3 +96,47 @@ This condition keeps pymaneuvering close to its own straight-line equilibrium, b
 4. The upstream KVLCC2_L64 propeller model does not reproduce the MARIN 620 rpm self-propulsion point at the same Froude-scaled speed. This mismatch must be resolved before claiming a complete physical validation.
 5. A time-step sensitivity study at 1.0, 0.5 and 0.25 s is still required. The next full validation workflow defaults to 0.25 s.
 6. The results apply only to the KVLCC2_L64 benchmark. They do not validate the thesis target ship.
+
+
+## 6. Refined integration interval: 0.25 s
+
+- Workflow: [MMG full benchmark validation #45759766669](https://github.com/297947/autonomous-navigation/actions/runs/45759766669)
+- Commit: `b93f707040e2b00e7dc8df43daaa1ba87a13cb5c`
+- Condition: direct MARIN-scaled RPM 3.41744 rps, speed 3.568 m/s, rudder rate 5.14296 deg/s
+- Output/integration interval: 0.25 s
+- Rudder ramp substep: 0.05 s
+- Test suite: 98 passed
+- Full turning and zig-zag completion gates: passed
+- Plot output: 15 PNG files
+
+| Metric | pymaneuvering (0.25 s) | ShipMMG (0.25 s) |
+|---|---:|---:|
+| Advance at 90° | 157.02 m | 206.54 m |
+| Transfer at 90° | 63.23 m | 87.45 m |
+| Tactical Diameter at 180° | 156.18 m | 201.84 m |
+| First 10°/10° overshoot | 6.26° | 5.25° |
+| Second 10°/10° overshoot | 7.15° | 13.65° |
+| Rudder reversals | 9 | 7 |
+
+### 1.0 s versus 0.25 s comparison
+
+| Metric | Backend | Change from 1.0 s to 0.25 s |
+|---|---|---:|
+| Advance | pymaneuvering | -0.08% |
+| Transfer | pymaneuvering | +2.32% |
+| Tactical Diameter | pymaneuvering | +0.88% |
+| Advance | ShipMMG | +0.04% |
+| Transfer | ShipMMG | -0.002% |
+| Tactical Diameter | ShipMMG | -0.001% |
+
+The main turning-circle indices are reasonably stable between 1.0 s and 0.25 s for this condition, especially in ShipMMG. Pymaneuvering's Transfer changes by 2.32%, so a 0.5 s intermediate run would further characterize convergence. The 0.25 s result is now the default full-workflow condition.
+
+The 10°/10° overshoot values are also broadly stable under the refinement for ShipMMG. Pymaneuvering's first overshoot changes from 6.81° to 6.26°; its second changes from 7.32° to 7.15°.
+
+## 7. Current engineering interpretation
+
+The direct MARIN RPM condition is the primary reference comparison. Under this condition, ShipMMG's 35° turning indices are close to the published MARIN values, while pymaneuvering's are materially lower. Both backends underpredict the published second 10°/10° overshoot, and the upstream preset's propeller model does not maintain the experimental approach speed at the Froude-scaled MARIN RPM.
+
+The equilibrium-rate diagnostic at 4.32836 rps is retained separately because it answers a different question: how each upstream implementation behaves when the propeller rate is chosen to balance pymaneuvering's own calm-water surge equation. It is not a substitute for the experimental 620 rpm input.
+
+The next engineering task is therefore not more interface work. It is to reconcile the KVLCC2 propeller/open-water and resistance calibration, check the source of the hydrodynamic derivatives and wake corrections, and run a 0.5 s intermediate time-step sensitivity case before treating either backend as the validated reference model.
