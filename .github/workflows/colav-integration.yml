@@ -32,12 +32,12 @@ jobs:
       PYTHONUNBUFFERED: "1"
       DEBIAN_FRONTEND: noninteractive
     steps:
-      - name: Install system build dependencies
+      - name: Install system runtime dependencies
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
           timeout 180s apt-get update -o Acquire::ForceIPv4=true -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15
-          timeout 180s apt-get install -y --no-install-recommends git-lfs build-essential g++ python3-dev libsm6 libxext6 libgl1 libglib2.0-0t64
+          timeout 180s apt-get install -y --no-install-recommends git-lfs libsm6 libxext6 libgl1 libglib2.0-0t64
           git lfs install
       - uses: actions/checkout@v5
         with:
@@ -50,12 +50,16 @@ jobs:
         run: |
           python -c "import ssl, sys; print(sys.version); print(ssl.OPENSSL_VERSION); import _ssl"
       - name: Install uv
+        id: setup-uv
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
           cache-dependency-glob: |
             **/uv.lock
             **/pyproject.toml
+      - name: Install native build tools when the uv cache is cold
+        if: steps.setup-uv.outputs.cache-hit != 'true'
+        run: timeout 300s apt-get install -y --no-install-recommends build-essential g++
       - name: Apply audited COLAV packaging-only patch
         run: python scripts/prepare_colav_upstream.py
       - name: Verify pinned dependency lock
