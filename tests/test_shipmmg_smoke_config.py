@@ -1,5 +1,6 @@
-from scripts.smoke_test_shipmmg import validate_rudder_arm
 import pytest
+
+from scripts.smoke_test_shipmmg import validate_rudder_arm
 
 
 def test_rudder_arm_validation_accepts_consistent_ratio():

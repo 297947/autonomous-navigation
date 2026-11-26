@@ -114,3 +114,6 @@ The standalone ShipMMG YAML smoke path now validates that the explicit non-dimen
 
 
 The MMG plotting CSV reader now rejects non-finite samples, non-monotonic timestamps and traces with fewer than two samples before producing figures. Regression tests cover these malformed-result cases. This prevents silently plotting corrupt solver output as a valid maneuver curve.
+
+
+The ShipMMG smoke-test config regression file's imports were normalized to standard-library/third-party/local order. The stage-1 protocol now explicitly requires the non-dimensional rudder-arm ratio to agree with the metre-valued rudder position and Lpp in the custom ShipMMG YAML.
