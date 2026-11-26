@@ -32,7 +32,7 @@
 uv sync --extra dev --extra pymaneuvering --extra shipmmg
 ```
 
-在 GitHub 仓库的 Actions 中有两种执行方式：`MMG upstream integration` 自动运行短时真实积分 smoke test；`MMG full benchmark validation` 手动运行完整直航、旋回和 Z 型试验，默认积分/输出步长为 0.25 s，直航、旋回和 Z 型时长分别为 120 s、600 s 和 800 s。完整 workflow 会检查两个后端是否到达 90°/180° 旋回指标，并且各自至少发生两次 Z 型舵角反转，然后上传 CSV/JSON/PNG artifact。若未达到，延长 workflow 输入时长后重跑。\n\n检查上游导入并记录基准参数：
+在 GitHub 仓库的 Actions 中有两种执行方式：`MMG upstream integration` 自动运行短时真实积分 smoke test；`MMG full benchmark validation` 手动运行完整直航、旋回和 Z 型试验，默认积分/输出步长为 0.25 s，并自动补跑 0.5 s 时间步敏感性工况，直航、旋回和 Z 型时长分别为 120 s、600 s 和 800 s。完整 workflow 会检查两个后端是否到达 90°/180° 旋回指标，并且各自至少发生两次 Z 型舵角反转，然后上传 CSV/JSON/PNG artifact。若未达到，延长 workflow 输入时长后重跑。\n\n检查上游导入并记录基准参数：
 
 ```bash
 python -c "from pymaneuvering import Vessel, VTYPE; print(Vessel(new_from=VTYPE.KVLCC2_FULL))"

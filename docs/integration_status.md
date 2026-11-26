@@ -215,3 +215,6 @@ README benchmark commands were updated to use the 1:5 KVLCC2_L64 MARIN-scaled co
 
 
 The full MARIN-RPM KVLCC2_L64 campaign was repeated at 0.25 s output/integration interval with 0.05 s rudder-ramp substeps. GitHub Actions run `45759766669` completed successfully: 98 tests passed, both backends reached 90°/180° turning milestones and at least two zig-zag reversals, and 15 plots were generated. Turning indices changed by less than 2.4% relative to the 1.0 s run; detailed metrics and comparison to MARIN are in `docs/mmg_marin_reference_validation.md`. The next technical gate is a 0.5 s intermediate convergence run and propeller/open-water calibration review.
+
+
+The full KVLCC2 MARIN-reference workflow now runs both the default 0.25 s campaign and an additional 0.5 s time-step sensitivity campaign under identical speed, propeller RPM, rudder rate, rudder angles and durations. Both runs must pass the complete turning/zig-zag acceptance gate and both result sets are uploaded in the same artifact.

@@ -138,11 +138,37 @@ jobs:
             --min-switch-events 2
       - name: Generate maneuver comparison plots
         run: python scripts/plot_mmg_comparison.py --run-dir "$RUN_DIR"
+      - name: Run 0.5 s time-step sensitivity campaign
+        run: |
+          python scripts/run_mmg_comparison.py \
+            --preset KVLCC2_L64 \
+            --speed-mps "$SPEED_MPS" \
+            --propeller-rps "$PROPELLER_RPS" \
+            --rudder-rate-deg-s "$RUDDER_RATE_DEG_S" \
+            --rudder-substep-s 0.05 \
+            --dt-s 0.5 \
+            --straight-duration-s "$STRAIGHT_DURATION_S" \
+            --turn-duration-s "$TURN_DURATION_S" \
+            --zigzag-duration-s "$ZIGZAG_DURATION_S" \
+            --turn-rudder-deg "$TURN_RUDDER_DEG" \
+            --zigzag-rudder-deg "$ZIGZAG_RUDDER_DEG" \
+            --zigzag-heading-deg "$ZIGZAG_HEADING_DEG" \
+            --rudder-x-over-lpp -0.5 \
+            --output-dir results/mmg_validation_dt05 \
+            --max-steps 10000
+          RUN_DIR_DT05="$(find results/mmg_validation_dt05 -mindepth 1 -maxdepth 1 -type d -name 'KVLCC2_L64_*' -print -quit)"
+          test -n "$RUN_DIR_DT05"
+          python scripts/validate_mmg_benchmark.py \
+            --summary "$RUN_DIR_DT05/benchmark_summary.json" \
+            --min-switch-events 2
+          python scripts/plot_mmg_comparison.py --run-dir "$RUN_DIR_DT05"
       - name: Upload full MMG benchmark outputs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mmg-full-benchmark-results
-          path: results/mmg_validation/
+          path: |
+            results/mmg_validation/
+            results/mmg_validation_dt05/
           if-no-files-found: warn
           retention-days: 30
