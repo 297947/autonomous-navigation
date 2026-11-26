@@ -54,7 +54,7 @@ python scripts/run_mmg_comparison.py \
   --output-dir results/mmg_validation
 ```
 
-必须显式指定初始航速 `--speed-mps`，使试验工况有明确来源；螺旋桨转速默认由 pymaneuvering 的 `nps_from_u()` 根据该速度估算，也可以通过 `--propeller-rps` 显式指定。ShipMMG 还需要 x_R，而 pymaneuvering 的 MMGVessel 没有该字段；因此 `--rudder-x-over-lpp` 必须作为独立假设记录。默认值 -0.5 仅沿用 ShipMMG 自身 KVLCC2 示例，不能视为从 pymaneuvering 自动映射得到，也不能不经核对用于其他船型。不得把未注明来源的默认航速作为论文工况。 命令中的 `<reference_speed_mps>` 和 `<reference_model_speed_mps>` 是占位符，执行前必须替换为已选定并记录来源的数值，不能原样复制尖括号。 输出目录名包含船型、初始航速、螺旋桨转速和积分步长，重复执行不同步长不会覆盖之前的结果。建议至少用 `dt=1.0 s`、`0.5 s` 和 `0.25 s` 做步长敏感性检查，再确定用于正式实验的积分步长。
+必须显式指定初始航速 `--speed-mps`，使试验工况有明确来源；螺旋桨转速默认由 pymaneuvering 的 `nps_from_u()` 根据该速度估算，也可以通过 `--propeller-rps` 显式指定。ShipMMG 还需要 x_R，而 pymaneuvering 的 MMGVessel 没有该字段；因此 `--rudder-x-over-lpp` 必须作为独立假设记录。默认值 -0.5 仅沿用 ShipMMG 自身 KVLCC2 示例，不能视为从 pymaneuvering 自动映射得到，也不能不经核对用于其他船型。不得把未注明来源的默认航速作为论文工况。 命令中的 `<reference_speed_mps>` 和 `<reference_model_speed_mps>` 是占位符，执行前必须替换为已选定并记录来源的数值，不能原样复制尖括号。 输出目录名包含船型、初始航速、螺旋桨转速、x_R/Lpp 假设和积分步长，重复执行不同工况不会覆盖之前的结果。建议至少用 `dt=1.0 s`、`0.5 s` 和 `0.25 s` 做步长敏感性检查，再确定用于正式实验的积分步长。
 
 运行缩尺 KVLCC2_L64：
 

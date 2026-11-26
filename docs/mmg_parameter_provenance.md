@@ -28,3 +28,14 @@ Record:
 ## Validation before thesis use
 
 Run straight-line, turning-circle, and zig-zag maneuvers. Compare advance, transfer, tactical diameter, overshoot angles, speed loss, and time histories with trusted reference data. Record the calibration source, test condition, solver, step size, and parameter revision. Do not tune the model solely to make a planner's output look smooth.
+
+
+## ShipMMG-only rudder position parameter
+
+ShipMMG's `Mmg3DofBasicParams` requires the physical rudder longitudinal coordinate `x_R) in metres. The inspected pymaneuvering `MMGVessel` does not expose a matching `x_R) field. Its `l_R) parameter is an effective-flow correction coefficient and is not interchangeable with the physical rudder position.
+
+Therefore:
+- provide `x_R_over_Lpp) explicitly when mapping pymaneuvering parameters into ShipMMG;
+- the KVLCC2 comparison runner's default `-0.5) is an assumption taken from ShipMMG's own KVLCC2 example;
+- verify the value against the selected ship's rudder arrangement before using any non-KVLCC2 vessel;
+- store the source and the converted `x_R=x_R_over_Lpp*Lpp) value with each experiment.

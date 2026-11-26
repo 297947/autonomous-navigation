@@ -17,6 +17,7 @@ pymaneuvering_minimal_vessel:
   t_P: null        # Thrust deduction factor [-], optional
 
 shipmmg_coordinate_convention: null  # Must be explicitly selected as "enu" or "ne" after upstream validation.
+shipmmg_x_R_over_Lpp: null  # ShipMMG-only physical rudder position ratio; source independently, never infer from pymaneuvering l_R.
 
 shipmmg_basic_params:
   L_pp: null
@@ -34,7 +35,7 @@ shipmmg_basic_params:
   f_α: null
   ϵ: null
   t_R: null
-  x_R: null
+  x_R: null          # Physical rudder longitudinal coordinate [m]; source independently.
   a_H: null
   x_H: null
   γ_R_minus: null
