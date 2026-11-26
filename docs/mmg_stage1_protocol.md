@@ -83,7 +83,12 @@ results/mmg_validation/
     ├── turning/
     │   └── ...
     └── zigzag/
-        └── ...
+        ├── pymaneuvering.csv
+        ├── shipmmg.csv                  # paired schedule replay
+        ├── shipmmg_independent_zigzag.csv
+        ├── control_schedule.csv
+        ├── shipmmg_independent_control_schedule.csv
+        └── summary.json
 ```
 
 ## 5. 指标定义
