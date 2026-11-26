@@ -162,7 +162,7 @@ def main() -> int:
         "--rudder-x-over-lpp",
         type=float,
         default=-0.5,
-        help="ShipMMG x_R/Lpp; default -0.5 follows the upstream KVLCC2 example and is not inferred from pymaneuvering.",
+        help="ShipMMG x_R/Lpp; default -0.5 matches pymaneuvering's hard-coded yaw-moment arm and the ShipMMG KVLCC2 example; verify for other ships.",
     )
     parser.add_argument("--zigzag-rudder-deg", type=float, default=10.0)
     parser.add_argument("--zigzag-heading-deg", type=float, choices=[10.0, 20.0], default=10.0)
@@ -231,7 +231,7 @@ def main() -> int:
         "zigzag_heading_deg": args.zigzag_heading_deg,
         "shipmmg_x_R_over_Lpp": args.rudder_x_over_lpp,
         "shipmmg_x_R_source": (
-            "explicit CLI argument; default -0.5 follows ShipMMG upstream KVLCC2 example"
+            "explicit CLI argument; default -0.5 matches pymaneuvering's yaw-moment equation and ShipMMG's KVLCC2 example"
             if args.rudder_x_over_lpp == -0.5
             else "explicit CLI argument; verify against selected vessel documentation"
         ),

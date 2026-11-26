@@ -64,3 +64,10 @@ A source review found that ShipMMG requires `x_R`, while pymaneuvering's `MMGVes
 Maneuvering advance, transfer and tactical diameter are now projected relative to the initial heading, so the metric functions do not assume an initial heading of zero. Regression tests cover a 90-degree rotated initial course.
 
 These are source-level and local regression corrections. They do not change the upstream runtime status: both real MMG backends still require execution on the Python 3.11 target environment.
+
+
+## Rudder-arm mapping source review (2026-11-26)
+
+A further source inspection clarified that pymaneuvering does not expose x_R as an MMGVessel field, but its inspected yaw-moment equation uses (-0.5*Lpp + a_H*x_H). The ShipMMG KVLCC2 example also uses x_R/Lpp=-0.5. The explicit mapping value therefore reproduces the current pymaneuvering equation assumption; it is not an arbitrary value inferred from l_R.
+
+This has a target-vessel consequence: if the thesis ship's physical rudder longitudinal arm differs from -0.5*Lpp, the pymaneuvering upstream yaw-moment equation must be modified or a different backend selected. This must be resolved during target-ship parameterization, not hidden inside the adapter.

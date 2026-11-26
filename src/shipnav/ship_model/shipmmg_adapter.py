@@ -90,10 +90,11 @@ class ShipMMGAdapter:
     ) -> "ShipMMGAdapter":
         """Map a pymaneuvering MMGVessel into ShipMMG dataclasses.
 
-        x_R is required explicitly because pymaneuvering's MMGVessel does not expose the
-        physical rudder longitudinal coordinate expected by ShipMMG. It must not be
-        inferred from l_R (an effective-flow parameter). The benchmark runner uses the
-        -0.5 Lpp assumption shown in ShipMMG's own KVLCC2 example and records it.
+        x_R is required explicitly because pymaneuvering's MMGVessel does not expose it
+        as a parameter field. Its inspected yaw-moment equation hard-codes a rudder arm
+        of -0.5*Lpp; ShipMMG's KVLCC2 example uses the same ratio. Do not infer x_R from
+        l_R (an effective-flow parameter). For a target ship with a different rudder
+        arm, pymaneuvering's upstream equation must be adapted or another backend selected.
         """
         backend = getattr(adapter, "backend", None)
         vessel = getattr(backend, "vessel", None)
@@ -201,8 +202,9 @@ class ShipMMGAdapter:
         )
         result.parameter_mapping_notes = [
             "Principal particulars and mapped MMG coefficients originate from the same pymaneuvering vessel.",
-            f"x_R/Lpp={float(x_R_over_Lpp):.6g} was supplied explicitly; pymaneuvering MMGVessel does not contain x_R.",
-            "The benchmark default x_R/Lpp=-0.5 is taken from ShipMMG's own KVLCC2 example, not inferred from pymaneuvering.",
+            f"x_R/Lpp={float(x_R_over_Lpp):.6g} was supplied explicitly; pymaneuvering MMGVessel has no x_R field.",
+            "The inspected pymaneuvering yaw-moment equation hard-codes x_R/Lpp=-0.5; ShipMMG's KVLCC2 example uses the same ratio.",
+            "If the target ship has a different rudder longitudinal arm, pymaneuvering requires an upstream equation modification or a different backend.",
             "ShipMMG and pymaneuvering use different MMG equation details; paired trajectories are not expected to be identical.",
             "pymaneuvering C1/C2 wake correction is not represented in ShipMMG's exponential wake model."
             if all(getattr(vessel, name, None) is not None for name in ("C_1", "C_2_plus", "C_2_minus"))

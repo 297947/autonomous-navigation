@@ -27,13 +27,13 @@ Record:
 
 ## ShipMMG-only rudder position parameter
 
-ShipMMG's Mmg3DofBasicParams requires the physical rudder longitudinal coordinate x_R in metres. The inspected pymaneuvering MMGVessel does not expose a matching x_R field. Its l_R parameter is an effective-flow correction coefficient and is not interchangeable with the physical rudder position.
+ShipMMG's Mmg3DofBasicParams requires the physical rudder longitudinal coordinate x_R in metres. The inspected pymaneuvering MMGVessel does not expose a matching x_R parameter field. However, its inspected yaw-moment equation contains the term (-0.5*Lpp + a_H*x_H), which is equivalent to hard-coding x_R/Lpp=-0.5. Its l_R parameter is an effective-flow correction coefficient and is not interchangeable with x_R.
 
 Therefore:
 - provide x_R_over_Lpp explicitly when mapping pymaneuvering parameters into ShipMMG;
-- the KVLCC2 comparison runner's default -0.5 is an assumption taken from ShipMMG's own KVLCC2 example;
-- verify the value against the selected ship's rudder arrangement before using any non-KVLCC2 vessel;
-- store the source and converted x_R = x_R_over_Lpp * Lpp value with each experiment.
+- the KVLCC2 comparison runner's -0.5 value matches both pymaneuvering's inspected yaw-moment equation and ShipMMG's KVLCC2 example;
+- if the target ship has a different rudder longitudinal arm, pymaneuvering's upstream yaw-moment equation must be modified or a different MMG backend selected;
+- verify the value against the selected ship's rudder arrangement and record x_R = x_R_over_Lpp * Lpp with each experiment.
 
 ## Validation before thesis use
 

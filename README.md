@@ -102,7 +102,7 @@ uv sync --extra dev --extra pymaneuvering --extra shipmmg
 python scripts/run_mmg_comparison.py --preset KVLCC2_FULL --speed-mps <reference_speed_mps> --rudder-x-over-lpp -0.5 --dt-s 1.0
 ```
 
-脚本运行直航、35°旋回和 10°/10° Z 型试验。ShipMMG 的 x_R 不在 pymaneuvering MMGVessel 中，基准脚本显式采用 ShipMMG 自身 KVLCC2 示例中的 x_R/Lpp=-0.5；其他船型必须核对并显式传入对应值。直航/旋回及一组 Z 型配对试验向两个后端回放相同舵角/螺旋桨输入；另对两个后端分别运行独立阈值触发 Z 型试验，计算各自超调角。输出 CSV、操纵指标和配对轨迹 RMSE。两套 MMG 方程形式不同，RMSE 仅用于差异诊断，不代表模型正确性排序。
+脚本运行直航、35°旋回和 10°/10° Z 型试验。ShipMMG 的 x_R 不在 pymaneuvering MMGVessel 参数字段中，但当前 pymaneuvering 偏航力矩方程硬编码了 x_R/Lpp=-0.5；基准脚本显式传入该值。若目标船的舵纵向位置不同，pymaneuvering 需要修改上游方程或更换后端，不能只改参数表。直航/旋回及一组 Z 型配对试验向两个后端回放相同舵角/螺旋桨输入；另对两个后端分别运行独立阈值触发 Z 型试验，计算各自超调角。输出 CSV、操纵指标和配对轨迹 RMSE。两套 MMG 方程形式不同，RMSE 仅用于差异诊断，不代表模型正确性排序。
 
 完整验收步骤和指标见 [MMG 阶段 1 协议](docs/mmg_stage1_protocol.md)。真实上游运行完成前，两个后端均保持“待运行验证”状态。
 
