@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ship-autonomous-navigation"
-version = "0.6.2"
+version = "0.6.3"
 description = "LLM multi-agent collaborative path planning framework for large ships"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -31,6 +31,9 @@ colav = [
   "seacharts @ git+https://github.com/trymte/seacharts.git@97cf289fcb0e891c53e6507ecee9827ff3b7acb1; python_version < '3.12'",
 ]
 mpc-casadi = ["casadi==3.7.2; python_version < '3.12'"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/shipnav"]

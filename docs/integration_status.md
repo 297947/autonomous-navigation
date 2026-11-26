@@ -124,3 +124,8 @@ The ShipMMG smoke-test config regression file's imports were normalized to stand
 A separate GitHub Actions workflow, `.github/workflows/mmg-integration.yml`, now provides a Python 3.11 run that installs the pinned pymaneuvering and ShipMMG dependencies, executes the full repository test suite, inspects KVLCC2_L64, runs a real pymaneuvering smoke test, performs short paired real-backend maneuvering integrations, generates plots and uploads CSV/JSON/PNG outputs as an artifact.
 
 The workflow defaults to the KVLCC2_L64 example condition documented by the upstream pymaneuvering README (3.85 m/s and 4.0 rps). It is a short integration smoke benchmark, not a full turning-circle or zig-zag validation campaign. It must be started manually from GitHub Actions; no workflow run has yet been observed from this session.
+
+
+## CI packaging failure and correction (2026-11-26)
+
+The first GitHub Actions push run reached Python 3.11 setup but failed while preparing editable package metadata. Hatchling rejected the pinned pymaneuvering Git direct reference because `tool.hatch.metadata.allow-direct-references` was not enabled. The project metadata now enables that Hatchling setting. The next push-triggered run must confirm whether dependency installation proceeds and expose any subsequent test failures.
