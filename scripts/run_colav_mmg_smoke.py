@@ -103,8 +103,9 @@ def main() -> int:
         from colav_simulator.simulator import Simulator
     except ImportError as exc:
         raise SystemExit(
-            "COLAV integration dependencies are missing. Install with "
-            "uv sync --locked --extra dev --extra pymaneuvering --extra colav."
+            "COLAV upstream import failed: "
+            f"{type(exc).__name__}: {exc}. "
+            "Check the exact failing import and pinned package contents."
         ) from exc
 
     from shipnav.ship_model.pymaneuvering_adapter import PymaneuveringAdapter
