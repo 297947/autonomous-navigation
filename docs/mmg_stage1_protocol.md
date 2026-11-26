@@ -54,7 +54,7 @@ python scripts/run_mmg_comparison.py \
   --output-dir results/mmg_validation
 ```
 
-必须显式指定初始航速 `--speed-mps`，使试验工况有明确来源；螺旋桨转速默认由 pymaneuvering 的 `nps_from_u()` 根据该速度估算，也可以通过 `--propeller-rps` 显式指定。ShipMMG 还需要 `x_R)，而 pymaneuvering 的 MMGVessel 没有该字段；因此 `--rudder-x-over-lpp` 必须作为独立假设记录。默认值 -0.5 仅沿用 ShipMMG 自身 KVLCC2 示例，不能视为从 pymaneuvering 自动映射得到，也不能不经核对用于其他船型。不得把未注明来源的默认航速作为论文工况。 命令中的 `<reference_speed_mps>` 和 `<reference_model_speed_mps>` 是占位符，执行前必须替换为已选定并记录来源的数值，不能原样复制尖括号。 输出目录名包含船型、初始航速、螺旋桨转速和积分步长，重复执行不同步长不会覆盖之前的结果。建议至少用 `dt=1.0 s`、`0.5 s` 和 `0.25 s` 做步长敏感性检查，再确定用于正式实验的积分步长。
+必须显式指定初始航速 `--speed-mps`，使试验工况有明确来源；螺旋桨转速默认由 pymaneuvering 的 `nps_from_u()` 根据该速度估算，也可以通过 `--propeller-rps` 显式指定。ShipMMG 还需要 x_R，而 pymaneuvering 的 MMGVessel 没有该字段；因此 `--rudder-x-over-lpp` 必须作为独立假设记录。默认值 -0.5 仅沿用 ShipMMG 自身 KVLCC2 示例，不能视为从 pymaneuvering 自动映射得到，也不能不经核对用于其他船型。不得把未注明来源的默认航速作为论文工况。 命令中的 `<reference_speed_mps>` 和 `<reference_model_speed_mps>` 是占位符，执行前必须替换为已选定并记录来源的数值，不能原样复制尖括号。 输出目录名包含船型、初始航速、螺旋桨转速和积分步长，重复执行不同步长不会覆盖之前的结果。建议至少用 `dt=1.0 s`、`0.5 s` 和 `0.25 s` 做步长敏感性检查，再确定用于正式实验的积分步长。
 
 运行缩尺 KVLCC2_L64：
 
@@ -161,9 +161,9 @@ results/mmg_validation/
 
 ## 8. 参数映射审查补充
 
-- `x_P)：pymaneuvering 保存米制坐标，ShipMMG 采用无量纲 `x_P/Lpp`，适配器显式除以 `Lpp`。
-- `x_R)：ShipMMG 参数对象需要米制舵纵向坐标；pymaneuvering 的 MMGVessel 不提供该字段。适配器现在要求调用者显式给出 `x_R_over_Lpp`，禁止从 `l_R` 推断。KVLCC2 基准脚本默认采用 ShipMMG 自己示例中的 -0.5，并在结果 JSON 中记录。
-- `x_H)：pymaneuvering 保存无量纲 `x_H_dash`，映射到 ShipMMG 米制 `x_H=x_H_dash*Lpp`。
+- x_P：pymaneuvering 保存米制坐标，ShipMMG 采用无量纲 `x_P/Lpp`，适配器显式除以 `Lpp`。
+- x_R：ShipMMG 参数对象需要米制舵纵向坐标；pymaneuvering 的 MMGVessel 不提供该字段。适配器现在要求调用者显式给出 `x_R_over_Lpp`，禁止从 `l_R` 推断。KVLCC2 基准脚本默认采用 ShipMMG 自己示例中的 -0.5，并在结果 JSON 中记录。
+- x_H：pymaneuvering 保存无量纲 `x_H_dash`，映射到 ShipMMG 米制 `x_H=x_H_dash*Lpp`。
 - 船舶质量和附加质量：位移体积乘水密度得到质量；附加质量和附加转动惯量按上游无量纲系数及特征尺度换算。
 - ShipMMG 不支持 pymaneuvering 的 C1/C2 动态伴流修正、风流和浅水项；同参数配对试验只作为 calm-water/deep-water 跨实现差异诊断。
 - Advance/Transfer/Tactical Diameter 现在相对于初始航向轴投影计算，不再假定初始航向必须为零。

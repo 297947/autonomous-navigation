@@ -133,14 +133,13 @@ class ShipMMGAdapter:
             raise ValueError("Mapped rudder area must be finite and positive.")
 
         gamma_single = getattr(vessel, "gamma_R", None)
-        gamma_minus = (
-            float(gamma_single) if gamma_single is not None
-            else cls._required_float(vessel, "gamma_R_minus")
-        )
-        gamma_plus = (
-            float(gamma_single) if gamma_single is not None
-            else cls._required_float(vessel, "gamma_R_plus")
-        )
+        if gamma_single is not None:
+            gamma_minus = gamma_plus = float(gamma_single)
+            if not isfinite(gamma_minus):
+                raise ValueError("pymaneuvering gamma_R must be finite.")
+        else:
+            gamma_minus = cls._required_float(vessel, "gamma_R_minus")
+            gamma_plus = cls._required_float(vessel, "gamma_R_plus")
 
         basic = Mmg3DofBasicParams(
             L_pp=L,
@@ -283,6 +282,11 @@ class ShipMMGAdapter:
             )
         if getattr(solution, "y", None) is None:
             raise RuntimeError("ShipMMG returned no state array.")
+        solution_times = getattr(solution, "t", None)
+        if solution_times is not None and len(solution_times) and abs(
+            float(solution_times[-1]) - float(time_step_s)
+        ) > 1e-7:
+            raise RuntimeError("ShipMMG integrator did not reach the requested time step.")
         solution_y = np.asarray(solution.y, dtype=float)
         if solution_y.ndim != 2 or solution_y.shape[0] < 6 or solution_y.shape[1] < 1:
             raise RuntimeError(f"Unexpected ShipMMG solution shape: {solution_y.shape}.")

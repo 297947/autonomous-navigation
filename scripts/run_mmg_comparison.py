@@ -217,7 +217,7 @@ def main() -> int:
     )
 
     run_tag = (
-        f"{args.preset}_U{speed:.3f}_nps{nps:.4f}_dt{args.dt_s:.3f}"
+        f"{args.preset}_U{speed:.3f}_nps{nps:.4f}_xR{args.rudder_x_over_lpp:.3f}_dt{args.dt_s:.3f}"
     )
     run_root = args.output_dir / run_tag
     run_root.mkdir(parents=True, exist_ok=True)

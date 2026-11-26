@@ -81,3 +81,47 @@ def test_shipmmg_ne_convention_maps_project_enu_state_and_rudder():
 def test_shipmmg_defaults_to_project_enu_convention():
     adapter = ShipMMGAdapter(object(), object(), simulate_fn=lambda **kwargs: None)
     assert adapter.coordinate_convention == "enu"
+
+
+def test_shipmmg_adapter_rejects_non_finite_integrator_output():
+    def fake_simulate(**kwargs):
+        return SimpleNamespace(
+            success=True,
+            y=np.asarray([[5.0], [0.1], [0.02], [np.nan], [202.0], [0.3]]),
+            t=np.asarray([1.0]),
+        )
+
+    adapter = ShipMMGAdapter(
+        basic_params=object(),
+        maneuvering_params=object(),
+        coordinate_convention="enu",
+        simulate_fn=fake_simulate,
+    )
+    initial = ShipState(
+        x_m=0.0, y_m=0.0, heading_rad=0.0,
+        surge_mps=4.0, sway_mps=0.0, yaw_rate_radps=0.0,
+    )
+    with pytest.raises(RuntimeError, match="non-finite final state"):
+        adapter.step(initial, 0.0, 3.0, 1.0)
+
+
+def test_shipmmg_adapter_rejects_integration_that_did_not_reach_endpoint():
+    def fake_simulate(**kwargs):
+        return SimpleNamespace(
+            success=True,
+            y=np.asarray([[5.0], [0.1], [0.02], [1.0], [2.0], [0.3]]),
+            t=np.asarray([0.5]),
+        )
+
+    adapter = ShipMMGAdapter(
+        basic_params=object(),
+        maneuvering_params=object(),
+        coordinate_convention="enu",
+        simulate_fn=fake_simulate,
+    )
+    initial = ShipState(
+        x_m=0.0, y_m=0.0, heading_rad=0.0,
+        surge_mps=4.0, sway_mps=0.0, yaw_rate_radps=0.0,
+    )
+    with pytest.raises(RuntimeError, match="did not reach the requested time step"):
+        adapter.step(initial, 0.0, 3.0, 1.0)
