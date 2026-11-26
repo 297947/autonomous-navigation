@@ -5,8 +5,8 @@ without trusted reference data for the same ship, loading condition and scale.
 """
 from __future__ import annotations
 
-from math import hypot, pi, sin, cos
 from collections.abc import Sequence
+from math import cos, hypot, pi, sin
 from typing import Any
 
 

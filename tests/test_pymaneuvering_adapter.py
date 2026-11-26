@@ -69,3 +69,34 @@ def test_environment_passes_upstream_keywords():
 def test_pymaneuvering_requires_explicit_preset_or_backend():
     with pytest.raises(ValueError, match="Select an explicit benchmark preset"):
         PymaneuveringAdapter()
+
+
+def test_environment_rejects_non_finite_direction():
+    with pytest.raises(ValueError, match="Current direction"):
+        PymaneuveringEnvironment(fl_vel_mps=0.2, fl_psi_rad=float("nan"))
+    with pytest.raises(ValueError, match="Wind direction"):
+        PymaneuveringEnvironment(w_vel_mps=1.0, beta_w_rad=float("inf"))
+
+
+def test_pymaneuvering_adapter_rejects_non_finite_backend_output():
+    class NonFiniteBackend(FakePymaneuveringBackend):
+        def pstep(self, **kwargs):
+            return np.asarray([5.0, 0.0, 0.0]), np.asarray([float("nan"), 0.0, 0.0])
+
+    adapter = PymaneuveringAdapter(NonFiniteBackend())
+    state = ShipState(
+        x_m=0.0, y_m=0.0, heading_rad=0.0,
+        surge_mps=2.0, sway_mps=0.0, yaw_rate_radps=0.0,
+    )
+    with pytest.raises(RuntimeError, match="non-finite state"):
+        adapter.step(state, 0.0, 2.0, 1.0)
+
+
+def test_pymaneuvering_adapter_rejects_wrong_environment_type():
+    adapter = PymaneuveringAdapter(FakePymaneuveringBackend())
+    state = ShipState(
+        x_m=0.0, y_m=0.0, heading_rad=0.0,
+        surge_mps=2.0, sway_mps=0.0, yaw_rate_radps=0.0,
+    )
+    with pytest.raises(TypeError, match="PymaneuveringEnvironment"):
+        adapter.step(state, 0.0, 2.0, 1.0, environment={"wind": 1.0})

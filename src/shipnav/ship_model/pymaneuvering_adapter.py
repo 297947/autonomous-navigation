@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Any, Mapping
 
+import numpy as np
+
 from shipnav.schemas.navigation import ShipState
 from shipnav.ship_model.frames import (
     enu_body_state_to_ne,
@@ -44,11 +46,15 @@ class PymaneuveringEnvironment:
                 raise ValueError("Current speed must be finite and non-negative.")
             if self.fl_psi_rad is None:
                 raise ValueError("Current direction fl_psi_rad is required when current speed is set.")
+        if self.fl_psi_rad is not None and not isfinite(self.fl_psi_rad):
+            raise ValueError("Current direction fl_psi_rad must be finite.")
         if self.w_vel_mps is not None:
             if self.w_vel_mps < 0 or not isfinite(self.w_vel_mps):
                 raise ValueError("Wind speed must be finite and non-negative.")
             if self.beta_w_rad is None:
                 raise ValueError("Wind direction beta_w_rad is required when wind speed is set.")
+        if self.beta_w_rad is not None and not isfinite(self.beta_w_rad):
+            raise ValueError("Wind direction beta_w_rad must be finite.")
         if self.water_depth_m is not None and (
             self.water_depth_m <= 0 or not isfinite(self.water_depth_m)
         ):
@@ -178,13 +184,22 @@ class PymaneuveringAdapter:
         if not isfinite(rudder_angle_rad):
             raise ValueError("rudder_angle_rad must be finite.")
 
+        if environment is not None and not isinstance(environment, PymaneuveringEnvironment):
+            raise TypeError("environment must be a PymaneuveringEnvironment instance.")
+        state_values = np.asarray(
+            [state.x_m, state.y_m, state.heading_rad, state.surge_mps,
+             state.sway_mps, state.yaw_rate_radps],
+            dtype=float,
+        )
+        if not np.all(np.isfinite(state_values)):
+            raise ValueError("ShipState values must all be finite.")
         env = environment or PymaneuveringEnvironment()
         north, east = enu_position_to_ne(state.x_m, state.y_m)
         surge, sway_starboard, yaw_clockwise = enu_body_state_to_ne(
             state.surge_mps, state.sway_mps, state.yaw_rate_radps
         )
         new_uvr, new_eta = self._vessel.pstep(
-            X=[surge, sway_starboard, yaw_clockwise],
+            X=np.asarray([surge, sway_starboard, yaw_clockwise], dtype=float),
             pos=(north, east),
             dT=float(time_step_s),
             nps=float(propeller_rps),
@@ -196,12 +211,16 @@ class PymaneuveringAdapter:
             fl_vel=env.fl_vel_mps,
             fl_psi=env.fl_psi_rad,
         )
-        if len(new_uvr) != 3 or len(new_eta) != 3:
+        uvr = np.asarray(new_uvr, dtype=float).reshape(-1)
+        eta = np.asarray(new_eta, dtype=float).reshape(-1)
+        if uvr.size != 3 or eta.size != 3:
             raise RuntimeError(
                 "Unexpected pymaneuvering pstep output; expected uvr[3] and eta[N,E,psi][3]."
             )
-        x_east, y_north = ne_position_to_enu(float(new_eta[0]), float(new_eta[1]))
-        surge_enu, sway_port, yaw_ccw = ne_body_state_to_enu(*map(float, new_uvr))
+        if not np.all(np.isfinite(uvr)) or not np.all(np.isfinite(eta)):
+            raise RuntimeError("pymaneuvering pstep returned non-finite state values.")
+        x_east, y_north = ne_position_to_enu(float(eta[0]), float(eta[1]))
+        surge_enu, sway_port, yaw_ccw = ne_body_state_to_enu(*map(float, uvr))
         return ShipState(
             x_m=x_east,
             y_m=y_north,
