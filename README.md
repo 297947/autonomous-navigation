@@ -90,6 +90,14 @@ python scripts/check_upstream_status.py
 
 ### 阶段 1：双 MMG 后端操纵验证
 
+先检查上游 benchmark 参数，避免在未核对船型尺度和水动力参数前直接运行长时间试验：
+
+```bash
+python scripts/inspect_mmg_preset.py --preset KVLCC2_FULL --output results/mmg_validation/kvlcc2_full_parameters.json
+```
+
+如果已有明确的参考航速工况，可附加 `--speed-mps`，脚本会输出 pymaneuvering 的螺旋桨转速平衡估计和纵向加速度残差。
+
 安装两个上游依赖：
 
 ```bash
