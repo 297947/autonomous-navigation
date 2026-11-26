@@ -140,3 +140,33 @@ The direct MARIN RPM condition is the primary reference comparison. Under this c
 The equilibrium-rate diagnostic at 4.32836 rps is retained separately because it answers a different question: how each upstream implementation behaves when the propeller rate is chosen to balance pymaneuvering's own calm-water surge equation. It is not a substitute for the experimental 620 rpm input.
 
 The next engineering task is therefore not more interface work. It is to reconcile the KVLCC2 propeller/open-water and resistance calibration, check the source of the hydrodynamic derivatives and wake corrections, and run a 0.5 s intermediate time-step sensitivity case before treating either backend as the validated reference model.
+
+
+## 8. Intermediate 0.5 s time-step sensitivity
+
+The full workflow also ran a 0.5 s campaign with identical MARIN-scaled speed, propeller RPM, rudder rate, maneuver amplitudes and durations.
+
+- Workflow: [MMG full benchmark validation with 0.25 s + 0.5 s campaigns](https://github.com/297947/autonomous-navigation/actions/runs/45760152519)
+- Commit: `a42ea47fde7c14f70b247592f9b4b4e04c5e2218`
+- Test suite: 98 passed
+- Both 0.25 s and 0.5 s campaigns passed the turning/zig-zag completion validator.
+- Both result directories, CSVs, JSON summaries and plots are included in artifact `mmg-full-time-step-sensitivity`.
+
+### Metric comparison: 0.5 s versus 0.25 s
+
+| Metric | Backend | 0.5 s | 0.25 s | Relative change |
+|---|---|---:|---:|---:|
+| Advance at 90° | pymaneuvering | 157.09 m | 157.02 m | -0.05% |
+| Transfer at 90° | pymaneuvering | 62.75 m | 63.23 m | +0.77% |
+| Tactical Diameter | pymaneuvering | 155.72 m | 156.18 m | +0.29% |
+| Advance at 90° | ShipMMG | 206.54 m | 206.54 m | +0.0005% |
+| Transfer at 90° | ShipMMG | 87.45 m | 87.45 m | -0.0002% |
+| Tactical Diameter | ShipMMG | 201.84 m | 201.84 m | +0.0001% |
+| First overshoot | pymaneuvering | 6.263° | 6.255° | -0.12% |
+| Second overshoot | pymaneuvering | 7.331° | 7.149° | -2.49% |
+| First overshoot | ShipMMG | 5.249° | 5.249° | +0.006% |
+| Second overshoot | ShipMMG | 13.649° | 13.649° | <0.001% |
+
+The principal turning indices are numerically stable between 0.5 s and 0.25 s for this benchmark condition. Pymaneuvering's second zig-zag overshoot changes by about 2.5%; ShipMMG's overshoots are effectively unchanged. The repository therefore retains 0.25 s as the default full-validation interval and 0.5 s as the automated sensitivity check.
+
+This is numerical time-step sensitivity, not physical validation. The differences to MARIN remain, especially the second zig-zag overshoot and the propulsion equilibrium mismatch.

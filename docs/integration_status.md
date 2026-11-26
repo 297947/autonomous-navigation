@@ -218,3 +218,6 @@ The full MARIN-RPM KVLCC2_L64 campaign was repeated at 0.25 s output/integration
 
 
 The full KVLCC2 MARIN-reference workflow now runs both the default 0.25 s campaign and an additional 0.5 s time-step sensitivity campaign under identical speed, propeller RPM, rudder rate, rudder angles and durations. Both runs must pass the complete turning/zig-zag acceptance gate and both result sets are uploaded in the same artifact.
+
+
+The full benchmark workflow now runs 0.25 s and 0.5 s campaigns under identical MARIN-scaled conditions. Both passed complete turning/zig-zag acceptance; 98 repository tests passed. Across the two step sizes, turning indices vary by less than 0.8% for pymaneuvering and less than 0.001% for ShipMMG; zig-zag overshoots vary by less than 2.5%. The sensitivity results are recorded in `docs/mmg_marin_reference_validation.md` and artifact `mmg-full-time-step-sensitivity`.
