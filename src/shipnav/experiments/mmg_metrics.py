@@ -9,6 +9,8 @@ from collections.abc import Sequence
 from math import cos, hypot, pi, sin
 from typing import Any
 
+import numpy as np
+
 
 def wrap_pi(angle_rad: float) -> float:
     """Wrap an angular difference to [-pi, pi)."""
@@ -178,4 +180,61 @@ def compare_traces(
         "heading_rmse_deg": (sum(heading_sq) / n) ** 0.5 * 180.0 / pi,
         "surge_rmse_mps": (sum(surge_sq) / n) ** 0.5,
         "yaw_rate_rmse_radps": (sum(yaw_sq) / n) ** 0.5,
+    }
+
+
+def compare_traces_interpolated(
+    reference: Sequence[dict[str, Any]],
+    candidate: Sequence[dict[str, Any]],
+) -> dict[str, float | int]:
+    """Compare traces sampled at different times without extrapolating candidate data."""
+    if len(reference) < 2 or len(candidate) < 2:
+        raise ValueError("Reference and candidate traces need at least two samples.")
+    ref_time = np.asarray([float(row["time_s"]) for row in reference], dtype=float)
+    cand_time = np.asarray([float(row["time_s"]) for row in candidate], dtype=float)
+    if not np.all(np.isfinite(ref_time)) or not np.all(np.isfinite(cand_time)):
+        raise ValueError("Trace timestamps must be finite.")
+    if np.any(np.diff(ref_time) <= 0) or np.any(np.diff(cand_time) <= 0):
+        raise ValueError("Trace timestamps must be strictly increasing.")
+
+    overlap_start = max(float(ref_time[0]), float(cand_time[0]))
+    overlap_end = min(float(ref_time[-1]), float(cand_time[-1]))
+    mask = (ref_time >= overlap_start) & (ref_time <= overlap_end)
+    common_time = ref_time[mask]
+    if common_time.size < 2:
+        raise ValueError("Traces have fewer than two reference samples in their common time interval.")
+
+    def column(rows: Sequence[dict[str, Any]], key: str) -> np.ndarray:
+        values = np.asarray([float(row[key]) for row in rows], dtype=float)
+        if not np.all(np.isfinite(values)):
+            raise ValueError(f"Trace field {key!r} contains non-finite values.")
+        return values
+
+    def heading_series(rows: Sequence[dict[str, Any]]) -> np.ndarray:
+        if all("heading_unwrapped_rad" in row for row in rows):
+            return column(rows, "heading_unwrapped_rad")
+        if all("heading_rad" in row for row in rows):
+            return np.unwrap(column(rows, "heading_rad"))
+        raise ValueError("Trace must contain heading_unwrapped_rad or heading_rad.")
+
+    ref_heading = heading_series(reference)[mask]
+    cand_heading = np.interp(common_time, cand_time, heading_series(candidate))
+    dx = column(reference, "x_m")[mask] - np.interp(common_time, cand_time, column(candidate, "x_m"))
+    dy = column(reference, "y_m")[mask] - np.interp(common_time, cand_time, column(candidate, "y_m"))
+    heading_error = np.asarray([wrap_pi(a - b) for a, b in zip(ref_heading, cand_heading)])
+    surge_error = column(reference, "surge_mps")[mask] - np.interp(common_time, cand_time, column(candidate, "surge_mps"))
+    sway_error = column(reference, "sway_mps")[mask] - np.interp(common_time, cand_time, column(candidate, "sway_mps"))
+    yaw_error = column(reference, "yaw_rate_radps")[mask] - np.interp(common_time, cand_time, column(candidate, "yaw_rate_radps"))
+    position_error = np.hypot(dx, dy)
+
+    return {
+        "sample_count": int(common_time.size),
+        "overlap_start_s": float(common_time[0]),
+        "overlap_end_s": float(common_time[-1]),
+        "position_rmse_m": float(np.sqrt(np.mean(position_error**2))),
+        "position_max_error_m": float(np.max(position_error)),
+        "heading_rmse_deg": float(np.sqrt(np.mean(heading_error**2)) * 180.0 / pi),
+        "surge_rmse_mps": float(np.sqrt(np.mean(surge_error**2))),
+        "sway_rmse_mps": float(np.sqrt(np.mean(sway_error**2))),
+        "yaw_rate_rmse_radps": float(np.sqrt(np.mean(yaw_error**2))),
     }

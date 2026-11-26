@@ -135,3 +135,64 @@ def test_turning_metrics_project_advance_and_transfer_on_initial_heading_axis():
     assert metrics["advance_90_m"] == pytest.approx(10.0)
     assert metrics["transfer_90_m"] == pytest.approx(5.0)
     assert metrics["tactical_diameter_180_m"] == pytest.approx(10.0)
+
+
+
+def test_interpolated_trace_comparison_handles_different_sample_rates():
+    from shipnav.experiments.mmg_metrics import compare_traces_interpolated
+
+    reference = [
+        {"time_s": 0.0, "x_m": 0.0, "y_m": 0.0, "heading_unwrapped_rad": 0.0,
+         "surge_mps": 5.0, "sway_mps": 0.0, "yaw_rate_radps": 0.0},
+        {"time_s": 1.0, "x_m": 5.0, "y_m": 0.0, "heading_unwrapped_rad": 0.0,
+         "surge_mps": 5.0, "sway_mps": 0.0, "yaw_rate_radps": 0.0},
+        {"time_s": 2.0, "x_m": 10.0, "y_m": 0.0, "heading_unwrapped_rad": 0.0,
+         "surge_mps": 5.0, "sway_mps": 0.0, "yaw_rate_radps": 0.0},
+    ]
+    candidate = [
+        {"time_s": 0.0, "x_m": 0.0, "y_m": 0.0, "heading_unwrapped_rad": 0.0,
+         "surge_mps": 5.0, "sway_mps": 0.0, "yaw_rate_radps": 0.0},
+        {"time_s": 0.5, "x_m": 2.5, "y_m": 0.0, "heading_unwrapped_rad": 0.0,
+         "surge_mps": 5.0, "sway_mps": 0.0, "yaw_rate_radps": 0.0},
+        {"time_s": 1.0, "x_m": 5.0, "y_m": 0.0, "heading_unwrapped_rad": 0.0,
+         "surge_mps": 5.0, "sway_mps": 0.0, "yaw_rate_radps": 0.0},
+        {"time_s": 1.5, "x_m": 7.5, "y_m": 0.0, "heading_unwrapped_rad": 0.0,
+         "surge_mps": 5.0, "sway_mps": 0.0, "yaw_rate_radps": 0.0},
+        {"time_s": 2.0, "x_m": 10.0, "y_m": 0.0, "heading_unwrapped_rad": 0.0,
+         "surge_mps": 5.0, "sway_mps": 0.0, "yaw_rate_radps": 0.0},
+    ]
+    result = compare_traces_interpolated(reference, candidate)
+    assert result["sample_count"] == 3
+    assert result["position_rmse_m"] == pytest.approx(0.0)
+    assert result["heading_rmse_deg"] == pytest.approx(0.0)
+
+
+def test_interpolated_trace_comparison_uses_only_common_time_interval():
+    from shipnav.experiments.mmg_metrics import compare_traces_interpolated
+
+    def row(t):
+        return {
+            "time_s": t, "x_m": t, "y_m": 0.0, "heading_unwrapped_rad": 0.0,
+            "surge_mps": 1.0, "sway_mps": 0.0, "yaw_rate_radps": 0.0,
+        }
+
+    result = compare_traces_interpolated(
+        [row(0.0), row(0.25), row(0.5), row(0.75), row(1.0)],
+        [row(0.25), row(0.5), row(0.75)],
+    )
+    assert result["sample_count"] == 3
+    assert result["overlap_start_s"] == pytest.approx(0.25)
+    assert result["overlap_end_s"] == pytest.approx(0.75)
+
+
+def test_interpolated_trace_comparison_rejects_non_monotonic_time():
+    from shipnav.experiments.mmg_metrics import compare_traces_interpolated
+
+    rows = [
+        {"time_s": 0.0, "x_m": 0.0, "y_m": 0.0, "heading_unwrapped_rad": 0.0,
+         "surge_mps": 1.0, "sway_mps": 0.0, "yaw_rate_radps": 0.0},
+        {"time_s": 0.0, "x_m": 1.0, "y_m": 0.0, "heading_unwrapped_rad": 0.0,
+         "surge_mps": 1.0, "sway_mps": 0.0, "yaw_rate_radps": 0.0},
+    ]
+    with pytest.raises(ValueError, match="strictly increasing"):
+        compare_traces_interpolated(rows, rows)
