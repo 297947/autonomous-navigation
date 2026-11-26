@@ -164,3 +164,10 @@ The manual/push-triggered `MMG upstream integration` workflow completed successf
 - generated 15 PNG plots and uploaded CSV/JSON/PNG artifacts.
 
 The run used 3.85 m/s and explicitly supplied 4.0 rps (from the upstream README example). The benchmark summary recorded a pymaneuvering initial surge acceleration of -0.0060373689 m/s² at that rate. The paired smoke workflow now omits the explicit rate and uses `nps_from_u()` to start closer to the pymaneuvering calm-water equilibrium. This remains a short integration smoke test, not a full 90°/180° turning-circle or 10°/10° zig-zag validation.
+
+
+## Full maneuver validation workflow
+
+A separate manual workflow `.github/workflows/mmg-validation.yml` now runs the full KVLCC2_L64 benchmark campaign. Defaults are 120 s straight, 600 s turning-circle and 800 s zig-zag at 1.0 s output interval, with 35-degree turning rudder and 10/10 zig-zag. It uses `nps_from_u()` by default, checks that both backends reach 90- and 180-degree turning metrics and that each produces at least two zig-zag rudder reversals, generates plots, and uploads the full CSV/JSON/PNG artifact.
+
+This workflow is manual because the full campaign is materially longer than the short automatic smoke run. If a 180-degree turn or two zig-zag reversals are not reached within the supplied durations, the workflow fails its acceptance check and the duration inputs must be extended. Even a successful KVLCC2 campaign is benchmark verification only, not validation of the thesis target ship.

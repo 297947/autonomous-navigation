@@ -32,7 +32,7 @@
 uv sync --extra dev --extra pymaneuvering --extra shipmmg
 ```
 
-也可以在 GitHub 仓库的 Actions → MMG upstream integration → Run workflow 中手动启动 Python 3.11 真实上游集成检查。该 workflow 默认使用 pymaneuvering README 中 KVLCC2_L64 的示例工况（3.85 m/s、4.0 rps），运行完整 pytest、真实后端短时积分并上传结果 artifact。它只验证安装与接口/短时积分，不替代完整操纵验证。\n\n检查上游导入并记录基准参数：
+在 GitHub 仓库的 Actions 中有两种执行方式：`MMG upstream integration` 自动运行短时真实积分 smoke test；`MMG full benchmark validation` 手动运行完整直航、旋回和 Z 型试验，默认时长分别为 120 s、600 s 和 800 s。完整 workflow 会检查两个后端是否到达 90°/180° 旋回指标，并且各自至少发生两次 Z 型舵角反转，然后上传 CSV/JSON/PNG artifact。若未达到，延长 workflow 输入时长后重跑。\n\n检查上游导入并记录基准参数：
 
 ```bash
 python -c "from pymaneuvering import Vessel, VTYPE; print(Vessel(new_from=VTYPE.KVLCC2_FULL))"

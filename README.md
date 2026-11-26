@@ -2,7 +2,7 @@
 
 基于大语言模型多智能体协同的大型船舶自主航行路径规划研究工程。
 
-**当前版本：0.6.6。** 本版本包含任务/导航数据结构、NetworkX 全局规划、航向状态搜索、CPA 与 CORALL 风险基线、双 MMG 后端适配、COLAV Simulator 模型/控制器/规划器接口，以及 LangGraph 工作流骨架。
+**当前版本：0.6.7。** 本版本包含任务/导航数据结构、NetworkX 全局规划、航向状态搜索、CPA 与 CORALL 风险基线、双 MMG 后端适配、COLAV Simulator 模型/控制器/规划器接口，以及 LangGraph 工作流骨架。
 
 > 重要：这是研究仿真工程，不是实船控制软件。上游源码已通过连接的 GitHub 文件接口核对版本、API 和许可证，但当前执行环境无法下载/安装上游包。此前基线的 55 项测试通过；本轮新增的参数映射和操纵指标测试尚待在目标 Python 3.11 环境重跑。上游真实运行尚未验收。
 
@@ -112,7 +112,7 @@ python scripts/run_mmg_comparison.py --preset KVLCC2_FULL --speed-mps <reference
 
 脚本运行直航、35°旋回和 10°/10° Z 型试验。ShipMMG 的 x_R 不在 pymaneuvering MMGVessel 参数字段中，但当前 pymaneuvering 偏航力矩方程硬编码了 x_R/Lpp=-0.5；基准脚本显式传入该值。若目标船的舵纵向位置不同，pymaneuvering 需要修改上游方程或更换后端，不能只改参数表。直航/旋回及一组 Z 型配对试验向两个后端回放相同舵角/螺旋桨输入；另对两个后端分别运行独立阈值触发 Z 型试验，计算各自超调角。输出 CSV、操纵指标和配对轨迹 RMSE。每次实验目录根据完整参数生成唯一摘要；相同配置重复运行需要显式传入 `--overwrite` 才会覆盖。两套 MMG 方程形式不同，RMSE 仅用于差异诊断，不代表模型正确性排序。
 
-运行结束后可用 plot_mmg_comparison.py 绘制 ENU 航迹、航向、纵向速度、艏摇角速度和舵角曲线。执行：uv sync --extra visualization；python scripts/plot_mmg_comparison.py --run-dir results/mmg_validation/<run_tag>。完整验收步骤和指标见 [MMG 阶段 1 协议](docs/mmg_stage1_protocol.md)。可从 GitHub Actions 手动运行 `MMG upstream integration`，在 Python 3.11 上安装两个真实后端并生成实验 artifact。真实上游运行成功前，两个后端仍保持“待运行验证”状态。
+运行结束后可用 plot_mmg_comparison.py 绘制 ENU 航迹、航向、纵向速度、艏摇角速度和舵角曲线。执行：uv sync --extra visualization；python scripts/plot_mmg_comparison.py --run-dir results/mmg_validation/<run_tag>。完整验收步骤和指标见 [MMG 阶段 1 协议](docs/mmg_stage1_protocol.md)。GitHub Actions 中的 `MMG upstream integration` 会自动执行短时真实积分；`MMG full benchmark validation` 可手动运行完整操纵试验并检查 90°/180° 旋回与 Z 型舵角反转。KVLCC2 验证仍不代表论文目标船已验证。
 
 ## 7. 坐标与单位约定
 

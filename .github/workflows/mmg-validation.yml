@@ -1,0 +1,143 @@
+name: MMG full benchmark validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      speed_mps:
+        description: "KVLCC2_L64 initial speed [m/s]; default follows the upstream pymaneuvering example"
+        required: true
+        default: "3.85"
+        type: string
+      dt_s:
+        description: "Integration output interval [s]"
+        required: true
+        default: "1.0"
+        type: string
+      straight_duration_s:
+        description: "Straight-run duration [s]"
+        required: true
+        default: "120"
+        type: string
+      turn_duration_s:
+        description: "Turning-circle duration [s]; extend if 180-degree metrics are not reached"
+        required: true
+        default: "600"
+        type: string
+      zigzag_duration_s:
+        description: "Zig-zag duration [s]; extend if two switch events are not reached"
+        required: true
+        default: "800"
+        type: string
+      turn_rudder_deg:
+        description: "Turning-circle rudder angle [deg]"
+        required: true
+        default: "35"
+        type: string
+      zigzag_rudder_deg:
+        description: "Zig-zag rudder amplitude [deg]"
+        required: true
+        default: "10"
+        type: string
+      zigzag_heading_deg:
+        description: "Zig-zag heading threshold [deg]"
+        required: true
+        default: "10"
+        type: choice
+        options:
+          - "10"
+          - "20"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mmg-full-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  full-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SPEED_MPS: ${{ inputs.speed_mps }}
+      DT_S: ${{ inputs.dt_s }}
+      STRAIGHT_DURATION_S: ${{ inputs.straight_duration_s }}
+      TURN_DURATION_S: ${{ inputs.turn_duration_s }}
+      ZIGZAG_DURATION_S: ${{ inputs.zigzag_duration_s }}
+      TURN_RUDDER_DEG: ${{ inputs.turn_rudder_deg }}
+      ZIGZAG_RUDDER_DEG: ${{ inputs.zigzag_rudder_deg }}
+      ZIGZAG_HEADING_DEG: ${{ inputs.zigzag_heading_deg }}
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install both MMG backends and plotting dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,pymaneuvering,shipmmg,visualization]"
+      - name: Run repository regression suite
+        run: pytest -q
+      - name: Inspect KVLCC2_L64 benchmark parameters
+        run: |
+          python scripts/inspect_mmg_preset.py \
+            --preset KVLCC2_L64 \
+            --speed-mps "$SPEED_MPS" \
+            --output results/mmg_validation/kvlcc2_l64_parameters.json
+      - name: Run full straight, turning and zig-zag trials on both backends
+        run: |
+          python scripts/run_mmg_comparison.py \
+            --preset KVLCC2_L64 \
+            --speed-mps "$SPEED_MPS" \
+            --dt-s "$DT_S" \
+            --straight-duration-s "$STRAIGHT_DURATION_S" \
+            --turn-duration-s "$TURN_DURATION_S" \
+            --zigzag-duration-s "$ZIGZAG_DURATION_S" \
+            --turn-rudder-deg "$TURN_RUDDER_DEG" \
+            --zigzag-rudder-deg "$ZIGZAG_RUDDER_DEG" \
+            --zigzag-heading-deg "$ZIGZAG_HEADING_DEG" \
+            --rudder-x-over-lpp -0.5 \
+            --output-dir results/mmg_validation \
+            --max-steps 10000
+      - name: Locate run directory
+        run: |
+          RUN_DIR="$(find results/mmg_validation -mindepth 1 -maxdepth 1 -type d -name 'KVLCC2_L64_*' -print -quit)"
+          test -n "$RUN_DIR"
+          echo "RUN_DIR=$RUN_DIR" >> "$GITHUB_ENV"
+      - name: Require complete turning and zig-zag maneuvers
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          run_dir = Path(os.environ["RUN_DIR"])
+          summary = json.loads((run_dir / "benchmark_summary.json").read_text(encoding="utf-8"))
+
+          for backend in ("pymaneuvering", "shipmmg"):
+              metrics = summary["turning"][backend]
+              if metrics["advance_90_m"] is None:
+                  raise SystemExit(f"{backend}: turning trial did not reach 90 degrees")
+              if metrics["tactical_diameter_180_m"] is None:
+                  raise SystemExit(f"{backend}: turning trial did not reach 180 degrees")
+              if metrics["time_to_180_deg_s"] is None:
+                  raise SystemExit(f"{backend}: missing 180-degree turning time")
+
+          zigzag = summary["zigzag"]
+          for key in ("pymaneuvering_switch_events", "shipmmg_switch_events"):
+              if len(zigzag[key]) < 2:
+                  raise SystemExit(f"{key}: fewer than two rudder reversals; extend zig-zag duration")
+
+          print("Both backends reached 90/180-degree turning metrics and at least two zig-zag rudder reversals.")
+          PY
+      - name: Generate maneuver comparison plots
+        run: python scripts/plot_mmg_comparison.py --run-dir "$RUN_DIR"
+      - name: Upload full MMG benchmark outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mmg-full-benchmark-results
+          path: results/mmg_validation/
+          if-no-files-found: warn
+          retention-days: 30
