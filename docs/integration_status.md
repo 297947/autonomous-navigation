@@ -92,3 +92,6 @@ The paired adapter now rejects any x_R/Lpp value other than -0.5. This is delibe
 
 
 The new MMG preset inspector was also exercised in an isolated fake-pymaneuvering harness: 1 test passed for parameter JSON serialization, optional equilibrium estimate output, and newline-terminated file writing. Its CLI help path was syntax-checked separately. This still does not constitute an upstream preset import or real MMG calculation.
+
+
+The new MMG CSV plotting utility was also exercised in an isolated harness: 3 tests passed for required-column validation, numeric sample loading, missing-column rejection and empty-trace rejection. Matplotlib rendering itself has not been run against real MMG output because no upstream maneuver traces exist yet.
