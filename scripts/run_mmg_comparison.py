@@ -66,27 +66,90 @@ def state_row(
     }
 
 
+def step_with_rudder_rate(
+    adapter: Any,
+    state: ShipState,
+    target_rudder_rad: float,
+    propeller_rps: float,
+    dt_s: float,
+    current_rudder_rad: float,
+    rudder_rate_radps: float | None,
+    rudder_substep_s: float,
+) -> tuple[ShipState, float]:
+    """Advance one output interval while applying a finite rudder actuator rate.
+
+    The commanded rudder is held constant once reached. During a ramp, the interval
+    is subdivided into zero-order-hold steps no larger than rudder_substep_s.
+    """
+    if rudder_rate_radps is None or abs(target_rudder_rad - current_rudder_rad) <= 1e-12:
+        return (
+            adapter.step(
+                state,
+                rudder_angle_rad=float(target_rudder_rad),
+                propeller_rps=float(propeller_rps),
+                time_step_s=float(dt_s),
+            ),
+            float(target_rudder_rad),
+        )
+
+    remaining_s = float(dt_s)
+    applied_rudder = float(current_rudder_rad)
+    while remaining_s > 1e-12 and abs(target_rudder_rad - applied_rudder) > 1e-12:
+        ramp_remaining_s = abs(target_rudder_rad - applied_rudder) / rudder_rate_radps
+        substep_s = min(rudder_substep_s, remaining_s, ramp_remaining_s)
+        step_direction = 1.0 if target_rudder_rad > applied_rudder else -1.0
+        next_rudder = applied_rudder + step_direction * rudder_rate_radps * substep_s
+        if abs(target_rudder_rad - next_rudder) <= 1e-12:
+            next_rudder = float(target_rudder_rad)
+        state = adapter.step(
+            state,
+            rudder_angle_rad=float(next_rudder),
+            propeller_rps=float(propeller_rps),
+            time_step_s=float(substep_s),
+        )
+        applied_rudder = float(next_rudder)
+        remaining_s -= substep_s
+
+    if remaining_s > 1e-12:
+        state = adapter.step(
+            state,
+            rudder_angle_rad=float(target_rudder_rad),
+            propeller_rps=float(propeller_rps),
+            time_step_s=float(remaining_s),
+        )
+        applied_rudder = float(target_rudder_rad)
+    return state, applied_rudder
+
+
 def simulate_schedule(
     adapter: Any,
     initial_state: ShipState,
     controls_rad: list[float],
     propeller_rps: float,
     dt_s: float,
+    *,
+    rudder_rate_radps: float | None = None,
+    rudder_substep_s: float = 0.1,
 ) -> list[dict[str, float]]:
     state = initial_state
     unwrapped_heading = float(state.heading_rad)
-    rows = [state_row(0.0, state, unwrapped_heading, 0.0, propeller_rps)]
-    for index, rudder in enumerate(controls_rad):
-        next_state = adapter.step(
+    applied_rudder = 0.0
+    rows = [state_row(0.0, state, unwrapped_heading, applied_rudder, propeller_rps)]
+    for index, rudder_command in enumerate(controls_rad):
+        next_state, applied_rudder = step_with_rudder_rate(
+            adapter,
             state,
-            rudder_angle_rad=float(rudder),
-            propeller_rps=float(propeller_rps),
-            time_step_s=float(dt_s),
+            float(rudder_command),
+            float(propeller_rps),
+            float(dt_s),
+            applied_rudder,
+            rudder_rate_radps,
+            rudder_substep_s,
         )
         unwrapped_heading += wrap_pi(next_state.heading_rad - state.heading_rad)
         state = next_state
         rows.append(
-            state_row((index + 1) * dt_s, state, unwrapped_heading, rudder, propeller_rps)
+            state_row((index + 1) * dt_s, state, unwrapped_heading, applied_rudder, propeller_rps)
         )
     return rows
 
@@ -99,6 +162,9 @@ def make_zigzag_schedule(
     steps: int,
     rudder_amplitude_rad: float,
     heading_amplitude_rad: float,
+    *,
+    rudder_rate_radps: float | None = None,
+    rudder_substep_s: float = 0.1,
 ) -> tuple[list[float], list[dict[str, float | int]], list[dict[str, float]]]:
     """Generate a standard alternating-rudder schedule using the reference backend."""
     controls: list[float] = []
@@ -107,20 +173,25 @@ def make_zigzag_schedule(
     unwrapped_heading = float(state.heading_rad)
     rows = [state_row(0.0, state, unwrapped_heading, 0.0, propeller_rps)]
     direction = 1
+    applied_rudder = 0.0
 
     for index in range(steps):
-        rudder = direction * rudder_amplitude_rad
-        controls.append(rudder)
-        next_state = reference_adapter.step(
+        rudder_command = direction * rudder_amplitude_rad
+        controls.append(rudder_command)
+        next_state, applied_rudder = step_with_rudder_rate(
+            reference_adapter,
             state,
-            rudder_angle_rad=rudder,
-            propeller_rps=propeller_rps,
-            time_step_s=dt_s,
+            rudder_command,
+            propeller_rps,
+            dt_s,
+            applied_rudder,
+            rudder_rate_radps,
+            rudder_substep_s,
         )
         unwrapped_heading += wrap_pi(next_state.heading_rad - state.heading_rad)
         state = next_state
         rows.append(
-            state_row((index + 1) * dt_s, state, unwrapped_heading, rudder, propeller_rps)
+            state_row((index + 1) * dt_s, state, unwrapped_heading, applied_rudder, propeller_rps)
         )
         heading_change = unwrapped_heading - initial_state.heading_rad
 
@@ -187,6 +258,18 @@ def main() -> int:
     )
     parser.add_argument("--zigzag-rudder-deg", type=float, default=10.0)
     parser.add_argument("--zigzag-heading-deg", type=float, choices=[10.0, 20.0], default=10.0)
+    parser.add_argument(
+        "--rudder-rate-deg-s",
+        type=float,
+        default=None,
+        help="Maximum physical rudder rate [deg/s]; omit only for an ideal instantaneous actuator.",
+    )
+    parser.add_argument(
+        "--rudder-substep-s",
+        type=float,
+        default=0.1,
+        help="Maximum integration substep while the rudder is moving (default: 0.1 s).",
+    )
     parser.add_argument("--output-dir", type=Path, default=Path("results/mmg_validation"))
     parser.add_argument(
         "--overwrite",
@@ -223,6 +306,15 @@ def main() -> int:
         )
     if not isfinite(args.zigzag_rudder_deg) or args.zigzag_rudder_deg <= 0:
         parser.error("--zigzag-rudder-deg must be finite and positive.")
+    if args.rudder_rate_deg_s is not None and (
+        not isfinite(args.rudder_rate_deg_s) or args.rudder_rate_deg_s <= 0
+    ):
+        parser.error("--rudder-rate-deg-s must be finite and positive when supplied.")
+    if not isfinite(args.rudder_substep_s) or args.rudder_substep_s <= 0:
+        parser.error("--rudder-substep-s must be finite and positive.")
+    rudder_rate_radps = (
+        None if args.rudder_rate_deg_s is None else args.rudder_rate_deg_s * pi / 180.0
+    )
 
     # Instantiate the upstream pymaneuvering benchmark first. ShipMMG parameters
     # are mapped from this exact vessel object to avoid comparing different ship scales.
@@ -277,6 +369,8 @@ def main() -> int:
         "turn_rudder_deg": args.turn_rudder_deg,
         "zigzag_rudder_deg": args.zigzag_rudder_deg,
         "zigzag_heading_deg": args.zigzag_heading_deg,
+        "rudder_rate_deg_s": args.rudder_rate_deg_s,
+        "rudder_substep_s": args.rudder_substep_s if args.rudder_rate_deg_s is not None else None,
         "rudder_x_over_lpp": args.rudder_x_over_lpp,
         "integration_methods": {
             "pymaneuvering": "MMGModel.pstep",
@@ -316,6 +410,13 @@ def main() -> int:
         "turn_rudder_deg": args.turn_rudder_deg,
         "zigzag_rudder_deg": args.zigzag_rudder_deg,
         "zigzag_heading_deg": args.zigzag_heading_deg,
+        "rudder_rate_deg_s": args.rudder_rate_deg_s,
+        "rudder_substep_s": args.rudder_substep_s if args.rudder_rate_deg_s is not None else None,
+        "rudder_actuator_note": (
+            "Rudder setpoint is rate-limited; ramps are integrated with zero-order-hold substeps."
+            if args.rudder_rate_deg_s is not None
+            else "Ideal instantaneous rudder actuator; no rate limit applied."
+        ),
         "shipmmg_x_R_over_Lpp": args.rudder_x_over_lpp,
         "shipmmg_x_R_source": (
             "explicit CLI argument; default -0.5 matches pymaneuvering's yaw-moment equation and ShipMMG's KVLCC2 example"
@@ -353,10 +454,18 @@ def main() -> int:
 
         if mode == "straight":
             controls = [0.0] * steps
-            pym_rows = simulate_schedule(pym_adapter, initial, controls, nps, args.dt_s)
+            pym_rows = simulate_schedule(
+                pym_adapter, initial, controls, nps, args.dt_s,
+                rudder_rate_radps=rudder_rate_radps,
+                rudder_substep_s=args.rudder_substep_s,
+            )
         elif mode == "turning":
             controls = [args.turn_rudder_deg * pi / 180.0] * steps
-            pym_rows = simulate_schedule(pym_adapter, initial, controls, nps, args.dt_s)
+            pym_rows = simulate_schedule(
+                pym_adapter, initial, controls, nps, args.dt_s,
+                rudder_rate_radps=rudder_rate_radps,
+                rudder_substep_s=args.rudder_substep_s,
+            )
         else:
             controls, pym_switches, pym_rows = make_zigzag_schedule(
                 pym_adapter,
@@ -366,6 +475,8 @@ def main() -> int:
                 steps,
                 args.zigzag_rudder_deg * pi / 180.0,
                 args.zigzag_heading_deg * pi / 180.0,
+                rudder_rate_radps=rudder_rate_radps,
+                rudder_substep_s=args.rudder_substep_s,
             )
             ship_independent_controls, ship_switches, ship_independent_rows = make_zigzag_schedule(
                 shipmmg_adapter,
@@ -375,23 +486,28 @@ def main() -> int:
                 steps,
                 args.zigzag_rudder_deg * pi / 180.0,
                 args.zigzag_heading_deg * pi / 180.0,
+                rudder_rate_radps=rudder_rate_radps,
+                rudder_substep_s=args.rudder_substep_s,
             )
 
         # Replay exactly the same rudder and propeller schedule on both backends.
         # This paired trace isolates response differences under identical inputs.
         shipmmg_rows = simulate_schedule(
-            shipmmg_adapter, initial, controls, nps, args.dt_s
+            shipmmg_adapter, initial, controls, nps, args.dt_s,
+            rudder_rate_radps=rudder_rate_radps,
+            rudder_substep_s=args.rudder_substep_s,
         )
         write_csv(mode_dir / "pymaneuvering.csv", pym_rows)
         write_csv(mode_dir / "shipmmg.csv", shipmmg_rows)
         with (mode_dir / "control_schedule.csv").open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=["step", "time_s", "rudder_angle_rad", "propeller_rps"])
+            writer = csv.DictWriter(handle, fieldnames=["step", "time_s", "rudder_command_rad", "rudder_rate_deg_s", "propeller_rps"])
             writer.writeheader()
             for index, rudder in enumerate(controls):
                 writer.writerow({
                     "step": index,
                     "time_s": index * args.dt_s,
-                    "rudder_angle_rad": rudder,
+                    "rudder_command_rad": rudder,
+                    "rudder_rate_deg_s": args.rudder_rate_deg_s,
                     "propeller_rps": nps,
                 })
 
@@ -405,14 +521,15 @@ def main() -> int:
                 "w", newline="", encoding="utf-8"
             ) as handle:
                 writer = csv.DictWriter(
-                    handle, fieldnames=["step", "time_s", "rudder_angle_rad", "propeller_rps"]
+                    handle, fieldnames=["step", "time_s", "rudder_command_rad", "rudder_rate_deg_s", "propeller_rps"]
                 )
                 writer.writeheader()
                 for index, rudder in enumerate(ship_independent_controls):
                     writer.writerow({
                         "step": index,
                         "time_s": index * args.dt_s,
-                        "rudder_angle_rad": rudder,
+                        "rudder_command_rad": rudder,
+                        "rudder_rate_deg_s": args.rudder_rate_deg_s,
                         "propeller_rps": nps,
                     })
             mode_summary.update({

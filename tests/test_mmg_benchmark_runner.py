@@ -1,6 +1,10 @@
 import math
 
-from scripts.run_mmg_comparison import experiment_run_tag, make_zigzag_schedule, simulate_schedule
+from scripts.run_mmg_comparison import (
+    experiment_run_tag,
+    make_zigzag_schedule,
+    simulate_schedule,
+)
 from shipnav.schemas.navigation import ShipState
 
 
@@ -90,3 +94,72 @@ def test_experiment_run_tag_is_deterministic_and_changes_with_trial_inputs():
         "runtime_fingerprint": {"shipmmg_version": "0.0.12"},
     }
     assert experiment_run_tag("KVLCC2_FULL", changed_runtime) != first
+
+
+
+class RecordingAdapter:
+    def __init__(self):
+        self.rudder_samples = []
+
+    def step(self, state, rudder_angle_rad, propeller_rps, time_step_s):
+        self.rudder_samples.append((rudder_angle_rad, time_step_s))
+        return ShipState(
+            x_m=state.x_m + state.surge_mps * time_step_s,
+            y_m=state.y_m,
+            heading_rad=state.heading_rad,
+            surge_mps=state.surge_mps,
+            sway_mps=0.0,
+            yaw_rate_radps=0.0,
+        )
+
+
+def test_simulate_schedule_applies_finite_rudder_rate_with_substeps():
+    adapter = RecordingAdapter()
+    rows = simulate_schedule(
+        adapter,
+        initial_state(),
+        [math.radians(10.0), -math.radians(10.0)],
+        propeller_rps=1.0,
+        dt_s=1.0,
+        rudder_rate_radps=math.radians(10.0),
+        rudder_substep_s=0.1,
+    )
+    assert len(adapter.rudder_samples) == 20
+    assert adapter.rudder_samples[0][0] == math.radians(1.0)
+    assert adapter.rudder_samples[9][0] == math.radians(10.0)
+    assert adapter.rudder_samples[10][0] == math.radians(9.0)
+    assert adapter.rudder_samples[19][0] == 0.0
+    assert rows[1]["rudder_angle_rad"] == math.radians(10.0)
+    assert rows[2]["rudder_angle_rad"] == 0.0
+
+
+def test_simulate_schedule_keeps_instantaneous_actuator_when_rate_is_omitted():
+    adapter = RecordingAdapter()
+    rows = simulate_schedule(
+        adapter,
+        initial_state(),
+        [math.radians(10.0)],
+        propeller_rps=1.0,
+        dt_s=1.0,
+    )
+    assert len(adapter.rudder_samples) == 1
+    assert adapter.rudder_samples[0] == (math.radians(10.0), 1.0)
+    assert rows[-1]["rudder_angle_rad"] == math.radians(10.0)
+
+
+def test_zigzag_schedule_uses_rate_limited_rudder_for_threshold_detection():
+    adapter = FakeHeadingAdapter()
+    controls, switches, rows = make_zigzag_schedule(
+        adapter,
+        initial_state(),
+        propeller_rps=1.0,
+        dt_s=1.0,
+        steps=8,
+        rudder_amplitude_rad=math.radians(10.0),
+        heading_amplitude_rad=math.radians(10.0),
+        rudder_rate_radps=math.radians(10.0),
+        rudder_substep_s=0.1,
+    )
+    assert len(controls) == 8
+    assert rows[1]["rudder_angle_rad"] == math.radians(10.0)
+    assert len(switches) >= 1
