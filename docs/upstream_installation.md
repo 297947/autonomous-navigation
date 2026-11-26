@@ -37,7 +37,7 @@ For a paired same-parameter comparison against ShipMMG, install both optional ex
 
 ```bash
 uv sync --extra dev --extra pymaneuvering --extra shipmmg
-python scripts/run_mmg_comparison.py --preset KVLCC2_FULL --dt-s 1.0
+python scripts/run_mmg_comparison.py --preset KVLCC2_FULL --speed-mps <reference_speed_mps> --dt-s 1.0
 ```
 
 The script maps the selected pymaneuvering vessel parameters into ShipMMG and replays the same rudder/propeller schedule on both implementations. It writes straight-line, 35-degree turning-circle and 10/10 zig-zag CSV traces plus RMSE/ maneuver metrics under `results/mmg_validation/`. The two implementations have different equation details and integrators, so the reported RMSE is a discrepancy diagnostic, not a correctness score. See `docs/mmg_stage1_protocol.md` for the complete protocol and acceptance criteria.
