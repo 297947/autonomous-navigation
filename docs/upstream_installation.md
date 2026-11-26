@@ -33,6 +33,16 @@ Do not silently default to KVLCC2_L64: upstream documents it as a 64 m 1:5 scale
 
 Run at least straight-line, turning-circle, and zig-zag tests, and compare against reference data before promoting a parameter set to the thesis configuration.
 
+For a paired same-parameter comparison against ShipMMG, install both optional extras and run:
+
+```bash
+uv sync --extra dev --extra pymaneuvering --extra shipmmg
+python scripts/run_mmg_comparison.py --preset KVLCC2_FULL --dt-s 1.0
+```
+
+The script maps the selected pymaneuvering vessel parameters into ShipMMG and replays the same rudder/propeller schedule on both implementations. It writes straight-line, 35-degree turning-circle and 10/10 zig-zag CSV traces plus RMSE/ maneuver metrics under `results/mmg_validation/`. The two implementations have different equation details and integrators, so the reported RMSE is a discrepancy diagnostic, not a correctness score. See `docs/mmg_stage1_protocol.md` for the complete protocol and acceptance criteria.
+
+
 ## 4. COLAV Simulator 1.0.0
 
 Use Python 3.11. Its upstream project requires `>=3.10,<3.12`; the project extra pins both COLAV Simulator and the exact `seacharts` Git revision declared by the upstream `pyproject.toml`.
