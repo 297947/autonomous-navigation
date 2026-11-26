@@ -37,7 +37,7 @@ The project has **not yet integrated a production MMG-based MPC solver** for the
 
 ## Runtime and test status
 
-The previous baseline snapshot had 55 local tests passing under Python 3.13.5. Since then, cross-backend mapping and maneuvering-metric tests have been added; the updated suite has **not yet been rerun** in this execution environment.
+The previous baseline snapshot had 55 local tests passing under Python 3.13.5. Since then, cross-backend parameter-mapping, maneuvering-metric and benchmark-schedule tests have been added; the updated suite has **not yet been rerun** in this execution environment.
 
 The current session cannot resolve GitHub/PyPI DNS, so neither ShipMMG nor pymaneuvering can be installed or executed here. The new paired benchmark runner and protocol are committed, but upstream real integration, straight-line/turning/Z-ship curves and cross-backend RMSE remain pending execution on the Python 3.11 server.
 
