@@ -117,3 +117,10 @@ The MMG plotting CSV reader now rejects non-finite samples, non-monotonic timest
 
 
 The ShipMMG smoke-test config regression file's imports were normalized to standard-library/third-party/local order. The stage-1 protocol now explicitly requires the non-dimensional rudder-arm ratio to agree with the metre-valued rudder position and Lpp in the custom ShipMMG YAML.
+
+
+## Manual real-upstream integration workflow
+
+A separate GitHub Actions workflow, `.github/workflows/mmg-integration.yml`, now provides a Python 3.11 run that installs the pinned pymaneuvering and ShipMMG dependencies, executes the full repository test suite, inspects KVLCC2_L64, runs a real pymaneuvering smoke test, performs short paired real-backend maneuvering integrations, generates plots and uploads CSV/JSON/PNG outputs as an artifact.
+
+The workflow defaults to the KVLCC2_L64 example condition documented by the upstream pymaneuvering README (3.85 m/s and 4.0 rps). It is a short integration smoke benchmark, not a full turning-circle or zig-zag validation campaign. It must be started manually from GitHub Actions; no workflow run has yet been observed from this session.

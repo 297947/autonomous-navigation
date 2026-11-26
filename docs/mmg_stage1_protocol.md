@@ -32,7 +32,7 @@
 uv sync --extra dev --extra pymaneuvering --extra shipmmg
 ```
 
-检查上游导入并记录基准参数：
+也可以在 GitHub 仓库的 Actions → MMG upstream integration → Run workflow 中手动启动 Python 3.11 真实上游集成检查。该 workflow 默认使用 pymaneuvering README 中 KVLCC2_L64 的示例工况（3.85 m/s、4.0 rps），运行完整 pytest、真实后端短时积分并上传结果 artifact。它只验证安装与接口/短时积分，不替代完整操纵验证。\n\n检查上游导入并记录基准参数：
 
 ```bash
 python -c "from pymaneuvering import Vessel, VTYPE; print(Vessel(new_from=VTYPE.KVLCC2_FULL))"

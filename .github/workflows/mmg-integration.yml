@@ -1,0 +1,81 @@
+name: MMG upstream integration
+
+on:
+  workflow_dispatch:
+    inputs:
+      speed_mps:
+        description: "KVLCC2_L64 initial speed [m/s] (upstream pymaneuvering README example: 3.85)"
+        required: true
+        default: "3.85"
+        type: string
+      propeller_rps:
+        description: "Propeller rate [rps] (upstream pymaneuvering README example: 4.0)"
+        required: true
+        default: "4.0"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  mmg-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SPEED_MPS: ${{ inputs.speed_mps }}
+      PROPELLER_RPS: ${{ inputs.propeller_rps }}
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install both MMG backends and plotting dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,pymaneuvering,shipmmg,visualization]"
+      - name: Run complete repository test suite
+        run: pytest -q
+      - name: Inspect upstream KVLCC2_L64 preset
+        run: |
+          python scripts/inspect_mmg_preset.py \
+            --preset KVLCC2_L64 \
+            --speed-mps "$SPEED_MPS" \
+            --output results/mmg_validation/kvlcc2_l64_parameters.json
+      - name: Run real pymaneuvering integration smoke test
+        run: |
+          python scripts/smoke_test_pymaneuvering.py \
+            --preset KVLCC2_L64 \
+            --speed-mps "$SPEED_MPS" \
+            --rudder-deg 5 \
+            --dt-s 0.5 \
+            --steps 10
+      - name: Run paired real MMG maneuvering smoke benchmark
+        run: |
+          python scripts/run_mmg_comparison.py \
+            --preset KVLCC2_L64 \
+            --speed-mps "$SPEED_MPS" \
+            --propeller-rps "$PROPELLER_RPS" \
+            --rudder-x-over-lpp -0.5 \
+            --dt-s 0.5 \
+            --straight-duration-s 2 \
+            --turn-duration-s 2 \
+            --zigzag-duration-s 2 \
+            --turn-rudder-deg 5 \
+            --zigzag-rudder-deg 5 \
+            --zigzag-heading-deg 10 \
+            --output-dir results/mmg_validation \
+            --max-steps 10
+      - name: Generate maneuver comparison plots
+        run: |
+          RUN_DIR="$(find results/mmg_validation -mindepth 1 -maxdepth 1 -type d -name 'KVLCC2_L64_*' -print -quit)"
+          test -n "$RUN_DIR"
+          python scripts/plot_mmg_comparison.py --run-dir "$RUN_DIR"
+      - name: Upload MMG test outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mmg-integration-results
+          path: results/mmg_validation/
+          if-no-files-found: warn
+          retention-days: 14
