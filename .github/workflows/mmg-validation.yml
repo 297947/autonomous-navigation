@@ -1,3 +1,4 @@
+run-name: MMG full benchmark validation - ${{ github.ref_name }} @ ${{ github.sha }}
 name: MMG full benchmark validation
 
 on:
