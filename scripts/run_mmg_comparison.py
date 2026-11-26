@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import platform
 from importlib.metadata import PackageNotFoundError, version
 from math import isfinite, pi
 from pathlib import Path
@@ -27,6 +28,18 @@ def package_version(name: str) -> str:
         return version(name)
     except PackageNotFoundError:
         return "unknown"
+
+
+def upstream_revisions() -> dict[str, str | None]:
+    manifest = Path(__file__).resolve().parents[1] / "configs" / "upstreams.json"
+    if not manifest.exists():
+        return {}
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    return {
+        item["name"]: item.get("pinned_revision")
+        for item in data.get("repositories", [])
+        if item.get("name") in {"pymaneuvering", "shipmmg"}
+    }
 
 
 def state_row(
@@ -207,8 +220,12 @@ def main() -> int:
         "zigzag_heading_deg": args.zigzag_heading_deg,
         "duration_s": durations,
         "propeller_rate_source": "explicit --propeller-rps" if args.propeller_rps is not None else "pymaneuvering.nps_from_u(initial_speed)",
+        "python_version": platform.python_version(),
+        "numpy_version": package_version("numpy"),
+        "scipy_version": package_version("scipy"),
         "pymaneuvering_version": package_version("pymaneuvering"),
         "shipmmg_version": package_version("shipmmg"),
+        "upstream_revisions": upstream_revisions(),
         "shipmmg_parameter_mapping_notes": shipmmg_adapter.parameter_mapping_notes,
         "model_comparison_warning": (
             "The two backends use different MMG equation details and integration methods. "
