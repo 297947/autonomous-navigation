@@ -62,7 +62,6 @@ def test_compare_traces_rejects_mismatched_timestamps():
         compare_traces(reference, candidate)
 
 
-
 def test_turning_metrics_interpolate_advance_transfer_and_tactical_diameter():
     rows = [
         {
