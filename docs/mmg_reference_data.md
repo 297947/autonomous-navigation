@@ -1,0 +1,76 @@
+# KVLCC2 benchmark reference condition and scale conversion
+
+## Primary experimental source
+
+Quadvlieg, F.H.H.A. and Brouwer, J. (2011), *KVLCC2 Benchmark Data Including Uncertainty Analysis to Support Manoeuvring Predictions*, MARINE 2011.
+
+Open PDF: https://upcommons.upc.edu/server/api/core/bitstreams/379e80ab-7bfc-4404-8f4c-7b1bbbac6d12/content
+
+The paper reports:
+- KVLCC2 model scale ratio: 1:45.714;
+- model draft: 20.80 m full-scale equivalent;
+- free-running approach speed: 15.5 kn full-scale;
+- model propeller rate: 620 rpm at 1.18 m/s during the self-propulsion speed run;
+- full-scale-equivalent rudder application rate: 2.3 deg/s;
+- turning-circle tests at ±35° and zig-zag tests at ±10°/10° and ±20°/20°.
+
+The paper describes the MARIN free-running tests and the uncertainty analysis of advance, tactical diameter and zig-zag overshoot angles. The measured model-scale traces are scaled to full scale using Froude similarity.
+
+A second open-access source reproduces the KVLCC2 benchmark comparison tables:
+
+Choi, W.-J. and Lee, J.-S. (2024), “A Balanced Path-Following Approach to Course Change and Original Course Convergence for Autonomous Vessels”, *Journal of Marine Science and Engineering*, 12(10), 1831. https://doi.org/10.3390/jmse12101831
+
+Its Table 3 reports the MARIN free-running reference indices for +35° as:
+- Advance/Lpp = 3.25
+- Transfer/Lpp = 1.36
+- Tactical Diameter/Lpp = 3.34
+
+Its Table 4 reports MARIN free-running zig-zag overshoots:
+- +10°/10°: first 8.2°, second 21.9°
+- -10°/10°: first 9.5°, second 15.0°
+
+The same table also reports MANSIM and Yasukawa & Yoshimura comparison values. These are separate numerical/model sources, not experimental ground truth.
+
+## Froude conversion to the repository's KVLCC2_L64 preset
+
+The repository preset is the 1:5 scale KVLCC2 model (Lpp = 64 m), while the MARIN free-running model is 1:45.714 scale. The ratio between the two model lengths is:
+
+`lambda_ratio = 45.714 / 5 = 9.1428`
+
+For Froude similarity:
+- velocity scales with the square root of length ratio;
+- time scales with the square root of length ratio;
+- propeller revolutions per second scale inversely with the square root of length ratio;
+- rudder angular rate scales with the square root of length ratio.
+
+Using the reported MARIN model condition (1.18 m/s, 620 rpm) and 2.3 deg/s full-scale rudder rate:
+
+| Input | Conversion | KVLCC2_L64 value |
+|---|---|---:|
+| Initial speed | 1.18 × sqrt(45.714/5) | 3.56797 m/s |
+| Propeller rate | (620/60) / sqrt(45.714/5) | 3.41744 rps |
+| Rudder rate | 2.3 × sqrt(5) | 5.14296 deg/s |
+
+The full-scale approach speed implied by the source model condition is 7.978 m/s, approximately 15.51 kn, consistent with the paper's 15.5 kn test condition.
+
+The full benchmark workflow uses rounded values 3.568 m/s, 3.41744 rps and 5.14296 deg/s. It applies the finite rudder rate using 0.1 s zero-order-hold substeps during each rudder ramp. The ideal instantaneous-actuator mode remains available for synthetic tests, but should not be used for a direct comparison against this MARIN reference condition.
+
+## Reference maneuver indices in L64 length units
+
+The dimensionless MARIN turning indices can be compared directly with the L64 simulation by multiplying by 64 m:
+
+| Metric | MARIN dimensionless | L64 equivalent |
+|---|---:|---:|
+| +35° Advance | 3.25 Lpp | 208.0 m |
+| +35° Transfer | 1.36 Lpp | 87.04 m |
+| +35° Tactical Diameter | 3.34 Lpp | 213.76 m |
+
+These are reference values for the MARIN free-running full-load KVLCC2 condition. Before interpreting errors, verify the preset's hull/propeller/rudder particulars, water density, loading condition, sign convention and coefficient provenance. The benchmark reference is not automatically transferable to the thesis target ship.
+
+## Important comparability limitations
+
+1. The MARIN tests used a 1:45.714 model and the repository preset is 1:5; conversion above assumes Froude similarity and consistent geometry.
+2. The source model's propeller and rudder arrangement and coefficient set must be checked against the upstream KVLCC2_L64 preset, not assumed identical solely from the name.
+3. The source test included finite rudder application rate. The repository benchmark now models that rate, but still approximates the ramp with 0.1 s zero-order-hold substeps.
+4. The two MMG implementations use different equation details and integrators. Their paired RMSE is diagnostic, not a replacement for comparison with measured reference traces.
+5. The reference paper includes uncertainty intervals. Differences should be judged against both the reference uncertainty and numerical/time-step sensitivity, not a single arbitrary tolerance.

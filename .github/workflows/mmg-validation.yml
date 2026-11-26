@@ -14,9 +14,19 @@ on:
   workflow_dispatch:
     inputs:
       speed_mps:
-        description: "KVLCC2_L64 initial speed [m/s]; default follows the upstream pymaneuvering example"
+        description: "KVLCC2_L64 Froude-scaled speed from the MARIN 15.5 kn benchmark [m/s]"
         required: true
-        default: "3.85"
+        default: "3.568"
+        type: string
+      propeller_rps:
+        description: "KVLCC2_L64 Froude-scaled propeller rate from the MARIN 620 rpm model test [rps]"
+        required: true
+        default: "3.41744"
+        type: string
+      rudder_rate_deg_s:
+        description: "KVLCC2_L64 Froude-scaled rudder rate from 2.3 deg/s full scale [deg/s]"
+        required: true
+        default: "5.14296"
         type: string
       dt_s:
         description: "Integration output interval [s]"
@@ -78,6 +88,8 @@ jobs:
       TURN_RUDDER_DEG: ${{ inputs.turn_rudder_deg || '35' }}
       ZIGZAG_RUDDER_DEG: ${{ inputs.zigzag_rudder_deg || '10' }}
       ZIGZAG_HEADING_DEG: ${{ inputs.zigzag_heading_deg || '10' }}
+      PROPELLER_RPS: ${{ inputs.propeller_rps || '3.41744' }}
+      RUDDER_RATE_DEG_S: ${{ inputs.rudder_rate_deg_s || '5.14296' }}
       MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@v4
@@ -101,6 +113,9 @@ jobs:
           python scripts/run_mmg_comparison.py \
             --preset KVLCC2_L64 \
             --speed-mps "$SPEED_MPS" \
+            --propeller-rps "$PROPELLER_RPS" \
+            --rudder-rate-deg-s "$RUDDER_RATE_DEG_S" \
+            --rudder-substep-s 0.1 \
             --dt-s "$DT_S" \
             --straight-duration-s "$STRAIGHT_DURATION_S" \
             --turn-duration-s "$TURN_DURATION_S" \

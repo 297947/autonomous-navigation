@@ -79,7 +79,7 @@ python scripts/smoke_test_shipmmg.py --config configs/ship_parameters.yaml --spe
 python scripts/run_mmg_comparison.py --preset KVLCC2_L64 --speed-mps <reference_model_speed_mps>
 ```
 
-脚本生成三类操纵：
+与 MARIN KVLCC2 15.5 kn 自由航行基准对照时，优先按 [KVLCC2 参考工况与尺度换算](mmg_reference_data.md) 使用 L64 工况：U=3.56797 m/s、n=3.41744 rps、舵机速率=5.14296 deg/s。脚本通过 `--rudder-rate-deg-s` 和 `--rudder-substep-s` 对有限舵速建模；不提供舵速时才使用理想瞬时舵机。\n\n脚本生成三类操纵：
 
 1. 直航：舵角为 0°；
 2. 定舵旋回：默认 35° 左舵；

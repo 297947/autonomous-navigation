@@ -190,3 +190,10 @@ The full KVLCC2 maneuver validation workflow now runs automatically when its wor
 The automated full benchmark workflow completed successfully on commit `bddbc8f3fca1f5362bd9371c8348a098a580943d`: 95 tests passed; both real backends completed 600 s/35° turning trials reaching 90° and 180°; independent 800 s/10°/10° zig-zag trials produced 13 pymaneuvering and 10 ShipMMG rudder reversals; and 15 plots plus CSV/JSON outputs were uploaded. Exact metrics and limitations are recorded in `docs/mmg_full_benchmark_report.md`.
 
 Important: this is full maneuver-completion verification for the KVLCC2_L64 benchmark, not physical model validation. Advance/Transfer/Tactical Diameter and second overshoot differ materially between the two implementations, so trusted KVLCC2 model-test/reference data and time-step sensitivity are now the next gates before target-ship parameterization.
+
+
+## MARIN reference-condition alignment
+
+The KVLCC2 benchmark is now being aligned to the published MARIN free-running test condition rather than the upstream README's illustrative 3.85 m/s / equilibrium-estimated propeller rate. The reference paper reports a 1:45.714 model at 1.18 m/s and 620 rpm, equivalent to 15.5 kn full scale, with a 2.3 deg/s full-scale rudder application rate. Froude scaling to the repository's 1:5 KVLCC2_L64 preset gives 3.56797 m/s, 3.41744 rps and 5.14296 deg/s. Source and conversion are documented in `docs/mmg_reference_data.md`.
+
+The paired runner now supports finite-rate rudder setpoints, integrated with zero-order-hold substeps during ramps. The full validation workflow uses the scaled MARIN inputs and no longer treats an instantaneous rudder step as the experimental condition.
