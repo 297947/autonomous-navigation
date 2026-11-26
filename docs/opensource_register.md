@@ -32,3 +32,12 @@ Do not mark an upstream repository `runtime-verified` until all of the following
 4. The Python, dependency, OS, and commit versions are recorded in `docs/upstream-lock.json`.
 
 The current container has no Git clone/download access. Connected GitHub source inspection was used to verify repository files and revisions, but upstream source projects have not been executed here. Local tests therefore remain contract tests only.
+
+
+## Stage 1 benchmark additions (2026-11-26)
+
+- `ShipMMGAdapter.from_pymaneuvering_adapter()` maps the same selected pymaneuvering vessel particulars and coefficient values into ShipMMG dataclasses. This enables paired input experiments but does not make the model equations identical.
+- `scripts/run_mmg_comparison.py` runs straight-line, turning-circle and zig-zag schedules and replays identical rudder/propeller inputs on both backends.
+- `src/shipnav/experiments/mmg_metrics.py` calculates path length, straight-line cross-track error, advance, transfer, tactical diameter, zig-zag overshoot and paired trajectory RMSE.
+- `docs/mmg_stage1_protocol.md` defines the execution and acceptance protocol.
+- These new additions have not yet been run against the real upstream packages because the current execution environment cannot resolve GitHub/PyPI DNS. Do not mark either backend runtime-verified until the Python 3.11 server run is complete.
