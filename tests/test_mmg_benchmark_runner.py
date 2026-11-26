@@ -85,3 +85,8 @@ def test_experiment_run_tag_is_deterministic_and_changes_with_trial_inputs():
     }
     assert experiment_run_tag("KVLCC2_FULL", changed_rudder) != first
     assert experiment_run_tag("KVLCC2_FULL", changed_duration) != first
+    changed_runtime = {
+        **base,
+        "runtime_fingerprint": {"shipmmg_version": "0.0.12"},
+    }
+    assert experiment_run_tag("KVLCC2_FULL", changed_runtime) != first

@@ -105,3 +105,6 @@ The interpolated reference-trace comparison helper was checked in an isolated ha
 The benchmark runner now computes a deterministic SHA-256 experiment identifier from all result-affecting inputs (preset, initial speed, propeller rate and its source, time step, maneuver durations, rudder amplitudes, zig-zag heading threshold, rudder arm and integration methods). The readable output directory name includes this identifier, so nearby floating-point values and changed maneuver schedules cannot silently collide.
 
 If the exact experiment directory already exists, the runner stops by default. Replacing a previous run requires the explicit `--overwrite` flag. Regression tests cover deterministic IDs and changes in rudder angle/duration. These are source-level tests pending the target Python 3.11 full-suite run.
+
+
+The experiment identifier also incorporates the runtime fingerprint (Python, NumPy, SciPy, pymaneuvering/ShipMMG package versions and pinned upstream revisions). Re-running the same physical condition under a different numerical/runtime stack therefore receives a different output directory rather than replacing an earlier run.

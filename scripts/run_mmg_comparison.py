@@ -282,6 +282,14 @@ def main() -> int:
             "pymaneuvering": "MMGModel.pstep",
             "shipmmg": "scipy.solve_ivp/RK45",
         },
+        "runtime_fingerprint": {
+            "python_version": platform.python_version(),
+            "numpy_version": package_version("numpy"),
+            "scipy_version": package_version("scipy"),
+            "pymaneuvering_version": package_version("pymaneuvering"),
+            "shipmmg_version": package_version("shipmmg"),
+            "upstream_revisions": upstream_revisions(),
+        },
     }
     run_tag = experiment_run_tag(args.preset, experiment_config)
     run_root = args.output_dir / run_tag
