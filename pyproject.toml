@@ -27,8 +27,8 @@ pymaneuvering = [
 ]
 # COLAV Simulator 1.0.0 requires Python >=3.10,<3.12; project target Python 3.11 is supported.
 colav = [
-  "colav-simulator @ git+https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator.git@a385e0fcbcf7b7de3edaada35d37dd63f2b027c2 ; python_version < '3.12'",
-  "seacharts @ git+https://github.com/trymte/seacharts.git@97cf289fcb0e891c53e6507ecee9827ff3b7acb1 ; python_version < '3.12'",
+  "colav-simulator==1.0.0 ; python_version < '3.12'",
+  "seacharts==2.2.0 ; python_version < '3.12'",
 ]
 mpc-casadi = ["casadi==3.7.2; python_version < '3.12'"]
 
@@ -49,3 +49,11 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
+
+
+# COLAV Simulator 1.0.0's pinned upstream revision has a duplicate Hatch force-include
+# entry that breaks wheel builds. Editable Git installation uses the original source
+# tree (including config/scenarios/data) and avoids modifying upstream algorithm code.
+[tool.uv.sources]
+colav-simulator = { git = "https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator.git", rev = "a385e0fcbcf7b7de3edaada35d37dd63f2b027c2", editable = true }
+seacharts = { git = "https://github.com/trymte/seacharts.git", rev = "97cf289fcb0e891c53e6507ecee9827ff3b7acb1" }

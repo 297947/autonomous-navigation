@@ -25,3 +25,8 @@ The COLAV planner bridge implements the `ICOLAV` method shape and converts the p
 - RLMPC directly implements COLAV's `ICOLAV`, but needs Acados and additional pinned dependencies. Keep it in its own environment; it is an anti-grounding/trajectory-tracking baseline, not automatically a drop-in replacement for the thesis MMG dynamic collision-avoidance MPC.
 - Autonomous Ship Navigation has no LICENSE file at the pinned revision. Do not copy or redistribute its code unless the owner provides a license or written permission. The project can be cited as a public research reference, but its implementation is not included.
 - LangGraph coordinates the project-owned deterministic tools; it does not replace route search, collision checking, or MPC.
+
+
+## COLAV packaging workaround (2026-11-26)
+
+The pinned COLAV Simulator 1.0.0 revision fails a standard Hatchling wheel build because its wheel configuration includes the `colav_simulator` package both through `only-include` and an identical `force-include` entry. The project preserves the upstream commit and MIT license and configures that dependency as an editable Git source in `pyproject.toml`. This avoids altering upstream algorithm code and allows the upstream package path resolver to use the source checkout's config, scenarios and data directories. Real Simulator execution remains pending until the editable install and end-to-end smoke run pass.
