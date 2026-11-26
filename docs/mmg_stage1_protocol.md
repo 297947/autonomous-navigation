@@ -53,7 +53,7 @@ python scripts/run_mmg_comparison.py \
   --output-dir results/mmg_validation
 ```
 
-必须显式指定初始航速 `--speed-mps`，使试验工况有明确来源；螺旋桨转速默认由 pymaneuvering 的 `nps_from_u()` 根据该速度估算，也可以通过 `--propeller-rps` 显式指定。不得把未注明来源的默认航速作为论文工况。
+必须显式指定初始航速 `--speed-mps`，使试验工况有明确来源；螺旋桨转速默认由 pymaneuvering 的 `nps_from_u()` 根据该速度估算，也可以通过 `--propeller-rps` 显式指定。不得把未注明来源的默认航速作为论文工况。 命令中的 `<reference_speed_mps>` 和 `<reference_model_speed_mps>` 是占位符，执行前必须替换为已选定并记录来源的数值，不能原样复制尖括号。
 
 运行缩尺 KVLCC2_L64：
 
