@@ -40,24 +40,27 @@ No LLM output may directly command a rudder or propeller. The project is researc
 ### P1 — Real COLAV Simulator execution (in progress)
 
 **Work**
-1. Install the pinned COLAV Simulator and seacharts revisions in Python 3.11.
-2. Instantiate the real upstream `IModel`, `IController` and `ICOLAV` classes through the project adapters.
-3. Start with a minimal single-ship straight/waypoint scenario using an explicitly selected benchmark vessel and explicit geometry/control bounds.
-4. Verify state dimensions, control dimensions, ENU/NE conversion, rudder sign, yaw sign, speed and actuator limits.
-5. Add one moving target vessel and export both vessels' time histories.
-6. Add wind/current only after the simulator's disturbance semantics and the MMG adapter mapping are checked.
+1. [x] Install the pinned COLAV Simulator and seacharts revisions in Python 3.11.9.
+2. [x] Instantiate a real upstream `IModel` and `IController` for the MMG own-ship, plus an upstream `ICOLAV`-compatible LOS nominal route planner.
+3. [x] Run the upstream head-on ENC scenario with an explicitly selected KVLCC2_L64 benchmark vessel and explicit geometry/control bounds.
+4. [ ] Complete nonzero rudder/yaw-response validation and positive/negative rudder sign tests; verify speed and actuator limits.
+5. [x] Add one moving target vessel and export both vessels' time histories.
+6. [ ] Add wind/current only after the simulator's disturbance semantics and MMG adapter mapping are checked.
 
 **Deliverables**
 - Runnable scenario script and pinned CI job.
 - Simulation config, logs, own-ship/target-ship CSV, plots and run metadata.
 
-**Current run:** [COLAV Simulator real MMG integration, run 45788103152](https://github.com/297947/autonomous-navigation/actions/runs/45788103152). This run is pending/in progress; no Simulator runtime success is claimed yet.
+**First successful real run:** [COLAV Simulator + MMG run 45793460294](https://github.com/297947/autonomous-navigation/actions/runs/45793460294), artifact `15102978395`. The real upstream `Simulator.run()` completed a 40 s, 0.5 s-step, two-ship ENC scenario with 80 records per ship. The KVLCC2_L64 own-ship and target ship each moved 140.936 m. This first run was straight-line LOS following with essentially zero rudder because initial heading matched the route.
+
+**Maneuvering follow-up:** [run 45794446153](https://github.com/297947/autonomous-navigation/actions/runs/45794446153) changes own-ship initial heading to 60° while nominal route heading is 45°, asserts a nonzero rudder command and yaw-rate response, and fixes target CSV columns so the non-MMG target's generalized forces are not mislabeled as rudder/propeller data. It was in progress at the last status check.
 
 **Acceptance**
-- The real upstream `Simulator.run()` completes, not merely adapter unit tests.
-- A straight-line invariant and positive/negative rudder tests pass.
-- Target-ship state is visible in the same time base.
-- No coordinate/sign/unit conversion is duplicated outside adapters.
+- [x] The real upstream `Simulator.run()` completes, not merely adapter unit tests.
+- [x] A straight-line invariant and actuator bounds pass in the first run.
+- [x] Target-ship state is visible in the same time base.
+- [ ] Nonzero rudder and yaw response pass; positive/negative rudder sign tests remain.
+- [ ] No coordinate/sign/unit conversion is duplicated outside adapters and is validated with maneuvering cases.
 - If COLAV's interface prevents the required two-actuator MMG loop, use the project `SimulationAdapter` and keep COLAV as an optional environment/benchmark rather than distorting the ship model.
 
 ### P2 — ENC/geospatial pipeline
@@ -228,11 +231,11 @@ Use fixed seeds for paired comparisons and enough independent seeds for stochast
 
 ## Current first execution batch
 
-1. Complete P0 docs/lockfile and locked CI.
-2. Inspect the exact pinned COLAV Simulator API and its example scenario.
-3. Build a real upstream minimal single-ship run using the current MMG adapter.
-4. Add one dynamic target vessel and validate the time-series output.
-5. Only then begin the ENC importer and chart-backed A*+Yen path.
+1. [x] Complete P0 docs/lockfile and locked CI.
+2. [x] Inspect the exact pinned COLAV Simulator API and its example scenario.
+3. [x] Build a real upstream two-ship ENC smoke run using the MMG adapter.
+4. [ ] Complete nonzero rudder/yaw-response and rudder-sign follow-up.
+5. Begin the project-owned ENC-to-ENU occupancy/navigation graph and chart-backed A*+Yen path after P1 maneuvering checks.
 
 ## Change-control rule
 

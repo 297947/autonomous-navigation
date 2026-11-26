@@ -14,8 +14,8 @@
 | [pymaneuvering](https://github.com/nikpau/pymaneuvering) | v2.0.1, `fa732c558b6d2cbfced5583c60969140bfe4a630` | MIT | MMG 3DOF、Vessel.pstep、自定义船型及环境载荷接口 | real-backend-integration-verified；KVLCC2_L64 基准；目标船校准未完成 |
 | [ShipMMG](https://github.com/ShipMMG/shipmmg) | 0.0.11, `b004dab9cbfcfd9543ad7e74b95570c6e8aa3c0e` | MIT | MMG 3DOF ODE 对照后端 | real-backend-integration-verified；KVLCC2_L64 基准；不等于目标船物理验证 |
 | [NetworkX](https://github.com/networkx/networkx) | `pyproject.toml` 依赖范围；解析版本由 `uv.lock` 固定 | BSD-3-Clause | A*、Yen shortest_simple_paths、导航图 | project-CI-tested；真实 ENC 数据链路未完成 |
-| [COLAV Simulator](https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator) | 1.0.0, `a385e0fcbcf7b7de3edaada35d37dd63f2b027c2` | MIT | 多船仿真、ENC、IModel/IController/ICOLAV 接口 | pinned Git submodule；source-reviewed; adapter-added; contract-tested；应用打包补丁后待真实运行验收 |
-| [seacharts](https://github.com/trymte/seacharts) | `97cf289fcb0e891c53e6507ecee9827ff3b7acb1` | MIT | COLAV 的海图/ENC 依赖 | source-reviewed；真实 ENC 导入待验收 |
+| [COLAV Simulator](https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator) | 1.0.0, `a385e0fcbcf7b7de3edaada35d37dd63f2b027c2` | MIT | 多船仿真、ENC、IModel/IController/ICOLAV 接口 | real-backend-integration-verified：真实 Simulator.run() + KVLCC2_L64 MMG own-ship + 双船时序；仅 LOS 名义航线 smoke，不是动态避碰验证 |
+| [seacharts](https://github.com/trymte/seacharts) | 2.2.0, `97cf289fcb0e891c53e6507ecee9827ff3b7acb1` | MIT | COLAV 的海图/ENC 依赖 | real-backend-integration-verified：通过 COLAV ScenarioGenerator 实际加载 ENC；项目自有 ENC→NetworkX 链路待验收 |
 | [CORALL](https://github.com/Klins101/CORALL) | `0e302cfc73982b8efabff42ed3b58c5611f7f54a` | MIT | 风险评分基线；本项目有 SI 单位适配 | adapter-added; contract-tested；上游完整 Imazu 仿真未纳入主闭环 |
 | [MPAPF](https://github.com/ZHIBO-HE/MPAPF-ship-collision-avoidance-method) | `fb8ecaafb4e1865b26e6de61793b756d9d6f943d` | MIT | MATLAB PSO-MPC/APF/COLREGs 对比 | source-reviewed；独立 runner；MATLAB 场景运行待验收 |
 | [RLMPC](https://github.com/ntnu-itk-autonomous-ship-lab/rlmpc) | `73ef4b8cc3850a7a3b007ec14d18b962d134be34` | MIT | Acados NMPC/轨迹跟踪和防搁浅基线 | source-reviewed；独立 runner/factory；Acados 环境运行待验收 |
@@ -48,4 +48,14 @@
 
 ## COLAV Simulator packaging finding
 
-The first real integration installation reached the pinned COLAV source but failed while Hatchling built its wheel: the upstream `pyproject.toml` declares `only-include = ["colav_simulator"]` and also force-includes the same `colav_simulator` directory, causing `colav_simulator/__init__.py` to be added twice. The project does not patch upstream algorithm code. The upstream repository is now a Git submodule pinned to the same commit. An auditable packaging-only patch removes the duplicate force-include entry before wheel building. The next real integration run must verify that this patched wheel installs and the upstream Simulator.run() scenario completes before COLAV is marked runtime-verified.
+The first real integration installation reached the pinned COLAV source but failed while Hatchling built its wheel: the upstream `pyproject.toml` declares `only-include = ["colav_simulator"]` and also force-includes the same `colav_simulator` directory, causing `colav_simulator/__init__.py` to be added twice. The project does not patch upstream algorithm code. The upstream repository is a Git submodule pinned to the same commit. An auditable packaging-only patch removes the duplicate force-include entry before wheel building. The patched wheel installed successfully and the real upstream Simulator.run() scenario passed in run 45793460294; dynamic COLAV avoidance remains unverified.
+
+
+## COLAV Simulator and ENC real-run evidence
+
+- [COLAV Simulator + MMG real integration run 45793460294](https://github.com/297947/autonomous-navigation/actions/runs/45793460294), artifact `15102978395`.
+- Python 3.11.9; COLAV Simulator 1.0.0; seacharts 2.2.0; pymaneuvering 2.0.1; KVLCC2_L64 own-ship; 40 s at 0.5 s; seed 42.
+- The real upstream `Simulator.run()` completed with 80 own-ship and 80 target-ship records. Both vessels moved 140.936 m. The scenario loaded the upstream head-on ENC through the pinned seacharts stack.
+- The first run was a straight-line LOS smoke with essentially zero rudder because initial heading matched route heading. Follow-up [run 45794446153](https://github.com/297947/autonomous-navigation/actions/runs/45794446153) is intended to assert a nonzero rudder/yaw response.
+- This is software integration evidence, not dynamic collision-avoidance, COLREGs, MPC or physical-model validation. KVLCC2_L64 is a 1:5 benchmark model, not the thesis target ship.
+- Artifact 15102978395 predates the target-CSV writer correction in commit `2316b4d1a9d28e7a753043a37e248db9098c083a`; do not interpret target_ship.csv `rudder_rad` or `propeller_rps` fields as actuator data. The corrected runner leaves those MMG-only fields blank for the non-MMG target.
