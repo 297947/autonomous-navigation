@@ -24,6 +24,7 @@ from shipnav.experiments.mmg_metrics import compare_traces, maneuver_metrics, wr
 from shipnav.schemas.navigation import ShipState
 from shipnav.ship_model.pymaneuvering_adapter import PymaneuveringAdapter
 from shipnav.ship_model.shipmmg_adapter import ShipMMGAdapter
+from shipnav.ship_model.upstream_patches import PYMANEUVERING_PATCH_ID
 
 
 def package_version(name: str) -> str:
@@ -383,6 +384,7 @@ def main() -> int:
             "pymaneuvering_version": package_version("pymaneuvering"),
             "shipmmg_version": package_version("shipmmg"),
             "upstream_revisions": upstream_revisions(),
+            "local_upstream_patches": [PYMANEUVERING_PATCH_ID],
         },
     }
     run_tag = experiment_run_tag(args.preset, experiment_config)

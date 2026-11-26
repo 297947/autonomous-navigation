@@ -13,6 +13,7 @@ from typing import Any, Mapping
 import numpy as np
 
 from shipnav.schemas.navigation import ShipState
+from shipnav.ship_model.upstream_patches import apply_installed_pymaneuvering_patches
 from shipnav.ship_model.frames import (
     enu_body_state_to_ne,
     enu_heading_to_ne,
@@ -101,6 +102,7 @@ class PymaneuveringAdapter:
                 "silently selected because KVLCC2_L64 is a 1:5 scale model."
             )
         if vessel is None:
+            apply_installed_pymaneuvering_patches()
             try:
                 from pymaneuvering import VTYPE, Vessel
             except ImportError as exc:
@@ -128,6 +130,7 @@ class PymaneuveringAdapter:
     @classmethod
     def from_custom_mmg_vessel(cls, parameters: Mapping[str, Any]) -> "PymaneuveringAdapter":
         """Construct the upstream MMGModel from a complete MMGVessel parameter mapping."""
+        apply_installed_pymaneuvering_patches()
         try:
             from pymaneuvering import MMGModel, MMGVessel
         except ImportError as exc:
@@ -152,6 +155,7 @@ class PymaneuveringAdapter:
         """
         if rho_kg_m3 <= 0 or not isfinite(rho_kg_m3):
             raise ValueError("rho_kg_m3 must be finite and positive.")
+        apply_installed_pymaneuvering_patches()
         try:
             from pymaneuvering.mmg.dynamics import MMGModel, calibrate
             from pymaneuvering.utils.common import MinimalVessel

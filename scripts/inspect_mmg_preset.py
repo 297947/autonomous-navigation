@@ -12,6 +12,11 @@ from typing import Any
 
 import numpy as np
 
+from shipnav.ship_model.upstream_patches import (
+    PYMANEUVERING_PATCH_ID,
+    apply_installed_pymaneuvering_patches,
+)
+
 
 def package_version(name: str) -> str:
     try:
@@ -43,6 +48,7 @@ def main() -> int:
         parser.error("--speed-mps must be finite and positive.")
 
     try:
+        patch_status = apply_installed_pymaneuvering_patches()
         from pymaneuvering import VTYPE, Vessel
     except ImportError:
         parser.error(
@@ -59,6 +65,8 @@ def main() -> int:
     summary: dict[str, Any] = {
         "preset": args.preset,
         "pymaneuvering_version": package_version("pymaneuvering"),
+        "local_upstream_patches": [PYMANEUVERING_PATCH_ID],
+        "upstream_patch_status": patch_status,
         "scale_warning": (
             "64 m, 1:5 scale KVLCC2 model; not the full-scale ship and not the thesis target ship."
             if args.preset == "KVLCC2_L64"

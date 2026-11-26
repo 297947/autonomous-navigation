@@ -1,0 +1,6 @@
+--- a/src/pymaneuvering/mmg/dynamics.py
++++ b/src/pymaneuvering/mmg/dynamics.py
+@@
+-            tmp = 1-math.exp(-p.C_1*abs(beta_P))*(C_2-1)
++            tmp = (1-math.exp(-p.C_1*abs(beta_P)))*(C_2-1)
+             w_P = 1-(1-p.w_P0)*(1+tmp)
