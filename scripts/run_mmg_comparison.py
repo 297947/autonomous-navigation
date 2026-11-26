@@ -12,6 +12,7 @@ import argparse
 import csv
 import json
 import platform
+from dataclasses import asdict, is_dataclass
 from importlib.metadata import PackageNotFoundError, version
 from math import isfinite, pi
 from pathlib import Path
@@ -262,8 +263,8 @@ def main() -> int:
             else "explicit CLI argument; verify against selected vessel documentation"
         ),
         "pymaneuvering_vessel_parameters": (
-            __import__("dataclasses").asdict(pym_backend.vessel)
-            if hasattr(pym_backend.vessel, "__dataclass_fields__")
+            asdict(pym_backend.vessel)
+            if is_dataclass(pym_backend.vessel)
             else vars(pym_backend.vessel)
         ),
         "integration_methods": {
