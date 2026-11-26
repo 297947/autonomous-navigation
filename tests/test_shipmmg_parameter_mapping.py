@@ -48,7 +48,7 @@ def test_maps_same_pymaneuvering_particulars_into_shipmmg(monkeypatch):
     backend = SimpleNamespace(vessel=vessel)
     adapter = SimpleNamespace(backend=backend)
 
-    result = ShipMMGAdapter.from_pymaneuvering_adapter(adapter)
+    result = ShipMMGAdapter.from_pymaneuvering_adapter(adapter, x_R_over_Lpp=-0.5)
 
     assert result.basic_params.L_pp == pytest.approx(320.0)
     assert result.basic_params.m == pytest.approx(312600.0 * 1030.0)
@@ -59,6 +59,7 @@ def test_maps_same_pymaneuvering_particulars_into_shipmmg(monkeypatch):
         0.022 * 0.5 * 1030.0 * 320.0**2 * 20.8
     )
     assert result.basic_params.x_R == pytest.approx(-160.0)
+    assert any("x_R/Lpp=-0.5" in note for note in result.parameter_mapping_notes)
     assert result.basic_params.x_H == pytest.approx(-0.464 * 320.0)
     assert result.basic_params.x_P == pytest.approx(-0.5)
     assert result.rho_kg_m3 == pytest.approx(1030.0)
@@ -70,3 +71,17 @@ def test_maps_same_pymaneuvering_particulars_into_shipmmg(monkeypatch):
 def test_mapping_rejects_missing_vessel_backend():
     with pytest.raises(TypeError, match="pymaneuvering MMG backend"):
         ShipMMGAdapter.from_pymaneuvering_adapter(SimpleNamespace(backend=None))
+
+
+
+def test_mapping_requires_explicit_rudder_position(monkeypatch):
+    package = ModuleType("shipmmg")
+    package.__path__ = []
+    module = ModuleType("shipmmg.mmg_3dof")
+    module.Mmg3DofBasicParams = CapturingDataclass
+    module.Mmg3DofManeuveringParams = CapturingDataclass
+    monkeypatch.setitem(sys.modules, "shipmmg", package)
+    monkeypatch.setitem(sys.modules, "shipmmg.mmg_3dof", module)
+    adapter = SimpleNamespace(backend=SimpleNamespace(vessel=make_pymaneuvering_vessel()))
+    with pytest.raises(ValueError, match="x_R_over_Lpp must be supplied explicitly"):
+        ShipMMGAdapter.from_pymaneuvering_adapter(adapter)

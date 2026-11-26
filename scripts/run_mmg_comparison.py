@@ -158,6 +158,12 @@ def main() -> int:
     parser.add_argument("--turn-duration-s", type=float, default=600.0)
     parser.add_argument("--zigzag-duration-s", type=float, default=800.0)
     parser.add_argument("--turn-rudder-deg", type=float, default=35.0)
+    parser.add_argument(
+        "--rudder-x-over-lpp",
+        type=float,
+        default=-0.5,
+        help="ShipMMG x_R/Lpp; default -0.5 follows the upstream KVLCC2 example and is not inferred from pymaneuvering.",
+    )
     parser.add_argument("--zigzag-rudder-deg", type=float, default=10.0)
     parser.add_argument("--zigzag-heading-deg", type=float, choices=[10.0, 20.0], default=10.0)
     parser.add_argument("--output-dir", type=Path, default=Path("results/mmg_validation"))
@@ -182,6 +188,8 @@ def main() -> int:
         parser.error("--speed-mps must be finite and positive.")
     if not isfinite(args.turn_rudder_deg) or abs(args.turn_rudder_deg) < 1e-9:
         parser.error("--turn-rudder-deg must be finite and non-zero.")
+    if not isfinite(args.rudder_x_over_lpp):
+        parser.error("--rudder-x-over-lpp must be finite.")
     if not isfinite(args.zigzag_rudder_deg) or args.zigzag_rudder_deg <= 0:
         parser.error("--zigzag-rudder-deg must be finite and positive.")
 
@@ -198,7 +206,10 @@ def main() -> int:
         parser.error("Resolved propeller rate must be finite and positive.")
 
     shipmmg_adapter = ShipMMGAdapter.from_pymaneuvering_adapter(
-        pym_adapter, coordinate_convention="enu", method="RK45"
+        pym_adapter,
+        coordinate_convention="enu",
+        method="RK45",
+        x_R_over_Lpp=args.rudder_x_over_lpp,
     )
     initial = ShipState(
         x_m=0.0, y_m=0.0, heading_rad=0.0,
@@ -218,6 +229,21 @@ def main() -> int:
         "turn_rudder_deg": args.turn_rudder_deg,
         "zigzag_rudder_deg": args.zigzag_rudder_deg,
         "zigzag_heading_deg": args.zigzag_heading_deg,
+        "shipmmg_x_R_over_Lpp": args.rudder_x_over_lpp,
+        "shipmmg_x_R_source": (
+            "explicit CLI argument; default -0.5 follows ShipMMG upstream KVLCC2 example"
+            if args.rudder_x_over_lpp == -0.5
+            else "explicit CLI argument; verify against selected vessel documentation"
+        ),
+        "pymaneuvering_vessel_parameters": (
+            __import__("dataclasses").asdict(pym_backend.vessel)
+            if hasattr(pym_backend.vessel, "__dataclass_fields__")
+            else vars(pym_backend.vessel)
+        ),
+        "integration_methods": {
+            "pymaneuvering": "MMGModel.pstep: explicit body-velocity Euler increment + trapezoidal earth-fixed position update",
+            "shipmmg": "scipy.solve_ivp with RK45 over each constant-control interval",
+        },
         "duration_s": durations,
         "propeller_rate_source": "explicit --propeller-rps" if args.propeller_rps is not None else "pymaneuvering.nps_from_u(initial_speed)",
         "python_version": platform.python_version(),

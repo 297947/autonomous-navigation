@@ -55,3 +55,12 @@ Exact revisions and license checks are recorded in `configs/upstreams.json` and 
 - **Autonomous Ship Navigation**: no LICENSE file at the reviewed revision; excluded from source reuse.
 - **MARITIME-LLM-DATASET**: license and data provenance not verified; excluded.
 - **AI Captain**: paper reference; no official runnable public repository verified.
+
+
+## Stage 1 review correction (2026-11-26)
+
+A source review found that ShipMMG requires `x_R`, while pymaneuvering's `MMGVessel` does not expose a corresponding physical rudder coordinate. The adapter now requires an explicit `x_R_over_Lpp` input instead of silently assigning `-0.5 Lpp`. The KVLCC2 benchmark runner defaults to -0.5 only because that value appears in ShipMMG's own KVLCC2 example, and records the assumption in its output metadata. It must be rechecked for any non-KVLCC2 vessel.
+
+Maneuvering advance, transfer and tactical diameter are now projected relative to the initial heading, so the metric functions do not assume an initial heading of zero. Regression tests cover a 90-degree rotated initial course.
+
+These are source-level and local regression corrections. They do not change the upstream runtime status: both real MMG backends still require execution on the Python 3.11 target environment.

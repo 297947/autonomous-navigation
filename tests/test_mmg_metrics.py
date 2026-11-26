@@ -107,3 +107,31 @@ def test_zigzag_metrics_calculate_overshoot_for_both_turn_directions():
     assert metrics["overshoot_angles"][0]["overshoot_deg"] == pytest.approx(5.0)
     assert metrics["overshoot_angles"][1]["overshoot_deg"] == pytest.approx(5.0)
     assert metrics["max_overshoot_deg"] == pytest.approx(5.0)
+
+
+
+def test_turning_metrics_project_advance_and_transfer_on_initial_heading_axis():
+    heading0 = math.pi / 2.0
+    rows = [
+        {
+            "time_s": 0.0, "x_m": 0.0, "y_m": 0.0,
+            "heading_rad": heading0, "heading_unwrapped_rad": heading0,
+            "surge_mps": 5.0, "sway_mps": 0.0, "yaw_rate_radps": 0.0,
+        },
+        {
+            "time_s": 1.0, "x_m": -5.0, "y_m": 10.0,
+            "heading_rad": heading0 + math.pi / 2.0,
+            "heading_unwrapped_rad": heading0 + math.pi / 2.0,
+            "surge_mps": 4.0, "sway_mps": 0.2, "yaw_rate_radps": 0.01,
+        },
+        {
+            "time_s": 2.0, "x_m": -10.0, "y_m": 15.0,
+            "heading_rad": heading0 + math.pi,
+            "heading_unwrapped_rad": heading0 + math.pi,
+            "surge_mps": 3.0, "sway_mps": 0.1, "yaw_rate_radps": 0.01,
+        },
+    ]
+    metrics = maneuver_metrics(rows, "turning")
+    assert metrics["advance_90_m"] == pytest.approx(10.0)
+    assert metrics["transfer_90_m"] == pytest.approx(5.0)
+    assert metrics["tactical_diameter_180_m"] == pytest.approx(10.0)

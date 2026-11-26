@@ -60,6 +60,8 @@ def maneuver_metrics(
         raise ValueError("At least two state samples are required.")
     if turn_sign not in (-1, 1):
         raise ValueError("turn_sign must be -1 or 1.")
+    if mode not in {"straight", "turning", "zigzag"}:
+        raise ValueError("mode must be 'straight', 'turning', or 'zigzag'.")
 
     x0, y0 = float(rows[0]["x_m"]), float(rows[0]["y_m"])
     heading0 = float(rows[0]["heading_unwrapped_rad"])
@@ -93,13 +95,21 @@ def maneuver_metrics(
         result["turn_direction_consistent"] = turn_sign * heading_change[-1] > 0.0
         at_90 = _interpolate_at_heading(rows, turn_sign * pi / 2.0)
         at_180 = _interpolate_at_heading(rows, turn_sign * pi)
-        result["advance_90_m"] = None if at_90 is None else (
-            at_90["x_m"] - x0
-        ) * (1 if turn_sign > 0 else 1)
-        result["transfer_90_m"] = None if at_90 is None else at_90["y_m"] - y0
-        result["tactical_diameter_180_m"] = (
-            None if at_180 is None else abs(at_180["y_m"] - y0)
-        )
+        if at_90 is None:
+            advance_90 = transfer_90 = None
+        else:
+            dx_90, dy_90 = at_90["x_m"] - x0, at_90["y_m"] - y0
+            advance_90 = dx_90 * cos(heading0) + dy_90 * sin(heading0)
+            transfer_90 = -dx_90 * sin(heading0) + dy_90 * cos(heading0)
+        if at_180 is None:
+            tactical_diameter = None
+        else:
+            dx_180, dy_180 = at_180["x_m"] - x0, at_180["y_m"] - y0
+            transfer_180 = -dx_180 * sin(heading0) + dy_180 * cos(heading0)
+            tactical_diameter = abs(transfer_180)
+        result["advance_90_m"] = advance_90
+        result["transfer_90_m"] = transfer_90
+        result["tactical_diameter_180_m"] = tactical_diameter
         result["time_to_90_deg_s"] = None if at_90 is None else at_90["time_s"]
         result["time_to_180_deg_s"] = None if at_180 is None else at_180["time_s"]
 
