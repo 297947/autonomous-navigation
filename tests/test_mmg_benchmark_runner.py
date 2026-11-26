@@ -1,7 +1,7 @@
 import math
 
-from shipnav.schemas.navigation import ShipState
 from scripts.run_mmg_comparison import make_zigzag_schedule, simulate_schedule
+from shipnav.schemas.navigation import ShipState
 
 
 class FakeHeadingAdapter:
