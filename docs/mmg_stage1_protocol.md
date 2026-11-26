@@ -144,7 +144,7 @@ results/mmg_validation/
 - 纵向速度 RMSE；
 - 艏摇角速度 RMSE。
 
-必须结合模型形式差异解释这些误差，不设未经文献/试验依据的统一合格阈值。
+必须结合模型形式差异解释这些误差，不设未经文献/试验依据的统一合格阈值。若 trusted benchmark/model-test 数据与仿真输出采样频率不同，使用 compare_traces_interpolated 在共同时间区间内插值比较，不允许对参考数据范围外进行外推。
 
 ## 6. 验收门槛
 

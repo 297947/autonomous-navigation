@@ -95,3 +95,6 @@ The new MMG preset inspector was also exercised in an isolated fake-pymaneuverin
 
 
 The new MMG CSV plotting utility was also exercised in an isolated harness: 3 tests passed for required-column validation, numeric sample loading, missing-column rejection and empty-trace rejection. Matplotlib rendering itself has not been run against real MMG output because no upstream maneuver traces exist yet.
+
+
+The interpolated reference-trace comparison helper was checked in an isolated harness: 3 tests passed for differing sample rates, common-interval-only comparison without extrapolation, and rejection of non-monotonic timestamps. This enables later comparison against trusted model-test data sampled at a different rate; no such reference dataset has been added yet.
