@@ -29,6 +29,6 @@ def test_patch_pymaneuvering_source_applies_exact_parenthesis_fix(tmp_path: Path
 
 def test_patch_pymaneuvering_source_fails_closed_on_unknown_source(tmp_path: Path):
     path = tmp_path / "dynamics.py"
-    path.write_text("tmp = unknown_formula(beta_P)\\n", encoding="utf-8")
+    path.write_text("tmp = unknown_formula(beta_P)" + chr(10), encoding="utf-8")
     with pytest.raises(RuntimeError, match="does not match"):
         patch_pymaneuvering_source(path)
