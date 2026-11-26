@@ -48,16 +48,17 @@ python -c "from shipmmg.mmg_3dof import simulate_mmg_3dof; print('ShipMMG import
 ```bash
 python scripts/run_mmg_comparison.py \
   --preset KVLCC2_FULL \
+  --speed-mps <reference_speed_mps> \
   --dt-s 1.0 \
   --output-dir results/mmg_validation
 ```
 
-默认初始航速为 7.97 m/s；螺旋桨转速由 pymaneuvering 的 `nps_from_u()` 根据初始纵向速度估算。可以显式传入 `--speed-mps` 和 `--propeller-rps`。
+必须显式指定初始航速 `--speed-mps`，使试验工况有明确来源；螺旋桨转速默认由 pymaneuvering 的 `nps_from_u()` 根据该速度估算，也可以通过 `--propeller-rps` 显式指定。不得把未注明来源的默认航速作为论文工况。
 
 运行缩尺 KVLCC2_L64：
 
 ```bash
-python scripts/run_mmg_comparison.py --preset KVLCC2_L64 --speed-mps 3.56
+python scripts/run_mmg_comparison.py --preset KVLCC2_L64 --speed-mps <reference_model_speed_mps>
 ```
 
 脚本生成三类操纵：
