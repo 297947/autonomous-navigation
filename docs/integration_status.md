@@ -200,3 +200,6 @@ The paired runner now supports finite-rate rudder setpoints, integrated with zer
 
 
 The full benchmark workflow now uses the published MARIN 15.5 kn condition converted to the repository's 1:5 KVLCC2_L64 scale, including finite rudder application rate. The next full campaign will determine whether this source-matched input condition produces benchmark metrics closer to the published MARIN reference.
+
+
+The first CI run after adding finite-rate rudder actuation reached 97 passing tests and one failure caused solely by an exact floating-point zero assertion (the final applied rudder was 2.08e-17 rad). The regression now uses a 1e-12 absolute tolerance for the physically zero rudder state.

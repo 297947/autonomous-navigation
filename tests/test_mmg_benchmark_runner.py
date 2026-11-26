@@ -128,9 +128,9 @@ def test_simulate_schedule_applies_finite_rudder_rate_with_substeps():
     assert adapter.rudder_samples[0][0] == math.radians(1.0)
     assert adapter.rudder_samples[9][0] == math.radians(10.0)
     assert adapter.rudder_samples[10][0] == math.radians(9.0)
-    assert adapter.rudder_samples[19][0] == 0.0
+    assert abs(adapter.rudder_samples[19][0]) < 1e-12
     assert rows[1]["rudder_angle_rad"] == math.radians(10.0)
-    assert rows[2]["rudder_angle_rad"] == 0.0
+    assert abs(rows[2]["rudder_angle_rad"]) < 1e-12
 
 
 def test_simulate_schedule_keeps_instantaneous_actuator_when_rate_is_omitted():
