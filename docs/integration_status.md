@@ -233,3 +233,8 @@ The adapter now has a regression test confirming that the audited patch is appli
 
 
 The first base-CI run after adding the patch exposed a test-isolation issue: several tests inject fake pymaneuvering modules without installed package metadata. The patch loader now explicitly skips only those metadata-free fake test modules; for any real module, missing metadata or an unrecognized source still fails closed. The real upstream CI continues to apply the patch to the pinned 2.0.1 installation.
+
+
+## Full benchmark launch (2026-11-26)
+
+The current `MMG full benchmark validation` workflow was checked before launch. Its default trial condition is KVLCC2_L64 at 3.568 m/s with the Froude-scaled MARIN diagnostic propeller rate 3.41744 rps, 5.14296 deg/s rudder rate, 0.25 s output interval, and 120/600/800 s straight/turning/zig-zag durations. It applies the audited upstream wake-fraction patch, validates completion of turning and zig-zag events, and repeats the campaign at 0.5 s for time-step sensitivity. The run is triggered by a workflow-file push so it can be started from this connected GitHub session without requiring the user to click Run workflow.

@@ -2,6 +2,7 @@ name: MMG full benchmark validation
 
 on:
   push:
+    # Push to this workflow file is used to launch the audited full benchmark run.
     branches: [main]
     paths:
       - ".github/workflows/mmg-validation.yml"
