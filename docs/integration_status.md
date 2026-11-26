@@ -221,3 +221,6 @@ The full KVLCC2 MARIN-reference workflow now runs both the default 0.25 s campai
 
 
 The full benchmark workflow now runs 0.25 s and 0.5 s campaigns under identical MARIN-scaled conditions. Both passed complete turning/zig-zag acceptance; 98 repository tests passed. Across the two step sizes, turning indices vary by less than 0.8% for pymaneuvering and less than 0.001% for ShipMMG; zig-zag overshoots vary by less than 2.5%. The sensitivity results are recorded in `docs/mmg_marin_reference_validation.md` and artifact `mmg-full-time-step-sensitivity`.
+
+
+An additional comparison was added against the 2024 JMSE paper's independent numerical KVLCC2 results (MANSIM, Yasukawa & Yoshimura and Present Code). On the 0.25 s direct MARIN-RPM run, ShipMMG's turning indices are within about 0.4–0.8% of the paper's Present Code values, and its first/second 10°/10° overshoots are within about 8%. Pymaneuvering underpredicts the published Present Code second overshoot by about 52%. The report now explicitly distinguishes the MARIN total horn-rudder area (136.7 m²) from the standard movable rudder area (112.5 m²) used by the preset, and notes that the INSEAN propeller curve is not proven identical to the preset's open-water polynomial.

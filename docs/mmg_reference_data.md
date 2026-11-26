@@ -88,3 +88,10 @@ The upstream preset's equilibrium estimate at the same L64 approach speed is:
 - initial surge-acceleration residual at the direct MARIN-scaled rate: -0.00726264796 m/s².
 
 The automated full maneuver workflow uses the direct MARIN-scaled RPM by default and records the non-zero initial acceleration residual. The upstream equilibrium estimate remains an explicit diagnostic condition, because the upstream preset's propeller/thrust calibration and the MARIN model-test propeller point are not currently consistent. Do not claim exact reproduction of the MARIN propulsion point until the propeller open-water curve and resistance calibration are reconciled.
+
+
+## Rudder and propeller configuration mismatch to preserve in interpretation
+
+The MARIN free-running paper describes its horn-type rudder by **total lateral area** of approximately 136.7 m². The 2024 JMSE KVLCC2 main-particulars table and the upstream KVLCC2_L64 preset describe the **movable part** area as 112.5 m² full-scale equivalent (4.5 m² at 1:5 scale). The total horn-rudder area and movable profile area are different definitions; do not substitute one for the other without the rudder geometry breakdown.
+
+The MARIN paper also states that its propeller was loaned from INSEAN. The upstream KVLCC2_L64 preset uses the MMG open-water polynomial coefficients `k_0=0.2931`, `k_1=-0.2753`, `k_2=-0.1359`. The available sources do not prove that the INSEAN propeller open-water curve is identical to this polynomial. The direct Froude-scaled MARIN RPM and the upstream preset's `nps_from_u` equilibrium estimate are therefore separate conditions, not interchangeable values.

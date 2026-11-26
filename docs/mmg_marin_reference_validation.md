@@ -170,3 +170,36 @@ The full workflow also ran a 0.5 s campaign with identical MARIN-scaled speed, p
 The principal turning indices are numerically stable between 0.5 s and 0.25 s for this benchmark condition. Pymaneuvering's second zig-zag overshoot changes by about 2.5%; ShipMMG's overshoots are effectively unchanged. The repository therefore retains 0.25 s as the default full-validation interval and 0.5 s as the automated sensitivity check.
 
 This is numerical time-step sensitivity, not physical validation. The differences to MARIN remain, especially the second zig-zag overshoot and the propulsion equilibrium mismatch.
+
+
+## 9. Comparison with the published numerical KVLCC2 results
+
+The 2024 JMSE comparison table reports not only MARIN FR experimental values but also MANSIM, Yasukawa & Yoshimura, and the authors' Present Code results. The current KVLCC2_L64 preset uses the standard movable-rudder area (4.5 m² at 1:5 scale, corresponding to 112.5 m² full scale), which matches the 2024 paper's Table 1 definition of movable rudder area. This makes the published numerical columns useful independent implementation references, although their exact propeller-rate and actuator assumptions still need to be matched before a strict reproduction claim.
+
+### Turning-circle indices, normalized by Lpp
+
+| Metric | Yasukawa & Yoshimura | Present Code | pymaneuvering (0.25 s) | ShipMMG (0.25 s) |
+|---|---:|---:|---:|---:|
+| Advance/Lpp | 3.62 | 3.24 | 2.453 | 3.227 |
+| Transfer/Lpp | 1.58 | 1.37 | 0.988 | 1.366 |
+| Tactical Diameter/Lpp | 3.71 | 3.18 | 2.440 | 3.154 |
+
+ShipMMG is within approximately 0.4%, 0.3% and 0.8% of the published Present Code indices for Advance, Transfer and Tactical Diameter respectively. Pymaneuvering is materially lower. These are numerical cross-implementation comparisons, not experimental measurements.
+
+### +10°/10° zig-zag overshoots
+
+| Metric | Yasukawa & Yoshimura | Present Code | pymaneuvering (0.25 s) | ShipMMG (0.25 s) |
+|---|---:|---:|---:|---:|
+| First overshoot | 5.8° | 5.7° | 6.26° | 5.25° |
+| Second overshoot | 20.5° | 14.9° | 7.15° | 13.65° |
+
+ShipMMG is close to the published Present Code overshoots (about 8% lower for both). Pymaneuvering's second overshoot is about 52% lower than Present Code and requires further investigation.
+
+## 10. Rudder geometry and propeller provenance caveats
+
+Two details prevent treating the MARIN FR column as an exact same-geometry comparison without further reconciliation:
+
+1. Quadvlieg & Brouwer (2011) describe the MARIN test rudder as a horn-type rudder with a **total lateral area** of approximately 136.7 m². The 2024 JMSE Table 1 and the current upstream KVLCC2_L64 preset refer to the **movable part** of the rudder, 112.5 m² full-scale equivalent (4.5 m² at 1:5 scale). These are not automatically interchangeable area definitions. Do not replace the preset's A_R with 136.7/25 without reconciling the horn and movable-area geometry.
+2. Quadvlieg & Brouwer state that the MARIN model propeller was loaned from INSEAN. The current upstream preset uses the published MMG open-water polynomial coefficients k0/k1/k2. The available sources do not establish that these are the same propeller open-water curve. The 620 rpm MARIN self-propulsion point and the upstream preset's nps_from_u equilibrium therefore remain different operating points.
+
+The direct MARIN-RPM run is retained as a source-condition diagnostic. The 2024 Present Code/Yasukawa columns are retained as independent numerical references for the standard KVLCC2 parameterization. Neither comparison removes the need to verify the precise rudder/propeller configuration and model-test input conditions.
