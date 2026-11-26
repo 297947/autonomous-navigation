@@ -3,7 +3,6 @@
 Last reconciled: 2026-11-26  
 Repository: `297947/autonomous-navigation`  
 Branch: `main`  
-Current main: `2316b4d1a9d28e7a753043a37e248db9098c083a`  
 Project version: `0.8.3`
 
 ## 1. CI and repository baseline
