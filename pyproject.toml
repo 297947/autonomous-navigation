@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ship-autonomous-navigation"
-version = "0.5.4"
+version = "0.5.5"
 description = "LLM multi-agent collaborative path planning framework for large ships"
 readme = "README.md"
 requires-python = ">=3.11"

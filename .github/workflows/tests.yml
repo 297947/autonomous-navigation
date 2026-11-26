@@ -27,3 +27,7 @@ jobs:
         run: python scripts/run_mmg_comparison.py --help
       - name: Check MMG preset inspector CLI
         run: python scripts/inspect_mmg_preset.py --help
+      - name: Check MMG backend smoke-test CLIs
+        run: |
+          python scripts/smoke_test_pymaneuvering.py --help
+          python scripts/smoke_test_shipmmg.py --help

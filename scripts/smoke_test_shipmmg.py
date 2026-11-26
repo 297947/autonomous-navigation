@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Run one ShipMMG step from an explicitly supplied parameter YAML."""
+"""Run one real ShipMMG step from an explicitly supplied, complete parameter YAML."""
 from __future__ import annotations
 
 import argparse
-from math import radians
+from math import isfinite, radians
 from pathlib import Path
 
 import yaml
@@ -20,33 +20,52 @@ def require_complete(mapping: dict, name: str) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--config", type=Path, default=Path("configs/ship_parameters.yaml"))
-    parser.add_argument("--speed", type=float, default=3.0)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, required=True, help="Complete ship parameter YAML with rho, coordinate convention, and all MMG coefficients.")
+    parser.add_argument("--speed-mps", type=float, required=True)
     parser.add_argument("--propeller-rps", type=float, required=True)
     parser.add_argument("--rudder-deg", type=float, default=0.0)
-    parser.add_argument("--dt", type=float, default=1.0)
+    parser.add_argument("--dt-s", type=float, default=1.0)
     args = parser.parse_args()
 
+    if not isfinite(args.speed_mps) or args.speed_mps <= 0:
+        parser.error("--speed-mps must be finite and positive.")
+    if not isfinite(args.propeller_rps) or args.propeller_rps < 0:
+        parser.error("--propeller-rps must be finite and non-negative.")
+    if not isfinite(args.rudder_deg):
+        parser.error("--rudder-deg must be finite.")
+    if not isfinite(args.dt_s) or args.dt_s <= 0:
+        parser.error("--dt-s must be finite and positive.")
+    if not args.config.is_file():
+        parser.error(f"Configuration file does not exist: {args.config}")
+
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    if not isinstance(config, dict):
+        parser.error("Configuration file must contain a YAML mapping.")
     convention = config.get("shipmmg_coordinate_convention")
     if convention not in {"enu", "ne"}:
-        raise ValueError("Set shipmmg_coordinate_convention to 'enu' or 'ne' after validating axes/signs.")
+        parser.error("Set shipmmg_coordinate_convention to 'enu' or 'ne' after validating axes/signs.")
+    rho = config.get("shipmmg_rho_kg_m3")
+    if rho is None or not isfinite(float(rho)) or float(rho) <= 0:
+        parser.error("Set a finite positive shipmmg_rho_kg_m3 in the parameter file.")
     basic = require_complete(config["shipmmg_basic_params"], "shipmmg_basic_params")
     maneuvering = require_complete(config["shipmmg_maneuvering_params"], "shipmmg_maneuvering_params")
 
     adapter = ShipMMGAdapter.from_parameter_dicts(
-        basic, maneuvering, coordinate_convention=convention
+        basic,
+        maneuvering,
+        coordinate_convention=convention,
+        rho_kg_m3=float(rho),
     )
     initial = ShipState(
         x_m=0.0, y_m=0.0, heading_rad=0.0,
-        surge_mps=args.speed, sway_mps=0.0, yaw_rate_radps=0.0,
+        surge_mps=args.speed_mps, sway_mps=0.0, yaw_rate_radps=0.0,
     )
     result = adapter.step(
         initial,
         rudder_angle_rad=radians(args.rudder_deg),
         propeller_rps=args.propeller_rps,
-        time_step_s=args.dt,
+        time_step_s=args.dt_s,
     )
     print(result.model_dump_json(indent=2))
     print("NOTE: run the upstream turning-circle benchmark and validate rudder/yaw signs before experiments.")
