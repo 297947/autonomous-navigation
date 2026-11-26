@@ -87,4 +87,4 @@ The upstream preset's equilibrium estimate at the same L64 approach speed is:
 - direct MARIN-scaled rate: 3.4174394563 rps;
 - initial surge-acceleration residual at the direct MARIN-scaled rate: -0.00726264796 m/s².
 
-The automated full maneuver workflow uses the equilibrium estimate by default. The direct MARIN-scaled RPM remains an explicit diagnostic condition, because the upstream preset's propeller/thrust calibration and the MARIN model-test propeller point are not currently consistent. Do not claim exact reproduction of the MARIN propulsion point until the propeller open-water curve and resistance calibration are reconciled.
+The automated full maneuver workflow uses the direct MARIN-scaled RPM by default and records the non-zero initial acceleration residual. The upstream equilibrium estimate remains an explicit diagnostic condition, because the upstream preset's propeller/thrust calibration and the MARIN model-test propeller point are not currently consistent. Do not claim exact reproduction of the MARIN propulsion point until the propeller open-water curve and resistance calibration are reconciled.

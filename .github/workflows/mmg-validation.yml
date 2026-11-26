@@ -21,7 +21,7 @@ on:
       propeller_rps:
         description: "pymaneuvering calm-water equilibrium propeller rate at 3.568 m/s; override 3.41744 for scaled MARIN RPM diagnostic"
         required: true
-        default: "4.32836"
+        default: "3.41744"
         type: string
       rudder_rate_deg_s:
         description: "KVLCC2_L64 Froude-scaled rudder rate from 2.3 deg/s full scale [deg/s]"
@@ -31,7 +31,7 @@ on:
       dt_s:
         description: "Integration output interval [s]"
         required: true
-        default: "1.0"
+        default: "0.25"
         type: string
       straight_duration_s:
         description: "Straight-run duration [s]"
@@ -81,14 +81,14 @@ jobs:
     timeout-minutes: 60
     env:
       SPEED_MPS: ${{ inputs.speed_mps || '3.568' }}
-      DT_S: ${{ inputs.dt_s || '1.0' }}
+      DT_S: ${{ inputs.dt_s || '0.25' }}
       STRAIGHT_DURATION_S: ${{ inputs.straight_duration_s || '120' }}
       TURN_DURATION_S: ${{ inputs.turn_duration_s || '600' }}
       ZIGZAG_DURATION_S: ${{ inputs.zigzag_duration_s || '800' }}
       TURN_RUDDER_DEG: ${{ inputs.turn_rudder_deg || '35' }}
       ZIGZAG_RUDDER_DEG: ${{ inputs.zigzag_rudder_deg || '10' }}
       ZIGZAG_HEADING_DEG: ${{ inputs.zigzag_heading_deg || '10' }}
-      PROPELLER_RPS: ${{ inputs.propeller_rps || '4.32836' }}
+      PROPELLER_RPS: ${{ inputs.propeller_rps || '3.41744' }}
       RUDDER_RATE_DEG_S: ${{ inputs.rudder_rate_deg_s || '5.14296' }}
       MPLBACKEND: Agg
     steps:
@@ -115,7 +115,7 @@ jobs:
             --speed-mps "$SPEED_MPS" \
             --propeller-rps "$PROPELLER_RPS" \
             --rudder-rate-deg-s "$RUDDER_RATE_DEG_S" \
-            --rudder-substep-s 0.1 \
+            --rudder-substep-s 0.05 \
             --dt-s "$DT_S" \
             --straight-duration-s "$STRAIGHT_DURATION_S" \
             --turn-duration-s "$TURN_DURATION_S" \
