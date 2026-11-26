@@ -90,6 +90,7 @@ def maneuver_metrics(
     }
 
     if mode == "turning":
+        result["turn_direction_consistent"] = turn_sign * heading_change[-1] > 0.0
         at_90 = _interpolate_at_heading(rows, turn_sign * pi / 2.0)
         at_180 = _interpolate_at_heading(rows, turn_sign * pi)
         result["advance_90_m"] = None if at_90 is None else (
