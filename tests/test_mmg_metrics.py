@@ -86,6 +86,7 @@ def test_turning_metrics_interpolate_advance_transfer_and_tactical_diameter():
     assert metrics["transfer_90_m"] == pytest.approx(5.0)
     assert metrics["tactical_diameter_180_m"] == pytest.approx(10.0)
     assert metrics["time_to_90_deg_s"] == pytest.approx(1.0)
+    assert metrics["turn_direction_consistent"] is True
 
 
 def test_zigzag_metrics_calculate_overshoot_for_both_turn_directions():
