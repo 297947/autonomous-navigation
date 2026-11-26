@@ -45,7 +45,10 @@ jobs:
           submodules: recursive
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.11.9"
+      - name: Verify Python and OpenSSL ABI
+        run: |
+          python -c "import ssl, sys; print(sys.version); print(ssl.OPENSSL_VERSION); import _ssl"
       - name: Install uv
         uses: astral-sh/setup-uv@v5
         with:
