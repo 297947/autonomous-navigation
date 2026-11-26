@@ -1,0 +1,65 @@
+name: lockfile and reproducible baseline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/lockfile.yml"
+      - "pyproject.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lockfile-main
+  cancel-in-progress: false
+
+jobs:
+  lock-and-test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Resolve and write lockfile
+        run: uv lock
+      - name: Install the locked core development environment
+        run: uv sync --locked --extra dev
+      - name: Run complete test suite
+        run: uv run --locked pytest -q
+      - name: Run project demo
+        run: uv run --locked python scripts/run_demo.py
+      - name: Check MMG command-line entry points
+        run: |
+          uv run --locked python scripts/run_mmg_comparison.py --help
+          uv run --locked python scripts/inspect_mmg_preset.py --help
+          uv run --locked python scripts/validate_mmg_benchmark.py --help
+      - name: Commit lockfile when it changed
+        run: |
+          if git diff --quiet -- uv.lock; then
+            echo "uv.lock is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add uv.lock
+          git commit -m "build: add reproducible uv lockfile"
+          git push origin HEAD:main
+      - name: Upload resolved lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uv-lockfile
+          path: uv.lock
+          if-no-files-found: warn
+          retention-days: 14

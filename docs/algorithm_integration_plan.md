@@ -1,9 +1,9 @@
 # 算法集成方案
 
 - 项目：`297947/autonomous-navigation`
-- 方案版本：V1.0
+- 方案版本：V1.1
 - 依据：硕士学位论文开题报告《基于大语言模型多智能体协同的大型船舶自主航行路径规划方法研究》
-- 当前代码基线：`main` 分支 V0.4.0
+- 当前代码基线：`main` 分支 V0.8.3（2026-11-26）
 - 目标：在不破坏上游许可证与代码边界的前提下，将经过审查的开源算法和仿真框架接入统一研究系统，并形成可复现实验。
 
 > 本文是集成设计，不代表其中所有上游项目已在目标服务器运行通过。凡标记为“待验证”的部分，必须在 Python 3.11 环境完成上游示例、适配器集成测试和实验复现后，才能升级为“已验证”。
@@ -443,8 +443,8 @@ COLAV Simulator 与 pymaneuvering 的状态排列采用 NE，并使用顺时针/
 
 ## 9. 当前状态与本方案的边界
 
-截至本方案编写时，仓库已有项目骨架、数据 schema、NetworkX 搜索封装、航向状态图、CPA/CORALL 风险基线、MMG 适配器、COLAV 结构适配器、LangGraph 工作流骨架和 55 项本地测试。
+本方案的工程状态以 `docs/integration_status.md` 和 `docs/opensource_register.md` 为准。当前仓库已通过 Python 3.11 GitHub Actions 的 103 项测试；pymaneuvering 2.0.1 与 ShipMMG 0.0.11 已在 KVLCC2_L64 工况完成真实后端积分和完整直航/旋回/Z 型基准试验，详见 `docs/mmg_full_validation_report.md`。
 
-但目前的 55 项测试主要验证项目自身逻辑和 fake/stub backend 的接口契约。上游仓库尚未在目标 Python 3.11 环境全部克隆和运行；COLAV Simulator 的完整 ENC 场景、真实 MMG 操纵试验、CasADi MMG-MPC、完整三 Agent LLM 工作流和论文实验仍属于待实施任务。
+这属于真实后端软件集成和 KVLCC2 基准执行，不等于物理模型已完全验证，也不等于论文目标船已建模。COLAV Simulator 目前仍是结构适配器和本地契约测试，真实 `Simulator.run()` 场景待完成；ENC 导入、完整 COLREGs、CasADi-MMG MPC、分段航速优化和真实 LLM 三智能体闭环仍是后续任务。
 
-因此，本方案将“代码已存在”“接口契约测试通过”“上游真实运行通过”“完整实验验证通过”作为四种不同状态管理，不混用“已集成”一词。
+实现顺序和每阶段验收门槛以新增 `docs/implementation_roadmap.md` 为当前执行路线。若实验发现原技术路线不适用，应保留证据、比较替代方法并更新方案，而不是强行维持开题报告中的算法选择。

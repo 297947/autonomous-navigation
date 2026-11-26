@@ -2,133 +2,152 @@
 
 基于大语言模型多智能体协同的大型船舶自主航行路径规划研究工程。
 
-**当前版本：0.8.3。** 本版本包含任务/导航数据结构、NetworkX 全局规划、航向状态搜索、CPA 与 CORALL 风险基线、双 MMG 后端适配、COLAV Simulator 模型/控制器/规划器接口，以及 LangGraph 工作流骨架。
+**当前版本：0.8.3。** 当前仓库已经包含双 MMG 后端适配与真实基准操纵试验、NetworkX 全局搜索、CPA/CORALL 风险基线、COLAV Simulator 结构适配器，以及三智能体工作流骨架。
 
-> 重要：这是研究仿真工程，不是实船控制软件。上游源码已通过连接的 GitHub 文件接口核对版本、API 和许可证，但当前执行环境无法下载/安装上游包。此前基线的 55 项测试通过；本轮新增的参数映射和操纵指标测试尚待在目标 Python 3.11 环境重跑。上游真实运行尚未验收。
+> **研究软件，不是实船控制软件。** 所有输出仅用于离线研究仿真。LLM 不直接输出舵角或推进器控制指令；所有航线、轨迹和控制量都必须经过确定性约束与安全检查。
 
-## 1. 研究模块映射
+## 1. 当前实现状态
 
-| 论文研究内容 | 工程模块 | 代码来源/接入方式 |
+| 模块 | 当前状态 | 尚未完成的关键工作 |
 |---|---|---|
-| 航行任务语义理解与动态约束建模 | `agents/task_agent.py`、`schemas/task.py` | LangGraph、Pydantic、LLM 结构化输出 |
-| 多候选航线生成与航行策略决策 | `global_planner/`、`ship_model/` | NetworkX A*/Yen、航向状态图、ShipMMG、pymaneuvering |
-| 动态避碰与多智能体协同重规划 | `local_planner/`、`simulation/`、`agents/` | CPA、COLREGs 接口、MPC/NMPC 接口、COLAV Simulator、LangGraph |
-| 仿真与实验 | `simulation/`、`experiments/` | COLAV Simulator 适配、CORALL/MPAPF/RLMPC 独立基线 |
+| MMG | pymaneuvering 2.0.1 与 ShipMMG 0.0.11 已在 GitHub Actions 中真实安装并完成 KVLCC2_L64 操纵积分 | 参数/方程校准、原始试验时序对照、目标船参数 |
+| 全局搜索 | NetworkX A*、Yen K、航向扩展图、占据栅格转图 | ENC 导入、真实海图障碍/水深处理、MMG 连续操纵筛选 |
+| 动态风险 | CPA/TCPA、CORALL 风险评分适配 | 目标船跟踪预测、完整 COLREGs 分类与规则约束 |
+| 仿真 | COLAV Simulator 的 IModel/IController/ICOLAV 结构适配器及本地契约测试 | 真实上游 Simulator.run() 场景 |
+| MPC | MPCPlanner 接口 | CasADi + MMG 的真实 NMPC 求解器与独立安全验证 |
+| 智能体 | 三个 Agent 骨架、共享状态和 LangGraph 路由代码 | 真实 LLM provider、工具调用、LangGraph 图编译与端到端场景 |
+| 航速决策 | PathCandidate 航速字段 | 分段航速、ETA、推进功率/能耗模型 |
+| 实验 | MMG 试验 runner、指标、JSON/CSV/PNG 输出 | 全系统场景、对照实验和消融实验 |
 
-## 2. 目录结构
+状态定义和证据见 [集成状态](docs/integration_status.md) 与 [开源复用登记](docs/opensource_register.md)。
+
+## 2. 研究架构
+
+- **任务理解与策略决策智能体**：将自然语言任务转换为经过 schema 校验的结构化任务配置。
+- **全局航线规划智能体**：调用海图、航向约束 A*、Yen K、操纵可行性、航速与候选评价工具。
+- **局部避碰与航线恢复智能体**：调用目标船预测、CPA/TCPA、COLREGs、MPC、安全校验和恢复状态机。
+- **程序化协调器与共享状态**：负责任务版本、环境快照、消息路由、失败反馈和重规划触发。
+
+LLM 负责语义理解、工具编排和反馈解释；路径搜索、船舶动力学、优化求解、碰撞检查及硬约束验证由确定性代码完成。
+
+## 3. 目录结构
 
 ```text
-ship-autonomous-navigation/
-├── configs/                 # 默认参数、目标船参数模板、上游版本清单
-├── docs/                    # 架构、开源登记、许可证、验证报告
-├── repos/                   # 拉取的原始上游仓库（不混入本项目源码）
-├── scripts/                 # 上游拉取、状态检查、基线运行和 smoke tests
-├── src/shipnav/
-│   ├── agents/               # 三个专业智能体及 LangGraph 工作流
-│   ├── coordination/         # 共享状态、协同决策和重规划路由
-│   ├── experiments/          # 实验评价指标
-│   ├── global_planner/       # A*、Yen K、航向状态图、航线差异性
-│   ├── local_planner/        # CPA、风险基线、COLAV/RLMPC/MPC 接口
-│   ├── schemas/              # 任务、船舶状态、规划结果等数据结构
-│   ├── ship_model/           # ShipMMG/pymaneuvering 适配器、坐标变换
-│   └── simulation/           # COLAV Simulator IModel/IController/ICOLAV 适配器
-└── tests/                    # 单元测试和接口契约测试
+configs/                 # 基准船/目标船参数、算法与场景配置
+data/                    # 海图、参考试验、交通数据（大文件不提交 Git）
+docs/                    # 架构、开源登记、参数来源、实验与验收报告
+repos/                   # 独立拉取的上游源码，不混入 src/
+scripts/                 # 基准运行、上游拉取、实验分析
+src/shipnav/
+  agents/                # 三个专业智能体和 LangGraph 工作流
+  coordination/          # 共享状态与重规划路由
+  schemas/               # 任务、环境、船舶和规划结果 schema
+  ship_model/            # MMG 后端适配、坐标转换
+  simulation/            # 仿真接口与 COLAV 适配器
+  global_planner/        # A*、Yen、航向状态图、占据栅格
+  local_planner/         # CPA、风险、COLREGs、MPC 接口、航线恢复
+  experiments/           # 操纵指标与实验评价
+tests/                   # 单元测试和接口契约测试
+results/                 # 本地实验产物，不提交大体积输出
 ```
 
-## 3. 安装
+## 4. 环境与安装
 
-推荐 Python 3.11。
+推荐 Python 3.11。依赖按阶段安装，避免将 MATLAB、Acados、LLM 和所有可选依赖混进一个环境。
+
+生成/更新依赖锁文件：
 
 ```bash
-uv python install 3.11
-uv sync --extra dev
+uv lock
 ```
 
-按阶段安装可选依赖：
+安装核心开发环境：
 
 ```bash
-uv sync --extra dev --extra agents
-uv sync --extra dev --extra shipmmg
-uv sync --extra dev --extra pymaneuvering
-uv sync --extra dev --extra colav
+uv sync --locked --extra dev
 ```
 
-不要第一次就执行 `uv sync --all-extras`。CORALL、RLMPC 和 MATLAB MPAPF 保持独立环境/运行时。COLAV Simulator 要求 Python `>=3.10,<3.12`，所以使用 Python 3.11；RLMPC 还依赖 Acados、CasADi、RRT Rust bindings 和 PyTorch，建议按其官方 `install_project.sh` 建立隔离环境。
-
-## 4. 运行本地测试
+按需安装：
 
 ```bash
-pytest
-python scripts/run_demo.py
-python scripts/check_upstream_status.py
+uv sync --locked --extra dev --extra agents
+uv sync --locked --extra dev --extra pymaneuvering --extra shipmmg
+uv sync --locked --extra dev --extra colav
+uv sync --locked --extra dev --extra mpc-casadi
 ```
 
-本地适配器测试使用 fake backend 检查数据结构、单位和接口契约。它们不代替真实上游测试。
+不要第一次执行 `uv sync --all-extras`。RLMPC/Acados 和 MPAPF/MATLAB 作为独立基线环境管理。COLAV Simulator 依赖要求 Python `>=3.10,<3.12`，项目统一使用 Python 3.11。
 
-## 5. 上游项目拉取与验证
-
-先预览，再拉取许可证已核实且固定 commit 的仓库：
+## 5. 本地基础检查
 
 ```bash
-python scripts/fetch_upstreams.py --dry-run
-python scripts/fetch_upstreams.py
-python scripts/check_upstream_status.py
+uv run pytest -q
+uv run python scripts/run_demo.py
+uv run python scripts/check_upstream_status.py
 ```
 
-实际拉取记录会写入 `docs/upstream-lock.json`。脚本会检查 commit 与 LICENSE 文件。未取得许可证或来源不明确的项目不会被拉取。各项目的独立安装命令见 `docs/upstream_installation.md`。
+本地 fake/stub 测试只验证本项目接口契约，不等同于真实上游运行。MMG 真实运行证据来自 GitHub Actions 的 pinned-backend integration/full-benchmark 工作流。
 
-## 6. 船舶参数与模型选择
+## 6. MMG 基准验证
 
-`configs/ship_parameters.example.yaml` 只列出参数字段，不提供虚构的目标船参数。
-
-- `KVLCC2_L64` 是 64 m、1:5 比例的模型船；`KVLCC2_FULL` 是 320 m 全尺度 KVLCC2 基准船。二者都不是论文中的千吨级目标船。
-- pymaneuvering 必须显式选择 benchmark preset，或通过完整 `MMGVessel` 参数/目标船标定参数构造。
-- ShipMMG 需要完整的基本参数和操纵导数，当前 adapter 对外部风流扰动明确报错，不会静默忽略。
-- COLAV MMG 模型接入必须显式给出目标船几何、速度上限和转艏角速度上限。
-
-参数来源和验证要求见 `docs/mmg_parameter_provenance.md`。
-
-### 阶段 1：双 MMG 后端操纵验证
-
-先检查上游 benchmark 参数，避免在未核对船型尺度和水动力参数前直接运行长时间试验：
+安装两个真实后端：
 
 ```bash
-python scripts/inspect_mmg_preset.py --preset KVLCC2_L64 --speed-mps 3.568 --output results/mmg_validation/kvlcc2_l64_parameters.json
+uv sync --locked --extra dev --extra pymaneuvering --extra shipmmg
 ```
 
-如果已有明确的参考航速工况，可附加 `--speed-mps`，脚本会输出 pymaneuvering 的螺旋桨转速平衡估计和纵向加速度残差。
-
-安装两个上游依赖：
+检查 KVLCC2_L64 参数：
 
 ```bash
-uv sync --extra dev --extra pymaneuvering --extra shipmmg
+uv run python scripts/inspect_mmg_preset.py \
+  --preset KVLCC2_L64 \
+  --speed-mps 3.568 \
+  --output results/mmg_validation/kvlcc2_l64_parameters.json
 ```
 
-使用同一个 KVLCC2 benchmark 参数对象进行双后端对照。对照 MARIN 15.5 kn 参考工况时，使用 L64 尺度输入和有限舵速：
+运行配对操纵试验示例：
 
 ```bash
-python scripts/run_mmg_comparison.py --preset KVLCC2_L64 --speed-mps 3.568 --propeller-rps 3.41744 --rudder-rate-deg-s 5.14296 --rudder-substep-s 0.05 --rudder-x-over-lpp -0.5 --dt-s 0.25
+uv run python scripts/run_mmg_comparison.py \
+  --preset KVLCC2_L64 \
+  --speed-mps 3.568 \
+  --propeller-rps 3.41744 \
+  --rudder-rate-deg-s 5.14296 \
+  --rudder-substep-s 0.05 \
+  --rudder-x-over-lpp -0.5 \
+  --dt-s 0.25
 ```
 
-脚本运行直航、35°旋回和 10°/10° Z 型试验。ShipMMG 的 x_R 不在 pymaneuvering MMGVessel 参数字段中，但当前 pymaneuvering 偏航力矩方程硬编码了 x_R/Lpp=-0.5；基准脚本显式传入该值。若目标船的舵纵向位置不同，pymaneuvering 需要修改上游方程或更换后端，不能只改参数表。直航/旋回及一组 Z 型配对试验向两个后端回放相同舵角/螺旋桨输入；另对两个后端分别运行独立阈值触发 Z 型试验，计算各自超调角。输出 CSV、操纵指标和配对轨迹 RMSE。每次实验目录根据完整参数生成唯一摘要；相同配置重复运行需要显式传入 `--overwrite` 才会覆盖。两套 MMG 方程形式不同，RMSE 仅用于差异诊断，不代表模型正确性排序。
+当前完整 GitHub Actions 试验包含直航、35°旋回、10°/10° Z 型、0.25 s/0.5 s 时间步长敏感性检查，以及 CSV/JSON/PNG 产物。报告：[MMG 完整验证](docs/mmg_full_validation_report.md)。
 
-运行结束后可用 plot_mmg_comparison.py 绘制 ENU 航迹、航向、纵向速度、艏摇角速度和舵角曲线。执行：uv sync --extra visualization；python scripts/plot_mmg_comparison.py --run-dir results/mmg_validation/<run_tag>。完整验收步骤和指标见 [MMG 阶段 1 协议](docs/mmg_stage1_protocol.md)。KVLCC2 的 MARIN 15.5 kn 参考工况与 1:5 L64 尺度换算，以及 MARIN RPM 与上游预设平衡转速的差异，见 [KVLCC2 reference data](docs/mmg_reference_data.md)。完整操纵结果由 `scripts/validate_mmg_benchmark.py` 自动检查 90°/180° 旋回指标及 Z 型舵角反转次数；完整工作流还会自动比较 0.25 s 和 0.5 s 积分步长。GitHub Actions 中的 `MMG upstream integration` 会自动执行短时真实积分；`MMG full benchmark validation` 在相关 MMG 代码变更时自动运行，也可手动运行完整操纵试验并检查 90°/180° 旋回与 Z 型舵角反转。KVLCC2 验证仍不代表论文目标船已验证。
+**重要限制：** KVLCC2_L64 是 1:5 缩尺基准模型，不是论文千吨级目标船。当前报告验证的是 pinned upstream 后端的集成和基准试验执行；推进器自航平衡、舵面积定义、第二次 Z 型超调角与 MARIN 原始时序的差异仍需研究。不能据此声称目标船模型已验证，也不能将两套模型的 RMSE 当作物理精度排名。
 
-## 7. 坐标与单位约定
+## 7. 接下来实施顺序
 
-项目内部统一使用局部 ENU：x=East、y=North，位置 m；航向从 East 轴逆时针计，单位 rad；sway 正方向为左舷；yaw rate 正方向为逆时针。速度 m/s、时间 s。
+详见 [完整实现路线图](docs/implementation_roadmap.md)。近期顺序为：
 
-COLAV Simulator 和 pymaneuvering 使用 NE 排列及相反的 sway/yaw 符号，必须经过适配器转换。不得在不同坐标约定之间直接传递裸数组。
+1. 工程基线、依赖锁定和状态文档统一；
+2. COLAV Simulator 真实端到端运行；
+3. ENC/海图到可航行栅格与 NetworkX 图；
+4. 航向约束 A* + Yen K + MMG 操纵可行性筛选；
+5. 分段航速、ETA 与能耗评价；
+6. 目标船预测、CPA/TCPA 和 COLREGs；
+7. CasADi + MMG MPC、独立安全校验；
+8. 航线恢复和事件触发重规划；
+9. LLM 三智能体端到端协同；
+10. 对照、消融和综合实验。
 
-## 8. 开源复用原则
+每一阶段必须有可复现输入、验收指标和失败回退；如果实验暴露新问题，允许调整算法与架构。
 
-1. `repos/` 保存原始上游仓库，保留 Git 历史和 LICENSE。
-2. `src/` 只保存本项目的适配器、接口和研究方法代码。
-3. 记录上游 URL、许可证、commit hash、运行命令和验证结果。
-4. 无许可证或许可证不明确的代码不复制、不集成。
-5. 未在目标环境实际运行的上游项目标记为“待验证”。
-6. 运动计算、碰撞检查和硬约束校验由确定性模块完成；LLM 负责语义理解、工具编排和反馈解释。
+## 8. 开源复用与许可证
 
-## 9. 当前边界
+1. 上游仓库固定 commit，并保留原始 LICENSE。
+2. 上游源码放在 `repos/`，本项目只在 `src/` 中维护适配器和研究代码。
+3. 每项算法记录来源、许可证、版本、运行命令和验证状态。
+4. 无许可证或来源不清的代码/数据不复制、不分发。
+5. 区分 source-reviewed、adapter-added、contract-tested 和 real-backend-integration-verified。
+6. 详细登记见 [opensource_register.md](docs/opensource_register.md)。
 
-目前 NetworkX 算法、CPA、风险评分、航向状态图、任务 schema 和本地协同路由已通过测试；MMG 与 COLAV 接口已建立。真正的 MMG 模型参数校准、完整 MPC 求解器、COLAV ENC 场景端到端运行，以及 LangGraph 实际图编译，仍需在 Python 3.11 开发环境中安装上游依赖并完成验证。
+## 9. 研究边界
+
+本项目面向离线研究仿真。任何规划/控制算法都必须经过适用的船舶动力学、执行器、海图和碰撞约束检查。不得将仿真通过、单元测试通过或 LLM 生成结果解释为实船适航、安全或法规符合性认证。

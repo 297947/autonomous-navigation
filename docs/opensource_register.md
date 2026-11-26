@@ -1,43 +1,46 @@
 # Open-source reuse register
 
-Status definitions:
-- `source-reviewed`: repository files/API/manifest inspected through the connected GitHub source; no local upstream execution claim.
-- `adapter-added`: a project adapter or wrapper exists; upstream runtime is still pending.
-- `local-contract-tested`: project tests pass against fake/stub backends; this is not upstream runtime verification.
-- `runtime-verified`: exact upstream revision cloned, upstream tests/example passed, and project integration test passed.
-- `reference-only`: useful for comparison, but not copied or installed into the core project.
-- `license-gated`: no license found or provenance not established; do not copy or redistribute source/data.
+状态定义：
 
-| Project | Exact revision / version | License | Role and integration | Current status |
+- `source-reviewed`：检查了仓库源码、API、依赖或许可证；不代表本地运行。
+- `adapter-added`：项目中已存在适配器/包装器。
+- `contract-tested`：本项目测试通过 fake/stub 后端，验证接口契约；不代表上游真实运行。
+- `real-backend-integration-verified`：固定版本的真实上游包已安装，项目调用了真实上游算法，并通过对应的集成/基准验收；不等于上游完整测试套件全部通过，也不等于物理模型已验证。
+- `reference-only`：仅作研究对照，不复制代码。
+- `license-gated`：许可证或数据来源未核实，不拉取、不复制、不分发。
+
+| 项目 | 固定版本/修订 | 许可证 | 项目用途 | 当前状态 |
 |---|---|---|---|---|
-| [ShipMMG](https://github.com/ShipMMG/shipmmg) | `b004dab9cbfcfd9543ad7e74b95570c6e8aa3c0e`, PyPI `0.0.11` | MIT | MMG 3DOF batch ODE solver; `ShipMMGAdapter` calls `simulate_mmg_3dof` for one constant-control interval | source-reviewed; adapter-added; local-contract-tested |
-| [pymaneuvering](https://github.com/nikpau/pymaneuvering) | `fa732c558b6d2cbfced5583c60969140bfe4a630`, v2.0.1 | MIT | MMG `Vessel.pstep`, custom `MMGVessel` parameters, minimal-vessel calibration, wind/current/shallow-water options | source-reviewed; adapter-added; local-contract-tested |
-| [NetworkX](https://github.com/networkx/networkx) | installed through project dependency range; record resolved version in `uv.lock` | BSD-3-Clause | A*, Yen K (`shortest_simple_paths`), heading-augmented graph search | local-contract-tested |
-| [seacharts](https://github.com/trymte/seacharts) | `97cf289fcb0e891c53e6507ecee9827ff3b7acb1` | MIT | ENC/chart dependency pinned by COLAV Simulator | source-reviewed; dependency pin verified |
-| [COLAV Simulator](https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator) | `a385e0fcbcf7b7de3edaada35d37dd63f2b027c2`, v1.0.0 | MIT | Multi-ship simulator; adapters for `IModel`, `IController`, `ICOLAV`; Python >=3.10,<3.12 | source-reviewed; adapter-added; local-contract-tested |
-| [CORALL](https://github.com/Klins101/CORALL) | `0e302cfc73982b8efabff42ed3b58c5611f7f54a` | MIT | Risk-score baseline adapted with explicit SI-to-NM/hour conversion; full Imazu simulator stays isolated | source-reviewed; baseline adapted; local-contract-tested |
-| [MPAPF](https://github.com/ZHIBO-HE/MPAPF-ship-collision-avoidance-method) | `fb8ecaafb4e1865b26e6de61793b756d9d6f943d` | MIT | MATLAB PSO-MPC/APF/COLREGs baseline; independent MATLAB sidecar | source-reviewed; sidecar runner added |
-| [RLMPC](https://github.com/ntnu-itk-autonomous-ship-lab/rlmpc) | `73ef4b8cc3850a7a3b007ec14d18b962d134be34` | MIT | Acados NMPC / anti-grounding and trajectory tracking; direct COLAV `ICOLAV` implementation | source-reviewed; isolated runner and factory added |
-| [LangGraph](https://github.com/langchain-ai/langgraph) | resolved version to be recorded in `uv.lock` | MIT | Shared-state graph and deterministic routing for the three specialist agents | workflow source and routing tests added; graph compilation awaits optional install |
-| [Autonomous Ship Navigation](https://github.com/WilliamChidiac/automanous-ship-navigation) | `50070c7a8c05de129e33a5de1b74e5fbee0cbb26` | **No LICENSE file found** | Theta*/finite-turn-rate MPC paper reimplementation | license-gated; reference only; no code copied |
-| [MARITIME-LLM-DATASET](https://github.com/papilipa666/MARITIME-LLM-DATASET) | not pinned | unverified | MARTIAN maritime dataset | license/provenance-gated; not fetched |
-| AI Captain | paper DOI 10.1016/j.oceaneng.2025.121988 | n/a | conversational mission planning reference | no official runnable code repository verified |
+| [pymaneuvering](https://github.com/nikpau/pymaneuvering) | v2.0.1, `fa732c558b6d2cbfced5583c60969140bfe4a630` | MIT | MMG 3DOF、Vessel.pstep、自定义船型及环境载荷接口 | real-backend-integration-verified；KVLCC2_L64 基准；目标船校准未完成 |
+| [ShipMMG](https://github.com/ShipMMG/shipmmg) | 0.0.11, `b004dab9cbfcfd9543ad7e74b95570c6e8aa3c0e` | MIT | MMG 3DOF ODE 对照后端 | real-backend-integration-verified；KVLCC2_L64 基准；不等于目标船物理验证 |
+| [NetworkX](https://github.com/networkx/networkx) | `pyproject.toml` 依赖范围；解析版本由 `uv.lock` 固定 | BSD-3-Clause | A*、Yen shortest_simple_paths、导航图 | project-CI-tested；真实 ENC 数据链路未完成 |
+| [COLAV Simulator](https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator) | 1.0.0, `a385e0fcbcf7b7de3edaada35d37dd63f2b027c2` | MIT | 多船仿真、ENC、IModel/IController/ICOLAV 接口 | source-reviewed; adapter-added; contract-tested；Simulator.run() 端到端待验收 |
+| [seacharts](https://github.com/trymte/seacharts) | `97cf289fcb0e891c53e6507ecee9827ff3b7acb1` | MIT | COLAV 的海图/ENC 依赖 | source-reviewed；真实 ENC 导入待验收 |
+| [CORALL](https://github.com/Klins101/CORALL) | `0e302cfc73982b8efabff42ed3b58c5611f7f54a` | MIT | 风险评分基线；本项目有 SI 单位适配 | adapter-added; contract-tested；上游完整 Imazu 仿真未纳入主闭环 |
+| [MPAPF](https://github.com/ZHIBO-HE/MPAPF-ship-collision-avoidance-method) | `fb8ecaafb4e1865b26e6de61793b756d9d6f943d` | MIT | MATLAB PSO-MPC/APF/COLREGs 对比 | source-reviewed；独立 runner；MATLAB 场景运行待验收 |
+| [RLMPC](https://github.com/ntnu-itk-autonomous-ship-lab/rlmpc) | `73ef4b8cc3850a7a3b007ec14d18b962d134be34` | MIT | Acados NMPC/轨迹跟踪和防搁浅基线 | source-reviewed；独立 runner/factory；Acados 环境运行待验收 |
+| [LangGraph](https://github.com/langchain-ai/langgraph) | `pyproject.toml` 范围；解析版本由 `uv.lock` 固定 | MIT | 三个专业 Agent 的共享状态工作流 | workflow source/路由测试存在；实际图编译与 LLM provider 待验收 |
+| [Autonomous Ship Navigation](https://github.com/WilliamChidiac/automanous-ship-navigation) | `50070c7a8c05de129e33a5de1b74e5fbee0cbb26` | 未发现 LICENSE | Theta*/有限转向率 MPC 参考 | license-gated; reference-only；未复制代码 |
+| [MARITIME-LLM-DATASET](https://github.com/papilipa666/MARITIME-LLM-DATASET) | 未固定 | 未核实 | MARTIAN 海事数据集参考 | license-gated；未拉取数据 |
+| AI Captain | DOI 10.1016/j.oceaneng.2025.121988 | 论文 | 对话式任务规划研究参考 | 未核实官方可运行代码仓库 |
 
-## Runtime verification rule
+## MMG 真实后端运行证据
 
-Do not mark an upstream repository `runtime-verified` until all of the following are true:
-1. The exact pinned commit is cloned and its LICENSE is retained.
-2. The upstream's documented test or example runs in the target Python environment.
-3. The local adapter integration test runs against that real upstream package.
-4. The Python, dependency, OS, and commit versions are recorded in `docs/upstream-lock.json`.
+- 完整 KVLCC2_L64 双后端基准：[GitHub Actions run 45774133720](https://github.com/297947/autonomous-navigation/actions/runs/45774133720)。
+- 该工作流安装固定版本的 pymaneuvering 和 ShipMMG，执行项目回归测试、真实后端直航/旋回/Z 型操纵积分、0.25 s/0.5 s 时间步长敏感性检查，并生成 CSV/JSON/PNG 实验产物。
+- 当前主分支基础 CI：[run 45774568618](https://github.com/297947/autonomous-navigation/actions/runs/45774568618)，103 tests passed。
+- 详细条件、数值和限制见 `docs/mmg_full_validation_report.md` 与 `docs/mmg_marin_reference_validation.md`。
 
-The current container has no Git clone/download access. Connected GitHub source inspection was used to verify repository files and revisions, but upstream source projects have not been executed here. Local tests therefore remain contract tests only.
+以上状态只证明 KVLCC2 基准下真实上游算法被安装并运行。它不证明上游完整测试套件全部通过，也不证明模型已通过独立物理试验验证，更不证明论文目标船模型已建立。
 
+## 真实上游运行升级规则
 
-## Stage 1 benchmark additions (2026-11-26)
+只有同时满足以下条件，才标记为 `real-backend-integration-verified`：
 
-- `ShipMMGAdapter.from_pymaneuvering_adapter()` maps the same selected pymaneuvering vessel particulars and coefficient values into ShipMMG dataclasses. This enables paired input experiments but does not make the model equations identical.
-- `scripts/run_mmg_comparison.py` runs straight-line, turning-circle and zig-zag schedules and replays identical rudder/propeller inputs on both backends.
-- `src/shipnav/experiments/mmg_metrics.py` calculates path length, straight-line cross-track error, advance, transfer, tactical diameter, zig-zag overshoot and paired trajectory RMSE.
-- `docs/mmg_stage1_protocol.md` defines the execution and acceptance protocol.
-- These new additions have not yet been run against the real upstream packages because the current execution environment cannot resolve GitHub/PyPI DNS. Do not mark either backend runtime-verified until the Python 3.11 server run is complete.
+1. 固定并记录上游 commit/version 和许可证；
+2. 在声明的 Python/OS 环境中安装真实上游包；
+3. 本项目适配器实际调用真实上游算法，而非 fake/stub；
+4. 完成该模块定义的集成验收并保存日志/实验结果；
+5. 记录环境、输入工况、配置和产物链接。
+
+若还要声称物理模型已验证，必须另有可信模型试验/海试数据、误差分析和参数不确定度评估。软件集成验证与物理验证分开管理。
