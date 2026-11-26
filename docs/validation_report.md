@@ -1,7 +1,7 @@
 # Local validation report
 
 Date: 2026-11-25  
-Project version: 0.4.0  
+Project version: 0.5.0  
 Python runtime used for local checks: 3.13.5 (project and target server environment: Python 3.11)
 
 ## Executed local checks
@@ -75,3 +75,20 @@ CI workflow commit: `3b258746b2ef9c367dfc4f46376393e76334c9d7`
 - GitHub Actions workflow configuration was committed. No workflow run was visible in the Actions runs API at acceptance time; therefore remote CI is configured but not yet reported as passed.
 
 The local 55-test result is separate from upstream runtime verification. The repository upload does not mean third-party source repositories have been copied into this project. Upstream projects remain separate, license-aware checkouts managed by the scripts and upstream register.
+
+
+## MMG stage 1 additions (2026-11-26)
+
+Added after the baseline validation above:
+
+- `ShipMMGAdapter.from_pymaneuvering_adapter()` for same-vessel parameter mapping into ShipMMG dataclasses. The mapping records model-form limitations (C1/C2 wake, environmental loads and equation/integrator differences).
+- `experiments/mmg_metrics.py` for straight-line, turning-circle, zig-zag and paired trajectory metrics.
+- `scripts/run_mmg_comparison.py` for paired calm-water tests with the same rudder/propeller schedule, plus independent threshold-triggered zig-zag runs for each backend.
+- New repository tests: parameter mapping, maneuvering metrics and benchmark schedule logic.
+- GitHub Actions smoke-test step for the benchmark runner CLI.
+
+These new repository tests have **not yet been run as part of the full repository test suite** in this session. Isolated scratch tests of the corresponding mapping, metric and scheduling logic passed (2 + 6 + 2 cases), but those are not a substitute for running `pytest` against the checked-out repository.
+
+The current environment cannot resolve GitHub/PyPI DNS, so the real ShipMMG and pymaneuvering packages have not been installed or executed. No straight-line, turning-circle, zig-zag simulation curves or backend RMSE results are claimed yet. Execute the protocol in `docs/mmg_stage1_protocol.md` on the Python 3.11 server before marking either upstream backend runtime-verified.
+
+Latest repository main commit at the time of this update: `1d57d246f1c17ef0bcd0be09458a7bcefae1f226`.
