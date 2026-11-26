@@ -1,1 +1,1 @@
-"""Command-line utilities for research experiments and upstream validation."""
+"""Executable helper scripts for the research project."""
