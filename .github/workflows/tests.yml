@@ -23,3 +23,5 @@ jobs:
         run: pytest -q
       - name: Run demo smoke test
         run: python scripts/run_demo.py
+      - name: Check MMG benchmark runner CLI
+        run: python scripts/run_mmg_comparison.py --help
