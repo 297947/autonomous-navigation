@@ -107,30 +107,9 @@ jobs:
           echo "RUN_DIR=$RUN_DIR" >> "$GITHUB_ENV"
       - name: Require complete turning and zig-zag maneuvers
         run: |
-          python - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          run_dir = Path(os.environ["RUN_DIR"])
-          summary = json.loads((run_dir / "benchmark_summary.json").read_text(encoding="utf-8"))
-
-          for backend in ("pymaneuvering", "shipmmg"):
-              metrics = summary["turning"][backend]
-              if metrics["advance_90_m"] is None:
-                  raise SystemExit(f"{backend}: turning trial did not reach 90 degrees")
-              if metrics["tactical_diameter_180_m"] is None:
-                  raise SystemExit(f"{backend}: turning trial did not reach 180 degrees")
-              if metrics["time_to_180_deg_s"] is None:
-                  raise SystemExit(f"{backend}: missing 180-degree turning time")
-
-          zigzag = summary["zigzag"]
-          for key in ("pymaneuvering_switch_events", "shipmmg_switch_events"):
-              if len(zigzag[key]) < 2:
-                  raise SystemExit(f"{key}: fewer than two rudder reversals; extend zig-zag duration")
-
-          print("Both backends reached 90/180-degree turning metrics and at least two zig-zag rudder reversals.")
-          PY
+          python scripts/validate_mmg_benchmark.py \
+            --summary "$RUN_DIR/benchmark_summary.json" \
+            --min-switch-events 2
       - name: Generate maneuver comparison plots
         run: python scripts/plot_mmg_comparison.py --run-dir "$RUN_DIR"
       - name: Upload full MMG benchmark outputs

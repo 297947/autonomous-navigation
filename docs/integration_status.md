@@ -177,3 +177,6 @@ A detailed, run-specific record of the successful short real-backend integration
 
 
 The protocol's previous note that this session could not resolve GitHub/PyPI was stale after the successful GitHub Actions integration runs. It now records the verified Python 3.11 upstream package installation, 90-test suite, short real integrations and 15 generated plots, while keeping full maneuver and target-ship validation explicitly pending.
+
+
+The full maneuver acceptance gate has been extracted from inline GitHub Actions shell code into `scripts/validate_mmg_benchmark.py`. It checks all required 90-degree Advance/Transfer and 180-degree Tactical Diameter/time metrics for both backends, verifies at least two independent zig-zag rudder reversals per backend, and rejects missing/non-finite metrics. Five unit tests cover success, incomplete turning, insufficient reversals, missing sections and invalid thresholds.
