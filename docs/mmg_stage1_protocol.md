@@ -1,0 +1,152 @@
+# MMG 阶段 1：基准操纵试验与双后端对照协议
+
+## 1. 目的
+
+本阶段验证项目中的两套 MMG 后端是否能按预期执行 3-DOF 船舶操纵仿真：
+
+- pymaneuvering v2.0.1：主后端候选，提供 `Vessel.pstep()`、风流和浅水输入。
+- ShipMMG 0.0.11：独立 MMG 实现，作为交叉实现比较。
+
+本阶段只验证软件接口和基准船操纵响应，不得把 KVLCC2 参数当作论文中典型千吨级目标船的参数。
+
+## 2. 为什么要进行同船参数映射
+
+不能直接拿 pymaneuvering 的 KVLCC2_FULL 与 ShipMMG 测试中的 KVLCC2_L7 或 KVLCC2_L64 曲线做数值差异比较，因为船长、尺度、速度和时间尺度不同。
+
+`ShipMMGAdapter.from_pymaneuvering_adapter()` 从同一个 pymaneuvering `MMGVessel` 对象构造 ShipMMG 的 `Mmg3DofBasicParams` 和 `Mmg3DofManeuveringParams`，统一主尺度、质量、附加质量、惯性矩、舵/推进器几何和 MMG 水动力导数，再使用相同初始状态、螺旋桨转速、舵角时间序列和采样间隔运行两个后端。
+
+这属于**同参数输入下的跨实现对照**，不是要求两者轨迹完全相同。两者仍有模型形式差异：
+
+- pymaneuvering 支持可选的 C1/C2 动态伴流修正，ShipMMG 使用其自身的指数伴流表达式；
+- pymaneuvering 提供风、流和浅水修正输入，当前 ShipMMG 适配器不传递这些外力；
+- 两个项目的 3-DOF 方程细节和数值积分方法不同；
+- pymaneuvering 的 `pstep` 使用显式速度步进及位置梯形更新；ShipMMG 使用 SciPy `solve_ivp`。
+
+因此，RMSE 是实现差异诊断指标，不能单独据此认定哪一个模型更准确。
+
+## 3. 环境
+
+主项目目标 Python 3.11。先安装两个可选依赖：
+
+```bash
+uv sync --extra dev --extra pymaneuvering --extra shipmmg
+```
+
+检查上游导入：
+
+```bash
+python -c "from pymaneuvering import Vessel, VTYPE; print(Vessel(new_from=VTYPE.KVLCC2_FULL))"
+python -c "from shipmmg.mmg_3dof import simulate_mmg_3dof; print('ShipMMG import OK')"
+```
+
+如果在 Windows 上运行，请确保 SciPy、NumPy 和 ShipMMG 的依赖安装完成。正式实验推荐 Ubuntu 22.04/24.04 + Python 3.11。
+
+## 4. 运行双后端同参数对照
+
+默认使用 KVLCC2_FULL 基准船：
+
+```bash
+python scripts/run_mmg_comparison.py \
+  --preset KVLCC2_FULL \
+  --dt-s 1.0 \
+  --output-dir results/mmg_validation
+```
+
+默认初始航速为 7.97 m/s；螺旋桨转速由 pymaneuvering 的 `nps_from_u()` 根据初始纵向速度估算。可以显式传入 `--speed-mps` 和 `--propeller-rps`。
+
+运行缩尺 KVLCC2_L64：
+
+```bash
+python scripts/run_mmg_comparison.py --preset KVLCC2_L64 --speed-mps 3.56
+```
+
+脚本生成三类操纵：
+
+1. 直航：舵角为 0°；
+2. 定舵旋回：默认 35° 左舵；
+3. Z 型：默认 10°/10°，可通过 `--zigzag-heading-deg 20` 运行 20°/20°。
+
+Z 型舵角切换时序由 pymaneuvering 参考后端生成，然后原样回放给两个后端，保证两套模型接受相同舵角输入。
+
+输出目录：
+
+```text
+results/mmg_validation/
+└── KVLCC2_FULL/
+    ├── benchmark_summary.json
+    ├── straight/
+    │   ├── pymaneuvering.csv
+    │   ├── shipmmg.csv
+    │   ├── control_schedule.csv
+    │   └── summary.json
+    ├── turning/
+    │   └── ...
+    └── zigzag/
+        └── ...
+```
+
+## 5. 指标定义
+
+### 5.1 直航
+
+- 航速变化；
+- 横向偏移；
+- 航向漂移；
+- 航迹长度；
+- 艏摇角速度峰值。
+
+### 5.2 旋回
+
+- 90° 航向变化时的 Advance；
+- 90° 航向变化时的 Transfer；
+- 180° 航向变化时的 Tactical Diameter；
+- 达到 90°、180° 航向变化所需时间；
+- 航速损失和最大艏摇角速度。
+
+### 5.3 Z 型
+
+- 每次舵角反转时刻；
+- 第一、第二及后续 overshoot angle；
+- 最大艏摇角速度；
+- 航速变化；
+- 航迹偏移。
+
+### 5.4 双后端差异
+
+对同一时间采样计算：
+
+- 位置 RMSE；
+- 航向 RMSE；
+- 纵向速度 RMSE；
+- 艏摇角速度 RMSE。
+
+必须结合模型形式差异解释这些误差，不设未经文献/试验依据的统一合格阈值。
+
+## 6. 验收门槛
+
+### 软件接口验收
+
+- 两个上游包均能在目标 Python 3.11 环境导入；
+- pymaneuvering `pstep` 和 ShipMMG `simulate_mmg_3dof` 均能完成真实积分；
+- 两个后端输出均为有限数值；
+- 同一舵角/转速输入能被两个后端正确接收；
+- ENU/NE 航向、位置、横向速度、艏摇角速度和舵角符号通过正负舵角检查；
+- 结果 CSV、summary JSON 和版本信息完整保存。
+
+### 船舶模型验证
+
+- 直航工况不出现非物理发散；
+- 正、负舵角分别产生符合所采用坐标约定的相反转向；
+- 旋回和 Z 型试验能够完成，且输出 advance、transfer、tactical diameter、overshoot 等指标；
+- 对照 trusted benchmark / model-test 数据评估误差。
+
+### 论文目标船验收
+
+- KVLCC2 只用于上游软件基准验证；
+- 目标千吨级船舶参数必须有技术资料、模型试验、海试或系统辨识来源；
+- 参数来源、单位、装载工况、尺度、标定方法和验证误差完整记录；
+- 在目标船参数完成核验前，不发布“目标船 MMG 模型验证通过”的结论。
+
+## 7. 当前已知限制
+
+当前执行环境不能解析 GitHub/PyPI 域名，无法在本轮会话中下载和安装上游包。因此本协议和运行脚本已纳入仓库，但上游真实积分、操纵曲线和数值 RMSE 必须在可联网的 Python 3.11 服务器上执行后才能填写。禁止把 fake backend 测试标记为真实上游运行通过。
