@@ -209,6 +209,22 @@ def main() -> int:
     )
     if nps <= 0 or not isfinite(nps):
         parser.error("Resolved propeller rate must be finite and positive.")
+    initial_uvr_derivative = pym_backend.dynamics(
+        X=[speed, 0.0, 0.0],
+        psi=0.0,
+        delta=0.0,
+        h=None,
+        nps=nps,
+        fl_psi=0.0,
+        fl_vel=0.0,
+        w_vel=0.0,
+        beta_w=0.0,
+    )
+    if len(initial_uvr_derivative) != 3 or not all(
+        isfinite(float(value)) for value in initial_uvr_derivative
+    ):
+        parser.error("pymaneuvering returned invalid initial calm-water MMG derivatives.")
+    initial_surge_acceleration = float(initial_uvr_derivative[0])
 
     shipmmg_adapter = ShipMMGAdapter.from_pymaneuvering_adapter(
         pym_adapter,
@@ -230,6 +246,11 @@ def main() -> int:
         "preset": args.preset,
         "initial_speed_mps": speed,
         "propeller_rps": nps,
+        "initial_calm_water_surge_acceleration_mps2": initial_surge_acceleration,
+        "initial_equilibrium_note": (
+            "Residual is evaluated with pymaneuvering dynamics at the initial state; "
+            "it does not imply that the ShipMMG backend is in equilibrium at the same nps."
+        ),
         "time_step_s": args.dt_s,
         "turn_rudder_deg": args.turn_rudder_deg,
         "zigzag_rudder_deg": args.zigzag_rudder_deg,
