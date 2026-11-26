@@ -2,9 +2,9 @@
 
 基于大语言模型多智能体协同的大型船舶自主航行路径规划研究工程。
 
-**当前版本：0.4.0。** 本版本包含任务/导航数据结构、NetworkX 全局规划、航向状态搜索、CPA 与 CORALL 风险基线、双 MMG 后端适配、COLAV Simulator 模型/控制器/规划器接口，以及 LangGraph 工作流骨架。
+**当前版本：0.5.0。** 本版本包含任务/导航数据结构、NetworkX 全局规划、航向状态搜索、CPA 与 CORALL 风险基线、双 MMG 后端适配、COLAV Simulator 模型/控制器/规划器接口，以及 LangGraph 工作流骨架。
 
-> 重要：这是研究仿真工程，不是实船控制软件。上游源码已通过连接的 GitHub 文件接口核对了版本、API 和许可证，但当前构建容器没有克隆或运行上游项目。55 项本地测试验证的是本项目代码和适配器契约，不等于所有上游项目已经端到端运行。
+> 重要：这是研究仿真工程，不是实船控制软件。上游源码已通过连接的 GitHub 文件接口核对版本、API 和许可证，但当前执行环境无法下载/安装上游包。此前基线的 55 项测试通过；本轮新增的参数映射和操纵指标测试尚待在目标 Python 3.11 环境重跑。上游真实运行尚未验收。
 
 ## 1. 研究模块映射
 
@@ -87,6 +87,24 @@ python scripts/check_upstream_status.py
 - COLAV MMG 模型接入必须显式给出目标船几何、速度上限和转艏角速度上限。
 
 参数来源和验证要求见 `docs/mmg_parameter_provenance.md`。
+
+### 阶段 1：双 MMG 后端操纵验证
+
+安装两个上游依赖：
+
+```bash
+uv sync --extra dev --extra pymaneuvering --extra shipmmg
+```
+
+使用同一个 KVLCC2 benchmark 参数对象进行双后端对照：
+
+```bash
+python scripts/run_mmg_comparison.py --preset KVLCC2_FULL --dt-s 1.0
+```
+
+脚本运行直航、35°旋回和 10°/10° Z 型试验，向两个后端回放相同的舵角/螺旋桨转速输入，并输出 CSV、操纵指标和轨迹 RMSE。两套 MMG 方程形式不同，RMSE 仅用于差异诊断，不代表模型正确性排序。
+
+完整验收步骤和指标见 [MMG 阶段 1 协议](docs/mmg_stage1_protocol.md)。真实上游运行完成前，两个后端均保持“待运行验证”状态。
 
 ## 7. 坐标与单位约定
 
