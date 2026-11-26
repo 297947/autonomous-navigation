@@ -18,14 +18,13 @@ def test_corrected_wake_fraction_approaches_c2_as_beta_grows():
 def test_patch_pymaneuvering_source_applies_exact_parenthesis_fix(tmp_path: Path):
     path = tmp_path / "dynamics.py"
     path.write_text(
-        "tmp = 1-math.exp(-p.C_1*abs(beta_P))*(C_2-1)\\n"
-        "w_P = 1-(1-p.w_P0)*(1+tmp)\\n",
+        "tmp = 1-math.exp(-p.C_1*abs(beta_P))*(C_2-1)" + chr(10)
+        + "w_P = 1-(1-p.w_P0)*(1+tmp)" + chr(10),
         encoding="utf-8",
     )
     assert patch_pymaneuvering_source(path) is True
     assert "tmp = (1-math.exp(-p.C_1*abs(beta_P)))*(C_2-1)" in path.read_text(encoding="utf-8")
     assert patch_pymaneuvering_source(path) is False
-
 
 def test_patch_pymaneuvering_source_fails_closed_on_unknown_source(tmp_path: Path):
     path = tmp_path / "dynamics.py"
