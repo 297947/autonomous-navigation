@@ -67,7 +67,7 @@ python scripts/run_mmg_comparison.py --preset KVLCC2_L64 --speed-mps <reference_
 2. 定舵旋回：默认 35° 左舵；
 3. Z 型：默认 10°/10°，可通过 `--zigzag-heading-deg 20` 运行 20°/20°。
 
-Z 型舵角切换时序由 pymaneuvering 参考后端生成，然后原样回放给两个后端，保证两套模型接受相同舵角输入。
+Z 型同时执行两类试验：首先由 pymaneuvering 生成舵角切换时序，并将相同输入回放给两个后端，用于配对轨迹 RMSE；其次，两个后端分别依据自身艏向响应独立触发舵角反转，用于计算各自的 Z 型超调角。两类结果分开保存，不能混用。
 
 输出目录：
 
