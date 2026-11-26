@@ -18,11 +18,6 @@ on:
         required: true
         default: "3.85"
         type: string
-      propeller_rps:
-        description: "Propeller rate [rps] (upstream pymaneuvering README example: 4.0)"
-        required: true
-        default: "4.0"
-        type: string
 
 permissions:
   contents: read
@@ -37,7 +32,6 @@ jobs:
     timeout-minutes: 30
     env:
       SPEED_MPS: ${{ inputs.speed_mps || '3.85' }}
-      PROPELLER_RPS: ${{ inputs.propeller_rps || '4.0' }}
       MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +63,6 @@ jobs:
           python scripts/run_mmg_comparison.py \
             --preset KVLCC2_L64 \
             --speed-mps "$SPEED_MPS" \
-            --propeller-rps "$PROPELLER_RPS" \
             --rudder-x-over-lpp -0.5 \
             --dt-s 0.5 \
             --straight-duration-s 2 \

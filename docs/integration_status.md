@@ -150,3 +150,17 @@ The push-triggered base CI workflow completed successfully on commit `b6711c0309
 - MMG benchmark runner, preset inspector and backend smoke-test CLI checks: passed.
 
 The real-upstream MMG workflow now also triggers on pushes to `main) that modify the MMG adapters, benchmark/inspection/smoke scripts, project dependencies or the workflow itself. On push events it uses the upstream README KVLCC2_L64 smoke condition (3.85 m/s, 4.0 rps); it remains manually dispatchable with explicit speed/propeller inputs. The first real-upstream workflow run is pending.
+
+
+## First real upstream MMG smoke run (2026-11-26)
+
+The manual/push-triggered `MMG upstream integration` workflow completed successfully on commit `9b8cc34f1e738357d64523af197ecd3d18642d27`:
+
+- installed Python 3.11, pymaneuvering and ShipMMG;
+- ran the full repository suite: 90 passed;
+- inspected the real KVLCC2_L64 preset;
+- completed 10 real pymaneuvering steps;
+- completed paired real pymaneuvering/ShipMMG integrations for straight, turning and zig-zag short smoke cases;
+- generated 15 PNG plots and uploaded CSV/JSON/PNG artifacts.
+
+The run used 3.85 m/s and explicitly supplied 4.0 rps (from the upstream README example). The benchmark summary recorded a pymaneuvering initial surge acceleration of -0.0060373689 m/s² at that rate. The paired smoke workflow now omits the explicit rate and uses `nps_from_u()` to start closer to the pymaneuvering calm-water equilibrium. This remains a short integration smoke test, not a full 90°/180° turning-circle or 10°/10° zig-zag validation.
