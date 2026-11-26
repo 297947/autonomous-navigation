@@ -132,3 +132,6 @@ The first GitHub Actions push run reached Python 3.11 setup but failed while pre
 
 
 The next CI attempt passed the previous Hatchling direct-reference gate but exposed malformed PEP 508 URL-marker spacing in the optional COLAV and Seacharts dependencies. A separating space was added before each environment-marker semicolon. The following push run is required to verify package metadata generation and continue to pytest.
+
+
+The next CI run completed package metadata generation and editable wheel installation, then failed during pytest collection because the configured `pythonpath` contained only `src`. Four tests import helper modules from the repository-root `scripts` package. Pytest's configured path now includes both `src` and `.`, which makes those repository helper modules importable during test collection.
