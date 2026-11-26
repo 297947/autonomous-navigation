@@ -44,7 +44,7 @@ def main() -> int:
 
     try:
         from pymaneuvering import VTYPE, Vessel
-    except ImportError as exc:
+    except ImportError:
         parser.error(
             "pymaneuvering is not installed. Run "
             "`uv sync --extra pymaneuvering` in the project environment."
