@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""Run paired calm-water KVLCC2 maneuvering tests with pymaneuvering and ShipMMG.
+
+Both backends receive the same mapped principal particulars, coefficients, initial
+state, propeller rate and rudder schedule. The implementations use different MMG
+equation details and integrators; their discrepancy is diagnostic, not a pass/fail
+truth metric. Trusted model-test/sea-trial data are still required for validation.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from importlib.metadata import PackageNotFoundError, version
+from math import atan2, cos, isfinite, pi, sin, sqrt
+from pathlib import Path
+from typing import Any
+
+from shipnav.experiments.mmg_metrics import compare_traces, maneuver_metrics, wrap_pi
+from shipnav.schemas.navigation import ShipState
+from shipnav.ship_model.pymaneuvering_adapter import PymaneuveringAdapter
+from shipnav.ship_model.shipmmg_adapter import ShipMMGAdapter
+
+
+def package_version(name: str) -> str:
+    try:
+        return version(name)
+    except PackageNotFoundError:
+        return "unknown"
+
+
+def state_row(
+    time_s: float,
+    state: ShipState,
+    heading_unwrapped_rad: float,
+    rudder_angle_rad: float,
+    propeller_rps: float,
+) -> dict[str, float]:
+    return {
+        "time_s": float(time_s),
+        "x_m": float(state.x_m),
+        "y_m": float(state.y_m),
+        "heading_rad": float(state.heading_rad),
+        "heading_unwrapped_rad": float(heading_unwrapped_rad),
+        "surge_mps": float(state.surge_mps),
+        "sway_mps": float(state.sway_mps),
+        "yaw_rate_radps": float(state.yaw_rate_radps),
+        "rudder_angle_rad": float(rudder_angle_rad),
+        "propeller_rps": float(propeller_rps),
+    }
+
+
+def simulate_schedule(
+    adapter: Any,
+    initial_state: ShipState,
+    controls_rad: list[float],
+    propeller_rps: float,
+    dt_s: float,
+) -> list[dict[str, float]]:
+    state = initial_state
+    unwrapped_heading = float(state.heading_rad)
+    rows = [state_row(0.0, state, unwrapped_heading, 0.0, propeller_rps)]
+    for index, rudder in enumerate(controls_rad):
+        next_state = adapter.step(
+            state,
+            rudder_angle_rad=float(rudder),
+            propeller_rps=float(propeller_rps),
+            time_step_s=float(dt_s),
+        )
+        unwrapped_heading += wrap_pi(next_state.heading_rad - state.heading_rad)
+        state = next_state
+        rows.append(
+            state_row((index + 1) * dt_s, state, unwrapped_heading, rudder, propeller_rps)
+        )
+    return rows
+
+
+def make_zigzag_schedule(
+    reference_adapter: PymaneuveringAdapter,
+    initial_state: ShipState,
+    propeller_rps: float,
+    dt_s: float,
+    steps: int,
+    rudder_amplitude_rad: float,
+    heading_amplitude_rad: float,
+) -> tuple[list[float], list[dict[str, float | int]], list[dict[str, float]]]:
+    """Generate a standard alternating-rudder schedule using the reference backend."""
+    controls: list[float] = []
+    switches: list[dict[str, float | int]] = []
+    state = initial_state
+    unwrapped_heading = float(state.heading_rad)
+    rows = [state_row(0.0, state, unwrapped_heading, 0.0, propeller_rps)]
+    direction = 1
+
+    for index in range(steps):
+        rudder = direction * rudder_amplitude_rad
+        controls.append(rudder)
+        next_state = reference_adapter.step(
+            state,
+            rudder_angle_rad=rudder,
+            propeller_rps=propeller_rps,
+            time_step_s=dt_s,
+        )
+        unwrapped_heading += wrap_pi(next_state.heading_rad - state.heading_rad)
+        state = next_state
+        rows.append(
+            state_row((index + 1) * dt_s, state, unwrapped_heading, rudder, propeller_rps)
+        )
+        heading_change = unwrapped_heading - initial_state.heading_rad
+
+        if direction > 0 and heading_change >= heading_amplitude_rad:
+            direction = -1
+            switches.append({
+                "step_index": index + 1,
+                "target_heading_change_rad": heading_amplitude_rad,
+                "new_direction": direction,
+            })
+        elif direction < 0 and heading_change <= -heading_amplitude_rad:
+            direction = 1
+            switches.append({
+                "step_index": index + 1,
+                "target_heading_change_rad": -heading_amplitude_rad,
+                "new_direction": direction,
+            })
+
+    return controls, switches, rows
+
+
+def write_csv(path: Path, rows: list[dict[str, float]]) -> None:
+    if not rows:
+        raise ValueError("Cannot write an empty maneuver trace.")
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--preset", choices=["KVLCC2_FULL", "KVLCC2_L64"], default="KVLCC2_FULL")
+    parser.add_argument("--speed-mps", type=float, default=None)
+    parser.add_argument("--propeller-rps", type=float, default=None)
+    parser.add_argument("--dt-s", type=float, default=1.0)
+    parser.add_argument("--straight-duration-s", type=float, default=120.0)
+    parser.add_argument("--turn-duration-s", type=float, default=600.0)
+    parser.add_argument("--zigzag-duration-s", type=float, default=800.0)
+    parser.add_argument("--turn-rudder-deg", type=float, default=35.0)
+    parser.add_argument("--zigzag-rudder-deg", type=float, default=10.0)
+    parser.add_argument("--zigzag-heading-deg", type=float, choices=[10.0, 20.0], default=10.0)
+    parser.add_argument("--output-dir", type=Path, default=Path("results/mmg_validation"))
+    parser.add_argument("--max-steps", type=int, default=10000)
+    args = parser.parse_args()
+
+    if args.dt_s <= 0 or not isfinite(args.dt_s):
+        parser.error("--dt-s must be finite and positive.")
+    durations = {
+        "straight": args.straight_duration_s,
+        "turning": args.turn_duration_s,
+        "zigzag": args.zigzag_duration_s,
+    }
+    if any(value <= 0 or not isfinite(value) for value in durations.values()):
+        parser.error("All maneuver durations must be finite and positive.")
+    step_counts = {name: int(round(duration / args.dt_s)) for name, duration in durations.items()}
+    if any(count < 2 or count > args.max_steps for count in step_counts.values()):
+        parser.error("Each maneuver must have 2..--max-steps integration steps.")
+
+    speed = args.speed_mps
+    if speed is None:
+        speed = 7.97 if args.preset == "KVLCC2_FULL" else 7.97 / sqrt(5.0)
+    if speed <= 0 or not isfinite(speed):
+        parser.error("--speed-mps must be finite and positive.")
+
+    # Instantiate the upstream pymaneuvering benchmark first. ShipMMG parameters
+    # are mapped from this exact vessel object to avoid comparing different ship scales.
+    pym_adapter = PymaneuveringAdapter.from_preset(args.preset)
+    pym_backend = pym_adapter.backend
+    nps = (
+        float(args.propeller_rps)
+        if args.propeller_rps is not None
+        else float(pym_backend.nps_from_u(speed))
+    )
+    if nps <= 0 or not isfinite(nps):
+        parser.error("Resolved propeller rate must be finite and positive.")
+
+    shipmmg_adapter = ShipMMGAdapter.from_pymaneuvering_adapter(
+        pym_adapter, coordinate_convention="enu", method="RK45"
+    )
+    initial = ShipState(
+        x_m=0.0, y_m=0.0, heading_rad=0.0,
+        surge_mps=speed, sway_mps=0.0, yaw_rate_radps=0.0,
+    )
+
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    summary: dict[str, Any] = {
+        "preset": args.preset,
+        "initial_speed_mps": speed,
+        "propeller_rps": nps,
+        "time_step_s": args.dt_s,
+        "pymaneuvering_version": getattr(__import__("pymaneuvering"), "__version__", "unknown"),
+        "shipmmg_version": package_version("shipmmg"),
+        "shipmmg_parameter_mapping_notes": shipmmg_adapter.parameter_mapping_notes,
+        "model_comparison_warning": (
+            "The two backends use different MMG equation details and integration methods. "
+            "RMSE values are implementation discrepancies, not proof that either model is correct."
+        ),
+    }
+
+    for mode in ("straight", "turning", "zigzag"):
+        steps = step_counts[mode]
+        mode_dir = args.output_dir / args.preset / mode
+        mode_dir.mkdir(parents=True, exist_ok=True)
+
+        if mode == "straight":
+            controls = [0.0] * steps
+            switches: list[dict[str, float | int]] = []
+            pym_rows = simulate_schedule(pym_adapter, initial, controls, nps, args.dt_s)
+        elif mode == "turning":
+            controls = [args.turn_rudder_deg * pi / 180.0] * steps
+            switches = []
+            pym_rows = simulate_schedule(pym_adapter, initial, controls, nps, args.dt_s)
+        else:
+            controls, switches, pym_rows = make_zigzag_schedule(
+                pym_adapter,
+                initial,
+                nps,
+                args.dt_s,
+                steps,
+                args.zigzag_rudder_deg * pi / 180.0,
+                args.zigzag_heading_deg * pi / 180.0,
+            )
+
+        # Replay exactly the same rudder and propeller schedule on both backends.
+        shipmmg_rows = simulate_schedule(
+            shipmmg_adapter, initial, controls, nps, args.dt_s
+        )
+        write_csv(mode_dir / "pymaneuvering.csv", pym_rows)
+        write_csv(mode_dir / "shipmmg.csv", shipmmg_rows)
+        with (mode_dir / "control_schedule.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=["step", "time_s", "rudder_angle_rad", "propeller_rps"])
+            writer.writeheader()
+            for index, rudder in enumerate(controls):
+                writer.writerow({
+                    "step": index,
+                    "time_s": index * args.dt_s,
+                    "rudder_angle_rad": rudder,
+                    "propeller_rps": nps,
+                })
+
+        mode_summary: dict[str, Any] = {
+            "step_count": steps,
+            "actual_duration_s": steps * args.dt_s,
+            "switch_events": switches,
+            "pymaneuvering": maneuver_metrics(
+                pym_rows,
+                mode,
+                turn_sign=1 if args.turn_rudder_deg >= 0 else -1,
+                zigzag_switches=switches,
+            ),
+            "shipmmg": maneuver_metrics(
+                shipmmg_rows,
+                mode,
+                turn_sign=1 if args.turn_rudder_deg >= 0 else -1,
+                zigzag_switches=switches,
+            ),
+            "paired_difference": compare_traces(pym_rows, shipmmg_rows),
+        }
+        (mode_dir / "summary.json").write_text(
+            json.dumps(mode_summary, ensure_ascii=False, indent=2, allow_nan=False),
+            encoding="utf-8",
+        )
+        summary[mode] = mode_summary
+        print(f"[{mode}] results: {mode_dir}")
+        print(json.dumps(mode_summary["paired_difference"], indent=2))
+
+    summary_path = args.output_dir / args.preset / "benchmark_summary.json"
+    summary_path.parent.mkdir(parents=True, exist_ok=True)
+    summary_path.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False),
+        encoding="utf-8",
+    )
+    print(f"Benchmark summary: {summary_path}")
+    print("NOTE: benchmark vessel only; do not use KVLCC2 parameters as the thesis target ship.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
