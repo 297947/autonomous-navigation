@@ -203,3 +203,6 @@ The full benchmark workflow now uses the published MARIN 15.5 kn condition conve
 
 
 The first CI run after adding finite-rate rudder actuation reached 97 passing tests and one failure caused solely by an exact floating-point zero assertion (the final applied rudder was 2.08e-17 rad). The regression now uses a 1e-12 absolute tolerance for the physically zero rudder state.
+
+
+A source-RPM diagnostic was run at the directly Froude-scaled MARIN propeller rate of 3.41744 rps. At 3.568 m/s, the upstream KVLCC2_L64 preset's `nps_from_u` equilibrium estimate is 4.32836 rps instead (26.7% higher); using 3.41744 rps gives an initial surge acceleration of -0.00726265 m/s² and the 120 s straight trial decelerates from 3.568 to 3.062 m/s in pymaneuvering. This exposes a propulsion/resistance calibration mismatch between the upstream preset and the MARIN reference point. The automated full benchmark now defaults to the upstream model's equilibrium nps while preserving 3.41744 as an explicit source-RPM diagnostic input. See `docs/mmg_reference_data.md`.

@@ -19,9 +19,9 @@ on:
         default: "3.568"
         type: string
       propeller_rps:
-        description: "KVLCC2_L64 Froude-scaled propeller rate from the MARIN 620 rpm model test [rps]"
+        description: "pymaneuvering calm-water equilibrium propeller rate at 3.568 m/s; override 3.41744 for scaled MARIN RPM diagnostic"
         required: true
-        default: "3.41744"
+        default: "4.32836"
         type: string
       rudder_rate_deg_s:
         description: "KVLCC2_L64 Froude-scaled rudder rate from 2.3 deg/s full scale [deg/s]"
@@ -88,7 +88,7 @@ jobs:
       TURN_RUDDER_DEG: ${{ inputs.turn_rudder_deg || '35' }}
       ZIGZAG_RUDDER_DEG: ${{ inputs.zigzag_rudder_deg || '10' }}
       ZIGZAG_HEADING_DEG: ${{ inputs.zigzag_heading_deg || '10' }}
-      PROPELLER_RPS: ${{ inputs.propeller_rps || '3.41744' }}
+      PROPELLER_RPS: ${{ inputs.propeller_rps || '4.32836' }}
       RUDDER_RATE_DEG_S: ${{ inputs.rudder_rate_deg_s || '5.14296' }}
       MPLBACKEND: Agg
     steps:
