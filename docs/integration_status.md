@@ -227,3 +227,6 @@ An additional comparison was added against the 2024 JMSE paper's independent num
 
 
 The audited pymaneuvering 2.0.1 wake-fraction patch is now part of the integration and full-validation workflows. Both workflows apply the exact source correction before running tests or maneuvers; the adapter also applies it automatically before importing the upstream MMG model. The patch helper is idempotent and fails closed if the installed package version or source expression differs from the audited revision.
+
+
+The adapter now has a regression test confirming that the audited patch is applied before the upstream Vessel class is imported. A dedicated note documents the published equation, the straight-ahead invariant, the exact v2.0.1 source correction and the fail-closed patch mechanism in `docs/upstream_pymaneuvering_patch.md`.

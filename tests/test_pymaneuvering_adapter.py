@@ -100,3 +100,36 @@ def test_pymaneuvering_adapter_rejects_wrong_environment_type():
     )
     with pytest.raises(TypeError, match="PymaneuveringEnvironment"):
         adapter.step(state, 0.0, 2.0, 1.0, environment={"wind": 1.0})
+
+
+
+def test_from_preset_applies_audited_patch_before_import(monkeypatch):
+    import sys
+    from types import ModuleType, SimpleNamespace
+
+    calls = []
+
+    def apply_patch():
+        calls.append("patched")
+
+    monkeypatch.setattr(
+        "shipnav.ship_model.pymaneuvering_adapter.apply_installed_pymaneuvering_patches",
+        apply_patch,
+    )
+    module = ModuleType("pymaneuvering")
+
+    class FakeVType:
+        KVLCC2_L64 = "kvlcc2-l64"
+
+    def fake_vessel(*, new_from):
+        assert calls == ["patched"]
+        assert new_from == "kvlcc2-l64"
+        return FakePymaneuveringBackend()
+
+    module.VTYPE = FakeVType
+    module.Vessel = fake_vessel
+    monkeypatch.setitem(sys.modules, "pymaneuvering", module)
+
+    adapter = PymaneuveringAdapter.from_preset("KVLCC2_L64")
+    assert calls == ["patched"]
+    assert isinstance(adapter.backend, FakePymaneuveringBackend)
