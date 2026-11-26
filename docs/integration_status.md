@@ -209,3 +209,6 @@ A source-RPM diagnostic was run at the directly Froude-scaled MARIN propeller ra
 
 
 Two full finite-rudder-rate KVLCC2 campaigns are now recorded in `docs/mmg_marin_reference_validation.md`: the direct Froude-scaled MARIN RPM condition (3.41744 rps) and the upstream pymaneuvering equilibrium-rate diagnostic (4.32836 rps). The direct MARIN-RPM run gives ShipMMG turning indices within approximately 0.5–5.6% of the published MARIN reference, while pymaneuvering underpredicts them by approximately 24–29%. Both models underpredict the published second 10°/10° overshoot, and the upstream preset does not maintain the MARIN self-propulsion point at 3.41744 rps. The next full workflow run uses 0.25 s output/integration intervals for time-step sensitivity.
+
+
+README benchmark commands were updated to use the 1:5 KVLCC2_L64 MARIN-scaled condition (3.568 m/s, 3.41744 rps, 5.14296 deg/s rudder rate, 0.25 s interval) rather than the older KVLCC2_FULL illustrative condition.
