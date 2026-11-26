@@ -102,10 +102,9 @@ def test_pymaneuvering_adapter_rejects_wrong_environment_type():
         adapter.step(state, 0.0, 2.0, 1.0, environment={"wind": 1.0})
 
 
-
 def test_from_preset_applies_audited_patch_before_import(monkeypatch):
     import sys
-    from types import ModuleType, SimpleNamespace
+    from types import ModuleType
 
     calls = []
 
