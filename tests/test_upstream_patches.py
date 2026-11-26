@@ -26,6 +26,7 @@ def test_patch_pymaneuvering_source_applies_exact_parenthesis_fix(tmp_path: Path
     assert "tmp = (1-math.exp(-p.C_1*abs(beta_P)))*(C_2-1)" in path.read_text(encoding="utf-8")
     assert patch_pymaneuvering_source(path) is False
 
+
 def test_patch_pymaneuvering_source_fails_closed_on_unknown_source(tmp_path: Path):
     path = tmp_path / "dynamics.py"
     path.write_text("tmp = unknown_formula(beta_P)\\n", encoding="utf-8")
