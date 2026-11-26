@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from importlib.metadata import PackageNotFoundError, distribution
 from math import exp, isfinite
+import sys
 from pathlib import Path
 
 PYMANEUVERING_PATCH_ID = "pymaneuvering-2.0.1-mmg-wake-fraction-parentheses-fix"
@@ -43,6 +44,17 @@ def apply_installed_pymaneuvering_patches() -> dict[str, str | bool]:
     try:
         package = distribution("pymaneuvering")
     except PackageNotFoundError as exc:
+        # Unit tests inject lightweight fake modules without distribution metadata.
+        # Never skip for a real imported package: that would silently run unpatched dynamics.
+        fake_module = sys.modules.get("pymaneuvering")
+        if fake_module is not None and getattr(fake_module, "__spec__", None) is None:
+            return {
+                "patch_id": PYMANEUVERING_PATCH_ID,
+                "upstream_version": "fake-test-module",
+                "source_path": "",
+                "applied_this_call": False,
+                "status": "skipped_fake_test_module",
+            }
         raise RuntimeError(
             "pymaneuvering is not installed; install it with uv sync --extra pymaneuvering."
         ) from exc

@@ -230,3 +230,6 @@ The audited pymaneuvering 2.0.1 wake-fraction patch is now part of the integrati
 
 
 The adapter now has a regression test confirming that the audited patch is applied before the upstream Vessel class is imported. A dedicated note documents the published equation, the straight-ahead invariant, the exact v2.0.1 source correction and the fail-closed patch mechanism in `docs/upstream_pymaneuvering_patch.md`.
+
+
+The first base-CI run after adding the patch exposed a test-isolation issue: several tests inject fake pymaneuvering modules without installed package metadata. The patch loader now explicitly skips only those metadata-free fake test modules; for any real module, missing metadata or an unrecognized source still fails closed. The real upstream CI continues to apply the patch to the pinned 2.0.1 installation.
