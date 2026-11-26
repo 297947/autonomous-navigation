@@ -162,7 +162,7 @@ results/mmg_validation/
 ## 8. 参数映射审查补充
 
 - x_P：pymaneuvering 保存米制坐标，ShipMMG 采用无量纲 `x_P/Lpp`，适配器显式除以 `Lpp`。
-- x_R：ShipMMG 参数对象需要米制舵纵向坐标；pymaneuvering 的 MMGVessel 不提供该字段。适配器现在要求调用者显式给出 `x_R_over_Lpp`，禁止从 `l_R` 推断。KVLCC2 基准脚本默认采用 ShipMMG 自己示例中的 -0.5，并在结果 JSON 中记录。
+- x_R：ShipMMG 参数对象需要米制舵纵向坐标；pymaneuvering 的 MMGVessel 不提供该字段，但当前 pymaneuvering 偏航力矩方程硬编码 -0.5*Lpp。配对适配器要求显式给出 `x_R_over_Lpp=-0.5`，禁止从 `l_R` 推断或传入其他值，以保证两套后端的舵力矩臂一致。若目标船舵位置不同，需修改并验证 pymaneuvering 上游方程。
 - x_H：pymaneuvering 保存无量纲 `x_H_dash`，映射到 ShipMMG 米制 `x_H=x_H_dash*Lpp`。
 - 船舶质量和附加质量：位移体积乘水密度得到质量；附加质量和附加转动惯量按上游无量纲系数及特征尺度换算。
 - ShipMMG 不支持 pymaneuvering 的 C1/C2 动态伴流修正、风流和浅水项；同参数配对试验只作为 calm-water/deep-water 跨实现差异诊断。
