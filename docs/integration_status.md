@@ -171,3 +171,6 @@ The run used 3.85 m/s and explicitly supplied 4.0 rps (from the upstream README 
 A separate manual workflow `.github/workflows/mmg-validation.yml` now runs the full KVLCC2_L64 benchmark campaign. Defaults are 120 s straight, 600 s turning-circle and 800 s zig-zag at 1.0 s output interval, with 35-degree turning rudder and 10/10 zig-zag. It uses `nps_from_u()` by default, checks that both backends reach 90- and 180-degree turning metrics and that each produces at least two zig-zag rudder reversals, generates plots, and uploads the full CSV/JSON/PNG artifact.
 
 This workflow is manual because the full campaign is materially longer than the short automatic smoke run. If a 180-degree turn or two zig-zag reversals are not reached within the supplied durations, the workflow fails its acceptance check and the duration inputs must be extended. Even a successful KVLCC2 campaign is benchmark verification only, not validation of the thesis target ship.
+
+
+A detailed, run-specific record of the successful short real-backend integration is available in `docs/mmg_smoke_test_report.md`. It records the exact condition, software versions, paired RMSE values, and explicitly notes that the two-second zig-zag did not reach its first heading threshold and the turning trial did not reach 90 degrees.
