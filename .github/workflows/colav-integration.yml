@@ -37,7 +37,7 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           timeout 180s apt-get update -o Acquire::ForceIPv4=true -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15
-          timeout 180s apt-get install -y --no-install-recommends git-lfs build-essential g++ python3-dev libsm6 libxext6 libgl1
+          timeout 180s apt-get install -y --no-install-recommends git-lfs build-essential g++ python3-dev libsm6 libxext6 libgl1 libglib2.0-0t64
           git lfs install
       - uses: actions/checkout@v5
         with:
