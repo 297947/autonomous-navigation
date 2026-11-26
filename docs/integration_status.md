@@ -245,3 +245,12 @@ The current `MMG full benchmark validation` workflow was checked before launch. 
 The full KVLCC2_L64 benchmark workflow completed successfully on `e76ddb200bfc45af41b5935dcfe218be3084e72e`: 103 tests passed; both backends completed 120 s straight, 600 s 35-degree turning and 800 s 10/10 zig-zag; both reached 90/180-degree turning metrics and seven rudder reversals; 0.25 s and 0.5 s time-step campaigns passed; 30 plots were generated and the result artifact was uploaded.
 
 Detailed metrics, the explicitly non-equilibrium Froude-scaled RPM diagnostic condition, time-step sensitivity and limitations are recorded in `docs/mmg_full_validation_report.md`. This is a KVLCC2 benchmark validation only; independent raw MARIN time histories and the thesis target-ship parameter set remain outstanding.
+
+
+## Latest full benchmark rerun on current main (2026-11-26)
+
+The full workflow was rerun against current main commit `fbc6f60cfd3df07595cc694f482ee72e1d9fcb8f` and completed successfully: [run 45774133720](https://github.com/297947/autonomous-navigation/actions/runs/45774133720). The parallel base-CI run also passed: [run 45774134266](https://github.com/297947/autonomous-navigation/actions/runs/45774134266), with 103 tests passed.
+
+The full run installed both pinned MMG backends, applied the audited pymaneuvering patch, passed all 103 tests, completed 90°/180° turning and at least two zig-zag reversals for both backends at both 0.25 s and 0.5 s, generated 30 plots and uploaded artifact `mmg-full-benchmark-results` (artifact ID `15095123109`). The artifact was downloaded and inspected; it contains 61 files including both full benchmark summaries, paired and independent maneuver CSVs, control schedules, parameter JSON and 30 PNG plots.
+
+The current full report now points to this latest run and artifact. Its numerical results match the preceding full run because the intervening changes were documentation and workflow run-label metadata only; no MMG model or experiment implementation code changed.
