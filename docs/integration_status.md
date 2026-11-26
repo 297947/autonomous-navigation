@@ -238,3 +238,10 @@ The first base-CI run after adding the patch exposed a test-isolation issue: sev
 ## Full benchmark launch (2026-11-26)
 
 The current `MMG full benchmark validation` workflow was checked before launch. Its default trial condition is KVLCC2_L64 at 3.568 m/s with the Froude-scaled MARIN diagnostic propeller rate 3.41744 rps, 5.14296 deg/s rudder rate, 0.25 s output interval, and 120/600/800 s straight/turning/zig-zag durations. It applies the audited upstream wake-fraction patch, validates completion of turning and zig-zag events, and repeats the campaign at 0.5 s for time-step sensitivity. The run is triggered by a workflow-file push so it can be started from this connected GitHub session without requiring the user to click Run workflow.
+
+
+## Full MMG benchmark completed (2026-11-26)
+
+The full KVLCC2_L64 benchmark workflow completed successfully on `e76ddb200bfc45af41b5935dcfe218be3084e72e`: 103 tests passed; both backends completed 120 s straight, 600 s 35-degree turning and 800 s 10/10 zig-zag; both reached 90/180-degree turning metrics and seven rudder reversals; 0.25 s and 0.5 s time-step campaigns passed; 30 plots were generated and the result artifact was uploaded.
+
+Detailed metrics, the explicitly non-equilibrium Froude-scaled RPM diagnostic condition, time-step sensitivity and limitations are recorded in `docs/mmg_full_validation_report.md`. This is a KVLCC2 benchmark validation only; independent raw MARIN time histories and the thesis target-ship parameter set remain outstanding.
