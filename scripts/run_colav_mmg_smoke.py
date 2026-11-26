@@ -28,7 +28,7 @@ def package_version(name: str) -> str | None:
         return None
 
 
-def write_ship_csv(path: Path, records: list[dict[str, Any]], input_size: int) -> None:
+def write_ship_csv(path: Path, records: list[dict[str, Any]], *, include_mmg_controls: bool) -> None:
     fieldnames = [
         "time_s",
         "north_m",
@@ -59,8 +59,12 @@ def write_ship_csv(path: Path, records: list[dict[str, Any]], input_size: int) -
                     "surge_mps": float(state[3]),
                     "sway_starboard_mps": float(state[4]),
                     "yaw_rate_clockwise_radps": float(state[5]),
-                    "rudder_rad": float(control[0]) if control.size >= 1 else "",
-                    "propeller_rps": float(control[1]) if input_size >= 2 and control.size >= 2 else "",
+                    "rudder_rad": (
+                        float(control[0]) if include_mmg_controls and control.size == 2 else ""
+                    ),
+                    "propeller_rps": (
+                        float(control[1]) if include_mmg_controls and control.size == 2 else ""
+                    ),
                     "reference_heading_ne_rad": float(refs[2]) if refs.size >= 3 else "",
                     "reference_speed_mps": float(np.hypot(refs[3], refs[4])) if refs.size >= 5 else "",
                     "active": bool(record["active"]),
@@ -190,6 +194,9 @@ def main() -> int:
     for ship_config in scenario_config["ship_list"][:2]:
         ship_config["csog_state"][2] = float(args.speed_mps)
         ship_config["speed_plan"] = [float(args.speed_mps)] * len(ship_config["speed_plan"])
+    # Start own-ship 15 degrees off the nominal route so the rudder/MMG yaw response
+    # is exercised, rather than only proving a zero-rudder straight-line integration.
+    scenario_config["ship_list"][0]["csog_state"][3] = 60.0
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="shipnav-colav-") as temp_dir:
@@ -289,8 +296,18 @@ def main() -> int:
         raise RuntimeError("Non-finite state detected in COLAV/MMG simulation output.")
     if not np.all(np.isfinite(own_controls)):
         raise RuntimeError("Non-finite actuator command detected.")
-    if np.max(np.abs(own_controls[:, 0])) > rudder_limit_rad + 1e-6:
+    max_abs_rudder = float(np.max(np.abs(own_controls[:, 0])))
+    max_abs_yaw_rate = float(np.max(np.abs(own_states[:, 5])))
+    if max_abs_rudder > rudder_limit_rad + 1e-6:
         raise RuntimeError("MMG rudder command exceeded the configured limit.")
+    if max_abs_rudder < radians(1.0):
+        raise RuntimeError(
+            "The smoke scenario did not exercise the rudder actuator; expected at least 1 degree."
+        )
+    if max_abs_yaw_rate < 1e-4:
+        raise RuntimeError(
+            "The MMG yaw-rate response remained zero; the rudder/dynamics path was not exercised."
+        )
     if np.min(own_controls[:, 1]) < -1e-9 or np.max(own_controls[:, 1]) > propeller_rps_max + 1e-6:
         raise RuntimeError("MMG propeller command exceeded configured limits.")
     own_displacement = float(np.linalg.norm(own_states[-1, :2] - own_states[0, :2]))
@@ -298,8 +315,10 @@ def main() -> int:
     if own_displacement < 1.0 or target_displacement < 1.0:
         raise RuntimeError("At least one vessel did not advance during the COLAV simulation.")
 
-    write_ship_csv(args.output_dir / "own_ship.csv", own_records, input_size=2)
-    write_ship_csv(args.output_dir / "target_ship.csv", target_records, input_size=3)
+    write_ship_csv(args.output_dir / "own_ship.csv", own_records, include_mmg_controls=True)
+    # Ship1 is the upstream kinematic/Viknes target model, not a rudder-propeller MMG
+    # vessel; leave the MMG-specific actuator columns blank rather than mislabel forces.
+    write_ship_csv(args.output_dir / "target_ship.csv", target_records, include_mmg_controls=False)
     metadata = {
         "status": "passed",
         "scenario": "COLAV upstream head_on.yaml (modified speed/duration)",
@@ -307,6 +326,8 @@ def main() -> int:
         "preset": args.preset,
         "scale_note": "KVLCC2_L64 is the 1:5 KVLCC2 benchmark model, not the thesis target ship.",
         "initial_speed_mps": args.speed_mps,
+        "own_ship_initial_heading_deg": 60.0,
+        "nominal_route_heading_deg": 45.0,
         "equilibrium_propeller_rps_from_pymaneuvering": propeller_rps,
         "rudder_limit_rad": rudder_limit_rad,
         "propeller_rps_max": propeller_rps_max,
@@ -316,6 +337,8 @@ def main() -> int:
         "target_ship_records": len(target_records),
         "own_ship_displacement_m": own_displacement,
         "target_ship_displacement_m": target_displacement,
+        "own_ship_max_abs_rudder_rad": max_abs_rudder,
+        "own_ship_max_abs_yaw_rate_radps": max_abs_yaw_rate,
         "own_ship_final_state_ne": own_states[-1].tolist(),
         "target_ship_final_state_ne": target_states[-1].tolist(),
         "versions": {
@@ -327,7 +350,8 @@ def main() -> int:
         },
         "scope": (
             "Real upstream Simulator.run() + real pymaneuvering MMG model and "
-            "two-actuator controller + upstream LOS nominal route-following. "
+            "two-actuator controller + upstream LOS nominal route-following with a "
+            "nonzero initial heading error and measured rudder/yaw response. "
             "This is not a collision-avoidance/MPC/COLREGs validation."
         ),
     }
