@@ -71,3 +71,18 @@ These are source-level and local regression corrections. They do not change the 
 A further source inspection clarified that pymaneuvering does not expose x_R as an MMGVessel field, but its inspected yaw-moment equation uses (-0.5*Lpp + a_H*x_H). The ShipMMG KVLCC2 example also uses x_R/Lpp=-0.5. The explicit mapping value therefore reproduces the current pymaneuvering equation assumption; it is not an arbitrary value inferred from l_R.
 
 This has a target-vessel consequence: if the thesis ship's physical rudder longitudinal arm differs from -0.5*Lpp, the pymaneuvering upstream yaw-moment equation must be modified or a different backend selected. This must be resolved during target-ship parameterization, not hidden inside the adapter.
+
+
+## Isolated adapter/metric regression checks (2026-11-26)
+
+The current source logic was copied into isolated scratch harnesses because this execution environment cannot resolve GitHub/PyPI DNS and the complete repository snapshot is not mounted in the Python runtime.
+
+| Isolated check | Result | Scope |
+|---|---:|---|
+| MMG maneuver metrics | 5 passed | Angle wrapping, path length, straight/turning metrics, rotated initial heading, zig-zag overshoot, identical-trace RMSE |
+| pymaneuvering adapter contract | 5 passed | ENU/NE mapping, rudder/body signs, environment fields, non-finite direction/output rejection, invalid environment type |
+| ShipMMG parameter conversion | 2 passed | Same-vessel parameter mapping and explicit x_R requirement in a stubbed upstream dataclass environment |
+
+These checks are not the full repository pytest suite and do not exercise either upstream MMG package. The repository's GitHub Actions API currently reports zero workflow runs for the latest commits, so remote CI has not been observed as passing.
+
+The actual pymaneuvering and ShipMMG packages are not installed in this runtime. Real MMG integration, straight-line/turning-circle/zig-zag trajectories, and numerical cross-backend comparison remain pending execution on the Python 3.11 server with network access.
