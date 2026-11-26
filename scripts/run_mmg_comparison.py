@@ -214,7 +214,6 @@ def main() -> int:
             pym_rows = simulate_schedule(pym_adapter, initial, controls, nps, args.dt_s)
         elif mode == "turning":
             controls = [args.turn_rudder_deg * pi / 180.0] * steps
-            switches = []
             pym_rows = simulate_schedule(pym_adapter, initial, controls, nps, args.dt_s)
         else:
             controls, pym_switches, pym_rows = make_zigzag_schedule(
@@ -306,7 +305,7 @@ def main() -> int:
         )
         summary[mode] = mode_summary
         print(f"[{mode}] results: {mode_dir}")
-        print(json.dumps(mode_summary["paired_difference"], indent=2))
+        print(json.dumps(mode_summary["paired_input_difference"], indent=2))
 
     summary_path = args.output_dir / args.preset / "benchmark_summary.json"
     summary_path.parent.mkdir(parents=True, exist_ok=True)
