@@ -12,7 +12,7 @@ import argparse
 import csv
 import json
 from importlib.metadata import PackageNotFoundError, version
-from math import isfinite, pi, sqrt
+from math import isfinite, pi
 from pathlib import Path
 from typing import Any
 
@@ -138,7 +138,7 @@ def write_csv(path: Path, rows: list[dict[str, float]]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preset", choices=["KVLCC2_FULL", "KVLCC2_L64"], default="KVLCC2_FULL")
-    parser.add_argument("--speed-mps", type=float, default=None)
+    parser.add_argument("--speed-mps", type=float, required=True, help="Initial surge speed for the selected benchmark condition [m/s].")
     parser.add_argument("--propeller-rps", type=float, default=None)
     parser.add_argument("--dt-s", type=float, default=1.0)
     parser.add_argument("--straight-duration-s", type=float, default=120.0)
@@ -165,8 +165,6 @@ def main() -> int:
         parser.error("Each maneuver must have 2..--max-steps integration steps.")
 
     speed = args.speed_mps
-    if speed is None:
-        speed = 7.97 if args.preset == "KVLCC2_FULL" else 7.97 / sqrt(5.0)
     if speed <= 0 or not isfinite(speed):
         parser.error("--speed-mps must be finite and positive.")
 
