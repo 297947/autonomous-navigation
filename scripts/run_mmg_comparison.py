@@ -198,7 +198,12 @@ def main() -> int:
         "initial_speed_mps": speed,
         "propeller_rps": nps,
         "time_step_s": args.dt_s,
-        "pymaneuvering_version": getattr(__import__("pymaneuvering"), "__version__", "unknown"),
+        "turn_rudder_deg": args.turn_rudder_deg,
+        "zigzag_rudder_deg": args.zigzag_rudder_deg,
+        "zigzag_heading_deg": args.zigzag_heading_deg,
+        "duration_s": durations,
+        "propeller_rate_source": "explicit --propeller-rps" if args.propeller_rps is not None else "pymaneuvering.nps_from_u(initial_speed)",
+        "pymaneuvering_version": package_version("pymaneuvering"),
         "shipmmg_version": package_version("shipmmg"),
         "shipmmg_parameter_mapping_notes": shipmmg_adapter.parameter_mapping_notes,
         "model_comparison_warning": (
