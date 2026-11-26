@@ -40,7 +40,7 @@ The zig-zag trial did **not** reach its 10-degree threshold: both switch-event a
 |---|---:|---:|---:|---:|
 | Straight | 0.00395570 m | 0 deg | 0.00459528 m/s | 0 rad/s |
 | Turning (2 s) | 0.00724626 m | 0.01455154 deg | 0.00900865 m/s | 0.00032906 rad/s |
-| Zig-zag (2 s; no switch) | 0.00724626 m | 0.01455154 deg | 0.00900865 m/s | 0.00032906 m/s | 0.00032906 rad/s |
+| Zig-zag (2 s; no switch) | 0.00724626 m | 0.01455154 deg | 0.00900865 m/s | 0.00032906 rad/s |
 
 The turning and zig-zag errors are identical because the zig-zag rudder never reversed during this two-second smoke horizon; both inputs remained at the same initial rudder angle.
 
