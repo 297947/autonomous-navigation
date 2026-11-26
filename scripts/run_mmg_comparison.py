@@ -167,6 +167,10 @@ def main() -> int:
     speed = args.speed_mps
     if speed <= 0 or not isfinite(speed):
         parser.error("--speed-mps must be finite and positive.")
+    if not isfinite(args.turn_rudder_deg) or abs(args.turn_rudder_deg) < 1e-9:
+        parser.error("--turn-rudder-deg must be finite and non-zero.")
+    if not isfinite(args.zigzag_rudder_deg) or args.zigzag_rudder_deg <= 0:
+        parser.error("--zigzag-rudder-deg must be finite and positive.")
 
     # Instantiate the upstream pymaneuvering benchmark first. ShipMMG parameters
     # are mapped from this exact vessel object to avoid comparing different ship scales.
