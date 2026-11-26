@@ -2,7 +2,7 @@
 
 基于大语言模型多智能体协同的大型船舶自主航行路径规划研究工程。
 
-**当前版本：0.6.9。** 本版本包含任务/导航数据结构、NetworkX 全局规划、航向状态搜索、CPA 与 CORALL 风险基线、双 MMG 后端适配、COLAV Simulator 模型/控制器/规划器接口，以及 LangGraph 工作流骨架。
+**当前版本：0.7.0。** 本版本包含任务/导航数据结构、NetworkX 全局规划、航向状态搜索、CPA 与 CORALL 风险基线、双 MMG 后端适配、COLAV Simulator 模型/控制器/规划器接口，以及 LangGraph 工作流骨架。
 
 > 重要：这是研究仿真工程，不是实船控制软件。上游源码已通过连接的 GitHub 文件接口核对版本、API 和许可证，但当前执行环境无法下载/安装上游包。此前基线的 55 项测试通过；本轮新增的参数映射和操纵指标测试尚待在目标 Python 3.11 环境重跑。上游真实运行尚未验收。
 
@@ -104,7 +104,7 @@ python scripts/inspect_mmg_preset.py --preset KVLCC2_FULL --output results/mmg_v
 uv sync --extra dev --extra pymaneuvering --extra shipmmg
 ```
 
-使用同一个 KVLCC2 benchmark 参数对象进行双后端对照：
+使用同一个 KVLCC2 benchmark 参数对象进行双后端对照。对照 MARIN 15.5 kn 参考工况时，使用 L64 尺度输入和有限舵速：
 
 ```bash
 python scripts/run_mmg_comparison.py --preset KVLCC2_FULL --speed-mps <reference_speed_mps> --rudder-x-over-lpp -0.5 --dt-s 1.0

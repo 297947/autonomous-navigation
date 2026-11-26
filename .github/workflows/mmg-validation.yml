@@ -80,7 +80,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      SPEED_MPS: ${{ inputs.speed_mps || '3.85' }}
+      SPEED_MPS: ${{ inputs.speed_mps || '3.568' }}
       DT_S: ${{ inputs.dt_s || '1.0' }}
       STRAIGHT_DURATION_S: ${{ inputs.straight_duration_s || '120' }}
       TURN_DURATION_S: ${{ inputs.turn_duration_s || '600' }}

@@ -197,3 +197,6 @@ Important: this is full maneuver-completion verification for the KVLCC2_L64 benc
 The KVLCC2 benchmark is now being aligned to the published MARIN free-running test condition rather than the upstream README's illustrative 3.85 m/s / equilibrium-estimated propeller rate. The reference paper reports a 1:45.714 model at 1.18 m/s and 620 rpm, equivalent to 15.5 kn full scale, with a 2.3 deg/s full-scale rudder application rate. Froude scaling to the repository's 1:5 KVLCC2_L64 preset gives 3.56797 m/s, 3.41744 rps and 5.14296 deg/s. Source and conversion are documented in `docs/mmg_reference_data.md`.
 
 The paired runner now supports finite-rate rudder setpoints, integrated with zero-order-hold substeps during ramps. The full validation workflow uses the scaled MARIN inputs and no longer treats an instantaneous rudder step as the experimental condition.
+
+
+The full benchmark workflow now uses the published MARIN 15.5 kn condition converted to the repository's 1:5 KVLCC2_L64 scale, including finite rudder application rate. The next full campaign will determine whether this source-matched input condition produces benchmark metrics closer to the published MARIN reference.
