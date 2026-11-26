@@ -135,3 +135,6 @@ The next CI attempt passed the previous Hatchling direct-reference gate but expo
 
 
 The next CI run completed package metadata generation and editable wheel installation, then failed during pytest collection because the configured `pythonpath` contained only `src`. Four tests import helper modules from the repository-root `scripts` package. Pytest's configured path now includes both `src` and `.`, which makes those repository helper modules importable during test collection.
+
+
+After pytest import paths were fixed, CI collected and ran the suite: 88 tests passed and two new plotter tests failed because their CSV fixture strings contained escaped backslash-n text rather than actual newline separators. The fixture literals have been corrected to write valid multi-row CSV content. This was a test-fixture defect, not a plotter implementation failure.
