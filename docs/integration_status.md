@@ -174,3 +174,6 @@ This workflow is manual because the full campaign is materially longer than the 
 
 
 A detailed, run-specific record of the successful short real-backend integration is available in `docs/mmg_smoke_test_report.md`. It records the exact condition, software versions, paired RMSE values, and explicitly notes that the two-second zig-zag did not reach its first heading threshold and the turning trial did not reach 90 degrees.
+
+
+The protocol's previous note that this session could not resolve GitHub/PyPI was stale after the successful GitHub Actions integration runs. It now records the verified Python 3.11 upstream package installation, 90-test suite, short real integrations and 15 generated plots, while keeping full maneuver and target-ship validation explicitly pending.

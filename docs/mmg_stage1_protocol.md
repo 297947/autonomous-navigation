@@ -173,7 +173,7 @@ results/mmg_validation/
 
 ## 7. 当前已知限制
 
-当前执行环境不能解析 GitHub/PyPI 域名，无法在本轮会话中下载和安装上游包。因此本协议和运行脚本已纳入仓库，但上游真实积分、操纵曲线和数值 RMSE 必须在可联网的 Python 3.11 服务器上执行后才能填写。禁止把 fake backend 测试标记为真实上游运行通过。
+已在 GitHub Actions 的 Python 3.11 环境完成 pymaneuvering 2.0.1 和 ShipMMG 0.0.11 的真实安装与短时积分，运行记录见 `docs/mmg_smoke_test_report.md`。90 项工程测试、真实后端短时积分和 15 张实验图生成均已通过。完整 90°/180° 旋回、至少两次 Z 型舵角反转，以及可信模型试验数据对照仍待完整验证工作流执行。禁止把短时 smoke test 或 fake backend 测试标记为完整船舶模型验证通过。
 
 
 ## 8. 参数映射审查补充
