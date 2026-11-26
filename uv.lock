@@ -360,7 +360,7 @@ wheels = [
 [[package]]
 name = "colav-simulator"
 version = "1.0.0"
-source = { directory = "repos/colav-simulator" }
+source = { editable = "repos/colav-simulator" }
 dependencies = [
     { name = "cerberus" },
     { name = "dacite" },
@@ -2698,7 +2698,7 @@ visualization = [
 [package.metadata]
 requires-dist = [
     { name = "casadi", marker = "python_full_version < '3.12' and extra == 'mpc-casadi'", specifier = "==3.7.2" },
-    { name = "colav-simulator", marker = "python_full_version < '3.12' and extra == 'colav'", directory = "repos/colav-simulator" },
+    { name = "colav-simulator", marker = "python_full_version < '3.12' and extra == 'colav'", editable = "repos/colav-simulator" },
     { name = "langchain-core", marker = "extra == 'agents'", specifier = ">=0.3" },
     { name = "langgraph", marker = "extra == 'agents'", specifier = ">=0.2" },
     { name = "matplotlib", marker = "extra == 'visualization'", specifier = ">=3.8" },
