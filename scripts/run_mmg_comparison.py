@@ -12,7 +12,7 @@ import argparse
 import csv
 import json
 from importlib.metadata import PackageNotFoundError, version
-from math import atan2, cos, isfinite, pi, sin, sqrt
+from math import isfinite, pi, sqrt
 from pathlib import Path
 from typing import Any
 
