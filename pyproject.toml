@@ -53,5 +53,5 @@ select = ["E", "F", "I", "UP"]
 # COLAV Simulator is a pinned Git submodule under repos/. A packaging-only patch
 # removes an upstream duplicate Hatch force-include entry before wheel installation.
 [tool.uv.sources]
-colav-simulator = { path = "repos/colav-simulator" }
+colav-simulator = { path = "repos/colav-simulator", editable = true }
 seacharts = { git = "https://github.com/trymte/seacharts.git", rev = "97cf289fcb0e891c53e6507ecee9827ff3b7acb1" }
