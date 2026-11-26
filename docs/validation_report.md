@@ -90,5 +90,3 @@ Added after the baseline validation above:
 These new repository tests have **not yet been run as part of the full repository test suite** in this session. Isolated scratch tests of the corresponding mapping, metric and scheduling logic passed (2 + 6 + 2 cases), but those are not a substitute for running `pytest` against the checked-out repository.
 
 The current environment cannot resolve GitHub/PyPI DNS, so the real ShipMMG and pymaneuvering packages have not been installed or executed. No straight-line, turning-circle, zig-zag simulation curves or backend RMSE results are claimed yet. Execute the protocol in `docs/mmg_stage1_protocol.md` on the Python 3.11 server before marking either upstream backend runtime-verified.
-
-Latest repository main commit at the time of this update: `1d57d246f1c17ef0bcd0be09458a7bcefae1f226`.
