@@ -1,0 +1,11 @@
+diff --git a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -58,7 +58,6 @@
+ [tool.hatch.build.targets.wheel]
+ only-include = ["colav_simulator"]
+ [tool.hatch.build.targets.wheel.force-include]
+-"colav_simulator" = "colav_simulator"
+ "config" = "colav_simulator/config"
+ "examples" = "colav_simulator/examples"
+ "scenarios" = "colav_simulator/scenarios"

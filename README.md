@@ -36,7 +36,7 @@ LLM 负责语义理解、工具编排和反馈解释；路径搜索、船舶动�
 configs/                 # 基准船/目标船参数、算法与场景配置
 data/                    # 海图、参考试验、交通数据（大文件不提交 Git）
 docs/                    # 架构、开源登记、参数来源、实验与验收报告
-repos/                   # 独立拉取的上游源码，不混入 src/
+repos/                   # 固定 commit 的上游子模块/独立源码，不混入 src/
 scripts/                 # 基准运行、上游拉取、实验分析
 src/shipnav/
   agents/                # 三个专业智能体和 LangGraph 工作流
@@ -55,7 +55,14 @@ results/                 # 本地实验产物，不提交大体积输出
 
 推荐 Python 3.11。依赖按阶段安装，避免将 MATLAB、Acados、LLM 和所有可选依赖混进一个环境。
 
-生成/更新依赖锁文件：
+首次克隆必须初始化固定版本的 COLAV Simulator 上游子模块；已有工作区也需要执行：
+
+```bash
+git submodule update --init --recursive
+python scripts/prepare_colav_upstream.py
+```
+
+该脚本只对 COLAV 上游 wheel 配置应用一个可审计的打包修正，不修改其算法源码。然后生成/更新依赖锁文件：
 
 ```bash
 uv lock

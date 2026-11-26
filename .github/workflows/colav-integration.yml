@@ -8,6 +8,8 @@ on:
       - "src/shipnav/simulation/**"
       - "src/shipnav/ship_model/pymaneuvering_adapter.py"
       - "scripts/run_colav_mmg_smoke.py"
+      - "scripts/prepare_colav_upstream.py"
+      - "patches/colav-simulator/**"
   workflow_dispatch:
 
 permissions:
@@ -36,6 +38,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           lfs: true
+          submodules: recursive
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -46,6 +49,8 @@ jobs:
           cache-dependency-glob: |
             **/uv.lock
             **/pyproject.toml
+      - name: Apply audited COLAV packaging-only patch
+        run: python scripts/prepare_colav_upstream.py
       - name: Verify pinned dependency lock
         run: uv lock --check
       - name: Install project, real MMG backends and pinned COLAV Simulator

@@ -5,7 +5,10 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/lockfile.yml"
+      - ".gitmodules"
       - "pyproject.toml"
+      - "patches/colav-simulator/**"
+      - "scripts/prepare_colav_upstream.py"
   workflow_dispatch:
 
 permissions:
@@ -19,11 +22,18 @@ jobs:
   lock-and-test:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
+      - name: Install git-lfs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git-lfs
+          git lfs install
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          submodules: recursive
+          lfs: true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -31,6 +41,8 @@ jobs:
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+      - name: Apply audited COLAV packaging-only patch
+        run: python scripts/prepare_colav_upstream.py
       - name: Resolve and write lockfile
         run: uv lock
       - name: Install the locked core development environment

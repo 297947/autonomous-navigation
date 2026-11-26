@@ -50,10 +50,8 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
 
-
-# COLAV Simulator 1.0.0's pinned upstream revision has a duplicate Hatch force-include
-# entry that breaks wheel builds. Editable Git installation uses the original source
-# tree (including config/scenarios/data) and avoids modifying upstream algorithm code.
+# COLAV Simulator is a pinned Git submodule under repos/. A packaging-only patch
+# removes an upstream duplicate Hatch force-include entry before wheel installation.
 [tool.uv.sources]
-colav-simulator = { git = "https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator.git", rev = "a385e0fcbcf7b7de3edaada35d37dd63f2b027c2", editable = true }
+colav-simulator = { path = "repos/colav-simulator" }
 seacharts = { git = "https://github.com/trymte/seacharts.git", rev = "97cf289fcb0e891c53e6507ecee9827ff3b7acb1" }
