@@ -162,7 +162,7 @@ def main() -> int:
         "--rudder-x-over-lpp",
         type=float,
         default=-0.5,
-        help="ShipMMG x_R/Lpp; default -0.5 matches pymaneuvering's hard-coded yaw-moment arm and the ShipMMG KVLCC2 example; verify for other ships.",
+        help="ShipMMG x_R/Lpp; paired pymaneuvering comparison currently requires -0.5 because that arm is hard-coded upstream.",
     )
     parser.add_argument("--zigzag-rudder-deg", type=float, default=10.0)
     parser.add_argument("--zigzag-heading-deg", type=float, choices=[10.0, 20.0], default=10.0)
@@ -190,6 +190,11 @@ def main() -> int:
         parser.error("--turn-rudder-deg must be finite and non-zero.")
     if not isfinite(args.rudder_x_over_lpp):
         parser.error("--rudder-x-over-lpp must be finite.")
+    if abs(args.rudder_x_over_lpp + 0.5) > 1e-9:
+        parser.error(
+            "The paired pymaneuvering comparison currently requires x_R/Lpp=-0.5; "
+            "the inspected upstream yaw-moment equation hard-codes this arm."
+        )
     if not isfinite(args.zigzag_rudder_deg) or args.zigzag_rudder_deg <= 0:
         parser.error("--zigzag-rudder-deg must be finite and positive.")
 

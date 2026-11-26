@@ -31,8 +31,8 @@ ShipMMG's Mmg3DofBasicParams requires the physical rudder longitudinal coordinat
 
 Therefore:
 - provide x_R_over_Lpp explicitly when mapping pymaneuvering parameters into ShipMMG;
-- the KVLCC2 comparison runner's -0.5 value matches both pymaneuvering's inspected yaw-moment equation and ShipMMG's KVLCC2 example;
-- if the target ship has a different rudder longitudinal arm, pymaneuvering's upstream yaw-moment equation must be modified or a different MMG backend selected;
+- the paired mapping currently enforces x_R/Lpp=-0.5 so that the two backends use the same rudder moment arm;
+- if the target ship has a different rudder longitudinal arm, pymaneuvering's upstream yaw-moment equation must be modified before a valid paired comparison, or a different MMG backend selected;
 - verify the value against the selected ship's rudder arrangement and record x_R = x_R_over_Lpp * Lpp with each experiment.
 
 ## Validation before thesis use

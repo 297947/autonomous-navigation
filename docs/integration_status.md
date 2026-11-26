@@ -86,3 +86,6 @@ The current source logic was copied into isolated scratch harnesses because this
 These checks are not the full repository pytest suite and do not exercise either upstream MMG package. The repository's GitHub Actions API currently reports zero workflow runs for the latest commits, so remote CI has not been observed as passing.
 
 The actual pymaneuvering and ShipMMG packages are not installed in this runtime. Real MMG integration, straight-line/turning-circle/zig-zag trajectories, and numerical cross-backend comparison remain pending execution on the Python 3.11 server with network access.
+
+
+The paired adapter now rejects any x_R/Lpp value other than -0.5. This is deliberate: the inspected pymaneuvering yaw-moment equation hard-codes that rudder arm. Accepting another x_R in ShipMMG alone would create a non-equivalent model comparison. Supporting a target ship with a different rudder arm requires a controlled fork/patch of the pymaneuvering equation and a regression test against its original -0.5 behavior.

@@ -104,6 +104,12 @@ class ShipMMGAdapter:
             raise ValueError(
                 "x_R_over_Lpp must be supplied explicitly; it is not a pymaneuvering MMGVessel field."
             )
+        if abs(float(x_R_over_Lpp) + 0.5) > 1e-9:
+            raise ValueError(
+                "This paired pymaneuvering-to-ShipMMG mapping only supports x_R/Lpp=-0.5, "
+                "because the inspected pymaneuvering yaw-moment equation hard-codes that arm. "
+                "A different target-ship rudder arm requires modifying the upstream pymaneuvering equation first."
+            )
         try:
             from shipmmg.mmg_3dof import Mmg3DofBasicParams, Mmg3DofManeuveringParams
         except ImportError as exc:

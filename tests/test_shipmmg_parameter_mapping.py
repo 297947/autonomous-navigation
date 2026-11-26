@@ -85,3 +85,16 @@ def test_mapping_requires_explicit_rudder_position(monkeypatch):
     adapter = SimpleNamespace(backend=SimpleNamespace(vessel=make_pymaneuvering_vessel()))
     with pytest.raises(ValueError, match="x_R_over_Lpp must be supplied explicitly"):
         ShipMMGAdapter.from_pymaneuvering_adapter(adapter)
+
+
+def test_mapping_rejects_rudder_arm_that_pymaneuvering_cannot_represent(monkeypatch):
+    package = ModuleType("shipmmg")
+    package.__path__ = []
+    module = ModuleType("shipmmg.mmg_3dof")
+    module.Mmg3DofBasicParams = CapturingDataclass
+    module.Mmg3DofManeuveringParams = CapturingDataclass
+    monkeypatch.setitem(sys.modules, "shipmmg", package)
+    monkeypatch.setitem(sys.modules, "shipmmg.mmg_3dof", module)
+    adapter = SimpleNamespace(backend=SimpleNamespace(vessel=make_pymaneuvering_vessel()))
+    with pytest.raises(ValueError, match="only supports x_R/Lpp=-0.5"):
+        ShipMMGAdapter.from_pymaneuvering_adapter(adapter, x_R_over_Lpp=-0.42)
