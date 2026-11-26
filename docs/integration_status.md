@@ -183,3 +183,10 @@ The full maneuver acceptance gate has been extracted from inline GitHub Actions 
 
 
 The full KVLCC2 maneuver validation workflow now runs automatically when its workflow definition, MMG dynamics/adapter code, metric implementation, benchmark runner or acceptance validator changes on `main`. It remains manually dispatchable with configurable durations and maneuver inputs. This ensures changes to MMG simulation code cannot be merged without the full maneuver acceptance campaign completing.
+
+
+## Full KVLCC2_L64 maneuver campaign completed (2026-11-26)
+
+The automated full benchmark workflow completed successfully on commit `bddbc8f3fca1f5362bd9371c8348a098a580943d`: 95 tests passed; both real backends completed 600 s/35° turning trials reaching 90° and 180°; independent 800 s/10°/10° zig-zag trials produced 13 pymaneuvering and 10 ShipMMG rudder reversals; and 15 plots plus CSV/JSON outputs were uploaded. Exact metrics and limitations are recorded in `docs/mmg_full_benchmark_report.md`.
+
+Important: this is full maneuver-completion verification for the KVLCC2_L64 benchmark, not physical model validation. Advance/Transfer/Tactical Diameter and second overshoot differ materially between the two implementations, so trusted KVLCC2 model-test/reference data and time-step sensitivity are now the next gates before target-ship parameterization.
