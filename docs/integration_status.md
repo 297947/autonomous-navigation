@@ -180,3 +180,6 @@ The protocol's previous note that this session could not resolve GitHub/PyPI was
 
 
 The full maneuver acceptance gate has been extracted from inline GitHub Actions shell code into `scripts/validate_mmg_benchmark.py`. It checks all required 90-degree Advance/Transfer and 180-degree Tactical Diameter/time metrics for both backends, verifies at least two independent zig-zag rudder reversals per backend, and rejects missing/non-finite metrics. Five unit tests cover success, incomplete turning, insufficient reversals, missing sections and invalid thresholds.
+
+
+The full KVLCC2 maneuver validation workflow now runs automatically when its workflow definition, MMG dynamics/adapter code, metric implementation, benchmark runner or acceptance validator changes on `main`. It remains manually dispatchable with configurable durations and maneuver inputs. This ensures changes to MMG simulation code cannot be merged without the full maneuver acceptance campaign completing.
