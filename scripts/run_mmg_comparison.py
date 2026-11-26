@@ -192,7 +192,11 @@ def main() -> int:
         surge_mps=speed, sway_mps=0.0, yaw_rate_radps=0.0,
     )
 
-    args.output_dir.mkdir(parents=True, exist_ok=True)
+    run_tag = (
+        f"{args.preset}_U{speed:.3f}_nps{nps:.4f}_dt{args.dt_s:.3f}"
+    )
+    run_root = args.output_dir / run_tag
+    run_root.mkdir(parents=True, exist_ok=True)
     summary: dict[str, Any] = {
         "preset": args.preset,
         "initial_speed_mps": speed,
@@ -214,7 +218,7 @@ def main() -> int:
 
     for mode in ("straight", "turning", "zigzag"):
         steps = step_counts[mode]
-        mode_dir = args.output_dir / args.preset / mode
+        mode_dir = run_root / mode
         mode_dir.mkdir(parents=True, exist_ok=True)
 
         if mode == "straight":
@@ -315,8 +319,7 @@ def main() -> int:
         print(f"[{mode}] results: {mode_dir}")
         print(json.dumps(mode_summary["paired_input_difference"], indent=2))
 
-    summary_path = args.output_dir / args.preset / "benchmark_summary.json"
-    summary_path.parent.mkdir(parents=True, exist_ok=True)
+    summary_path = run_root / "benchmark_summary.json"
     summary_path.write_text(
         json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False),
         encoding="utf-8",
