@@ -125,3 +125,51 @@ def test_shipmmg_adapter_rejects_integration_that_did_not_reach_endpoint():
     )
     with pytest.raises(RuntimeError, match="did not reach the requested time step"):
         adapter.step(initial, 0.0, 3.0, 1.0)
+
+
+
+def test_shipmmg_parameter_dicts_reject_non_finite_values(monkeypatch):
+    import sys
+    from types import ModuleType
+
+    class Capture:
+        def __init__(self, **kwargs):
+            self.__dict__.update(kwargs)
+
+    package = ModuleType("shipmmg")
+    package.__path__ = []
+    module = ModuleType("shipmmg.mmg_3dof")
+    module.Mmg3DofBasicParams = Capture
+    module.Mmg3DofManeuveringParams = Capture
+    monkeypatch.setitem(sys.modules, "shipmmg", package)
+    monkeypatch.setitem(sys.modules, "shipmmg.mmg_3dof", module)
+    basic = {
+        "L_pp": 100.0, "B": 20.0, "d": 5.0, "D_p": 3.0, "m": 1e6,
+        "I_zG": 1e9, "A_R": 12.0, "η": 0.8, "m_x": 1e5, "m_y": 2e5, "J_z": 1e8,
+    }
+    maneuvering = {"k_0": float("nan")}
+    with pytest.raises(ValueError, match="must be finite"):
+        ShipMMGAdapter.from_parameter_dicts(basic, maneuvering)
+
+
+def test_shipmmg_parameter_dicts_reject_non_positive_principal_particulars(monkeypatch):
+    import sys
+    from types import ModuleType
+
+    class Capture:
+        def __init__(self, **kwargs):
+            self.__dict__.update(kwargs)
+
+    package = ModuleType("shipmmg")
+    package.__path__ = []
+    module = ModuleType("shipmmg.mmg_3dof")
+    module.Mmg3DofBasicParams = Capture
+    module.Mmg3DofManeuveringParams = Capture
+    monkeypatch.setitem(sys.modules, "shipmmg", package)
+    monkeypatch.setitem(sys.modules, "shipmmg.mmg_3dof", module)
+    basic = {
+        "L_pp": 0.0, "B": 20.0, "d": 5.0, "D_p": 3.0, "m": 1e6,
+        "I_zG": 1e9, "A_R": 12.0, "η": 0.8, "m_x": 1e5, "m_y": 2e5, "J_z": 1e8,
+    }
+    with pytest.raises(ValueError, match="L_pp must be positive"):
+        ShipMMGAdapter.from_parameter_dicts(basic, {"k_0": 0.3})

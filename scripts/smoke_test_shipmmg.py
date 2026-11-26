@@ -19,6 +19,21 @@ def require_complete(mapping: dict, name: str) -> dict:
     return mapping
 
 
+def validate_rudder_arm(basic_parameters: dict, x_R_over_Lpp: float | None) -> None:
+    """Check that the explicit non-dimensional rudder arm matches the metre-valued x_R."""
+    if x_R_over_Lpp is None or not isfinite(float(x_R_over_Lpp)):
+        raise ValueError("Set a finite shipmmg_x_R_over_Lpp in the parameter file.")
+    L_pp = float(basic_parameters["L_pp"])
+    x_R = float(basic_parameters["x_R"])
+    expected_x_R = float(x_R_over_Lpp) * L_pp
+    tolerance = max(1e-8, abs(expected_x_R) * 1e-8)
+    if abs(x_R - expected_x_R) > tolerance:
+        raise ValueError(
+            f"shipmmg_basic_params.x_R={x_R} m does not match "
+            f"shipmmg_x_R_over_Lpp*L_pp={expected_x_R} m."
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True, help="Complete ship parameter YAML with rho, coordinate convention, and all MMG coefficients.")
@@ -50,6 +65,7 @@ def main() -> int:
         parser.error("Set a finite positive shipmmg_rho_kg_m3 in the parameter file.")
     basic = require_complete(config["shipmmg_basic_params"], "shipmmg_basic_params")
     maneuvering = require_complete(config["shipmmg_maneuvering_params"], "shipmmg_maneuvering_params")
+    validate_rudder_arm(basic, config.get("shipmmg_x_R_over_Lpp"))
 
     adapter = ShipMMGAdapter.from_parameter_dicts(
         basic,
@@ -67,6 +83,7 @@ def main() -> int:
         propeller_rps=args.propeller_rps,
         time_step_s=args.dt_s,
     )
+    print(f"x_R/Lpp={float(config['shipmmg_x_R_over_Lpp']):.6f}")
     print(result.model_dump_json(indent=2))
     print("NOTE: run the upstream turning-circle benchmark and validate rudder/yaw signs before experiments.")
     return 0

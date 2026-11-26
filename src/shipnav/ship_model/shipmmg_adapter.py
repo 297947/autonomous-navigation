@@ -55,6 +55,27 @@ class ShipMMGAdapter:
         method: str = "RK45",
     ) -> "ShipMMGAdapter":
         """Construct upstream parameter dataclasses from explicit parameter mappings."""
+        for group_name, parameters in (
+            ("basic_parameters", basic_parameters),
+            ("maneuvering_parameters", maneuvering_parameters),
+        ):
+            for name, value in parameters.items():
+                if isinstance(value, bool) or not isinstance(value, (int, float, np.number)):
+                    raise ValueError(f"{group_name}.{name} must be a numeric value.")
+                if not isfinite(float(value)):
+                    raise ValueError(f"{group_name}.{name} must be finite.")
+        positive_basic = ("L_pp", "B", "d", "D_p", "m", "I_zG", "A_R", "η")
+        for name in positive_basic:
+            if name not in basic_parameters:
+                raise ValueError(f"basic_parameters.{name} is required.")
+            if float(basic_parameters[name]) <= 0:
+                raise ValueError(f"basic_parameters.{name} must be positive.")
+        nonnegative_added = ("m_x", "m_y", "J_z")
+        for name in nonnegative_added:
+            if name not in basic_parameters:
+                raise ValueError(f"basic_parameters.{name} is required.")
+            if float(basic_parameters[name]) < 0:
+                raise ValueError(f"basic_parameters.{name} must be non-negative.")
         try:
             from shipmmg.mmg_3dof import Mmg3DofBasicParams, Mmg3DofManeuveringParams
         except ImportError as exc:

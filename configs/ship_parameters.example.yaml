@@ -18,7 +18,7 @@ pymaneuvering_minimal_vessel:
 
 shipmmg_coordinate_convention: null  # Must be explicitly selected as "enu" or "ne" after upstream validation.
 shipmmg_rho_kg_m3: null  # Water density used by ShipMMG's ODE solver [kg/m^3]; do not rely on the adapter default in experiments.
-shipmmg_x_R_over_Lpp: null  # ShipMMG-only ratio; paired pymaneuvering mapping currently requires -0.5 (hard-coded in its yaw-moment equation).
+shipmmg_x_R_over_Lpp: null  # Must match shipmmg_basic_params.x_R / L_pp; paired pymaneuvering mapping currently requires -0.5.
 
 shipmmg_basic_params:
   L_pp: null

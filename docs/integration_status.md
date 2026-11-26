@@ -108,3 +108,6 @@ If the exact experiment directory already exists, the runner stops by default. R
 
 
 The experiment identifier also incorporates the runtime fingerprint (Python, NumPy, SciPy, pymaneuvering/ShipMMG package versions and pinned upstream revisions). Re-running the same physical condition under a different numerical/runtime stack therefore receives a different output directory rather than replacing an earlier run.
+
+
+The standalone ShipMMG YAML smoke path now validates that the explicit non-dimensional `shipmmg_x_R_over_Lpp` agrees with the metre-valued `shipmmg_basic_params.x_R) and `L_pp). The generic parameter-dictionary constructor also rejects non-numeric/non-finite coefficients and non-positive principal particulars or negative added-mass terms before creating upstream dataclasses. Regression tests cover these guards; they remain pending the full Python 3.11 repository run.
