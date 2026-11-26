@@ -31,3 +31,4 @@ jobs:
         run: |
           python scripts/smoke_test_pymaneuvering.py --help
           python scripts/smoke_test_shipmmg.py --help
+          python scripts/plot_mmg_comparison.py --help
