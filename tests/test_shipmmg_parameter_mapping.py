@@ -13,7 +13,7 @@ class CapturingDataclass:
 
 def make_pymaneuvering_vessel():
     return SimpleNamespace(
-        C_b=0.810, Lpp=320.0, B=58.0, d=20.8, rho=1030.0,
+        C_b=0.810, Lpp=320.0, B=58.0, d=20.8, rho=1030.0, w_P0=0.35,
         displ=312600.0, x_G=11.2, x_P=-160.0, D_p=9.86,
         l_R=-0.710, eta=0.626, kappa=0.50, A_R=112.5,
         epsilon=1.09, t_R=0.387, t_P=0.220, x_H_dash=-0.464,
