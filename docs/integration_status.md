@@ -111,3 +111,6 @@ The experiment identifier also incorporates the runtime fingerprint (Python, Num
 
 
 The standalone ShipMMG YAML smoke path now validates that the explicit non-dimensional `shipmmg_x_R_over_Lpp` agrees with the metre-valued `shipmmg_basic_params.x_R) and `L_pp). The generic parameter-dictionary constructor also rejects non-numeric/non-finite coefficients and non-positive principal particulars or negative added-mass terms before creating upstream dataclasses. Regression tests cover these guards; they remain pending the full Python 3.11 repository run.
+
+
+The MMG plotting CSV reader now rejects non-finite samples, non-monotonic timestamps and traces with fewer than two samples before producing figures. Regression tests cover these malformed-result cases. This prevents silently plotting corrupt solver output as a valid maneuver curve.

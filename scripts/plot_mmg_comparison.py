@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import csv
+from math import isfinite
 from pathlib import Path
 from typing import Any
 
@@ -22,8 +23,13 @@ def load_trace_csv(path: Path) -> list[dict[str, float]]:
         if missing:
             raise ValueError(f"{path} is missing required columns: {sorted(missing)}")
         rows = [{name: float(row[name]) for name in _REQUIRED_COLUMNS} for row in reader]
-    if not rows:
-        raise ValueError(f"{path} contains no maneuver samples.")
+    if len(rows) < 2:
+        raise ValueError(f"{path} must contain at least two maneuver samples.")
+    for index, row in enumerate(rows):
+        if not all(isfinite(value) for value in row.values()):
+            raise ValueError(f"{path} contains non-finite values at sample {index}.")
+        if index and row["time_s"] <= rows[index - 1]["time_s"]:
+            raise ValueError(f"{path} timestamps must be strictly increasing.")
     return rows
 
 
