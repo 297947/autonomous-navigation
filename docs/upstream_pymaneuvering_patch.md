@@ -42,7 +42,7 @@ It should be:
 ## Why the parentheses matter
 
 At straight-ahead motion, `beta_P=0`, so the published equation requires
-`w_P=w_P0`. For the KVLCC2 preset `w_P0=0.35):
+`w_P=w_P0`. For the KVLCC2 preset `w_P0=0.35`:
 
 | C2 | Published equation at beta_P=0 | Upstream v2.0.1 expression |
 |---:|---:|---:|
