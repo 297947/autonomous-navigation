@@ -33,3 +33,4 @@ jobs:
           python scripts/smoke_test_shipmmg.py --help
           python scripts/plot_mmg_comparison.py --help
           python scripts/validate_mmg_benchmark.py --help
+          python scripts/run_colav_mmg_smoke.py --help
