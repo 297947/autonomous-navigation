@@ -130,6 +130,9 @@ def _simulate_candidate(
                 "route_length_m": route_line.length,
                 "actual_track_length_m": 0.0,
                 "route_progress_m": 0.0,
+                "unsafe_segment_length_m": float(
+                    route_line.difference(navigable_geometry).length
+                ),
                 "max_cross_track_m": 0.0,
                 "max_rudder_deg": 0.0,
                 "max_rudder_rate_deg_s": 0.0,
@@ -175,6 +178,7 @@ def _simulate_candidate(
     reached_goal = False
     failure_reason: str | None = None
     trajectory_length = 0.0
+    unsafe_segment_length = 0.0
     maximum_steps = int(math.ceil(max_duration_s / dt_s))
     goal = route[-1]
 
@@ -194,6 +198,7 @@ def _simulate_candidate(
             "cross_track_m": 0.0,
             "route_progress_m": 0.0,
             "buffer_margin_m": min_buffer_margin,
+            "outside_segment_length_m": 0.0,
         }
     )
 
@@ -262,9 +267,15 @@ def _simulate_candidate(
                 (state.x_m, state.y_m),
             ]
         )
-        if not navigable_geometry.covers(segment):
+        outside_segment_length = float(
+            segment.difference(navigable_geometry).length
+        )
+        unsafe_segment_length += outside_segment_length
+        if outside_segment_length > 1e-9:
             failure_reason = "trajectory_left_buffered_safe_water"
         point = Point(state.x_m, state.y_m)
+        # This is an unsigned point-to-boundary distance. The separate outside
+        # segment length records actual sampled trajectory geometry violations.
         buffer_margin = float(navigable_geometry.boundary.distance(point))
         min_buffer_margin = min(min_buffer_margin, buffer_margin)
 
@@ -292,6 +303,7 @@ def _simulate_candidate(
                 "cross_track_m": cross_track,
                 "route_progress_m": progress_m,
                 "buffer_margin_m": buffer_margin,
+                "outside_segment_length_m": outside_segment_length,
             }
         )
         previous_rudder_enu = rudder_enu
@@ -344,6 +356,7 @@ def _simulate_candidate(
         "route_length_m": total_route_length,
         "actual_track_length_m": trajectory_length,
         "route_progress_m": progress_m,
+        "unsafe_segment_length_m": unsafe_segment_length,
         "max_cross_track_m": max_cross_track,
         "max_rudder_deg": math.degrees(max_rudder),
         "max_rudder_rate_deg_s": math.degrees(max_rudder_rate),
@@ -407,6 +420,7 @@ def _write_outputs(
                     "failure_reason": result["failure_reason"],
                     "simulation_time_s": result["simulation_time_s"],
                     "max_cross_track_m": result["max_cross_track_m"],
+                    "unsafe_segment_length_m": result["unsafe_segment_length_m"],
                 },
                 "geometry": mapping(LineString(coordinates)),
             }
