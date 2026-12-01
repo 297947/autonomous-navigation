@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import math
 from collections import Counter
 from pathlib import Path
@@ -147,7 +148,7 @@ def summarize_robustness_candidates(
                 "feasible_count": feasible_count,
                 "pass_rate": feasible_count / len(selected),
                 "robust_across_all_scenarios": feasible_count == len(selected),
-                "failure_scenarios_json": __import__("json").dumps(
+                "failure_scenarios_json": json.dumps(
                     failed_conditions, ensure_ascii=False
                 ),
                 "max_cross_track_m": max(
