@@ -124,3 +124,54 @@ def test_pymaneuvering_colav_model_uses_colav_disturbance_data():
     assert backend.kwargs["beta_w"] == pytest.approx(0.3)
     assert backend.kwargs["fl_vel"] == 0.5
     assert backend.kwargs["fl_psi"] == pytest.approx(-0.2)
+
+
+
+def test_colav_controller_heading_error_sign_and_actuator_limits():
+    from shipnav.simulation.colav_controller import PymaneuveringColavController
+
+    class FakeControlBackend:
+        def nps_from_u(self, speed):
+            return float(speed) * 0.5
+
+    controller = PymaneuveringColavController(
+        FakeControlBackend(),
+        rudder_limit_rad=0.4,
+        propeller_rps_min=0.0,
+        propeller_rps_max=4.0,
+        heading_kp=0.8,
+        yaw_rate_kd=1.5,
+        speed_kp=0.0,
+        speed_ki=0.0,
+    )
+    references = np.zeros(9)
+    references[2] = 0.5
+    references[3] = 4.0
+    state = np.zeros(6)
+    positive_turn = controller.compute_inputs(references, state, 0.5)
+    assert positive_turn[0] == pytest.approx(0.4)
+    assert positive_turn[1] == pytest.approx(2.0)
+
+    references[2] = -0.5
+    negative_turn = controller.compute_inputs(references, state, 0.5)
+    assert negative_turn[0] == pytest.approx(-0.4)
+    assert negative_turn[1] == pytest.approx(2.0)
+
+
+def test_colav_controller_rejects_non_finite_reference_state():
+    from shipnav.simulation.colav_controller import PymaneuveringColavController
+
+    class FakeControlBackend:
+        def nps_from_u(self, speed):
+            return 2.0
+
+    controller = PymaneuveringColavController(
+        FakeControlBackend(),
+        rudder_limit_rad=0.4,
+        propeller_rps_min=0.0,
+        propeller_rps_max=4.0,
+    )
+    references = np.zeros(9)
+    references[2] = np.nan
+    with pytest.raises(ValueError, match="finite"):
+        controller.compute_inputs(references, np.zeros(6), 0.5)
