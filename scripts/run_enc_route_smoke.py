@@ -237,6 +237,11 @@ def _plot_routes(
     axis.set_title("ENC-derived safe water and heading-constrained routes")
     axis.grid(True, alpha=0.2)
     axis.legend(loc="best", fontsize=8, ncol=2)
+    axis.text(
+        0.01, 0.01,
+        "Data: Kartverket, Sjøkart - Dybdedata (CC BY 4.0)",
+        transform=axis.transAxes, fontsize=7,
+    )
     figure.tight_layout()
     figure.savefig(output_path, dpi=160)
     plt.close(figure)
@@ -332,7 +337,7 @@ def main() -> int:
     land_enu = frame.transform_geometry(chart.land_geometry)
     shore_enu = frame.transform_geometry(chart.shore_geometry)
 
-    from shapely.geometry import LineString, box
+    from shapely.geometry import LineString, Point, box
 
     extent_utm = box(
         origin_easting,
@@ -365,6 +370,23 @@ def main() -> int:
     goal_cell, goal_snap_m = _snap_to_free_cell(
         grid, goal_enu, args.max_snap_distance_m
     )
+
+    # Endpoint snapping is accepted only when the original point and its
+    # connector to the selected cell centre remain inside the buffered water.
+    start_center = grid_cell_to_world(
+        start_cell, grid.resolution_m, grid.origin_x_m, grid.origin_y_m
+    )
+    goal_center = grid_cell_to_world(
+        goal_cell, grid.resolution_m, grid.origin_x_m, grid.origin_y_m
+    )
+    if not navigable_enu.covers(Point(start_enu)):
+        raise RuntimeError("The requested start point is outside buffered navigable water")
+    if not navigable_enu.covers(Point(goal_enu)):
+        raise RuntimeError("The requested goal point is outside buffered navigable water")
+    if not navigable_enu.covers(LineString([start_enu, start_center])):
+        raise RuntimeError("The start-to-grid connector crosses unsafe water")
+    if not navigable_enu.covers(LineString([goal_enu, goal_center])):
+        raise RuntimeError("The goal-to-grid connector crosses unsafe water")
 
     graph = occupancy_grid_to_digraph(
         grid.occupancy,
