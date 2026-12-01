@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from shipnav.speed_planner import SpeedConstraints, optimize_route_speed
+from shipnav.speed_planner.speed_optimizer import OBJECTIVE_WEIGHTS
 
 
 def _parse_list(value: str, *, label: str) -> list[str]:
@@ -205,6 +206,8 @@ def main() -> int:
                 {
                     "candidate_id": candidate_id,
                     "objective": objective,
+                    "objective_time_weight": OBJECTIVE_WEIGHTS[objective][0],
+                    "objective_energy_weight": OBJECTIVE_WEIGHTS[objective][1],
                     "selected_speed_scale": selected.speed_scale,
                     "segment_count": len(result.segments),
                     "route_length_m": sum(segment.length_m for segment in result.segments),
@@ -281,6 +284,13 @@ def main() -> int:
         "route_source": str(route_csv),
         "candidate_count": len(candidates),
         "objective_preferences": objectives,
+        "objective_weights": {
+            name: {
+                "time": OBJECTIVE_WEIGHTS[name][0],
+                "relative_energy_proxy": OBJECTIVE_WEIGHTS[name][1],
+            }
+            for name in objectives
+        },
         "speed_scales_tested": scales,
         "constraints": {
             "min_speed_mps": constraints.min_speed_mps,
