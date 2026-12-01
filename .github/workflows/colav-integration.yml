@@ -11,12 +11,15 @@ on:
       - "src/shipnav/global_planner/heading_graph.py"
       - "src/shipnav/global_planner/route_tracking.py"
       - "src/shipnav/experiments/route_robustness.py"
+      - "src/shipnav/speed_planner/**"
       - "src/shipnav/ship_model/pymaneuvering_adapter.py"
       - "src/shipnav/simulation/colav_controller.py"
       - "scripts/run_colav_mmg_smoke.py"
       - "scripts/run_enc_route_smoke.py"
       - "scripts/run_mmg_route_feasibility.py"
       - "scripts/run_mmg_route_robustness.py"
+      - "scripts/run_speed_planning.py"
+      - "tests/test_speed_planner.py"
       - "tests/test_route_robustness.py"
       - "tests/test_heading_graph.py"
       - "tests/test_geospatial.py"
@@ -168,6 +171,22 @@ jobs:
               results/mmg_route_robustness \
               results/mmg_route_robustness_refinement \
             --output-dir results/mmg_route_robustness_combined
+      - name: Run ENC candidate segment speed planning
+        run: |
+          uv run --locked python scripts/run_speed_planning.py --help
+          uv run --locked python scripts/run_speed_planning.py \
+            --route-points-csv results/enc_route_smoke/route_points.csv \
+            --output-dir results/speed_planning \
+            --objectives time,balanced,energy \
+            --robustness-candidate-csv results/mmg_route_robustness_combined/combined_robustness_by_candidate.csv \
+            --deadline-s 1800 \
+            --start-speed-mps 3.568 \
+            --terminal-speed-mps 0 \
+            --max-speed-mps 5.5 \
+            --max-accel-mps2 0.05 \
+            --max-decel-mps2 0.10 \
+            --max-lateral-accel-mps2 0.25 \
+            --max-yaw-rate-radps 0.05
       - name: Upload COLAV/MMG and ENC route integration outputs
         if: always()
         uses: actions/upload-artifact@v4
@@ -180,5 +199,6 @@ jobs:
             results/mmg_route_robustness/
             results/mmg_route_robustness_refinement/
             results/mmg_route_robustness_combined/
+            results/speed_planning/
           if-no-files-found: warn
           retention-days: 30
