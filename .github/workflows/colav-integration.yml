@@ -108,7 +108,7 @@ jobs:
             --resolution-m 50 \
             --k 10 \
             --min-diverse-candidates 2 \
-            --max-overlap-ratio 0.95
+            --max-overlap-ratio 0.85
       - name: Upload COLAV/MMG and ENC route integration outputs
         if: always()
         uses: actions/upload-artifact@v4
