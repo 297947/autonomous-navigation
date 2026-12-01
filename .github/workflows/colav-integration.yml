@@ -7,10 +7,17 @@ on:
       - ".github/workflows/colav-integration.yml"
       - "uv.lock"
       - "src/shipnav/simulation/**"
+      - "src/shipnav/geospatial/**"
+      - "src/shipnav/global_planner/heading_graph.py"
       - "src/shipnav/ship_model/pymaneuvering_adapter.py"
       - "scripts/run_colav_mmg_smoke.py"
+      - "scripts/run_enc_route_smoke.py"
+      - "tests/test_heading_graph.py"
+      - "tests/test_geospatial.py"
       - "scripts/prepare_colav_upstream.py"
       - "patches/colav-simulator/**"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -92,11 +99,23 @@ jobs:
             --initial-heading-deg 30 \
             --expected-rudder-sign positive \
             --output-dir results/colav_mmg_smoke/positive_rudder
-      - name: Upload COLAV/MMG integration outputs
+      - name: Run project ENC -> ENU -> occupancy -> heading A* + Yen integration
+        run: |
+          uv run --locked python scripts/run_enc_route_smoke.py --help
+          uv run --locked python scripts/run_enc_route_smoke.py \
+            --scenario-file repos/colav-simulator/scenarios/head_on.yaml \
+            --output-dir results/enc_route_smoke \
+            --resolution-m 50 \
+            --k 10 \
+            --min-diverse-candidates 2 \
+            --max-overlap-ratio 0.95
+      - name: Upload COLAV/MMG and ENC route integration outputs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: colav-mmg-real-integration
-          path: results/colav_mmg_smoke/
+          name: colav-mmg-and-enc-route-integration
+          path: |
+            results/colav_mmg_smoke/
+            results/enc_route_smoke/
           if-no-files-found: warn
           retention-days: 30
