@@ -37,3 +37,4 @@ jobs:
           python scripts/run_mmg_route_feasibility.py --help
           python scripts/run_mmg_route_robustness.py --help
           python scripts/summarize_mmg_route_robustness.py --help
+          python scripts/run_speed_planning.py --help
