@@ -174,8 +174,8 @@ uv run --locked python scripts/run_enc_route_smoke.py \
 
 1. 工程基线、依赖锁定和状态文档统一；
 2. COLAV Simulator 真实端到端运行与双方向舵角响应验证（已完成）；
-3. ENC/海图到可航行栅格与 NetworkX 图；
-4. 航向约束 A* + Yen K + MMG 操纵可行性筛选；
+3. ENC/海图到可航行栅格与 NetworkX 图（核心链路已完成）；
+4. 航向约束 A* + Yen K（真实海图已通过），下一步是 MMG 连续操纵可行性筛选；
 5. 分段航速、ETA 与能耗评价；
 6. 目标船预测、CPA/TCPA 和 COLREGs；
 7. CasADi + MMG MPC、独立安全校验；
