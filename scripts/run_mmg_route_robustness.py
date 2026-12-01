@@ -97,6 +97,9 @@ def _summarize_by_scenario(
                 "minimum_buffer_margin_m": min(
                     float(row["min_buffer_margin_m"]) for row in selected
                 ),
+                "max_unsafe_segment_length_m": max(
+                    float(row["unsafe_segment_length_m"]) for row in selected
+                ),
                 "max_simulation_time_s": max(
                     float(row["simulation_time_s"]) for row in selected
                 ),
@@ -134,6 +137,9 @@ def _summarize_by_candidate(
                 ),
                 "minimum_buffer_margin_m": min(
                     float(row["min_buffer_margin_m"]) for row in selected
+                ),
+                "max_unsafe_segment_length_m": max(
+                    float(row["unsafe_segment_length_m"]) for row in selected
                 ),
                 "failure_scenarios": json.dumps(
                     sorted(
