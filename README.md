@@ -10,7 +10,7 @@
 
 | 模块 | 当前状态 | 尚未完成的关键工作 |
 |---|---|---|
-| MMG | pymaneuvering 2.0.1 与 ShipMMG 0.0.11 已在 GitHub Actions 中真实安装并完成 KVLCC2_L64 操纵积分 | 参数/方程校准、原始试验时序对照、目标船参数 |
+| MMG | pymaneuvering 2.0.1 与 ShipMMG 0.0.11 真实后端基准已通过；10 条真实 ENC 候选航线均通过首轮 KVLCC2_L64 连续 `pstep` 跟踪筛选 | 多工况敏感性、执行器动态、参数/方程校准、原始试验时序对照、目标船参数 |
 | 全局搜索 | 真实 ENC→ENU→occupancy→NetworkX 图、航向约束 A*/Yen 及 10 条候选航线均已通过 CI；10 条均通过 KVLCC2_L64 首轮连续 MMG 静态图航线跟踪筛选 | 多速度/初始航向敏感性、目标船参数、动态障碍与受限区数据 |
 | 动态风险 | CPA/TCPA、CORALL 风险评分适配 | 目标船跟踪预测、完整 COLREGs 分类与规则约束 |
 | 仿真 | COLAV Simulator 1.0.0 真实 `Simulator.run()` 双船/ENC 场景已通过；KVLCC2_L64 MMG 本船正、负舵角及艏摇响应均已验证 | 动态避碰、MPC、COLREGs、风流扰动闭环尚未完成 |
