@@ -90,3 +90,32 @@ def test_route_robustness_scenario_rejects_invalid_gain_and_identifier():
 
 def test_controller_profile_catalog_matches_nominal_controller_defaults():
     assert CONTROLLER_PROFILES["baseline"] == pytest.approx((0.8, 1.5))
+
+
+def test_route_robustness_boundary_refinement_matrix_is_eight_deterministic_cases():
+    scenarios = build_route_robustness_scenarios(
+        base_speed_mps=3.568,
+        speed_values_mps=[3.568],
+        heading_offsets_deg=[-5.0, -7.5, -12.5, -15.0],
+        controller_profile_names=[
+            "baseline",
+            "heading_kp_065",
+            "heading_kp_070",
+            "heading_kp_075",
+        ],
+    )
+    assert [scenario.scenario_id for scenario in scenarios] == [
+        "nominal",
+        "heading_m5",
+        "heading_m7p5",
+        "heading_m12p5",
+        "heading_m15",
+        "controller_heading_kp_065",
+        "controller_heading_kp_070",
+        "controller_heading_kp_075",
+    ]
+    assert [scenario.heading_kp for scenario in scenarios[-3:]] == pytest.approx(
+        [0.65, 0.70, 0.75]
+    )
+    assert all(scenario.speed_mps == pytest.approx(3.568) for scenario in scenarios)
+    assert len({scenario.scenario_id for scenario in scenarios}) == 8
