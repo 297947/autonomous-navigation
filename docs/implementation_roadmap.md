@@ -102,23 +102,27 @@ No LLM output may directly command a rudder or propeller. The project is researc
 - [x] Generate 10 distinct chart-backed candidates with maximum pairwise directed-edge overlap 0.844 under a 0.85 threshold.
 - [x] Check every route centreline and the original start/goal connectors against buffered navigable geometry.
 - [ ] Add route smoothing and explicit goal-heading constraints where justified.
-- [ ] Simulate each candidate with the selected MMG model and a baseline route follower.
-- [ ] Reject routes violating rudder, yaw-rate, speed, cross-track, swept-hull or actuator constraints.
+- [x] Simulate all 10 candidates with the real pymaneuvering 2.0.1 `pstep` KVLCC2_L64 model and deterministic look-ahead route follower.
+- [x] Reject routes that leave the exact buffered safe-water geometry or violate configured rudder-angle, rudder-rate, yaw-rate, speed and cross-track limits.
+- [ ] Add identified rudder/propeller actuator dynamics, goal-heading constraints and dynamic swept-hull/target-ship checks.
 
 **Deliverables**
 - Ten chart-backed candidate routes with CSV, GeoJSON, metadata and route-overlay plot.
 - Per-route length/cost and pairwise edge-overlap diagnostics.
 - A benchmark comparing ordinary A*, heading-constrained A* and A*+Yen.
-- A continuous MMG feasibility report for each retained candidate (pending).
+- `scripts/run_mmg_route_feasibility.py` and per-candidate CSV/trajectory/GeoJSON/PNG outputs.
 
 **Acceptance**
 - [x] Returned candidates are spatially loopless and sorted by graph search cost.
 - [x] All tested candidates remain inside the buffered charted safe-water geometry; endpoint connectors are also checked.
 - [ ] Restricted-area masks are included when an authoritative layer becomes available.
-- [ ] Every route entering later decision stages has an explicit continuous-MMG feasibility result.
+- [x] Every one of the 10 candidates in the KVLCC2_L64 baseline scenario has an explicit continuous-MMG route-following result.
+- [ ] Repeat across speed/heading/controller sensitivity conditions and calibrated thesis-target-vessel parameters.
 - [x] Discrete heading bins are not treated as proof of continuous vessel maneuverability.
 
 **Real ENC route evidence:** [Actions run 46568875038](https://github.com/297947/autonomous-navigation/actions/runs/46568875038), artifact `15449581018`. Ten distinct routes were produced. All had 46 nodes and a 2,954.163 m grid length in this particular 50 m raster scenario; equal length is a grid-cost tie, not evidence of equal dynamic feasibility or ETA. Pairwise directed-edge overlap ranged from 0.000 to 0.844 (mean 0.306).
+
+**Continuous MMG screening evidence:** [Actions run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483), artifact `15450528963`. The real pymaneuvering 2.0.1 `pstep` model simulated all 10 routes at 3.568 m/s initial speed and 0.5 s integration step. All 10 reached the 75 m goal radius without leaving the buffered navigable geometry or violating the configured rudder (35°), rudder-rate (5.14296°/s), yaw-rate (0.05 rad/s), speed (1.0–5.5 m/s) or cross-track (75 m) limits. Run times were 867.0–948.5 s; maximum cross-track was 40.4–62.2 m; maximum yaw rate was 0.0201–0.0257 rad/s. The minimum residual margin inside the already-buffered safe-water geometry was 2.38 m for candidates 2/3, and candidates 5/6 briefly reached the 35° rudder cap. This is a first software/benchmark feasibility screen only: no dynamic targets, environmental disturbances, identified actuator dynamics or thesis target-ship calibration.
 
 ### P4 — Segment speed and route/speed decision
 
@@ -248,7 +252,8 @@ Use fixed seeds for paired comparisons and enough independent seeds for stochast
 2. [x] Complete P1 real COLAV Simulator + MMG integration, including positive/negative rudder and yaw signs.
 3. [x] Complete the core P2 ENC → ENU → occupancy → NetworkX pipeline on a real FileGDB; restricted-area source remains deferred.
 4. [x] Complete real-chart heading-constrained A* + Yen K generation and route-geometry validation.
-5. [ ] Implement continuous MMG maneuverability screening for the 10 candidates; this is the next engineering focus.
+5. [x] Complete the first continuous KVLCC2_L64 MMG screen for all 10 chart-backed candidate routes.
+6. [ ] Run multi-speed, initial-heading and controller-gain sensitivity campaigns; calibrate the thesis target-vessel MMG model before promoting this screen beyond benchmark status.
 
 ## Change-control rule
 
