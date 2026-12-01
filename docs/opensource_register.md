@@ -14,21 +14,22 @@
 | [pymaneuvering](https://github.com/nikpau/pymaneuvering) | v2.0.1, `fa732c558b6d2cbfced5583c60969140bfe4a630` | MIT | MMG 3DOF、Vessel.pstep、自定义船型及环境载荷接口 | real-backend-integration-verified；KVLCC2_L64 基准；目标船校准未完成 |
 | [ShipMMG](https://github.com/ShipMMG/shipmmg) | 0.0.11, `b004dab9cbfcfd9543ad7e74b95570c6e8aa3c0e` | MIT | MMG 3DOF ODE 对照后端 | real-backend-integration-verified；KVLCC2_L64 基准；不等于目标船物理验证 |
 | [NetworkX](https://github.com/networkx/networkx) | `pyproject.toml` 依赖范围；解析版本由 `uv.lock` 固定 | BSD-3-Clause | A*、Yen shortest_simple_paths、导航图 | project-CI-tested；真实 ENC 数据链路未完成 |
-| [COLAV Simulator](https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator) | 1.0.0, `a385e0fcbcf7b7de3edaada35d37dd63f2b027c2` | MIT | 多船仿真、ENC、IModel/IController/ICOLAV 接口 | real-backend-integration-verified：真实 Simulator.run() + KVLCC2_L64 MMG own-ship + 双船时序；仅 LOS 名义航线 smoke，不是动态避碰验证 |
-| [seacharts](https://github.com/trymte/seacharts) | 2.2.0, `97cf289fcb0e891c53e6507ecee9827ff3b7acb1` | MIT | COLAV 的海图/ENC 依赖 | real-backend-integration-verified：通过 COLAV ScenarioGenerator 实际加载 ENC；项目自有 ENC→NetworkX 链路待验收 |
+| [COLAV Simulator](https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator) | 1.0.0, `a385e0fcbcf7b7de3edaada35d37dd63f2b027c2` | MIT | 多船仿真、ENC、IModel/IController/ICOLAV 接口 | real-backend-integration-verified：真实 Simulator.run() + KVLCC2_L64 MMG own-ship + 双船时序；正/负舵角与艏摇符号均通过；不是动态避碰验证 |
+| [seacharts](https://github.com/trymte/seacharts) | 2.2.0, `97cf289fcb0e891c53e6507ecee9827ff3b7acb1` | MIT | COLAV 的海图/ENC 解析与几何分层 | source-reviewed；上游真实 ENC 加载已验证；项目自有 ENC→ENU→occupancy→NetworkX 链路开发中 |
 | [CORALL](https://github.com/Klins101/CORALL) | `0e302cfc73982b8efabff42ed3b58c5611f7f54a` | MIT | 风险评分基线；本项目有 SI 单位适配 | adapter-added; contract-tested；上游完整 Imazu 仿真未纳入主闭环 |
 | [MPAPF](https://github.com/ZHIBO-HE/MPAPF-ship-collision-avoidance-method) | `fb8ecaafb4e1865b26e6de61793b756d9d6f943d` | MIT | MATLAB PSO-MPC/APF/COLREGs 对比 | source-reviewed；独立 runner；MATLAB 场景运行待验收 |
 | [RLMPC](https://github.com/ntnu-itk-autonomous-ship-lab/rlmpc) | `73ef4b8cc3850a7a3b007ec14d18b962d134be34` | MIT | Acados NMPC/轨迹跟踪和防搁浅基线 | source-reviewed；独立 runner/factory；Acados 环境运行待验收 |
 | [LangGraph](https://github.com/langchain-ai/langgraph) | `pyproject.toml` 范围；解析版本由 `uv.lock` 固定 | MIT | 三个专业 Agent 的共享状态工作流 | workflow source/路由测试存在；实际图编译与 LLM provider 待验收 |
 | [Autonomous Ship Navigation](https://github.com/WilliamChidiac/automanous-ship-navigation) | `50070c7a8c05de129e33a5de1b74e5fbee0cbb26` | 未发现 LICENSE | Theta*/有限转向率 MPC 参考 | license-gated; reference-only；未复制代码 |
 | [MARITIME-LLM-DATASET](https://github.com/papilipa666/MARITIME-LLM-DATASET) | 未固定 | 未核实 | MARTIAN 海事数据集参考 | license-gated；未拉取数据 |
+| Kartverket `Sjøkart - Dybdedata`（Geonorge） | `More_og_Romsdal_utm33.gdb` fixture from pinned COLAV submodule | CC BY 4.0 | ENC depth-area/land/shore research fixture | source-reviewed；仅离线仿真；不是可直接用于航行的导航产品；需署名 Kartverket |
 | AI Captain | DOI 10.1016/j.oceaneng.2025.121988 | 论文 | 对话式任务规划研究参考 | 未核实官方可运行代码仓库 |
 
 ## MMG 真实后端运行证据
 
-- 完整 KVLCC2_L64 双后端基准：[GitHub Actions run 45774133720](https://github.com/297947/autonomous-navigation/actions/runs/45774133720)。
+- 完整 KVLCC2_L64 双后端基准：[GitHub Actions run 45790660449](https://github.com/297947/autonomous-navigation/actions/runs/45790660449)，artifact `15101339292`（61 files / 30 PNG）。
 - 该工作流安装固定版本的 pymaneuvering 和 ShipMMG，执行项目回归测试、真实后端直航/旋回/Z 型操纵积分、0.25 s/0.5 s 时间步长敏感性检查，并生成 CSV/JSON/PNG 实验产物。
-- 当前主分支基础 CI：[run 45774568618](https://github.com/297947/autonomous-navigation/actions/runs/45774568618)，103 tests passed。
+- 当前主分支基础 CI：[run 45796524094](https://github.com/297947/autonomous-navigation/actions/runs/45796524094)，105 tests passed。
 - 详细条件、数值和限制见 `docs/mmg_full_validation_report.md` 与 `docs/mmg_marin_reference_validation.md`。
 
 以上状态只证明 KVLCC2 基准下真实上游算法被安装并运行。它不证明上游完整测试套件全部通过，也不证明模型已通过独立物理试验验证，更不证明论文目标船模型已建立。
@@ -48,14 +49,22 @@
 
 ## COLAV Simulator packaging finding
 
-The first real integration installation reached the pinned COLAV source but failed while Hatchling built its wheel: the upstream `pyproject.toml` declares `only-include = ["colav_simulator"]` and also force-includes the same `colav_simulator` directory, causing `colav_simulator/__init__.py` to be added twice. The project does not patch upstream algorithm code. The upstream repository is a Git submodule pinned to the same commit. An auditable packaging-only patch removes the duplicate force-include entry before wheel building. The patched wheel installed successfully and the real upstream Simulator.run() scenario passed in run 45793460294; dynamic COLAV avoidance remains unverified.
+The first real integration installation reached the pinned COLAV source but failed while Hatchling built its wheel: the upstream `pyproject.toml` declares `only-include = ["colav_simulator"]` and also force-includes the same `colav_simulator` directory, causing `colav_simulator/__init__.py` to be added twice. The project does not patch upstream algorithm code. The upstream repository is a Git submodule pinned to the same commit. An auditable packaging-only patch removes the duplicate force-include entry before wheel building. The patched wheel installed successfully; real upstream Simulator.run() passed in run 45796524070 for both positive and negative rudder/yaw responses. Dynamic COLAV avoidance remains unverified.
 
 
 ## COLAV Simulator and ENC real-run evidence
 
-- [COLAV Simulator + MMG real integration run 45793460294](https://github.com/297947/autonomous-navigation/actions/runs/45793460294), artifact `15102978395`.
+- [COLAV Simulator + MMG dual-direction integration run 45796524070](https://github.com/297947/autonomous-navigation/actions/runs/45796524070), artifact `15105376533`.
 - Python 3.11.9; COLAV Simulator 1.0.0; seacharts 2.2.0; pymaneuvering 2.0.1; KVLCC2_L64 own-ship; 40 s at 0.5 s; seed 42.
-- The real upstream `Simulator.run()` completed with 80 own-ship and 80 target-ship records. Both vessels moved 140.936 m. The scenario loaded the upstream head-on ENC through the pinned seacharts stack.
-- The first run was a straight-line LOS smoke with essentially zero rudder because initial heading matched route heading. Follow-up [run 45794446153](https://github.com/297947/autonomous-navigation/actions/runs/45794446153) is intended to assert a nonzero rudder/yaw response.
-- This is software integration evidence, not dynamic collision-avoidance, COLREGs, MPC or physical-model validation. KVLCC2_L64 is a 1:5 benchmark model, not the thesis target ship.
-- Artifact 15102978395 predates the target-CSV writer correction in commit `2316b4d1a9d28e7a753043a37e248db9098c083a`; do not interpret target_ship.csv `rudder_rad` or `propeller_rps` fields as actuator data. The corrected runner leaves those MMG-only fields blank for the non-MMG target.
+- Two head-on ENC scenarios completed with 80 own-ship and 80 target-ship records each. Initial headings 60° and 30° against the 45° nominal route produced the expected negative and positive rudder/yaw responses.
+- The upstream target vessel remains a non-MMG model. The corrected artifact leaves target MMG-specific rudder/propeller columns blank.
+- This is software integration and LOS reference-tracking evidence, not dynamic collision-avoidance, COLREGs, MPC or physical-model validation. KVLCC2_L64 is not the thesis target ship.
+
+## Kartverket ENC test-data provenance
+
+The initial geospatial integration fixture is `repos/colav-simulator/data/enc/More_og_Romsdal_utm33.gdb`, included by the pinned COLAV Simulator submodule. The upstream Seacharts documentation directs users to the Kartverket/Geonorge `Sjøkart - Dybdedata` dataset (metadata UUID `2751aacf-5472-4850-a208-3532a51c529a`). Geonorge lists the dataset under Creative Commons Attribution 4.0 International (CC BY 4.0). Attribute Kartverket and link the license when using derived map figures/data. The dataset is a source for official nautical products but is not itself a navigation product; it is used here only for offline research simulation.
+
+Source links:
+- [Geonorge dataset metadata](https://data.norge.no/nb/datasets/48cc18ef-1317-3ddd-9ca4-a06d8ffa0196/sjokart-dybdedata)
+- [Geonorge metadata record](https://kartkatalog.geonorge.no/metadata/uuid/2751aacf-5472-4850-a208-3532a51c529a)
+- [Creative Commons BY 4.0](https://creativecommons.org/licenses/by/4.0/)
