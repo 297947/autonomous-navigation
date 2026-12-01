@@ -86,6 +86,7 @@ All 10 route sequences were independently inspected in the artifact and are dist
 Artifacts include `route_candidates.csv`, `route_points.csv`, WGS84 `route_candidates.geojson`, `metadata.json` and `enc_route_candidates.png`. The PNG includes Kartverket / CC BY 4.0 attribution.
 
 **Important limitations:** this source supplies chart depth-area, land and shore geometries, not a validated restricted-area layer. No tide, water-level, squat or dynamic UKC correction is applied. The circular clearance is a conservative grid approximation, not an oriented swept-hull model. The KVLCC2_L64 dimensions are a software fixture, not the thesis target vessel. Discrete heading bins do not establish continuous MMG maneuverability.
+
 ## 5. MMG benchmark boundary
 
 The full workflow used KVLCC2_L64 (64 m, 1:5 KVLCC2 benchmark model), not the thesis target ship. It ran straight, 35-degree turning and 10/10 zig-zag trials at 0.25 s and 0.5 s and checked maneuver completion.
