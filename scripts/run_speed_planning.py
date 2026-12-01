@@ -1,0 +1,334 @@
+"""Build deterministic segment-speed plans for real ENC-derived route candidates."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+from shipnav.speed_planner import SpeedConstraints, optimize_route_speed
+
+
+def _parse_list(value: str, *, label: str) -> list[str]:
+    items = [item.strip() for item in value.split(",") if item.strip()]
+    if not items:
+        raise argparse.ArgumentTypeError(f"{label} must contain at least one value")
+    return items
+
+
+def _load_candidates(path: Path) -> dict[int, list[tuple[float, float]]]:
+    grouped: dict[int, list[tuple[int, float, float]]] = defaultdict(list)
+    with path.open(newline="", encoding="utf-8") as stream:
+        reader = csv.DictReader(stream)
+        required = {"candidate_id", "sequence", "east_m", "north_m"}
+        if not required.issubset(reader.fieldnames or []):
+            raise ValueError(f"{path} must contain columns {sorted(required)}")
+        for row in reader:
+            candidate_id = int(row["candidate_id"])
+            sequence = int(row["sequence"])
+            east, north = float(row["east_m"]), float(row["north_m"])
+            if not math.isfinite(east) or not math.isfinite(north):
+                raise ValueError("route CSV contains non-finite ENU coordinates")
+            grouped[candidate_id].append((sequence, east, north))
+
+    candidates: dict[int, list[tuple[float, float]]] = {}
+    for candidate_id, entries in sorted(grouped.items()):
+        entries.sort(key=lambda item: item[0])
+        if [item[0] for item in entries] != list(range(len(entries))):
+            raise ValueError(
+                f"candidate {candidate_id} has missing or duplicate sequence indices"
+            )
+        candidates[candidate_id] = [(entry[1], entry[2]) for entry in entries]
+    if not candidates:
+        raise ValueError(f"no candidates found in {path}")
+    return candidates
+
+
+def _load_robustness_rates(path: Path | None) -> dict[int, float]:
+    if path is None:
+        return {}
+    rates: dict[int, float] = {}
+    with path.open(newline="", encoding="utf-8") as stream:
+        for row in csv.DictReader(stream):
+            candidate_id = int(row["candidate_id"])
+            pass_rate = float(row["pass_rate"])
+            if not math.isfinite(pass_rate) or not 0.0 <= pass_rate <= 1.0:
+                raise ValueError("robustness pass_rate must be finite and within [0, 1]")
+            rates[candidate_id] = pass_rate
+    return rates
+
+
+def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+    if not rows:
+        raise ValueError(f"refusing to write an empty CSV: {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _plot_tradeoff(path: Path, summary_rows: list[dict[str, Any]]) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg", force=True)
+    import matplotlib.pyplot as plt
+
+    markers = {"time": "o", "balanced": "s", "energy": "^"}
+    figure, axis = plt.subplots(figsize=(9, 6))
+    for objective, marker in markers.items():
+        selected = [row for row in summary_rows if row["objective"] == objective]
+        if not selected:
+            continue
+        axis.scatter(
+            [row["eta_s"] / 60.0 for row in selected],
+            [row["relative_energy_proxy_equivalent_distance_m"] for row in selected],
+            marker=marker,
+            label=objective,
+            alpha=0.8,
+        )
+        for row in selected:
+            axis.annotate(
+                str(row["candidate_id"]),
+                (row["eta_s"] / 60.0, row["relative_energy_proxy_equivalent_distance_m"]),
+                fontsize=7,
+                xytext=(3, 3),
+                textcoords="offset points",
+            )
+    axis.set_xlabel("Estimated ETA (min)")
+    axis.set_ylabel("Relative energy proxy (equivalent-distance m)")
+    axis.set_title("ENC candidate speed-plan time / energy-proxy trade-off")
+    axis.grid(True, alpha=0.25)
+    axis.legend(title="Objective preference")
+    figure.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(path, dpi=170)
+    plt.close(figure)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--route-points-csv", type=Path, default=Path("results/enc_route_smoke/route_points.csv"))
+    parser.add_argument("--output-dir", type=Path, default=Path("results/speed_planning"))
+    parser.add_argument("--objectives", default="time,balanced,energy")
+    parser.add_argument("--robustness-candidate-csv", type=Path)
+    parser.add_argument("--deadline-s", type=float)
+    parser.add_argument("--min-speed-mps", type=float, default=1.0)
+    parser.add_argument("--max-speed-mps", type=float, default=5.5)
+    parser.add_argument("--start-speed-mps", type=float, default=3.568)
+    parser.add_argument("--terminal-speed-mps", type=float, default=0.0)
+    parser.add_argument("--max-accel-mps2", type=float, default=0.05)
+    parser.add_argument("--max-decel-mps2", type=float, default=0.10)
+    parser.add_argument("--max-lateral-accel-mps2", type=float, default=0.25)
+    parser.add_argument("--max-yaw-rate-radps", type=float, default=0.05)
+    parser.add_argument("--minimum-turn-length-m", type=float, default=25.0)
+    parser.add_argument("--reference-speed-mps", type=float, default=3.568)
+    parser.add_argument("--speed-scales", default="1.0,0.9,0.8,0.7")
+    args = parser.parse_args()
+
+    numeric = (
+        args.min_speed_mps,
+        args.max_speed_mps,
+        args.start_speed_mps,
+        args.terminal_speed_mps,
+        args.max_accel_mps2,
+        args.max_decel_mps2,
+        args.max_lateral_accel_mps2,
+        args.max_yaw_rate_radps,
+        args.minimum_turn_length_m,
+        args.reference_speed_mps,
+    )
+    if not all(math.isfinite(value) for value in numeric):
+        parser.error("all speed-planning parameters must be finite")
+    if args.deadline_s is not None and (
+        not math.isfinite(args.deadline_s) or args.deadline_s <= 0
+    ):
+        parser.error("deadline-s must be finite and positive")
+    try:
+        objectives = _parse_list(args.objectives, label="--objectives")
+        scales = [float(value) for value in _parse_list(args.speed_scales, label="--speed-scales")]
+        if any(not math.isfinite(value) for value in scales):
+            raise ValueError("speed scales must be finite")
+        constraints = SpeedConstraints(
+            min_speed_mps=args.min_speed_mps,
+            max_speed_mps=args.max_speed_mps,
+            start_speed_mps=args.start_speed_mps,
+            terminal_speed_mps=args.terminal_speed_mps,
+            max_accel_mps2=args.max_accel_mps2,
+            max_decel_mps2=args.max_decel_mps2,
+            max_lateral_accel_mps2=args.max_lateral_accel_mps2,
+            max_yaw_rate_radps=args.max_yaw_rate_radps,
+            minimum_turn_length_m=args.minimum_turn_length_m,
+        )
+        for objective in objectives:
+            if objective not in {"time", "balanced", "energy"}:
+                raise ValueError(f"unknown objective {objective!r}")
+    except (ValueError, argparse.ArgumentTypeError) as exc:
+        parser.error(str(exc))
+
+    route_csv = args.route_points_csv.expanduser().resolve()
+    if not route_csv.is_file():
+        parser.error(f"route points CSV does not exist: {route_csv}")
+    candidates = _load_candidates(route_csv)
+    robustness_rates = _load_robustness_rates(
+        args.robustness_candidate_csv.expanduser().resolve()
+        if args.robustness_candidate_csv
+        else None
+    )
+
+    output_dir = args.output_dir.expanduser().resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    summary_rows: list[dict[str, Any]] = []
+    profile_rows: list[dict[str, Any]] = []
+    rejected_rows: list[dict[str, Any]] = []
+
+    for candidate_id, route in candidates.items():
+        for objective in objectives:
+            result = optimize_route_speed(
+                route,
+                objective=objective,
+                constraints=constraints,
+                speed_scales=scales,
+                reference_speed_mps=args.reference_speed_mps,
+            )
+            selected = result.selected
+            deadline_margin = (
+                args.deadline_s - selected.eta_s
+                if args.deadline_s is not None
+                else None
+            )
+            summary_rows.append(
+                {
+                    "candidate_id": candidate_id,
+                    "objective": objective,
+                    "selected_speed_scale": selected.speed_scale,
+                    "segment_count": len(result.segments),
+                    "route_length_m": sum(segment.length_m for segment in result.segments),
+                    "eta_s": selected.eta_s,
+                    "deadline_s": args.deadline_s,
+                    "deadline_margin_s": deadline_margin,
+                    "relative_energy_proxy_equivalent_distance_m": selected.relative_energy_proxy_m,
+                    "normalized_objective": selected.normalized_objective,
+                    "min_node_speed_mps": min(selected.node_speed_profile.node_speeds_mps),
+                    "max_node_speed_mps": max(selected.node_speed_profile.node_speeds_mps),
+                    "max_lateral_accel_proxy_mps2": selected.node_speed_profile.max_lateral_accel_proxy_mps2,
+                    "max_yaw_rate_proxy_radps": selected.node_speed_profile.max_yaw_rate_proxy_radps,
+                    "feasible_speed_scales": ";".join(
+                        f"{candidate.speed_scale:g}" for candidate in result.feasible_candidates
+                    ),
+                    "rejected_speed_scales": ";".join(
+                        f"{value:g}" for value in result.rejected_speed_scales
+                    ),
+                    "robustness_pass_rate": robustness_rates.get(candidate_id),
+                }
+            )
+            for index, segment in enumerate(result.segments):
+                start_speed = selected.node_speed_profile.node_speeds_mps[index]
+                end_speed = selected.node_speed_profile.node_speeds_mps[index + 1]
+                profile_rows.append(
+                    {
+                        "candidate_id": candidate_id,
+                        "objective": objective,
+                        "segment_index": index,
+                        "start_east_m": segment.start_east_m,
+                        "start_north_m": segment.start_north_m,
+                        "end_east_m": segment.end_east_m,
+                        "end_north_m": segment.end_north_m,
+                        "length_m": segment.length_m,
+                        "course_rad": segment.course_rad,
+                        "curvature_proxy_per_m": segment.curvature_proxy_per_m,
+                        "turn_angle_start_rad": segment.turn_angle_start_rad,
+                        "turn_angle_end_rad": segment.turn_angle_end_rad,
+                        "entry_speed_mps": start_speed,
+                        "exit_speed_mps": end_speed,
+                        "reference_speed_mps": selected.segment_reference_speeds_mps[index],
+                        "segment_eta_s": selected.segment_eta_s[index],
+                        "relative_energy_proxy_equivalent_distance_m": (
+                            segment.length_m
+                            * (0.5 * (start_speed**2 + end_speed**2))
+                            / args.reference_speed_mps**2
+                        ),
+                    }
+                )
+            for rejected_scale in result.rejected_speed_scales:
+                rejected_rows.append(
+                    {
+                        "candidate_id": candidate_id,
+                        "objective": objective,
+                        "rejected_speed_scale": rejected_scale,
+                        "reason": "kinematic_or_turn_constraint_infeasible",
+                    }
+                )
+            print(
+                f"candidate={candidate_id} objective={objective} "
+                f"eta_s={selected.eta_s:.1f} "
+                f"energy_proxy_m={selected.relative_energy_proxy_m:.1f} "
+                f"speed_scale={selected.speed_scale:.2f}"
+            )
+
+    _write_csv(output_dir / "speed_plan_summary.csv", summary_rows)
+    _write_csv(output_dir / "speed_profile_segments.csv", profile_rows)
+    if rejected_rows:
+        _write_csv(output_dir / "rejected_speed_scales.csv", rejected_rows)
+    _plot_tradeoff(output_dir / "speed_plan_tradeoff.png", summary_rows)
+
+    metadata = {
+        "status": "completed",
+        "route_source": str(route_csv),
+        "candidate_count": len(candidates),
+        "objective_preferences": objectives,
+        "speed_scales_tested": scales,
+        "constraints": {
+            "min_speed_mps": constraints.min_speed_mps,
+            "max_speed_mps": constraints.max_speed_mps,
+            "start_speed_mps": constraints.start_speed_mps,
+            "terminal_speed_mps": constraints.terminal_speed_mps,
+            "max_accel_mps2": constraints.max_accel_mps2,
+            "max_decel_mps2": constraints.max_decel_mps2,
+            "max_lateral_accel_mps2": constraints.max_lateral_accel_mps2,
+            "max_yaw_rate_radps": constraints.max_yaw_rate_radps,
+            "minimum_turn_length_m": constraints.minimum_turn_length_m,
+        },
+        "deadline_s": args.deadline_s,
+        "reference_speed_mps_for_energy_proxy": args.reference_speed_mps,
+        "robustness_input_csv": (
+            str(args.robustness_candidate_csv.expanduser().resolve())
+            if args.robustness_candidate_csv
+            else None
+        ),
+        "scope_notes": [
+            "This is a deterministic speed-scale grid-search baseline, not a continuous optimizer.",
+            "Curvature is approximated from discrete waypoint course changes and adjacent segment lengths.",
+            "Lateral-acceleration and yaw-rate limits are explicit planning assumptions, not calibrated target-vessel limits.",
+            "ETA assumes piecewise constant acceleration between waypoint speeds; additional within-segment speed changes are not represented.",
+            "The relative energy proxy is proportional to integral(v^2 ds) under a constant resistance/efficiency coefficient; it is not kWh, shaft energy or fuel consumption.",
+            "Robustness pass rate is reported as a separate diagnostic; it is not folded into a weighted scalar objective.",
+            "KVLCC2_L64 and the current static ENC are benchmark fixtures, not the thesis target vessel or a navigation product.",
+        ],
+    }
+    (output_dir / "metadata.json").write_text(
+        json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(
+        json.dumps(
+            {
+                "status": "completed",
+                "candidate_count": len(candidates),
+                "plan_count": len(summary_rows),
+                "objectives": objectives,
+                "output_dir": str(output_dir),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
