@@ -192,10 +192,10 @@ uv run --locked python scripts/run_mmg_route_feasibility.py \
 
 运行单因素控制变量（OFAT）实验，分别改变初始航速、初始航向和控制器增益，不构造未经控制的笛卡尔积：
 
-\`\`\`bash
+```bash
 uv sync --locked --extra dev --extra colav --extra pymaneuvering
 uv run --locked python scripts/run_mmg_route_robustness.py --enc-output-dir results/enc_route_smoke --output-dir results/mmg_route_robustness --preset KVLCC2_L64 --base-speed-mps 3.568 --speeds-mps 2.8,3.568,4.2 --heading-offsets-deg=-15,-10,0,10,15 --controller-profiles baseline,low_heading_gain,high_heading_gain,high_yaw_damping --dt-s 0.5 --max-duration-s 1200 --max-candidates 10
-\`\`\`
+```
 
 本轮共 10 个工况 × 10 条候选航线 = 100 次真实 pymaneuvering 2.0.1 pstep 仿真，通过 88 次（88%）。速度 2.8/3.568/4.2 m/s 均为 10/10 通过；初始航向 -15° 为 1/10，-10°、+10°、+15° 均为 10/10；控制器 Kp=0.6 为 7/10，Kp=1.0 与 Kd=2.0 均为 10/10。没有候选航线通过全部 10 个工况。
 
