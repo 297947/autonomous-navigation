@@ -8,15 +8,11 @@ import json
 import math
 import subprocess
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from shipnav.experiments.route_robustness import (
-    CONTROLLER_PROFILES,
-    RouteRobustnessScenario,
-    build_route_robustness_scenarios,
-)
+from shipnav.experiments.route_robustness import build_route_robustness_scenarios
 
 
 def _parse_float_list(value: str, *, argument_name: str) -> list[float]:
@@ -291,6 +287,7 @@ def main() -> int:
     combined_rows: list[dict[str, Any]] = []
     trajectory_index: list[dict[str, Any]] = []
     scenario_metadata: list[dict[str, Any]] = []
+    expected_candidate_ids: set[int] | None = None
 
     for scenario in scenarios:
         scenario_dir = output_dir / scenario.scenario_id
@@ -345,11 +342,13 @@ def main() -> int:
         scenario_results = _read_csv(result_path)
         if not scenario_results:
             raise RuntimeError(f"Scenario {scenario.scenario_id} returned no candidate results")
-        expected_count = min(args.max_candidates, len(scenario_results))
-        if len(scenario_results) != expected_count:
+        scenario_candidate_ids = {int(row["candidate_id"]) for row in scenario_results}
+        if expected_candidate_ids is None:
+            expected_candidate_ids = scenario_candidate_ids
+        elif scenario_candidate_ids != expected_candidate_ids:
             raise RuntimeError(
-                f"Scenario {scenario.scenario_id} returned {len(scenario_results)} routes; "
-                f"expected {expected_count}"
+                f"Scenario {scenario.scenario_id} returned candidate IDs "
+                f"{sorted(scenario_candidate_ids)}; expected {sorted(expected_candidate_ids)}"
             )
 
         for row in scenario_results:
