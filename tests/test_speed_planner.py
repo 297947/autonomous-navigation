@@ -85,7 +85,7 @@ def test_speed_profile_rejects_unreachable_terminal_stop():
         terminal_speed_mps=0.0,
         max_decel_mps2=0.05,
     )
-    with pytest.raises(InfeasibleSpeedProfileError, match="terminal speed is unreachable"):
+    with pytest.raises(InfeasibleSpeedProfileError, match="cannot decelerate"):
         build_node_speed_profile(segments, constraints)
 
 
