@@ -19,6 +19,7 @@ Project version: `0.8.3`
 | ENC → ENU → occupancy → heading A* + Yen (PR #1) | [run 46568875038](https://github.com/297947/autonomous-navigation/actions/runs/46568875038), artifact `15449581018` | success; real FileGDB via seacharts 2.2.0; 118 tests passed; 6,562 free cells, 50,432 directed edges, 10 distinct routes |
 | Continuous MMG route-following screen (PR #1) | [run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483), artifact `15450528963` | success; 131 tests passed; real pymaneuvering 2.0.1 `pstep`; 10/10 ENC candidates reached goal within configured limits |
 | MMG route robustness OFAT + boundary refinement (PR #1) | [run 46579017290](https://github.com/297947/autonomous-navigation/actions/runs/46579017290), artifact `15453564394` | success; full optional-dependency suite 140 passed; 100 + 80 = 180 real `pstep` simulations; 88/100 + 64/80 feasible; heading boundary bracketed between -12.5° and -15°; Kp failure is route-dependent |
+| ENC segment speed planning (PR #1) | [run 46587332840](https://github.com/297947/autonomous-navigation/actions/runs/46587332840), artifact `15457976446` | success; full optional-dependency suite 159 passed; 10 ENC candidates × 3 objectives = 30 speed plans; time/balanced/energy proxy plans all satisfy configured constraints |
 
 ## 2. Module-by-module status
 
@@ -39,7 +40,7 @@ Project version: `0.8.3`
 | seacharts 2.2.0 | Pinned upstream dependency; source API, output geometry and MIT license reviewed | Real FileGDB load through both COLAV ScenarioGenerator and project-owned ENC adapter | Other chart products/CRSs and additional feature layers |
 | MPC | `MPCPlanner` protocol | Interface tests only | Symbolic MMG model, CasADi/IPOPT NMPC, independent safety validator and fallback |
 | Route recovery | Four-condition deterministic decision function | Unit tests | Actual return-trajectory solver and event-triggered closed loop |
-| Speed planning | Speed profile field in PathCandidate | Schema only | Segment speed constraints, ETA, propulsion power/energy model |
+| Speed planning | Metric route segmentation, corner-curvature proxy, forward/backward acceleration constraints, ETA and relative energy proxy; time/balanced/energy grid-search preferences | [run 46587332840](https://github.com/297947/autonomous-navigation/actions/runs/46587332840): 30 plans over 10 real ENC routes; mean ETA 603.7/728.8/822.3 s for time/balanced/energy preferences | Calibrate target-vessel limits, current/ground-speed coupling, propulsion power/fuel model, finer Pareto search and route-speed joint ranking |
 | LLM agents | Three role classes, provider-neutral protocol, workflow routing | Schema/routing tests | Real LLM provider, tool schemas, LangGraph compile and E2E |
 | Target vessel | Null-valued parameter template | No target-ship parameter validation | Source/measurement/identification data and uncertainty |
 
@@ -172,7 +173,28 @@ Candidate pass counts within the eight-condition refinement matrix: candidate 1 
 The three gain profiles fail because candidates leave buffered safe water. The maximum route-level outside-segment accumulations were 0.238 m at Kp=0.65, 0.256 m at Kp=0.70 and 0.391 m at Kp=0.75. Per-step outside_segment_length_m records each sampled segment; route-level unsafe_segment_length_m accumulates outside lengths up to termination. min_buffer_margin_m is an unsigned point-to-boundary distance, not signed clearance.
 
 Full details and per-route outputs: [MMG route robustness boundary refinement report](mmg_route_robustness_refinement_report.md). The result remains a deterministic static-chart KVLCC2_L64 software benchmark, not target-ship physical validation.
-## 7. MMG benchmark boundary
+## 7. ENC candidate segment speed planning evidence
+
+Successful full optional-dependency run: [GitHub Actions 46587332840](https://github.com/297947/autonomous-navigation/actions/runs/46587332840), artifact `15457976446`. The full suite reported **159 passed**; the core workflow reported **152 passed, 7 skipped** because the core job intentionally omits optional `pyproj`/`shapely` dependencies.
+
+The runner used the 10 real ENC-derived heading-constrained A*/Yen candidates. Each route contains 45 metric legs and is 2,954.163 m long in this 50 m raster fixture. Three objective preferences were evaluated per route, producing 30 plans.
+
+| Preference | Time weight | Energy-proxy weight | Selected speed scale | Mean ETA | Mean relative energy proxy |
+|---|---:|---:|---:|---:|---:|
+| Time | 1.0 | 0.0 | 1.0 | 603.7 s | 6,141.9 equivalent-distance m |
+| Balanced | 0.7 | 0.3 | 0.8 | 728.8 s | 4,088.0 equivalent-distance m |
+| Energy proxy | 0.0 | 1.0 | 0.7 | 822.3 s | 3,179.0 equivalent-distance m |
+
+Across the ten routes, ETA ranges were 595.2–614.9 s (time), 720.7–745.9 s (balanced), and 812.8–849.1 s (energy proxy). Relative energy proxy ranges were 5,973.9–6,293.8 m, 3,978.1–4,159.5 m and 3,067.8–3,227.6 m respectively. The 1,800 s deadline had at least 950.9 s estimated margin in all plans.
+
+All ten candidates produced feasible profiles at all four tested speed scales. Maximum lateral-acceleration proxies were 0.1921, 0.1230 and 0.0941 m/s² for time, balanced and energy preferences; maximum yaw-rate proxies were 0.050, 0.040 and 0.035 rad/s. These are outputs of the configured geometric/kinematic proxy constraints, not independent MMG validation.
+
+The robustness pass rate is carried as a separate diagnostic from the combined 18-condition OFAT campaigns: candidates 1 and 4–10 passed 16/18 conditions (88.9%); candidates 2 and 3 passed 12/18 (66.7%). No candidate passed all 18 conditions. The planner does not fold this diagnostic into the ETA/energy objective.
+
+**Method and limitations:** each route is split into straight metric legs; corner curvature is approximated from course changes and adjacent leg lengths. Local speed caps use configured maximum lateral acceleration 0.25 m/s² and yaw rate 0.05 rad/s, with speed bounds 1.0–5.5 m/s, start speed 3.568 m/s, terminal speed 0, maximum acceleration 0.05 m/s² and deceleration 0.10 m/s². These are provisional planning assumptions, not calibrated target-vessel limits. ETA assumes piecewise constant acceleration between waypoint speeds. The relative energy proxy is integral(v² ds) divided by reference-speed squared, equivalent-distance metres under a constant resistance/efficiency coefficient; it is not fuel, shaft energy or kWh. No current, tide, squat, dynamic UKC or propulsion power curve is included.
+
+Outputs include `speed_plan_summary.csv`, `speed_profile_segments.csv`, `speed_plan_tradeoff.png` and `metadata.json`. See [full speed-planning report](speed_planning_report.md).
+## 8. MMG benchmark boundary
 
 The full workflow used KVLCC2_L64 (64 m, 1:5 KVLCC2 benchmark model), not the thesis target ship. It ran straight, 35-degree turning and 10/10 zig-zag trials at 0.25 s and 0.5 s and checked maneuver completion.
 
@@ -186,14 +208,14 @@ Evidence:
 - [Reference data and scale conversion](mmg_reference_data.md)
 - [Audited upstream patch](upstream_pymaneuvering_patch.md)
 
-## 8. Engineering and environment findings
+## 9. Engineering and environment findings
 
 - The pinned COLAV Simulator 1.0.0 source has a duplicate Hatch wheel inclusion entry. A packaging-only patch under `patches/colav-simulator/` removes the duplicate; upstream algorithm code and the MIT license are unchanged.
 - Python 3.11.18 in the GDAL 3.12 container required OpenSSL 3.3 symbols unavailable in that image. The COLAV integration workflow pins Python 3.11.9 and verifies the Python/OpenSSL ABI before installing packages.
 - OpenCV's runtime import required `libgthread-2.0.so.0`; the workflow installs `libglib2.0-0t64` alongside the GDAL build/runtime dependencies.
 - Optional upstream `rrt_star_lib` emits a warning when absent. The current LOS smoke does not use the RRT* planner.
 
-## 9. Acceptance policy
+## 10. Acceptance policy
 
 - A green CI run proves only the checks that actually ran.
 - Fake/stub contract tests do not prove upstream runtime compatibility.

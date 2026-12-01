@@ -62,6 +62,18 @@ Real upstream integration evidence: [run 45796524070](https://github.com/297947/
 - No candidate passed all eight refinement conditions. Candidates 1 and 4–10 passed 7/8; candidates 2/3 passed 4/8. This is a route-specific tracking/geometry boundary, not a single global controller threshold.
 - Keep the experiment labeled deterministic OFAT benchmark sensitivity. No stochastic sea-state robustness, combined-factor validation or target-vessel physical validation is implied.
 
+## ENC candidate segment speed-planning decisions (2026-12-01)
+
+- Keep the first speed planner deterministic and dependency-light; do not add NSGA-II before the baseline trade-off is understood.
+- Segment the actual ENU route polyline into metric legs. At each interior waypoint, approximate curvature as absolute course change divided by half the sum of adjacent leg lengths, floored by a 25 m minimum turn length. This is a discrete geometric proxy, not a continuous hull/trajectory curvature model.
+- Use provisional planning limits: speed 1.0–5.5 m/s; start speed 3.568 m/s; terminal speed 0; acceleration 0.05 m/s²; deceleration 0.10 m/s²; lateral acceleration 0.25 m/s²; yaw rate 0.05 rad/s. These values are explicit benchmark assumptions and are not calibrated target-vessel limits.
+- Enforce turn caps first, then use forward acceleration and backward deceleration passes. Reject infeasible speed profiles before applying objective preferences.
+- Search deterministic speed scales 1.0/0.9/0.8/0.7. Use objective weights time=(1,0), balanced=(0.7,0.3), energy=(0,1), normalized by each route's best feasible ETA and energy proxy. The 70/30 balanced preference is a declared policy choice, not a learned or physically optimal weight.
+- Estimate ETA using piecewise constant acceleration between waypoint speeds. This is a kinematic planning estimate, not an MMG simulation or schedule guarantee.
+- Use relative energy proxy integral(v² ds) / v_ref², equivalent-distance metres under a constant resistance/efficiency coefficient. Do not report kWh, shaft power or fuel consumption until vessel resistance, propeller and efficiency data are available.
+- Carry the 18-condition OFAT robustness pass rate separately from ETA/energy objectives. Do not fold route robustness into a weighted scalar score without an explicit decision study.
+- Real run [46587332840](https://github.com/297947/autonomous-navigation/actions/runs/46587332840), artifact `15457976446`: 30 plans across ten ENC routes and three preferences; mean ETA 603.7/728.8/822.3 s and mean energy proxy 6,141.9/4,088.0/3,179.0 equivalent-distance metres for time/balanced/energy preferences.
+- No current/ground-speed coupling, tide, squat, dynamic UKC, propulsion power curve or target-vessel calibration is included. Preserve these as explicit P4 follow-up tasks.
 ## Other projects
 
 - CORALL is kept as an independent benchmark because it has its own simulation loop and LLM decision interface. The copied risk-score adaptation is MIT-attributed in `docs/THIRD_PARTY_NOTICES.md`. Its upstream thresholds are expressed in nautical miles and hours; the project adapter explicitly converts SI inputs. The upstream simulation loop passes its internally computed values without those conversions, so the adapter is a unit-normalized variant, not byte-for-byte reproduction.

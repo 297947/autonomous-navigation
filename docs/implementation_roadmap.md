@@ -129,25 +129,34 @@ No LLM output may directly command a rudder or propeller. The project is researc
 
 **OFAT robustness evidence:** [Actions run 46576434915](https://github.com/297947/autonomous-navigation/actions/runs/46576434915), artifact `15452123926`; 100 real MMG simulations, 88 passed. The follow-up boundary refinement [run 46579017290](https://github.com/297947/autonomous-navigation/actions/runs/46579017290), artifact `15453564394`, added 80 simulations, 64 passed. Across both matrices, 152/180 passed; no route passed all 18 conditions. The heading failure boundary for candidates 2–10 is bracketed between -12.5° and -15°. Kp failure is route-dependent: candidate 1 brackets between 0.65 and 0.70; candidates 2/3 between 0.75 and 0.8. Full reports: `docs/mmg_route_robustness_report.md` and `docs/mmg_route_robustness_refinement_report.md`.
 
-### P4 — Segment speed and route/speed decision
+### P4 — Segment speed and route/speed decision (initial baseline completed 2026-12-01; calibration pending)
 
 **Work**
-- Segment each candidate route.
-- Compute ground speed from through-water speed and current vector.
-- Enforce speed, acceleration/deceleration and maneuvering constraints.
-- Estimate ETA and deadline margin.
-- Estimate propulsion power/energy only where resistance, propeller and efficiency inputs are supported.
-- Compare weighted scalarization first; add NSGA-II only if the trade-off study warrants it.
+- [x] Segment all ten real ENC candidates into metric legs and calculate local course-change / curvature proxies.
+- [x] Apply explicit speed bounds and corner speed caps from lateral-acceleration and yaw-rate planning limits.
+- [x] Enforce acceleration and deceleration reachability with forward and backward speed-profile passes.
+- [x] Estimate segment ETA and total ETA from piecewise constant-acceleration waypoint speeds.
+- [x] Add a relative propulsion-energy proxy proportional to the distance integral of squared speed; do not label it kWh or fuel.
+- [x] Compare time, balanced (70% ETA / 30% energy proxy) and energy-proxy preferences with a deterministic speed-scale grid search.
+- [x] Carry route-robustness pass rate as a separate diagnostic rather than hiding it in an unvalidated weighted score.
+- [ ] Calibrate speed, acceleration, deceleration, lateral-acceleration and yaw-rate constraints to sourced target-vessel parameters.
+- [ ] Couple through-water speed to current vector and ground speed; add tide, squat and dynamic UKC only with validated inputs.
+- [ ] Replace the relative energy proxy with a resistance / propeller / efficiency model when vessel data is available.
+- [ ] Evaluate finer Pareto search or NSGA-II only if the deterministic baseline reveals a meaningful unresolved trade-off.
 
 **Deliverables**
-- Segmenter, speed constraints, ETA estimator, energy model and optimizer.
-- Candidate score decomposition and safety/economy/time preference comparisons.
+- `src/shipnav/speed_planner/` segmenter, speed constraints, ETA estimator, relative energy proxy and deterministic optimizer.
+- `scripts/run_speed_planning.py` with CSV/JSON/PNG outputs for each ENC route and objective preference.
+- `docs/speed_planning_report.md` with assumptions, results and validation boundaries.
 
 **Acceptance**
-- Hard constraints filter infeasible plans before soft-objective ranking.
-- All terms have explicit units and provenance.
-- Unsupported energy inputs are reported as unavailable or proxy metrics, not physical fuel consumption.
+- [x] Hard kinematic and turn-proxy constraints are applied before objective ranking.
+- [x] All ten chart-backed candidates receive time, balanced and energy-proxy plans under the benchmark assumptions.
+- [x] Units, objective weights, speed-scale candidates and parameter provenance are recorded.
+- [x] Unsupported energy inputs remain a relative proxy, not physical shaft energy or fuel consumption.
+- [ ] Repeat after target-vessel parameter calibration and with current / ground-speed effects.
 
+**Real ENC speed-planning evidence:** [Actions run 46587332840](https://github.com/297947/autonomous-navigation/actions/runs/46587332840), artifact `15457976446`. Ten candidates × three objective preferences produced 30 plans. Mean ETA was 603.7 s (time), 728.8 s (balanced) and 822.3 s (energy proxy); mean relative energy proxy was 6,141.9 m, 4,088.0 m and 3,179.0 m respectively. All four speed scales were feasible for all ten candidates. The 1,800 s deadline margin remained positive by at least 950.9 s. These are deterministic benchmark planning outputs, not target-vessel performance or physical energy validation.
 ### P5 — Target tracking, CPA and COLREGs
 
 **Work**
@@ -260,8 +269,9 @@ Use fixed seeds for paired comparisons and enough independent seeds for stochast
 5. [x] Complete the first continuous KVLCC2_L64 MMG screen for all 10 chart-backed candidate routes.
 6. [x] Run the first 10-condition, 100-simulation OFAT robustness campaign (88/100 passed).
 7. [x] Run an 8-condition, 80-simulation boundary refinement (64/80 passed) and bracket route-specific heading/Kp failure regions.
-8. [ ] Narrow route-specific boundaries further; test selected combined perturbations and candidate-level robust ranking.
-9. [ ] Calibrate the thesis target-vessel MMG model before promoting this screen beyond benchmark status.
+8. [x] Complete the first segment-speed / ETA / relative-energy-proxy baseline for all 10 chart-backed candidates under three objective preferences.
+9. [ ] Use candidate-level robustness and speed/ETA trade-offs for route ranking; calibrate target-vessel limits before treating speed plans as operational.
+10. [ ] Calibrate the thesis target-vessel MMG model before promoting this screen beyond benchmark status.
 
 ## Change-control rule
 

@@ -11,13 +11,13 @@
 | 模块 | 当前状态 | 尚未完成的关键工作 |
 |---|---|---|
 | MMG | pymaneuvering 2.0.1 与 ShipMMG 0.0.11 真实后端基准已通过；10 条 ENC 候选航线首轮连续 MMG 筛选 10/10 通过；10 工况 OFAT 鲁棒性实验 88/100 通过 | 航向/增益失效边界细化、执行器动态、目标船参数辨识与物理验证 |
-| 全局搜索 | 真实 ENC→ENU→occupancy→NetworkX 图、航向约束 A*/Yen 及 10 条候选航线已通过；连续 MMG 基准 10/10 通过，鲁棒性 OFAT 100 次仿真通过 88 次 | 失效边界细化、目标船参数、动态障碍与受限区数据 |
+| 全局搜索 | 真实 ENC→ENU→occupancy→NetworkX 图、航向约束 A*/Yen、10 条候选航线连续 MMG 筛选及 180 次 OFAT 鲁棒性仿真均已通过 | 目标船参数、动态障碍、受限区数据与鲁棒航线排序 |
 | 动态风险 | CPA/TCPA、CORALL 风险评分适配 | 目标船跟踪预测、完整 COLREGs 分类与规则约束 |
 | 仿真 | COLAV Simulator 1.0.0 真实 `Simulator.run()` 双船/ENC 场景已通过；KVLCC2_L64 MMG 本船正、负舵角及艏摇响应均已验证 | 动态避碰、MPC、COLREGs、风流扰动闭环尚未完成 |
 | MPC | MPCPlanner 接口 | CasADi + MMG 的真实 NMPC 求解器与独立安全验证 |
 | 智能体 | 三个 Agent 骨架、共享状态和 LangGraph 路由代码 | 真实 LLM provider、工具调用、LangGraph 图编译与端到端场景 |
 | 航速决策 | PathCandidate 航速字段 | 分段航速、ETA、推进功率/能耗模型 |
-| 实验 | MMG 操纵试验、连续航线筛选、10 工况鲁棒性矩阵；CSV/JSON/GeoJSON/PNG 输出 | 边界细化、组合扰动、目标船校准、全系统对照与消融实验 |
+| 实验 | MMG 操纵试验、180 次 OFAT 鲁棒性、分段航速/ETA 与三种速度偏好；CSV/JSON/GeoJSON/PNG 输出 | 目标船校准、组合扰动、推进能耗标定、全系统对照与消融实验 |
 
 状态定义和证据见 [集成状态](docs/integration_status.md) 与 [开源复用登记](docs/opensource_register.md)。
 
@@ -203,14 +203,34 @@ uv run --locked python scripts/run_mmg_route_robustness.py --enc-output-dir resu
 
 **研究边界：** 两轮共 180 次确定性 OFAT 仿真，152 次通过；边界细化轮采用 1,500 s 上限。航向失效区间已缩小到 -12.5° 至 -15°，控制器增益失效区间因候选航线而异。仍未加入随机海况、目标船、COLREGs、风流、潮位、squat 或真实执行器辨识。结果不是目标船物理验证或实船安全证明。
 
-## 11. 接下来实施顺序
+## 11. 分段航速规划与 ETA / 能耗代理
+
+对真实 ENC 生成的 10 条候选航线运行确定性分段航速规划基线：
+
+```bash
+uv sync --locked --extra dev --extra colav --extra pymaneuvering
+uv run --locked python scripts/run_speed_planning.py \
+  --route-points-csv results/enc_route_smoke/route_points.csv \
+  --output-dir results/speed_planning \
+  --objectives time,balanced,energy \
+  --robustness-candidate-csv results/mmg_route_robustness_combined/combined_robustness_by_candidate.csv \
+  --deadline-s 1800 --start-speed-mps 3.568 --terminal-speed-mps 0
+```
+
+该模块将每条航线拆分为 45 个米制航段，依据离散转向角和邻接航段长度计算曲率代理，再通过横向加速度、艏摇角速度、速度上下限和前/后向加减速传播生成节点速度。对 1.0/0.9/0.8/0.7 四种速度缩放进行确定性搜索，比较时间优先、平衡和能耗代理优先方案。上一阶段 18 个 OFAT 工况的候选通过率单独输出，不混入速度目标函数。
+
+真实运行：[GitHub Actions run 46587332840](https://github.com/297947/autonomous-navigation/actions/runs/46587332840)，artifact `15457976446`。10 条候选路线共生成 30 个速度计划。时间优先方案平均 ETA 603.7 s；平衡方案平均 ETA 728.8 s；能耗代理优先方案平均 ETA 822.3 s。对应平均相对能耗代理分别为 6,141.9 m、4,088.0 m 和 3,179.0 m。三种方案均满足本次配置的速度、加减速、横向加速度和艏摇角速度约束，且 1,800 s deadline 均有正裕度。
+
+**研究边界：** 曲率、加速度和艏摇限制是明确记录的规划假设，尚未用论文目标船参数标定。ETA 使用航点速度间的分段恒加速度近似。相对能耗代理基于积分 v² ds，仅在阻力/推进效率系数近似恒定时用于相对比较，不是轴功率、燃油或 kWh。当前未加入流速对地速换算、潮位、squat 和推进器功率曲线。完整报告：[分段航速规划报告](docs/speed_planning_report.md)。
+
+## 12. 接下来实施顺序
 
 详见 [完整实现路线图](docs/implementation_roadmap.md)。近期顺序为：
 
 1. 工程基线、依赖锁定和状态文档统一；
 2. COLAV Simulator 真实端到端运行与双方向舵角响应验证（已完成）；
 3. ENC/海图到可航行栅格与 NetworkX 图（核心链路已完成）；
-4. 航向约束 A* + Yen K、连续 MMG 基准筛选与两轮 OFAT 鲁棒性实验（180 次中 152 次通过）；下一步评估候选航线稳健性排序并进入分段航速/ETA；
+4. 航向约束 A* + Yen K、连续 MMG 筛选与 180 次 OFAT 鲁棒性；5. 首轮分段航速规划、ETA 与相对能耗代理基线已通过；下一步联合候选鲁棒性、ETA 与能耗代理进行排序，并标定目标船参数；
 5. 分段航速、ETA 与能耗评价；
 6. 目标船预测、CPA/TCPA 和 COLREGs；
 7. CasADi + MMG MPC、独立安全校验；
@@ -220,7 +240,7 @@ uv run --locked python scripts/run_mmg_route_robustness.py --enc-output-dir resu
 
 每一阶段必须有可复现输入、验收指标和失败回退；如果实验暴露新问题，允许调整算法与架构。
 
-## 12. 开源复用与许可证
+## 13. 开源复用与许可证
 
 1. 上游仓库固定 commit，并保留原始 LICENSE。
 2. 上游源码放在 `repos/`，本项目只在 `src/` 中维护适配器和研究代码。
@@ -229,6 +249,6 @@ uv run --locked python scripts/run_mmg_route_robustness.py --enc-output-dir resu
 5. 区分 source-reviewed、adapter-added、contract-tested 和 real-backend-integration-verified。
 6. 详细登记见 [opensource_register.md](docs/opensource_register.md)。
 
-## 13. 研究边界
+## 14. 研究边界
 
 本项目面向离线研究仿真。任何规划/控制算法都必须经过适用的船舶动力学、执行器、海图和碰撞约束检查。不得将仿真通过、单元测试通过或 LLM 生成结果解释为实船适航、安全或法规符合性认证。
