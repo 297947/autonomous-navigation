@@ -166,7 +166,7 @@ uv run --locked python scripts/run_enc_route_smoke.py \
 
 真实运行证据：[GitHub Actions run 46568875038](https://github.com/297947/autonomous-navigation/actions/runs/46568875038)，artifact `15449581018`。本次得到 6,562 个可航行栅格/图节点、50,432 条有向边和 10 条不同的空间无环候选航线。候选路径均通过安全水域几何覆盖检查，端点连接段也经过独立检查。
 
-**研究边界：** 测试采用 KVLCC2_L64 的 64 m × 11.6 m 基准尺寸，不是论文目标船参数；海图采用 10 m 最小水深等级，测试吃水 4.16 m、UKC 2.0 m。当前不含潮位、动态 UKC、squat、受限区数据层和 MMG 连续操纵可行性验证。Kartverket 数据按 CC BY 4.0 署名，仅用于离线研究仿真，不是导航产品。
+**研究边界：** ENC 图层测试采用 KVLCC2_L64 的 64 m × 11.6 m 基准尺寸，不是论文目标船参数；海图采用 10 m 最小水深等级，测试吃水 4.16 m、UKC 2.0 m。该地理处理阶段不含潮位、动态 UKC、squat 和受限区数据层；连续 MMG 跟踪筛选在下一节单独执行。Kartverket 数据按 CC BY 4.0 署名，仅用于离线研究仿真，不是导航产品。
 
 ## 9. 连续 MMG 航线操纵可行性筛选
 
