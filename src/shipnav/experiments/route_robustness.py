@@ -14,6 +14,10 @@ CONTROLLER_PROFILES: dict[str, tuple[float, float]] = {
     "heading_kp_065": (0.65, 1.5),
     "heading_kp_070": (0.70, 1.5),
     "heading_kp_075": (0.75, 1.5),
+    "heading_kp_068": (0.68, 1.5),
+    "heading_kp_069": (0.69, 1.5),
+    "heading_kp_078": (0.78, 1.5),
+    "heading_kp_079": (0.79, 1.5),
 }
 
 
