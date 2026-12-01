@@ -11,7 +11,7 @@
 | 模块 | 当前状态 | 尚未完成的关键工作 |
 |---|---|---|
 | MMG | pymaneuvering 2.0.1 与 ShipMMG 0.0.11 已在 GitHub Actions 中真实安装并完成 KVLCC2_L64 操纵积分 | 参数/方程校准、原始试验时序对照、目标船参数 |
-| 全局搜索 | NetworkX A*、Yen K、航向扩展图、占据栅格转图 | ENC 导入、真实海图障碍/水深处理、MMG 连续操纵筛选 |
+| 全局搜索 | NetworkX A*、Yen K、航向扩展图；真实 ENC→ENU→occupancy→NetworkX 图及 10 条航向约束候选航线已通过 CI | MMG 连续操纵可行性筛选、其他 ENC 区域与受限区数据接入 |
 | 动态风险 | CPA/TCPA、CORALL 风险评分适配 | 目标船跟踪预测、完整 COLREGs 分类与规则约束 |
 | 仿真 | COLAV Simulator 1.0.0 真实 `Simulator.run()` 双船/ENC 场景已通过；KVLCC2_L64 MMG 本船正、负舵角及艏摇响应均已验证 | 动态避碰、MPC、COLREGs、风流扰动闭环尚未完成 |
 | MPC | MPCPlanner 接口 | CasADi + MMG 的真实 NMPC 求解器与独立安全验证 |
@@ -44,6 +44,7 @@ src/shipnav/
   schemas/               # 任务、环境、船舶和规划结果 schema
   ship_model/            # MMG 后端适配、坐标转换
   simulation/            # 仿真接口与 COLAV 适配器
+  geospatial/            # ENC/seacharts 适配、WGS84/ECEF/ENU、深度与占据栅格
   global_planner/        # A*、Yen、航向状态图、占据栅格
   local_planner/         # CPA、风险、COLREGs、MPC 接口、航线恢复
   experiments/           # 操纵指标与实验评价
@@ -148,7 +149,26 @@ uv run --locked python scripts/run_colav_mmg_smoke.py \
 
 该场景使用 COLAV 上游 `head_on.yaml` 和真实 ENC 数据；本船采用 KVLCC2_L64 MMG，目标船采用上游场景中的非 MMG 模型。当前验证的是 `Simulator.run()`、双执行器接口、LOS 名义航线跟踪以及两种舵角符号下的艏摇响应，不是动态避碰或 COLREGs 验证。证据：[Actions run 45796524070](https://github.com/297947/autonomous-navigation/actions/runs/45796524070)，artifact `15105376533`。
 
-## 8. 接下来实施顺序
+## 8. ENC → ENU → occupancy → A* + Yen 实际海图测试
+
+安装固定版本的 COLAV/seacharts 可选依赖后，可直接运行项目自有的 ENC 地理处理和候选航线生成链路：
+
+```bash
+uv sync --locked --extra dev --extra colav
+uv run --locked python scripts/run_enc_route_smoke.py \
+  --scenario-file repos/colav-simulator/scenarios/head_on.yaml \
+  --output-dir results/enc_route_smoke \
+  --resolution-m 50 --k 10 \
+  --min-diverse-candidates 2 --max-overlap-ratio 0.85
+```
+
+该脚本通过 seacharts 2.2.0 读取上游 COLAV 子模块中的 `More_og_Romsdal_utm33.gdb`，转换到局部 ENU，按海图最小水深等级建立安全水域，应用船体外接圆缓冲，构建 50 m occupancy grid 和 NetworkX 图，再执行航向约束 A* 与 Yen K。
+
+真实运行证据：[GitHub Actions run 46568875038](https://github.com/297947/autonomous-navigation/actions/runs/46568875038)，artifact `15449581018`。本次得到 6,562 个可航行栅格/图节点、50,432 条有向边和 10 条不同的空间无环候选航线。候选路径均通过安全水域几何覆盖检查，端点连接段也经过独立检查。
+
+**研究边界：** 测试采用 KVLCC2_L64 的 64 m × 11.6 m 基准尺寸，不是论文目标船参数；海图采用 10 m 最小水深等级，测试吃水 4.16 m、UKC 2.0 m。当前不含潮位、动态 UKC、squat、受限区数据层和 MMG 连续操纵可行性验证。Kartverket 数据按 CC BY 4.0 署名，仅用于离线研究仿真，不是导航产品。
+
+## 9. 接下来实施顺序
 
 详见 [完整实现路线图](docs/implementation_roadmap.md)。近期顺序为：
 
@@ -165,7 +185,7 @@ uv run --locked python scripts/run_colav_mmg_smoke.py \
 
 每一阶段必须有可复现输入、验收指标和失败回退；如果实验暴露新问题，允许调整算法与架构。
 
-## 9. 开源复用与许可证
+## 10. 开源复用与许可证
 
 1. 上游仓库固定 commit，并保留原始 LICENSE。
 2. 上游源码放在 `repos/`，本项目只在 `src/` 中维护适配器和研究代码。
@@ -174,6 +194,6 @@ uv run --locked python scripts/run_colav_mmg_smoke.py \
 5. 区分 source-reviewed、adapter-added、contract-tested 和 real-backend-integration-verified。
 6. 详细登记见 [opensource_register.md](docs/opensource_register.md)。
 
-## 10. 研究边界
+## 11. 研究边界
 
 本项目面向离线研究仿真。任何规划/控制算法都必须经过适用的船舶动力学、执行器、海图和碰撞约束检查。不得将仿真通过、单元测试通过或 LLM 生成结果解释为实船适航、安全或法规符合性认证。
