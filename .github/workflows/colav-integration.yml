@@ -12,6 +12,7 @@ on:
       - "src/shipnav/global_planner/route_tracking.py"
       - "src/shipnav/experiments/route_robustness.py"
       - "src/shipnav/speed_planner/**"
+      - "src/shipnav/experiments/route_ranking.py"
       - "src/shipnav/ship_model/pymaneuvering_adapter.py"
       - "src/shipnav/simulation/colav_controller.py"
       - "scripts/run_colav_mmg_smoke.py"
@@ -19,6 +20,8 @@ on:
       - "scripts/run_mmg_route_feasibility.py"
       - "scripts/run_mmg_route_robustness.py"
       - "scripts/run_speed_planning.py"
+      - "scripts/rank_route_candidates.py"
+      - "tests/test_route_ranking.py"
       - "tests/test_speed_planner.py"
       - "tests/test_route_robustness.py"
       - "tests/test_heading_graph.py"
@@ -187,6 +190,16 @@ jobs:
             --max-decel-mps2 0.10 \
             --max-lateral-accel-mps2 0.25 \
             --max-yaw-rate-radps 0.05
+      - name: Run Pareto-based ENC route candidate ranking
+        run: |
+          uv run --locked python scripts/rank_route_candidates.py --help
+          uv run --locked python scripts/rank_route_candidates.py \
+            --speed-plan-summary results/speed_planning/speed_plan_summary.csv \
+            --robustness-candidate-csv results/mmg_route_robustness_combined/combined_robustness_by_candidate.csv \
+            --route-candidates-csv results/enc_route_smoke/route_candidates.csv \
+            --objective balanced \
+            --cross-track-limit-m 75 \
+            --output-dir results/route_ranking
       - name: Upload COLAV/MMG and ENC route integration outputs
         if: always()
         uses: actions/upload-artifact@v4
@@ -200,5 +213,6 @@ jobs:
             results/mmg_route_robustness_refinement/
             results/mmg_route_robustness_combined/
             results/speed_planning/
+            results/route_ranking/
           if-no-files-found: warn
           retention-days: 30
