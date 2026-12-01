@@ -160,6 +160,14 @@ jobs:
             --lookahead-m 150 \
             --max-cross-track-m 75 \
             --max-candidates 10
+      - name: Aggregate MMG route robustness campaigns
+        run: |
+          uv run --locked python scripts/summarize_mmg_route_robustness.py --help
+          uv run --locked python scripts/summarize_mmg_route_robustness.py \
+            --campaign-dirs \
+              results/mmg_route_robustness \
+              results/mmg_route_robustness_refinement \
+            --output-dir results/mmg_route_robustness_combined
       - name: Upload COLAV/MMG and ENC route integration outputs
         if: always()
         uses: actions/upload-artifact@v4
@@ -171,5 +179,6 @@ jobs:
             results/mmg_route_feasibility/
             results/mmg_route_robustness/
             results/mmg_route_robustness_refinement/
+            results/mmg_route_robustness_combined/
           if-no-files-found: warn
           retention-days: 30
