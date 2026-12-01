@@ -13,7 +13,7 @@
 | MMG | pymaneuvering 2.0.1 与 ShipMMG 0.0.11 已在 GitHub Actions 中真实安装并完成 KVLCC2_L64 操纵积分 | 参数/方程校准、原始试验时序对照、目标船参数 |
 | 全局搜索 | NetworkX A*、Yen K、航向扩展图、占据栅格转图 | ENC 导入、真实海图障碍/水深处理、MMG 连续操纵筛选 |
 | 动态风险 | CPA/TCPA、CORALL 风险评分适配 | 目标船跟踪预测、完整 COLREGs 分类与规则约束 |
-| 仿真 | COLAV Simulator 1.0.0 真实 `Simulator.run()` 双船/ENC 场景已通过；pymaneuvering MMG 本船积分 80 步 | 非零舵角/艏摇响应复验进行中；动态避碰、MPC、COLREGs 尚未完成 |
+| 仿真 | COLAV Simulator 1.0.0 真实 `Simulator.run()` 双船/ENC 场景已通过；KVLCC2_L64 MMG 本船正、负舵角及艏摇响应均已验证 | 动态避碰、MPC、COLREGs、风流扰动闭环尚未完成 |
 | MPC | MPCPlanner 接口 | CasADi + MMG 的真实 NMPC 求解器与独立安全验证 |
 | 智能体 | 三个 Agent 骨架、共享状态和 LangGraph 路由代码 | 真实 LLM provider、工具调用、LangGraph 图编译与端到端场景 |
 | 航速决策 | PathCandidate 航速字段 | 分段航速、ETA、推进功率/能耗模型 |
@@ -93,7 +93,7 @@ uv run python scripts/run_demo.py
 uv run python scripts/check_upstream_status.py
 ```
 
-本地 fake/stub 测试只验证本项目接口契约，不等同于真实上游运行。真实上游 MMG 和 COLAV 运行证据见 [集成状态](docs/integration_status.md)：KVLCC2_L64 双后端操纵基准已通过，COLAV Simulator 的真实双船 ENC 场景也已完成首轮运行。
+本地 fake/stub 测试只验证本项目接口契约，不等同于真实上游运行。真实上游 MMG 和 COLAV 运行证据见 [集成状态](docs/integration_status.md)：KVLCC2_L64 双后端操纵基准已通过；COLAV Simulator 的真实双船 ENC 场景已完成正、负舵角两方向响应验证。
 
 ## 6. MMG 基准验证
 
@@ -131,26 +131,29 @@ uv run python scripts/run_mmg_comparison.py \
 
 ## 7. COLAV + MMG 真实集成烟雾测试
 
-在完成首次初始化和依赖安装后，可运行固定版本的 COLAV Simulator + pymaneuvering MMG 场景：
+安装 COLAV 可选依赖后，可运行固定版本的 COLAV Simulator + pymaneuvering MMG 场景。以下两组分别验证负舵/负艏摇和正舵/正艏摇：
 
 ```bash
+uv sync --locked --extra dev --extra colav --extra pymaneuvering
 uv run --locked python scripts/run_colav_mmg_smoke.py \
-  --preset KVLCC2_L64 \
-  --speed-mps 3.568 \
-  --duration-s 40 \
-  --dt-s 0.5 \
-  --seed 42 \
-  --output-dir results/colav_mmg_smoke
+  --preset KVLCC2_L64 --speed-mps 3.568 --duration-s 40 --dt-s 0.5 \
+  --seed 42 --initial-heading-deg 60 --expected-rudder-sign negative \
+  --output-dir results/colav_mmg_smoke/negative_rudder
+
+uv run --locked python scripts/run_colav_mmg_smoke.py \
+  --preset KVLCC2_L64 --speed-mps 3.568 --duration-s 40 --dt-s 0.5 \
+  --seed 42 --initial-heading-deg 30 --expected-rudder-sign positive \
+  --output-dir results/colav_mmg_smoke/positive_rudder
 ```
 
-该场景使用 COLAV 上游 `head_on.yaml` 和真实 ENC 数据；本船采用 KVLCC2_L64 MMG，目标船采用上游场景中的非 MMG 模型。当前验证的是 Simulator.run()、状态/控制接口和 LOS 名义航线跟踪，不是动态避碰或 COLREGs 验证。结果和边界见 [集成状态](docs/integration_status.md)。
+该场景使用 COLAV 上游 `head_on.yaml` 和真实 ENC 数据；本船采用 KVLCC2_L64 MMG，目标船采用上游场景中的非 MMG 模型。当前验证的是 `Simulator.run()`、双执行器接口、LOS 名义航线跟踪以及两种舵角符号下的艏摇响应，不是动态避碰或 COLREGs 验证。证据：[Actions run 45796524070](https://github.com/297947/autonomous-navigation/actions/runs/45796524070)，artifact `15105376533`。
 
 ## 8. 接下来实施顺序
 
 详见 [完整实现路线图](docs/implementation_roadmap.md)。近期顺序为：
 
 1. 工程基线、依赖锁定和状态文档统一；
-2. COLAV Simulator 真实端到端运行；
+2. COLAV Simulator 真实端到端运行与双方向舵角响应验证（已完成）；
 3. ENC/海图到可航行栅格与 NetworkX 图；
 4. 航向约束 A* + Yen K + MMG 操纵可行性筛选；
 5. 分段航速、ETA 与能耗评价；
