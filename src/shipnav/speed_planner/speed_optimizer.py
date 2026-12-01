@@ -18,7 +18,8 @@ from .speed_constraints import (
 
 OBJECTIVE_WEIGHTS: dict[str, tuple[float, float]] = {
     "time": (1.0, 0.0),
-    "balanced": (0.5, 0.5),
+    # Explicit planning preference: prioritize ETA while retaining an energy-proxy trade-off.
+    "balanced": (0.7, 0.3),
     "energy": (0.0, 1.0),
 }
 
