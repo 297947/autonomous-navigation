@@ -17,15 +17,17 @@ Project version: `0.8.3`
 | COLAV Simulator + MMG real integration | [run 45796524070](https://github.com/297947/autonomous-navigation/actions/runs/45796524070) | success; real upstream `Simulator.run()`, real ENC, two ships, both rudder/yaw signs, 80 records per ship per scenario |
 | COLAV integration artifact | artifact `15105376533` from run `45796524070` | contains negative-rudder and positive-rudder scenarios with metadata and ship CSV files |
 | ENC → ENU → occupancy → heading A* + Yen (PR #1) | [run 46568875038](https://github.com/297947/autonomous-navigation/actions/runs/46568875038), artifact `15449581018` | success; real FileGDB via seacharts 2.2.0; 118 tests passed; 6,562 free cells, 50,432 directed edges, 10 distinct routes |
+| Continuous MMG route-following screen (PR #1) | [run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483), artifact `15450528963` | success; 131 tests passed; real pymaneuvering 2.0.1 `pstep`; 10/10 ENC candidates reached goal within configured limits |
 
 ## 2. Module-by-module status
 
 | Module | Implemented | Verified | Remaining work |
 |---|---|---|---|
-| pymaneuvering 2.0.1 | Adapter, parameter mapping, audited wake-fraction patch | Real KVLCC2_L64 full benchmark and COLAV Simulator own-ship integration | Reconcile propeller/rudder particulars; raw reference time histories; thesis target ship |
+| pymaneuvering 2.0.1 | Adapter, parameter mapping, audited wake-fraction patch, continuous route-feasibility runner | Real KVLCC2_L64 full benchmark, COLAV Simulator own-ship integration and 10 ENC-route `pstep` simulations | Reconcile propeller/rudder particulars; raw reference time histories; thesis target ship and multi-condition validation |
 | ShipMMG 0.0.11 | Adapter and paired runner | Real KVLCC2_L64 full benchmark | Verify equation/parameter differences; thesis target ship |
 | MMG metrics | Advance, Transfer, Tactical Diameter, zig-zag overshoot, paired RMSE | Full benchmark outputs | Independent raw trial trace comparison and uncertainty |
-| NetworkX A*/Yen | A* with admissible metric heuristic, heading-expanded search, Yen K, spatial-loop filtering and diversity filtering | Unit tests plus real ENC route run; 10 distinct loopless candidates sorted by graph cost | Continuous MMG feasibility and multi-area route benchmarks |
+| NetworkX A*/Yen | A* with admissible metric heuristic, heading-expanded search, Yen K, spatial-loop filtering and diversity filtering | Unit tests plus real ENC route run; 10 distinct loopless candidates sorted by graph cost; all 10 passed the first KVLCC2_L64 MMG route-following screen | Multi-area route benchmarks, sensitivity analysis and target-ship validation |
+| Continuous MMG route feasibility | Polyline look-ahead guidance, real pymaneuvering `pstep`, rudder-angle/rate limits, speed/yaw/cross-track checks and buffered-water trajectory validation | [run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483): 10/10 candidates reached goal; no configured hard-limit or safe-water violations | Controller calibration, propeller/steering actuator dynamics, multi-speed/heading tests, dynamic traffic and thesis target ship |
 | Occupancy grid | Full-cell-covered local-ENU raster and metric directed NetworkX graph; diagonal corner cutting disabled | Real ENC run: 112 × 112 grid, 6,562 free cells, 50,432 directed edges | Resolution sensitivity, restricted-area layer, multi-chart coverage |
 | Project geospatial adapter | `LocalENUFrame`, pinned seacharts loader, CRS validation, depth-bin selector, conservative clearance and occupancy raster | Real `More_og_Romsdal_utm33.gdb` load through the project adapter; endpoint and route-geometry safety checks passed | Additional CRS zones, restricted-area source, tide/UKC/squat corrections |
 | CPA/TCPA | Constant-relative-velocity calculation | Project unit tests and CI | Target prediction, uncertainty, dynamic ship domain |
@@ -87,7 +89,31 @@ Artifacts include `route_candidates.csv`, `route_points.csv`, WGS84 `route_candi
 
 **Important limitations:** this source supplies chart depth-area, land and shore geometries, not a validated restricted-area layer. No tide, water-level, squat or dynamic UKC correction is applied. The circular clearance is a conservative grid approximation, not an oriented swept-hull model. The KVLCC2_L64 dimensions are a software fixture, not the thesis target vessel. Discrete heading bins do not establish continuous MMG maneuverability.
 
-## 5. MMG benchmark boundary
+## 5. Continuous MMG route-following feasibility evidence
+
+Successful real-backend run: [GitHub Actions 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483), artifact `15450528963`.
+
+The workflow first regenerated the real ENC-derived routes and exact local-ENU buffered navigable geometry, then loaded all 10 route candidates into the project MMG screening runner. Each candidate was simulated with the pinned pymaneuvering 2.0.1 KVLCC2_L64 model through the real `Vessel.pstep` API. The deterministic baseline uses `PymaneuveringColavController` heading/speed feedback and a rudder-rate limiter.
+
+**Fixed screening condition:** initial speed 3.568 m/s; initial heading from the ENC COLAV scenario (0.92433 rad ENU); integration step 0.5 s; look-ahead 150 m; arrival radius 75 m; maximum duration 1,200 s. Hard limits: rudder ±35°, rudder rate 5.14296°/s, yaw rate 0.05 rad/s, speed 1.0–5.5 m/s, cross-track 75 m. The complete simulated centreline at each 0.5 s step must remain covered by the exact buffered safe-water WKB geometry.
+
+| Metric across 10 routes | Result |
+|---|---:|
+| Feasible / reached goal | 10 / 10 |
+| Simulation time | 867.0–948.5 s |
+| Maximum cross-track error | 40.4–62.2 m |
+| Maximum absolute rudder | 23.3–35.0° |
+| Maximum rudder rate | 5.14296°/s (configured cap) |
+| Maximum absolute yaw rate | 0.0201–0.0257 rad/s (limit 0.05) |
+| Minimum / maximum speed observed | 2.41–3.67 m/s (limits 1.0–5.5) |
+| Minimum residual distance to buffered-water boundary | 2.38 m (candidates 2 and 3) |
+
+All 10 runs reached the 75 m goal radius without leaving the buffered navigable geometry or violating configured limits. Candidates 5 and 6 briefly reached the 35° rudder-angle cap (about 2.0% and 1.7% of recorded samples respectively). Candidates 2 and 3 retained only about 2.38 m of additional centreline margin inside the already-buffered geometry; the underlying buffer itself includes the 57.52 m circumscribed-hull radius (64 m × 11.6 m benchmark hull plus 25 m margin). These routes deserve attention in the next robustness/sensitivity campaign.
+
+Artifact outputs include `route_feasibility.csv`, per-step `mmg_trajectory_points.csv`, WGS84 `mmg_trajectories.geojson`, `metadata.json` and `mmg_route_feasibility.png`.
+
+**Scope boundary:** this is one static-chart route-following baseline for the KVLCC2_L64 software fixture. The 0.5 s `pstep` integration uses a command slew limiter, not a separately identified physical rudder actuator model. No propeller dynamics, moving targets, COLREGs, wind/current, tide, squat, dynamic UKC or independent target-ship parameter validation is included. The result is not a physical-model or real-vessel safety certificate.
+## 6. MMG benchmark boundary
 
 The full workflow used KVLCC2_L64 (64 m, 1:5 KVLCC2 benchmark model), not the thesis target ship. It ran straight, 35-degree turning and 10/10 zig-zag trials at 0.25 s and 0.5 s and checked maneuver completion.
 
@@ -101,14 +127,14 @@ Evidence:
 - [Reference data and scale conversion](mmg_reference_data.md)
 - [Audited upstream patch](upstream_pymaneuvering_patch.md)
 
-## 6. Engineering and environment findings
+## 7. Engineering and environment findings
 
 - The pinned COLAV Simulator 1.0.0 source has a duplicate Hatch wheel inclusion entry. A packaging-only patch under `patches/colav-simulator/` removes the duplicate; upstream algorithm code and the MIT license are unchanged.
 - Python 3.11.18 in the GDAL 3.12 container required OpenSSL 3.3 symbols unavailable in that image. The COLAV integration workflow pins Python 3.11.9 and verifies the Python/OpenSSL ABI before installing packages.
 - OpenCV's runtime import required `libgthread-2.0.so.0`; the workflow installs `libglib2.0-0t64` alongside the GDAL build/runtime dependencies.
 - Optional upstream `rrt_star_lib` emits a warning when absent. The current LOS smoke does not use the RRT* planner.
 
-## 7. Acceptance policy
+## 8. Acceptance policy
 
 - A green CI run proves only the checks that actually ran.
 - Fake/stub contract tests do not prove upstream runtime compatibility.
