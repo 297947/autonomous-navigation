@@ -119,3 +119,30 @@ def test_route_robustness_boundary_refinement_matrix_is_eight_deterministic_case
     )
     assert all(scenario.speed_mps == pytest.approx(3.568) for scenario in scenarios)
     assert len({scenario.scenario_id for scenario in scenarios}) == 8
+
+
+def test_route_robustness_fine_boundary_matrix_has_nine_conditions():
+    scenarios = build_route_robustness_scenarios(
+        base_speed_mps=3.568,
+        speed_values_mps=[3.568],
+        heading_offsets_deg=[-13.0, -13.5, -14.0, -14.5],
+        controller_profile_names=[
+            "baseline",
+            "heading_kp_068",
+            "heading_kp_069",
+            "heading_kp_078",
+            "heading_kp_079",
+        ],
+    )
+    assert len(scenarios) == 9
+    assert [scenario.scenario_id for scenario in scenarios] == [
+        "nominal",
+        "heading_m13",
+        "heading_m13p5",
+        "heading_m14",
+        "heading_m14p5",
+        "controller_heading_kp_068",
+        "controller_heading_kp_069",
+        "controller_heading_kp_078",
+        "controller_heading_kp_079",
+    ]
