@@ -152,6 +152,9 @@ def test_optimizer_selects_time_and_energy_preferences_without_dropping_constrai
     assert time_plan.selected.eta_s < energy_plan.selected.eta_s
     assert time_plan.selected.relative_energy_proxy_m > energy_plan.selected.relative_energy_proxy_m
     assert balanced_plan.selected in balanced_plan.feasible_candidates
+    assert balanced_plan.selected.speed_scale == 0.8
+    assert balanced_plan.selected.eta_s < energy_plan.selected.eta_s
+    assert balanced_plan.selected.relative_energy_proxy_m > energy_plan.selected.relative_energy_proxy_m
     assert all(
         candidate.node_speed_profile.max_yaw_rate_proxy_radps
         <= constraints.max_yaw_rate_radps + 1e-9
