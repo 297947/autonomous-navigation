@@ -118,7 +118,8 @@ No LLM output may directly command a rudder or propeller. The project is researc
 - [ ] Restricted-area masks are included when an authoritative layer becomes available.
 - [x] Every one of the 10 candidates in the KVLCC2_L64 baseline scenario has an explicit continuous-MMG route-following result.
 - [x] Run a deterministic 10-condition OFAT sweep across speed (2.8/3.568/4.2 m/s), initial heading (-15/-10/0/+10/+15°) and controller gains (Kp 0.6/0.8/1.0; Kd 1.5/2.0): 88/100 feasible simulations.
-- [ ] Refine the -15° heading and Kp=0.6 failure boundaries; repeat with a longer time cap and combined factor interactions.
+- [x] Refine the first-order failure brackets with 80 additional simulations and a 1,500 s cap: -12.5° passes 10/10 while -15° passes 1/10; Kp=0.65/0.70/0.75 pass 7/10, 8/10 and 8/10.
+- [ ] Narrow route-specific boundaries further and test selected combined heading/gain interactions.
 - [ ] Calibrate and validate the thesis target-vessel MMG model using sourced/identified parameters and reference trial data.
 - [x] Discrete heading bins are not treated as proof of continuous vessel maneuverability.
 
@@ -126,7 +127,7 @@ No LLM output may directly command a rudder or propeller. The project is researc
 
 **Continuous MMG screening evidence:** [Actions run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483), artifact `15450528963`. The real pymaneuvering 2.0.1 `pstep` model simulated all 10 routes at 3.568 m/s initial speed and 0.5 s integration step. All 10 reached the 75 m goal radius without leaving the buffered navigable geometry or violating the configured rudder (35°), rudder-rate (5.14296°/s), yaw-rate (0.05 rad/s), speed (1.0–5.5 m/s) or cross-track (75 m) limits. Run times were 867.0–948.5 s; maximum cross-track was 40.4–62.2 m; maximum yaw rate was 0.0201–0.0257 rad/s. The minimum residual margin inside the already-buffered safe-water geometry was 2.38 m for candidates 2/3, and candidates 5/6 briefly reached the 35° rudder cap. This is a first software/benchmark feasibility screen only: no dynamic targets, environmental disturbances, identified actuator dynamics or thesis target-ship calibration.
 
-**OFAT robustness evidence:** [Actions run 46576434915](https://github.com/297947/autonomous-navigation/actions/runs/46576434915), artifact `15452123926`. Ten one-factor conditions × ten routes = 100 real MMG simulations; 88 passed. The -15° initial-heading condition passed 1/10, with nine cross-track-limit failures at 76.37 m. The Kp=0.6 condition passed 7/10; candidates 1–3 crossed the buffered safe-water boundary, with up to 0.998 m of the first violating sampled segment outside. All speed cases (2.8/3.568/4.2 m/s), -10°/+10°/+15° heading cases, Kp=1.0 and Kd=2.0 passed 10/10. No candidate passed all ten conditions. Full report: `docs/mmg_route_robustness_report.md`.
+**OFAT robustness evidence:** [Actions run 46576434915](https://github.com/297947/autonomous-navigation/actions/runs/46576434915), artifact `15452123926`; 100 real MMG simulations, 88 passed. The follow-up boundary refinement [run 46579017290](https://github.com/297947/autonomous-navigation/actions/runs/46579017290), artifact `15453564394`, added 80 simulations, 64 passed. Across both matrices, 152/180 passed; no route passed all 18 conditions. The heading failure boundary for candidates 2–10 is bracketed between -12.5° and -15°. Kp failure is route-dependent: candidate 1 brackets between 0.65 and 0.70; candidates 2/3 between 0.75 and 0.8. Full reports: `docs/mmg_route_robustness_report.md` and `docs/mmg_route_robustness_refinement_report.md`.
 
 ### P4 — Segment speed and route/speed decision
 
@@ -257,9 +258,10 @@ Use fixed seeds for paired comparisons and enough independent seeds for stochast
 3. [x] Complete the core P2 ENC → ENU → occupancy → NetworkX pipeline on a real FileGDB; restricted-area source remains deferred.
 4. [x] Complete real-chart heading-constrained A* + Yen K generation and route-geometry validation.
 5. [x] Complete the first continuous KVLCC2_L64 MMG screen for all 10 chart-backed candidate routes.
-6. [x] Run the first 10-condition, 100-simulation OFAT robustness campaign (88/100 passed); isolate heading and low-Kp failure modes.
-7. [ ] Refine the -15° heading and Kp=0.6 boundaries; rerun with a 1,500 s time cap and test selected combined perturbations.
-8. [ ] Calibrate the thesis target-vessel MMG model before promoting this screen beyond benchmark status.
+6. [x] Run the first 10-condition, 100-simulation OFAT robustness campaign (88/100 passed).
+7. [x] Run an 8-condition, 80-simulation boundary refinement (64/80 passed) and bracket route-specific heading/Kp failure regions.
+8. [ ] Narrow route-specific boundaries further; test selected combined perturbations and candidate-level robust ranking.
+9. [ ] Calibrate the thesis target-vessel MMG model before promoting this screen beyond benchmark status.
 
 ## Change-control rule
 

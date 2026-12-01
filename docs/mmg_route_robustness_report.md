@@ -101,7 +101,7 @@ Each scenario was executed against all ten candidate routes: **10 scenarios × 1
 
 min_buffer_margin_m is an unsigned point-to-boundary distance. It is not a signed clearance measure if a trajectory segment crosses outside the polygon.
 
-The screen also records unsafe_segment_length_m, the portion of each sampled integration segment outside the buffered safe-water polygon. The simulation stops at the first detected hard-constraint violation. This is a sampled centreline check; it is not an oriented swept-hull calculation.
+Each trajectory row records outside_segment_length_m for its sampled integration segment; route-level unsafe_segment_length_m accumulates outside lengths up to termination. The simulation stops at the first detected hard-constraint violation. This is a sampled centreline check; it is not an oriented swept-hull calculation.
 
 ## 5. Reproducibility
 
@@ -129,7 +129,11 @@ Next steps:
 4. Run selected combined heading/gain cases after the individual boundaries are understood.
 5. Repeat after the thesis-target-vessel parameters and their sources/uncertainties are established.
 
-## 7. Limitations
+## 7. First-order boundary refinement
+
+The follow-up 80-simulation campaign is documented separately in [MMG route robustness boundary refinement report](mmg_route_robustness_refinement_report.md), run [46579017290](https://github.com/297947/autonomous-navigation/actions/runs/46579017290), artifact `15453564394`.
+
+## 8. Limitations
 
 - KVLCC2_L64 is a 1:5 KVLCC2 benchmark fixture, not the thesis target ship.
 - The chart, static obstacle geometry and controller are fixed; no moving targets, COLREGs, wind/current, tide, squat or dynamic UKC are included.

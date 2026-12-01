@@ -2,7 +2,7 @@
 
 Last reconciled: 2026-12-01  
 Repository: `297947/autonomous-navigation`  
-Branch: `main` (ENC/geospatial work tracked in [PR #1](https://github.com/297947/autonomous-navigation/pull/1))  
+Branch: `work/enc-enu-navigation-graph` ([PR #1](https://github.com/297947/autonomous-navigation/pull/1), open)  
 Project version: `0.8.3`
 
 ## 1. CI and repository baseline
@@ -18,18 +18,18 @@ Project version: `0.8.3`
 | COLAV integration artifact | artifact `15105376533` from run `45796524070` | contains negative-rudder and positive-rudder scenarios with metadata and ship CSV files |
 | ENC → ENU → occupancy → heading A* + Yen (PR #1) | [run 46568875038](https://github.com/297947/autonomous-navigation/actions/runs/46568875038), artifact `15449581018` | success; real FileGDB via seacharts 2.2.0; 118 tests passed; 6,562 free cells, 50,432 directed edges, 10 distinct routes |
 | Continuous MMG route-following screen (PR #1) | [run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483), artifact `15450528963` | success; 131 tests passed; real pymaneuvering 2.0.1 `pstep`; 10/10 ENC candidates reached goal within configured limits |
-| MMG route robustness OFAT campaign (PR #1) | [run 46576434915](https://github.com/297947/autonomous-navigation/actions/runs/46576434915), artifact `15452123926` | success; full optional-dependency suite 139 passed; 10 scenarios × 10 routes = 100 real `pstep` simulations; 88 feasible (88%); 0 candidates passed all 10 conditions |
+| MMG route robustness OFAT + boundary refinement (PR #1) | [run 46579017290](https://github.com/297947/autonomous-navigation/actions/runs/46579017290), artifact `15453564394` | success; full optional-dependency suite 140 passed; 100 + 80 = 180 real `pstep` simulations; 88/100 + 64/80 feasible; heading boundary bracketed between -12.5° and -15°; Kp failure is route-dependent |
 
 ## 2. Module-by-module status
 
 | Module | Implemented | Verified | Remaining work |
 |---|---|---|---|
-| pymaneuvering 2.0.1 | Adapter, parameter mapping, audited wake-fraction patch, continuous route-feasibility and OFAT robustness runners | Real KVLCC2_L64 full benchmark, COLAV Simulator own-ship integration, 10 baseline route runs and 100 robustness `pstep` simulations | Refine failure envelope; actuator dynamics; raw reference time histories; thesis target ship calibration |
+| pymaneuvering 2.0.1 | Adapter, parameter mapping, audited wake-fraction patch, continuous route-feasibility and OFAT robustness runners | Real KVLCC2_L64 full benchmark, COLAV Simulator own-ship integration, 10 baseline route runs and 180 OFAT `pstep` simulations across two campaigns | Candidate-level robust ranking; finer failure envelope; actuator dynamics; raw reference time histories; thesis target ship calibration |
 | ShipMMG 0.0.11 | Adapter and paired runner | Real KVLCC2_L64 full benchmark | Verify equation/parameter differences; thesis target ship |
 | MMG metrics | Advance, Transfer, Tactical Diameter, zig-zag overshoot, paired RMSE | Full benchmark outputs | Independent raw trial trace comparison and uncertainty |
 | NetworkX A*/Yen | A* with admissible metric heuristic, heading-expanded search, Yen K, spatial-loop filtering and diversity filtering | Unit tests plus real ENC route run; 10 distinct loopless candidates sorted by graph cost; all 10 passed the first KVLCC2_L64 MMG route-following screen | Multi-area route benchmarks, sensitivity analysis and target-ship validation |
 | Continuous MMG route feasibility | Polyline look-ahead guidance, real pymaneuvering `pstep`, rudder-angle/rate limits, speed/yaw/cross-track checks and buffered-water trajectory validation | [run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483): 10/10 candidates reached goal; no configured hard-limit or safe-water violations | Controller calibration, propeller/steering actuator dynamics, multi-speed/heading tests, dynamic traffic and thesis target ship |
-| MMG route robustness | Deterministic one-factor-at-a-time speed, initial-heading and controller-gain matrix; per-scenario and per-candidate aggregation; pass matrix and outside-segment diagnostics | [run 46576434915](https://github.com/297947/autonomous-navigation/actions/runs/46576434915): 100 simulations, 88 feasible; failures isolated to -15° heading and Kp=0.6 | Refine failure thresholds, extend time cap, combined perturbations, randomized robustness and target-vessel calibration |
+| MMG route robustness | Deterministic OFAT speed/heading/gain matrix plus intermediate boundary refinement; per-scenario and per-candidate diagnostics | [run 46579017290](https://github.com/297947/autonomous-navigation/actions/runs/46579017290): 180 simulations, 152 feasible; -12.5° passes 10/10 vs -15° 1/10; Kp=0.65/0.70/0.75 pass 7/10, 8/10, 8/10 | Candidate robustness ranking, finer route-specific Kp boundaries, combined perturbations, randomized robustness and target-vessel calibration |
 | Occupancy grid | Full-cell-covered local-ENU raster and metric directed NetworkX graph; diagonal corner cutting disabled | Real ENC run: 112 × 112 grid, 6,562 free cells, 50,432 directed edges | Resolution sensitivity, restricted-area layer, multi-chart coverage |
 | Project geospatial adapter | `LocalENUFrame`, pinned seacharts loader, CRS validation, depth-bin selector, conservative clearance and occupancy raster | Real `More_og_Romsdal_utm33.gdb` load through the project adapter; endpoint and route-geometry safety checks passed | Additional CRS zones, restricted-area source, tide/UKC/squat corrections |
 | CPA/TCPA | Constant-relative-velocity calculation | Project unit tests and CI | Target prediction, uncertainty, dynamic ship domain |
@@ -117,7 +117,9 @@ Artifact outputs include `route_feasibility.csv`, per-step `mmg_trajectory_point
 **Scope boundary:** this is one static-chart route-following baseline for the KVLCC2_L64 software fixture. The 0.5 s `pstep` integration uses a command slew limiter, not a separately identified physical rudder actuator model. No propeller dynamics, moving targets, COLREGs, wind/current, tide, squat, dynamic UKC or independent target-ship parameter validation is included. The result is not a physical-model or real-vessel safety certificate.
 ## 6. MMG route-following robustness evidence
 
-Successful full optional-dependency run: [GitHub Actions 46576434915](https://github.com/297947/autonomous-navigation/actions/runs/46576434915), artifact `15452123926`. The full suite reported **139 passed**; the core workflow reported **132 passed, 7 skipped** because the core job intentionally omits optional `pyproj`/`shapely` dependencies.
+Successful full optional-dependency run: [GitHub Actions 46579017290](https://github.com/297947/autonomous-navigation/actions/runs/46579017290), artifact `15453564394`. The full suite reported **140 passed**; the core workflow reported **133 passed, 7 skipped** because the core job intentionally omits optional `pyproj`/`shapely` dependencies.
+
+The first 10-condition campaign passed 88/100 simulations. A second boundary-refinement campaign added eight conditions and 80 simulations, of which 64 passed. Across both distinct OFAT campaigns, 152/180 simulations passed; this pooled figure is descriptive only because the scenario sets overlap at the nominal condition.
 
 The campaign reused the real ENC-derived candidate routes and buffered-water WKB, then executed 10 deterministic one-factor-at-a-time operating conditions for each of 10 candidates (100 real pymaneuvering 2.0.1 `pstep` simulations).
 
@@ -142,11 +144,34 @@ Failure analysis:
 - The -10°, +10° and +15° initial-heading cases all passed. The asymmetry between -15° and +15° indicates that the initial heading error interacts with local route geometry and available water, not just its absolute magnitude.
 - The 2.8 m/s case passed all routes, but candidate 2 required 1,193 s against the 1,200 s time cap; rerun boundary cases with a longer cap before interpreting this as generous schedule margin.
 
-Metric semantics: `min_buffer_margin_m` is an **unsigned** point-to-boundary distance and must not be interpreted as a signed clearance metric when a segment crosses outside the polygon. `unsafe_segment_length_m` separately records the portion of each sampled integration segment outside the buffered safe-water polygon. The campaign terminates each candidate at the first detected hard-constraint violation.
+Metric semantics: `min_buffer_margin_m` is an **unsigned** point-to-boundary distance and must not be interpreted as a signed clearance metric when a segment crosses outside the polygon. `outside_segment_length_m` records the outside portion for each sampled integration segment; route-level `unsafe_segment_length_m` accumulates those lengths up to termination. The campaign terminates each candidate at the first detected hard-constraint violation.
 
 Outputs include `robustness_summary.csv`, `robustness_by_scenario.csv`, `robustness_by_candidate.csv`, `trajectory_index.csv`, `robustness_pass_matrix.png`, per-scenario trajectories/GeoJSON/metadata and the exact ENC WKB geometry. See [full MMG route robustness report](mmg_route_robustness_report.md).
 
 **Scope boundary:** this is a deterministic one-factor-at-a-time sensitivity campaign for the KVLCC2_L64 1:5 benchmark model, fixed static chart and baseline LOS/look-ahead controller. It does not include combined factor interactions, Monte Carlo perturbations, moving targets, COLREGs, wind/current, tide, squat, dynamic UKC, identified rudder/propeller dynamics or thesis target-vessel calibration. It is software/benchmark robustness evidence, not physical validation or a real-vessel safety certificate.
+### 6.1 Failure-boundary refinement
+
+The follow-up [run 46579017290](https://github.com/297947/autonomous-navigation/actions/runs/46579017290) executed eight operating conditions × ten routes = 80 real MMG simulations with a 1,500 s cap.
+
+| Refinement condition | Feasible routes | Pass rate |
+|---|---:|---:|
+| Initial heading -5° | 10/10 | 100% |
+| Initial heading -7.5° | 10/10 | 100% |
+| Initial heading -12.5° | 10/10 | 100% |
+| Initial heading -15° | 1/10 | 10% |
+| Kp=0.65 | 7/10 | 70% |
+| Kp=0.70 | 8/10 | 80% |
+| Kp=0.75 | 8/10 | 80% |
+
+The heading boundary for candidates 2–10 is bracketed between -12.5° (all pass; maximum cross-track 73.724 m) and -15° (only candidate 1 passes; the other nine reach 76.369 m cross-track after 29 s). Candidate 1 passed the tested -15° condition.
+
+The controller-gain boundary is route-dependent. Candidate 1 fails at Kp=0.65 but passes at 0.70 and 0.75, placing its transition between 0.65 and 0.70. Candidates 2 and 3 fail at all tested intermediate gains (0.65/0.70/0.75) but pass at the 0.8 baseline, so their transition is bracketed between 0.75 and 0.8. Candidates 4–10 pass all tested gains.
+
+Candidate pass counts within the eight-condition refinement matrix: candidate 1 = 7/8; candidates 2 and 3 = 4/8; candidates 4–10 = 7/8. No candidate passes all eight conditions.
+
+The three gain profiles fail because candidates leave buffered safe water. The maximum route-level outside-segment accumulations were 0.238 m at Kp=0.65, 0.256 m at Kp=0.70 and 0.391 m at Kp=0.75. Per-step outside_segment_length_m records each sampled segment; route-level unsafe_segment_length_m accumulates outside lengths up to termination. min_buffer_margin_m is an unsigned point-to-boundary distance, not signed clearance.
+
+Full details and per-route outputs: [MMG route robustness boundary refinement report](mmg_route_robustness_refinement_report.md). The result remains a deterministic static-chart KVLCC2_L64 software benchmark, not target-ship physical validation.
 ## 7. MMG benchmark boundary
 
 The full workflow used KVLCC2_L64 (64 m, 1:5 KVLCC2 benchmark model), not the thesis target ship. It ran straight, 35-degree turning and 10/10 zig-zag trials at 0.25 s and 0.5 s and checked maneuver completion.

@@ -25,7 +25,7 @@
 | Kartverket `Sjøkart - Dybdedata`（Geonorge） | `More_og_Romsdal_utm33.gdb` fixture from pinned COLAV submodule | CC BY 4.0 | ENC depth-area/land/shore research fixture | source-reviewed；仅离线仿真；不是可直接用于航行的导航产品；需署名 Kartverket |
 | Project `shipnav.geospatial` adapter | PR #1, branch `work/enc-enu-navigation-graph` | Project code | CRS/ENU conversion, depth masks, clearance, occupancy raster | real ENC integration verified in run `46568875038`; 118 tests passed with optional geospatial stack |
 | Project `shipnav.global_planner.route_tracking` + MMG screen | PR #1, branch `work/enc-enu-navigation-graph` | Project code | Polyline look-ahead, real `pstep` route tracking, rudder/speed/yaw/cross-track and safe-water validation | real MMG integration verified in run `46572191483`; 10/10 static-chart benchmark candidates reached goal; not target-ship validation |
-| Project `shipnav.experiments.route_robustness` | PR #1, branch `work/enc-enu-navigation-graph` | Project code | One-factor speed/heading/controller sensitivity; per-route diagnostics and pass matrix | real MMG integration verified in run `46576434915`; 100 `pstep` simulations, 88 feasible; not target-ship validation |
+| Project `shipnav.experiments.route_robustness` | PR #1, branch `work/enc-enu-navigation-graph` | Project code | One-factor speed/heading/controller sensitivity; per-route diagnostics, pass matrices and boundary refinement | real MMG integration verified in run `46579017290`; 180 `pstep` simulations across main + refinement campaigns, 152 feasible; not target-ship validation |
 | AI Captain | DOI 10.1016/j.oceaneng.2025.121988 | 论文 | 对话式任务规划研究参考 | 未核实官方可运行代码仓库 |
 
 ## MMG 真实后端运行证据
@@ -35,7 +35,7 @@
 - 当前主分支基础 CI：[run 45796524094](https://github.com/297947/autonomous-navigation/actions/runs/45796524094)，105 tests passed。
 - 详细条件、数值和限制见 `docs/mmg_full_validation_report.md` 与 `docs/mmg_marin_reference_validation.md`。
 - 连续 ENC 候选航线 MMG 跟踪筛选：[run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483)，artifact `15450528963`；固定 KVLCC2_L64、3.568 m/s 初速、0.5 s 步长下 10/10 候选到达目标，检查舵角/舵速/艏摇/船速/横向偏差和缓冲安全水域覆盖。
-- MMG 航线鲁棒性 OFAT：[run 46576434915](https://github.com/297947/autonomous-navigation/actions/runs/46576434915)，artifact `15452123926`；10 个工况 × 10 条候选 = 100 次真实 `pstep` 仿真，88 次通过；失效为 -15° 初始航向下 9 次横向误差超限，以及 Kp=0.6 下 3 次越出缓冲安全水域。
+- MMG 航线鲁棒性 OFAT：[run 46576434915](https://github.com/297947/autonomous-navigation/actions/runs/46576434915)，artifact `15452123926`；100 次仿真，88 次通过。边界细化：[run 46579017290](https://github.com/297947/autonomous-navigation/actions/runs/46579017290)，artifact `15453564394`；新增 80 次仿真，64 次通过；-12.5° 为 10/10、-15° 为 1/10；Kp=0.65/0.70/0.75 分别为 7/10、8/10、8/10。
 
 以上状态只证明 KVLCC2 基准下真实上游算法被安装并运行。它不证明上游完整测试套件全部通过，也不证明模型已通过独立物理试验验证，更不证明论文目标船模型已建立。
 
