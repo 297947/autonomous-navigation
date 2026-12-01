@@ -10,11 +10,14 @@ on:
       - "src/shipnav/geospatial/**"
       - "src/shipnav/global_planner/heading_graph.py"
       - "src/shipnav/global_planner/route_tracking.py"
+      - "src/shipnav/experiments/route_robustness.py"
       - "src/shipnav/ship_model/pymaneuvering_adapter.py"
       - "src/shipnav/simulation/colav_controller.py"
       - "scripts/run_colav_mmg_smoke.py"
       - "scripts/run_enc_route_smoke.py"
       - "scripts/run_mmg_route_feasibility.py"
+      - "scripts/run_mmg_route_robustness.py"
+      - "tests/test_route_robustness.py"
       - "tests/test_heading_graph.py"
       - "tests/test_geospatial.py"
       - "tests/test_route_tracking.py"
@@ -126,6 +129,22 @@ jobs:
             --lookahead-m 150 \
             --max-cross-track-m 75 \
             --max-candidates 10
+      - name: Run MMG route robustness sensitivity campaign
+        run: |
+          uv run --locked python scripts/run_mmg_route_robustness.py --help
+          uv run --locked python scripts/run_mmg_route_robustness.py \
+            --enc-output-dir results/enc_route_smoke \
+            --output-dir results/mmg_route_robustness \
+            --preset KVLCC2_L64 \
+            --base-speed-mps 3.568 \
+            --speeds-mps 2.8,3.568,4.2 \
+            --heading-offsets-deg=-15,-10,0,10,15 \
+            --controller-profiles baseline,low_heading_gain,high_heading_gain,high_yaw_damping \
+            --dt-s 0.5 \
+            --max-duration-s 1200 \
+            --lookahead-m 150 \
+            --max-cross-track-m 75 \
+            --max-candidates 10
       - name: Upload COLAV/MMG and ENC route integration outputs
         if: always()
         uses: actions/upload-artifact@v4
@@ -135,5 +154,6 @@ jobs:
             results/colav_mmg_smoke/
             results/enc_route_smoke/
             results/mmg_route_feasibility/
+            results/mmg_route_robustness/
           if-no-files-found: warn
           retention-days: 30
