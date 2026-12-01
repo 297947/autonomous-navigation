@@ -70,7 +70,7 @@ def project_onto_polyline(
     distance_sq, index, fraction, closest = best
     segment_length = float(cumulative_lengths[index + 1] - cumulative_lengths[index])
     progress = float(cumulative_lengths[index]) + fraction * segment_length
-    return index, progress, closest, hypot(distance_sq, 0.0)
+    return index, progress, closest, distance_sq ** 0.5
 
 
 def point_at_route_distance(
