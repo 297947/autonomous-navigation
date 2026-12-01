@@ -22,6 +22,7 @@ import numpy as np
 from shipnav.global_planner.route_tracking import (
     cumulative_route_lengths,
     lookahead_target,
+    project_onto_polyline,
     rate_limit,
     wrap_angle_rad,
 )
@@ -317,7 +318,7 @@ def _simulate_candidate(
         math.isfinite(value)
         for value in (state.x_m, state.y_m, state.heading_rad)
     ):
-        _last_index, progress_m, _closest, final_cross_track = project_onto_polyline(
+        segment_index, progress_m, _closest, final_cross_track = project_onto_polyline(
             route,
             cumulative,
             (state.x_m, state.y_m),
