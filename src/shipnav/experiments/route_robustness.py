@@ -11,6 +11,9 @@ CONTROLLER_PROFILES: dict[str, tuple[float, float]] = {
     "low_heading_gain": (0.6, 1.5),
     "high_heading_gain": (1.0, 1.5),
     "high_yaw_damping": (0.8, 2.0),
+    "heading_kp_065": (0.65, 1.5),
+    "heading_kp_070": (0.70, 1.5),
+    "heading_kp_075": (0.75, 1.5),
 }
 
 
