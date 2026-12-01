@@ -129,6 +129,7 @@ def _simulate_candidate(
                 "simulation_time_s": 0.0,
                 "route_length_m": route_line.length,
                 "actual_track_length_m": 0.0,
+                "route_progress_m": 0.0,
                 "max_cross_track_m": 0.0,
                 "max_rudder_deg": 0.0,
                 "max_rudder_rate_deg_s": 0.0,
@@ -137,6 +138,8 @@ def _simulate_candidate(
                 "max_speed_mps": speed_mps,
                 "min_buffer_margin_m": 0.0,
                 "trajectory_points": 0,
+                "final_east_m": float(route[0][0]),
+                "final_north_m": float(route[0][1]),
             },
             [],
         )
@@ -511,6 +514,8 @@ def main() -> int:
         parser.error("Yaw-rate limit must be positive and minimum speed non-negative")
     if args.max_speed_mps <= args.min_speed_mps:
         parser.error("Maximum speed must exceed minimum speed")
+    if not args.min_speed_mps <= args.speed_mps <= args.max_speed_mps:
+        parser.error("Initial speed must lie within the configured speed bounds")
     if args.max_candidates < 1:
         parser.error("max-candidates must be positive")
 
