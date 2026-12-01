@@ -476,6 +476,9 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, default=Path("results/mmg_route_feasibility"))
     parser.add_argument("--preset", choices=["KVLCC2_L64"], default="KVLCC2_L64")
     parser.add_argument("--speed-mps", type=float, default=3.568)
+    parser.add_argument("--initial-heading-offset-deg", type=float, default=0.0)
+    parser.add_argument("--heading-kp", type=float, default=0.8)
+    parser.add_argument("--yaw-rate-kd", type=float, default=1.5)
     parser.add_argument("--dt-s", type=float, default=0.5)
     parser.add_argument("--max-duration-s", type=float, default=1200.0)
     parser.add_argument("--lookahead-m", type=float, default=150.0)
@@ -491,6 +494,9 @@ def main() -> int:
 
     numeric = (
         args.speed_mps,
+        args.initial_heading_offset_deg,
+        args.heading_kp,
+        args.yaw_rate_kd,
         args.dt_s,
         args.max_duration_s,
         args.lookahead_m,
@@ -506,6 +512,10 @@ def main() -> int:
         parser.error("All numeric parameters must be finite")
     if args.speed_mps <= 0 or args.dt_s <= 0 or args.max_duration_s <= 0:
         parser.error("Speed, time step and maximum duration must be positive")
+    if not -180.0 <= args.initial_heading_offset_deg <= 180.0:
+        parser.error("Initial heading offset must be within [-180, 180] degrees")
+    if args.heading_kp < 0 or args.yaw_rate_kd < 0:
+        parser.error("Controller gains must be non-negative")
     if args.lookahead_m <= 0 or args.goal_radius_m <= 0 or args.max_cross_track_m <= 0:
         parser.error("Lookahead, goal radius and cross-track limit must be positive")
     if args.max_rudder_deg <= 0 or args.max_rudder_rate_deg_s <= 0:
@@ -542,6 +552,9 @@ def main() -> int:
     initial_heading = float(enc_metadata["initial_heading_enu_rad"])
     if not math.isfinite(initial_heading):
         raise ValueError("ENC metadata initial heading must be finite")
+    initial_heading = wrap_angle_rad(
+        initial_heading + math.radians(args.initial_heading_offset_deg)
+    )
 
     adapter = PymaneuveringAdapter.from_preset(args.preset)
     backend = adapter.backend
@@ -552,6 +565,8 @@ def main() -> int:
         rudder_limit_rad=rudder_limit_rad,
         propeller_rps_min=0.0,
         propeller_rps_max=max(6.0, float(backend.nps_from_u(args.speed_mps)) + 0.5),
+        heading_kp=args.heading_kp,
+        yaw_rate_kd=args.yaw_rate_kd,
     )
 
     results: list[dict[str, Any]] = []
@@ -598,6 +613,7 @@ def main() -> int:
         "scale_note": "KVLCC2_L64 is a 1:5 KVLCC2 benchmark fixture, not the thesis target ship.",
         "initial_speed_mps": args.speed_mps,
         "initial_heading_enu_rad": initial_heading,
+        "initial_heading_offset_deg": args.initial_heading_offset_deg,
         "time_step_s": args.dt_s,
         "max_duration_s": args.max_duration_s,
         "lookahead_m": args.lookahead_m,
@@ -613,8 +629,8 @@ def main() -> int:
         },
         "controller": {
             "type": "PymaneuveringColavController",
-            "heading_kp": 0.8,
-            "yaw_rate_kd": 1.5,
+            "heading_kp": args.heading_kp,
+            "yaw_rate_kd": args.yaw_rate_kd,
             "speed_kp": 0.15,
             "speed_ki": 0.01,
             "rudder_slew_rate_limiter": "enabled",
@@ -627,7 +643,7 @@ def main() -> int:
         },
         "scope_notes": [
             "This is static-chart route following with a deterministic baseline controller.",
-            "Each candidate is simulated from its first grid-cell centre with the ENC scenario initial heading.",
+            "Each candidate is simulated from its first grid-cell centre with the ENC scenario initial heading plus the configured sensitivity offset.",
             "The complete simulated centreline is checked against the buffered safe-water polygon.",
             "The buffer uses the KVLCC2_L64 circumscribed hull plus margin; it is not an oriented swept-hull model.",
             "No dynamic target ships, COLREGs, wind/current, tide, squat or dynamic UKC are included.",
