@@ -21,6 +21,7 @@ from shipnav.geospatial import (
     load_seacharts_enc,
     safe_water_geometry,
 )
+from shipnav.global_planner.diversity import edge_overlap_ratio
 from shipnav.global_planner import (
     astar_heading_route,
     filter_diverse_paths,
@@ -261,7 +262,7 @@ def main() -> int:
     parser.add_argument("--max-heading-change-deg", type=float, default=45.0)
     parser.add_argument("--k", type=int, default=10)
     parser.add_argument("--min-diverse-candidates", type=int, default=2)
-    parser.add_argument("--max-overlap-ratio", type=float, default=0.95)
+    parser.add_argument("--max-overlap-ratio", type=float, default=0.85)
     args = parser.parse_args()
 
     numeric = (
@@ -408,6 +409,10 @@ def main() -> int:
             "Inspect chart coverage, endpoints, grid resolution and overlap threshold."
         )
 
+    route_costs = [_route_cost(graph, route) for route in diverse_paths]
+    if route_costs != sorted(route_costs):
+        raise RuntimeError("Diverse candidate routes are not ordered by non-decreasing search cost")
+
     for route in diverse_paths:
         if len(route) != len(set(route)):
             raise RuntimeError("A candidate route revisits a spatial graph node")
@@ -421,6 +426,12 @@ def main() -> int:
         )
         if not navigable_enu.covers(line):
             raise RuntimeError("A candidate route segment leaves the buffered navigable area")
+
+    pairwise_overlaps = [
+        edge_overlap_ratio(diverse_paths[i], diverse_paths[j])
+        for i in range(len(diverse_paths))
+        for j in range(i + 1, len(diverse_paths))
+    ]
 
     try:
         seacharts_version = importlib.metadata.version("seacharts")
@@ -475,6 +486,14 @@ def main() -> int:
         "yen_k_requested": args.k,
         "diversity_max_edge_overlap_ratio": args.max_overlap_ratio,
         "diverse_route_count": len(diverse_paths),
+        "route_diversity": {
+            "pairwise_edge_overlap_min": min(pairwise_overlaps, default=0.0),
+            "pairwise_edge_overlap_max": max(pairwise_overlaps, default=0.0),
+            "pairwise_edge_overlap_mean": (
+                sum(pairwise_overlaps) / len(pairwise_overlaps)
+                if pairwise_overlaps else 0.0
+            ),
+        },
         "scope_notes": [
             "Depth-area polygons are chart-derived minimum-depth regions, not raw soundings.",
             "No tide, water-level, squat or dynamic UKC correction is applied.",
