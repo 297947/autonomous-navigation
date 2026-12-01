@@ -145,6 +145,21 @@ jobs:
             --lookahead-m 150 \
             --max-cross-track-m 75 \
             --max-candidates 10
+      - name: Run MMG route robustness boundary refinement
+        run: |
+          uv run --locked python scripts/run_mmg_route_robustness.py \
+            --enc-output-dir results/enc_route_smoke \
+            --output-dir results/mmg_route_robustness_refinement \
+            --preset KVLCC2_L64 \
+            --base-speed-mps 3.568 \
+            --speeds-mps 3.568 \
+            --heading-offsets-deg=-5,-7.5,-12.5,-15 \
+            --controller-profiles baseline,heading_kp_065,heading_kp_070,heading_kp_075 \
+            --dt-s 0.5 \
+            --max-duration-s 1500 \
+            --lookahead-m 150 \
+            --max-cross-track-m 75 \
+            --max-candidates 10
       - name: Upload COLAV/MMG and ENC route integration outputs
         if: always()
         uses: actions/upload-artifact@v4
@@ -155,5 +170,6 @@ jobs:
             results/enc_route_smoke/
             results/mmg_route_feasibility/
             results/mmg_route_robustness/
+            results/mmg_route_robustness_refinement/
           if-no-files-found: warn
           retention-days: 30
