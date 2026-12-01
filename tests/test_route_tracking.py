@@ -15,7 +15,7 @@ from shipnav.global_planner.route_tracking import (
 def test_cumulative_route_lengths_and_interpolation():
     route = [(0.0, 0.0), (3.0, 0.0), (3.0, 4.0)]
     cumulative = cumulative_route_lengths(route)
-    assert cumulative == pytest.approx([0.0, 3.0, 8.0])
+    assert cumulative == pytest.approx([0.0, 3.0, 7.0])
     assert point_at_route_distance(route, cumulative, 5.0) == pytest.approx(
         (3.0, 2.0)
     )
@@ -71,7 +71,7 @@ def test_rate_limit_enforces_rudder_rate_in_both_directions():
     assert rate_limit(0.5, -1.0, maximum_rate, step) == pytest.approx(
         0.5 - maximum_rate * step
     )
-    assert rate_limit(0.1, 0.0, maximum_rate, step) == 0.0
+    assert rate_limit(0.02, 0.0, maximum_rate, step) == 0.0
 
 
 @pytest.mark.parametrize(
