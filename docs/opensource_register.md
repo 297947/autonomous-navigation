@@ -13,9 +13,9 @@
 |---|---|---|---|---|
 | [pymaneuvering](https://github.com/nikpau/pymaneuvering) | v2.0.1, `fa732c558b6d2cbfced5583c60969140bfe4a630` | MIT | MMG 3DOF、Vessel.pstep、自定义船型及环境载荷接口 | real-backend-integration-verified；KVLCC2_L64 基准；目标船校准未完成 |
 | [ShipMMG](https://github.com/ShipMMG/shipmmg) | 0.0.11, `b004dab9cbfcfd9543ad7e74b95570c6e8aa3c0e` | MIT | MMG 3DOF ODE 对照后端 | real-backend-integration-verified；KVLCC2_L64 基准；不等于目标船物理验证 |
-| [NetworkX](https://github.com/networkx/networkx) | `pyproject.toml` 依赖范围；解析版本由 `uv.lock` 固定 | BSD-3-Clause | A*、Yen shortest_simple_paths、导航图 | project-CI-tested；真实 ENC 数据链路未完成 |
+| [NetworkX](https://github.com/networkx/networkx) | `pyproject.toml` 依赖范围；解析版本由 `uv.lock` 固定 | BSD-3-Clause | A*、Yen shortest_simple_paths、导航图 | real-backend-integration-verified：项目自有真实 ENC→ENU→occupancy→DiGraph 链路生成 10 条航向约束候选路线；MMG 连续可行性未验证 |
 | [COLAV Simulator](https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator) | 1.0.0, `a385e0fcbcf7b7de3edaada35d37dd63f2b027c2` | MIT | 多船仿真、ENC、IModel/IController/ICOLAV 接口 | real-backend-integration-verified：真实 Simulator.run() + KVLCC2_L64 MMG own-ship + 双船时序；正/负舵角与艏摇符号均通过；不是动态避碰验证 |
-| [seacharts](https://github.com/trymte/seacharts) | 2.2.0, `97cf289fcb0e891c53e6507ecee9827ff3b7acb1` | MIT | COLAV 的海图/ENC 解析与几何分层 | source-reviewed；上游真实 ENC 加载已验证；项目自有 ENC→ENU→occupancy→NetworkX 链路开发中 |
+| [seacharts](https://github.com/trymte/seacharts) | 2.2.0, `97cf289fcb0e891c53e6507ecee9827ff3b7acb1` | MIT | COLAV 的海图/ENC 解析与几何分层 | real-backend-integration-verified：项目适配器真实读取 FileGDB 并输出 land/shore/depth geometries；其他 CRS/受限区图层待扩展 |
 | [CORALL](https://github.com/Klins101/CORALL) | `0e302cfc73982b8efabff42ed3b58c5611f7f54a` | MIT | 风险评分基线；本项目有 SI 单位适配 | adapter-added; contract-tested；上游完整 Imazu 仿真未纳入主闭环 |
 | [MPAPF](https://github.com/ZHIBO-HE/MPAPF-ship-collision-avoidance-method) | `fb8ecaafb4e1865b26e6de61793b756d9d6f943d` | MIT | MATLAB PSO-MPC/APF/COLREGs 对比 | source-reviewed；独立 runner；MATLAB 场景运行待验收 |
 | [RLMPC](https://github.com/ntnu-itk-autonomous-ship-lab/rlmpc) | `73ef4b8cc3850a7a3b007ec14d18b962d134be34` | MIT | Acados NMPC/轨迹跟踪和防搁浅基线 | source-reviewed；独立 runner/factory；Acados 环境运行待验收 |
@@ -23,6 +23,7 @@
 | [Autonomous Ship Navigation](https://github.com/WilliamChidiac/automanous-ship-navigation) | `50070c7a8c05de129e33a5de1b74e5fbee0cbb26` | 未发现 LICENSE | Theta*/有限转向率 MPC 参考 | license-gated; reference-only；未复制代码 |
 | [MARITIME-LLM-DATASET](https://github.com/papilipa666/MARITIME-LLM-DATASET) | 未固定 | 未核实 | MARTIAN 海事数据集参考 | license-gated；未拉取数据 |
 | Kartverket `Sjøkart - Dybdedata`（Geonorge） | `More_og_Romsdal_utm33.gdb` fixture from pinned COLAV submodule | CC BY 4.0 | ENC depth-area/land/shore research fixture | source-reviewed；仅离线仿真；不是可直接用于航行的导航产品；需署名 Kartverket |
+| Project `shipnav.geospatial` adapter | PR #1, branch `work/enc-enu-navigation-graph` | Project code | CRS/ENU conversion, depth masks, clearance, occupancy raster | real ENC integration verified in run `46568875038`; 118 tests passed with optional geospatial stack |
 | AI Captain | DOI 10.1016/j.oceaneng.2025.121988 | 论文 | 对话式任务规划研究参考 | 未核实官方可运行代码仓库 |
 
 ## MMG 真实后端运行证据
@@ -52,6 +53,14 @@
 The first real integration installation reached the pinned COLAV source but failed while Hatchling built its wheel: the upstream `pyproject.toml` declares `only-include = ["colav_simulator"]` and also force-includes the same `colav_simulator` directory, causing `colav_simulator/__init__.py` to be added twice. The project does not patch upstream algorithm code. The upstream repository is a Git submodule pinned to the same commit. An auditable packaging-only patch removes the duplicate force-include entry before wheel building. The patched wheel installed successfully; real upstream Simulator.run() passed in run 45796524070 for both positive and negative rudder/yaw responses. Dynamic COLAV avoidance remains unverified.
 
 
+## Project-owned ENC-to-navigation-graph integration evidence
+
+- [GitHub Actions run 46568875038](https://github.com/297947/autonomous-navigation/actions/runs/46568875038), artifact `15449581018`, branch `work/enc-enu-navigation-graph` / [PR #1](https://github.com/297947/autonomous-navigation/pull/1).
+- The workflow installed the pinned COLAV Simulator 1.0.0 and seacharts 2.2.0 stack, ran the complete optional-dependency test suite (**118 passed**), and executed the project adapter against the actual `More_og_Romsdal_utm33.gdb` FileGDB.
+- Source CRS EPSG:25833 was validated. Chart geometries were transformed through WGS84/ECEF to local ENU. The 4.16 m draft + 2.0 m UKC test selected the 10 m seabed minimum-depth bin and used a 57.52 m circumscribed-hull clearance radius.
+- The 50 m occupancy grid contained 6,562 free cells; the directed graph contained 6,562 nodes and 50,432 edges. Heading-constrained A* + Yen produced 10 distinct spatially loopless routes. Pairwise edge overlap ranged from 0.000 to 0.844 (mean 0.306).
+- Every route centreline, original start/goal point and endpoint connector passed buffered-safe-water geometry coverage checks. Artifact outputs include route CSV, WGS84 GeoJSON, JSON metadata and a Kartverket-attributed PNG.
+- Scope boundary: no restricted-area layer was available in the pinned seacharts supported-layer API; no tide, squat or dynamic UKC correction; no continuous MMG feasibility check. The ENC source is CC BY 4.0 and is not a navigation product.
 ## COLAV Simulator and ENC real-run evidence
 
 - [COLAV Simulator + MMG dual-direction integration run 45796524070](https://github.com/297947/autonomous-navigation/actions/runs/45796524070), artifact `15105376533`.
