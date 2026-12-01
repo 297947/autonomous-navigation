@@ -203,7 +203,6 @@ def _simulate_candidate(
         )
         max_cross_track = max(max_cross_track, cross_track)
         desired_heading = math.atan2(target[1] - state.y_m, target[0] - state.x_m)
-        heading_error = wrap_angle_rad(desired_heading - state.heading_rad)
         if math.hypot(goal[0] - state.x_m, goal[1] - state.y_m) <= goal_radius_m:
             reached_goal = True
             break
@@ -241,18 +240,6 @@ def _simulate_candidate(
         )
         trajectory_length += step_distance
 
-        segment = LineString(
-            [
-                (previous_state.x_m, previous_state.y_m),
-                (state.x_m, state.y_m),
-            ]
-        )
-        if not navigable_geometry.covers(segment):
-            failure_reason = "trajectory_left_buffered_safe_water"
-        point = Point(state.x_m, state.y_m)
-        buffer_margin = float(navigable_geometry.boundary.distance(point))
-        min_buffer_margin = min(min_buffer_margin, buffer_margin)
-
         state_values = (
             state.x_m,
             state.y_m,
@@ -264,6 +251,18 @@ def _simulate_candidate(
         if not all(math.isfinite(value) for value in state_values):
             failure_reason = failure_reason or "non_finite_ship_state"
             break
+
+        segment = LineString(
+            [
+                (previous_state.x_m, previous_state.y_m),
+                (state.x_m, state.y_m),
+            ]
+        )
+        if not navigable_geometry.covers(segment):
+            failure_reason = "trajectory_left_buffered_safe_water"
+        point = Point(state.x_m, state.y_m)
+        buffer_margin = float(navigable_geometry.boundary.distance(point))
+        min_buffer_margin = min(min_buffer_margin, buffer_margin)
 
         speed = math.hypot(state.surge_mps, state.sway_mps)
         rudder_rate = abs(rudder_enu - previous_rudder_enu) / dt_s
@@ -313,6 +312,18 @@ def _simulate_candidate(
         if math.hypot(goal[0] - state.x_m, goal[1] - state.y_m) <= goal_radius_m:
             reached_goal = True
             break
+
+    if trajectory and all(
+        math.isfinite(value)
+        for value in (state.x_m, state.y_m, state.heading_rad)
+    ):
+        _last_index, progress_m, _closest, final_cross_track = project_onto_polyline(
+            route,
+            cumulative,
+            (state.x_m, state.y_m),
+            min_segment_index=segment_index,
+        )
+        max_cross_track = max(max_cross_track, final_cross_track)
 
     if not reached_goal and failure_reason is None:
         failure_reason = "simulation_timeout"
