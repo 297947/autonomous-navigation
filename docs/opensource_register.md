@@ -11,9 +11,9 @@
 
 | 项目 | 固定版本/修订 | 许可证 | 项目用途 | 当前状态 |
 |---|---|---|---|---|
-| [pymaneuvering](https://github.com/nikpau/pymaneuvering) | v2.0.1, `fa732c558b6d2cbfced5583c60969140bfe4a630` | MIT | MMG 3DOF、Vessel.pstep、自定义船型及环境载荷接口 | real-backend-integration-verified；KVLCC2_L64 基准；目标船校准未完成 |
+| [pymaneuvering](https://github.com/nikpau/pymaneuvering) | v2.0.1, `fa732c558b6d2cbfced5583c60969140bfe4a630` | MIT | MMG 3DOF、Vessel.pstep、自定义船型及环境载荷接口 | real-backend-integration-verified；KVLCC2_L64 全套基准 + 10 条 ENC 候选航线真实 `pstep` 跟踪；目标船校准未完成 |
 | [ShipMMG](https://github.com/ShipMMG/shipmmg) | 0.0.11, `b004dab9cbfcfd9543ad7e74b95570c6e8aa3c0e` | MIT | MMG 3DOF ODE 对照后端 | real-backend-integration-verified；KVLCC2_L64 基准；不等于目标船物理验证 |
-| [NetworkX](https://github.com/networkx/networkx) | `pyproject.toml` 依赖范围；解析版本由 `uv.lock` 固定 | BSD-3-Clause | A*、Yen shortest_simple_paths、导航图 | real-backend-integration-verified：项目自有真实 ENC→ENU→occupancy→DiGraph 链路生成 10 条航向约束候选路线；MMG 连续可行性未验证 |
+| [NetworkX](https://github.com/networkx/networkx) | `pyproject.toml` 依赖范围；解析版本由 `uv.lock` 固定 | BSD-3-Clause | A*、Yen shortest_simple_paths、导航图 | real-backend-integration-verified：真实 ENC→ENU→occupancy→DiGraph + 10 条航向约束路线；10/10 KVLCC2_L64 基准路线通过首轮连续 MMG 跟踪筛选 |
 | [COLAV Simulator](https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator) | 1.0.0, `a385e0fcbcf7b7de3edaada35d37dd63f2b027c2` | MIT | 多船仿真、ENC、IModel/IController/ICOLAV 接口 | real-backend-integration-verified：真实 Simulator.run() + KVLCC2_L64 MMG own-ship + 双船时序；正/负舵角与艏摇符号均通过；不是动态避碰验证 |
 | [seacharts](https://github.com/trymte/seacharts) | 2.2.0, `97cf289fcb0e891c53e6507ecee9827ff3b7acb1` | MIT | COLAV 的海图/ENC 解析与几何分层 | real-backend-integration-verified：项目适配器真实读取 FileGDB 并输出 land/shore/depth geometries；其他 CRS/受限区图层待扩展 |
 | [CORALL](https://github.com/Klins101/CORALL) | `0e302cfc73982b8efabff42ed3b58c5611f7f54a` | MIT | 风险评分基线；本项目有 SI 单位适配 | adapter-added; contract-tested；上游完整 Imazu 仿真未纳入主闭环 |
@@ -24,6 +24,7 @@
 | [MARITIME-LLM-DATASET](https://github.com/papilipa666/MARITIME-LLM-DATASET) | 未固定 | 未核实 | MARTIAN 海事数据集参考 | license-gated；未拉取数据 |
 | Kartverket `Sjøkart - Dybdedata`（Geonorge） | `More_og_Romsdal_utm33.gdb` fixture from pinned COLAV submodule | CC BY 4.0 | ENC depth-area/land/shore research fixture | source-reviewed；仅离线仿真；不是可直接用于航行的导航产品；需署名 Kartverket |
 | Project `shipnav.geospatial` adapter | PR #1, branch `work/enc-enu-navigation-graph` | Project code | CRS/ENU conversion, depth masks, clearance, occupancy raster | real ENC integration verified in run `46568875038`; 118 tests passed with optional geospatial stack |
+| Project `shipnav.global_planner.route_tracking` + MMG screen | PR #1, branch `work/enc-enu-navigation-graph` | Project code | Polyline look-ahead, real `pstep` route tracking, rudder/speed/yaw/cross-track and safe-water validation | real MMG integration verified in run `46572191483`; 10/10 static-chart benchmark candidates reached goal; not target-ship validation |
 | AI Captain | DOI 10.1016/j.oceaneng.2025.121988 | 论文 | 对话式任务规划研究参考 | 未核实官方可运行代码仓库 |
 
 ## MMG 真实后端运行证据
@@ -32,6 +33,7 @@
 - 该工作流安装固定版本的 pymaneuvering 和 ShipMMG，执行项目回归测试、真实后端直航/旋回/Z 型操纵积分、0.25 s/0.5 s 时间步长敏感性检查，并生成 CSV/JSON/PNG 实验产物。
 - 当前主分支基础 CI：[run 45796524094](https://github.com/297947/autonomous-navigation/actions/runs/45796524094)，105 tests passed。
 - 详细条件、数值和限制见 `docs/mmg_full_validation_report.md` 与 `docs/mmg_marin_reference_validation.md`。
+- 连续 ENC 候选航线 MMG 跟踪筛选：[run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483)，artifact `15450528963`；固定 KVLCC2_L64、3.568 m/s 初速、0.5 s 步长下 10/10 候选到达目标，检查舵角/舵速/艏摇/船速/横向偏差和缓冲安全水域覆盖。
 
 以上状态只证明 KVLCC2 基准下真实上游算法被安装并运行。它不证明上游完整测试套件全部通过，也不证明模型已通过独立物理试验验证，更不证明论文目标船模型已建立。
 
@@ -60,7 +62,7 @@ The first real integration installation reached the pinned COLAV source but fail
 - Source CRS EPSG:25833 was validated. Chart geometries were transformed through WGS84/ECEF to local ENU. The 4.16 m draft + 2.0 m UKC test selected the 10 m seabed minimum-depth bin and used a 57.52 m circumscribed-hull clearance radius.
 - The 50 m occupancy grid contained 6,562 free cells; the directed graph contained 6,562 nodes and 50,432 edges. Heading-constrained A* + Yen produced 10 distinct spatially loopless routes. Pairwise edge overlap ranged from 0.000 to 0.844 (mean 0.306).
 - Every route centreline, original start/goal point and endpoint connector passed buffered-safe-water geometry coverage checks. Artifact outputs include route CSV, WGS84 GeoJSON, JSON metadata and a Kartverket-attributed PNG.
-- Scope boundary: no restricted-area layer was available in the pinned seacharts supported-layer API; no tide, squat or dynamic UKC correction; no continuous MMG feasibility check. The ENC source is CC BY 4.0 and is not a navigation product.
+- Scope boundary: no restricted-area layer was available in the pinned seacharts supported-layer API; no tide, squat or dynamic UKC correction. The separate continuous MMG screen is a single-condition KVLCC2_L64 baseline only, not target-ship validation or dynamic avoidance. The ENC source is CC BY 4.0 and is not a navigation product.
 ## COLAV Simulator and ENC real-run evidence
 
 - [COLAV Simulator + MMG dual-direction integration run 45796524070](https://github.com/297947/autonomous-navigation/actions/runs/45796524070), artifact `15105376533`.
