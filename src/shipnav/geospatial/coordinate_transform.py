@@ -169,17 +169,28 @@ class LocalENUFrame:
     def transform_geometry(self, geometry):
         """Transform a Shapely geometry from source CRS into local ENU."""
         try:
-            from shapely.ops import transform
+            import shapely
         except ImportError as exc:
             raise ImportError("Geometry transformation requires shapely") from exc
 
-        def _transform(x, y, z=None):
+        if hasattr(shapely, "transform"):
+            def _transform_xy(x, y):
+                east, north, _up = self.projected_to_enu(x, y)
+                return east, north
+
+            return shapely.transform(
+                geometry, _transform_xy, interleaved=False
+            )
+
+        from shapely.ops import transform
+
+        def _transform_legacy(x, y, z=None):
             east, north, up = self.projected_to_enu(
                 x, y, 0.0 if z is None else z
             )
             return (east, north) if z is None else (east, north, up)
 
-        return transform(_transform, geometry)
+        return transform(_transform_legacy, geometry)
 
     def projected_heading_to_enu(
         self,
