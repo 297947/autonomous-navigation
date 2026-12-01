@@ -2,10 +2,10 @@
 
 ## Run identity
 
-- GitHub Actions: [MMG full benchmark validation, latest run 45774133720](https://github.com/297947/autonomous-navigation/actions/runs/45774133720)
-- Latest run commit: `fbc6f60cfd3df07595cc694f482ee72e1d9fcb8f`
-- Previous identical-code benchmark run: [45770765238](https://github.com/297947/autonomous-navigation/actions/runs/45770765238) (`e76ddb200bfc45af41b5935dcfe218be3084e72e`)
-- Latest artifact ID: `15095123109` (61 files, 30 PNG plots, two time-step campaigns)
+- GitHub Actions: [MMG full benchmark validation, latest run 45790660449](https://github.com/297947/autonomous-navigation/actions/runs/45790660449)
+- Latest run commit: `5413baedb0cf6c1b61393e316109aed843bb8866`
+- Previous benchmark run: [45774133720](https://github.com/297947/autonomous-navigation/actions/runs/45774133720) (`fbc6f60cfd3df07595cc694f482ee72e1d9fcb8f`)
+- Latest artifact ID: `15101339292` (61 files, 30 PNG plots, two time-step campaigns; ZIP contents independently checked)
 - Result: **success**
 - Python 3.11.18
 - NumPy 2.4.6; SciPy 1.17.1
