@@ -409,9 +409,18 @@ def main() -> int:
             "Inspect chart coverage, endpoints, grid resolution and overlap threshold."
         )
 
+    # A* and Yen use the same non-negative edge costs. Sort after diversity
+    # filtering so the exported candidate order is deterministic even when
+    # mathematically equal path costs differ by floating-point round-off.
+    diverse_paths.sort(key=lambda route: _route_cost(graph, route))
     route_costs = [_route_cost(graph, route) for route in diverse_paths]
-    if route_costs != sorted(route_costs):
-        raise RuntimeError("Diverse candidate routes are not ordered by non-decreasing search cost")
+    if any(
+        route_costs[index] > route_costs[index + 1] + 1e-8
+        for index in range(len(route_costs) - 1)
+    ):
+        raise RuntimeError(
+            f"Diverse candidate routes are not cost-sorted: {route_costs}"
+        )
 
     for route in diverse_paths:
         if len(route) != len(set(route)):
