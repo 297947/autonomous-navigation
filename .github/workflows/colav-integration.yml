@@ -200,6 +200,21 @@ jobs:
             --objective balanced \
             --cross-track-limit-m 75 \
             --output-dir results/route_ranking
+      - name: Run MMG route robustness fine-boundary sweep
+        run: |
+          uv run --locked python scripts/run_mmg_route_robustness.py \
+            --enc-output-dir results/enc_route_smoke \
+            --output-dir results/mmg_route_robustness_fine \
+            --preset KVLCC2_L64 \
+            --base-speed-mps 3.568 \
+            --speeds-mps 3.568 \
+            --heading-offsets-deg=-13,-13.5,-14,-14.5 \
+            --controller-profiles baseline,heading_kp_068,heading_kp_069,heading_kp_078,heading_kp_079 \
+            --dt-s 0.5 \
+            --max-duration-s 1500 \
+            --lookahead-m 150 \
+            --max-cross-track-m 75 \
+            --max-candidates 10
       - name: Upload COLAV/MMG and ENC route integration outputs
         if: always()
         uses: actions/upload-artifact@v4
@@ -212,6 +227,7 @@ jobs:
             results/mmg_route_robustness/
             results/mmg_route_robustness_refinement/
             results/mmg_route_robustness_combined/
+            results/mmg_route_robustness_fine/
             results/speed_planning/
             results/route_ranking/
           if-no-files-found: warn
