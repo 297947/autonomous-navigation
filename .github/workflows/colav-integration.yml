@@ -9,11 +9,15 @@ on:
       - "src/shipnav/simulation/**"
       - "src/shipnav/geospatial/**"
       - "src/shipnav/global_planner/heading_graph.py"
+      - "src/shipnav/global_planner/route_tracking.py"
       - "src/shipnav/ship_model/pymaneuvering_adapter.py"
+      - "src/shipnav/simulation/colav_controller.py"
       - "scripts/run_colav_mmg_smoke.py"
       - "scripts/run_enc_route_smoke.py"
+      - "scripts/run_mmg_route_feasibility.py"
       - "tests/test_heading_graph.py"
       - "tests/test_geospatial.py"
+      - "tests/test_route_tracking.py"
       - "scripts/prepare_colav_upstream.py"
       - "patches/colav-simulator/**"
   pull_request:
@@ -109,6 +113,19 @@ jobs:
             --k 10 \
             --min-diverse-candidates 2 \
             --max-overlap-ratio 0.85
+      - name: Run continuous MMG route-feasibility screen
+        run: |
+          uv run --locked python scripts/run_mmg_route_feasibility.py --help
+          uv run --locked python scripts/run_mmg_route_feasibility.py \
+            --enc-output-dir results/enc_route_smoke \
+            --output-dir results/mmg_route_feasibility \
+            --preset KVLCC2_L64 \
+            --speed-mps 3.568 \
+            --dt-s 0.5 \
+            --max-duration-s 1200 \
+            --lookahead-m 150 \
+            --max-cross-track-m 75 \
+            --max-candidates 10
       - name: Upload COLAV/MMG and ENC route integration outputs
         if: always()
         uses: actions/upload-artifact@v4
@@ -117,5 +134,6 @@ jobs:
           path: |
             results/colav_mmg_smoke/
             results/enc_route_smoke/
+            results/mmg_route_feasibility/
           if-no-files-found: warn
           retention-days: 30
