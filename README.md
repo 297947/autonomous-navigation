@@ -10,14 +10,14 @@
 
 | 模块 | 当前状态 | 尚未完成的关键工作 |
 |---|---|---|
-| MMG | pymaneuvering 2.0.1 与 ShipMMG 0.0.11 真实后端基准已通过；10 条真实 ENC 候选航线均通过首轮 KVLCC2_L64 连续 `pstep` 跟踪筛选 | 多工况敏感性、执行器动态、参数/方程校准、原始试验时序对照、目标船参数 |
-| 全局搜索 | 真实 ENC→ENU→occupancy→NetworkX 图、航向约束 A*/Yen 及 10 条候选航线均已通过 CI；10 条均通过 KVLCC2_L64 首轮连续 MMG 静态图航线跟踪筛选 | 多速度/初始航向敏感性、目标船参数、动态障碍与受限区数据 |
+| MMG | pymaneuvering 2.0.1 与 ShipMMG 0.0.11 真实后端基准已通过；10 条 ENC 候选航线首轮连续 MMG 筛选 10/10 通过；10 工况 OFAT 鲁棒性实验 88/100 通过 | 航向/增益失效边界细化、执行器动态、目标船参数辨识与物理验证 |
+| 全局搜索 | 真实 ENC→ENU→occupancy→NetworkX 图、航向约束 A*/Yen 及 10 条候选航线已通过；连续 MMG 基准 10/10 通过，鲁棒性 OFAT 100 次仿真通过 88 次 | 失效边界细化、目标船参数、动态障碍与受限区数据 |
 | 动态风险 | CPA/TCPA、CORALL 风险评分适配 | 目标船跟踪预测、完整 COLREGs 分类与规则约束 |
 | 仿真 | COLAV Simulator 1.0.0 真实 `Simulator.run()` 双船/ENC 场景已通过；KVLCC2_L64 MMG 本船正、负舵角及艏摇响应均已验证 | 动态避碰、MPC、COLREGs、风流扰动闭环尚未完成 |
 | MPC | MPCPlanner 接口 | CasADi + MMG 的真实 NMPC 求解器与独立安全验证 |
 | 智能体 | 三个 Agent 骨架、共享状态和 LangGraph 路由代码 | 真实 LLM provider、工具调用、LangGraph 图编译与端到端场景 |
 | 航速决策 | PathCandidate 航速字段 | 分段航速、ETA、推进功率/能耗模型 |
-| 实验 | MMG 试验 runner、指标、JSON/CSV/PNG 输出 | 全系统场景、对照实验和消融实验 |
+| 实验 | MMG 操纵试验、连续航线筛选、10 工况鲁棒性矩阵；CSV/JSON/GeoJSON/PNG 输出 | 边界细化、组合扰动、目标船校准、全系统对照与消融实验 |
 
 状态定义和证据见 [集成状态](docs/integration_status.md) 与 [开源复用登记](docs/opensource_register.md)。
 
@@ -188,14 +188,29 @@ uv run --locked python scripts/run_mmg_route_feasibility.py \
 
 **边界：** 这是单一船型基准、单一航速、静态海图和基线控制器的首轮软件可行性筛选，不是目标船物理验证或动态避碰验证。KVLCC2_L64 不是论文目标船；尚未加入移动目标船、COLREGs、风流、潮位、squat、推进器动态或独立 NMPC。候选 2/3 的最小剩余缓冲几何裕度约 2.38 m，候选 5/6 短时触及 35°舵角上限，应在后续敏感性试验中重点检查。
 
-## 10. 接下来实施顺序
+## 10. MMG 航线鲁棒性敏感性实验
+
+运行单因素控制变量（OFAT）实验，分别改变初始航速、初始航向和控制器增益，不构造未经控制的笛卡尔积：
+
+\`\`\`bash
+uv sync --locked --extra dev --extra colav --extra pymaneuvering
+uv run --locked python scripts/run_mmg_route_robustness.py --enc-output-dir results/enc_route_smoke --output-dir results/mmg_route_robustness --preset KVLCC2_L64 --base-speed-mps 3.568 --speeds-mps 2.8,3.568,4.2 --heading-offsets-deg=-15,-10,0,10,15 --controller-profiles baseline,low_heading_gain,high_heading_gain,high_yaw_damping --dt-s 0.5 --max-duration-s 1200 --max-candidates 10
+\`\`\`
+
+本轮共 10 个工况 × 10 条候选航线 = 100 次真实 pymaneuvering 2.0.1 pstep 仿真，通过 88 次（88%）。速度 2.8/3.568/4.2 m/s 均为 10/10 通过；初始航向 -15° 为 1/10，-10°、+10°、+15° 均为 10/10；控制器 Kp=0.6 为 7/10，Kp=1.0 与 Kd=2.0 均为 10/10。没有候选航线通过全部 10 个工况。
+
+失效集中在两个条件：-15° 初始航向偏差导致 9 条路线横向误差达到 76.37 m，超过 75 m 限值；Kp=0.6 导致候选 1–3 的采样轨迹越出缓冲安全水域，最大单步越界线段长度约 0.998 m。报告：[MMG 航线鲁棒性报告](docs/mmg_route_robustness_report.md)。
+
+**研究边界：** 这是固定 KVLCC2_L64 基准、静态 ENC、确定性控制器的单因素参数敏感性实验；未加入随机海况、目标船、COLREGs、风流、潮位、squat 或真实执行器辨识。2.8 m/s 工况最长到达时间为 1,193 s，接近 1,200 s 仿真上限，应在后续边界实验中增加仿真时长。结果不是目标船物理验证或实船安全证明。
+
+## 11. 接下来实施顺序
 
 详见 [完整实现路线图](docs/implementation_roadmap.md)。近期顺序为：
 
 1. 工程基线、依赖锁定和状态文档统一；
 2. COLAV Simulator 真实端到端运行与双方向舵角响应验证（已完成）；
 3. ENC/海图到可航行栅格与 NetworkX 图（核心链路已完成）；
-4. 航向约束 A* + Yen K 与 KVLCC2_L64 首轮连续 MMG 静态图筛选（10/10 通过）；下一步进行多速度/初始航向敏感性与目标船模型校准；
+4. 航向约束 A* + Yen K、连续 MMG 基准筛选与首轮 OFAT 鲁棒性实验（88/100）；下一步细化 -15° 航向和低 Kp 失效边界；
 5. 分段航速、ETA 与能耗评价；
 6. 目标船预测、CPA/TCPA 和 COLREGs；
 7. CasADi + MMG MPC、独立安全校验；
@@ -205,7 +220,7 @@ uv run --locked python scripts/run_mmg_route_feasibility.py \
 
 每一阶段必须有可复现输入、验收指标和失败回退；如果实验暴露新问题，允许调整算法与架构。
 
-## 11. 开源复用与许可证
+## 12. 开源复用与许可证
 
 1. 上游仓库固定 commit，并保留原始 LICENSE。
 2. 上游源码放在 `repos/`，本项目只在 `src/` 中维护适配器和研究代码。
@@ -214,6 +229,6 @@ uv run --locked python scripts/run_mmg_route_feasibility.py \
 5. 区分 source-reviewed、adapter-added、contract-tested 和 real-backend-integration-verified。
 6. 详细登记见 [opensource_register.md](docs/opensource_register.md)。
 
-## 12. 研究边界
+## 13. 研究边界
 
 本项目面向离线研究仿真。任何规划/控制算法都必须经过适用的船舶动力学、执行器、海图和碰撞约束检查。不得将仿真通过、单元测试通过或 LLM 生成结果解释为实船适航、安全或法规符合性认证。

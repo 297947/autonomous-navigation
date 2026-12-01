@@ -11,7 +11,7 @@
 
 | 项目 | 固定版本/修订 | 许可证 | 项目用途 | 当前状态 |
 |---|---|---|---|---|
-| [pymaneuvering](https://github.com/nikpau/pymaneuvering) | v2.0.1, `fa732c558b6d2cbfced5583c60969140bfe4a630` | MIT | MMG 3DOF、Vessel.pstep、自定义船型及环境载荷接口 | real-backend-integration-verified；KVLCC2_L64 全套基准 + 10 条 ENC 候选航线真实 `pstep` 跟踪；目标船校准未完成 |
+| [pymaneuvering](https://github.com/nikpau/pymaneuvering) | v2.0.1, `fa732c558b6d2cbfced5583c60969140bfe4a630` | MIT | MMG 3DOF、Vessel.pstep、自定义船型及环境载荷接口 | real-backend-integration-verified；KVLCC2_L64 全套基准 + 10 条 ENC 航线基准跟踪 + 100 次 OFAT 鲁棒性仿真；目标船校准未完成 |
 | [ShipMMG](https://github.com/ShipMMG/shipmmg) | 0.0.11, `b004dab9cbfcfd9543ad7e74b95570c6e8aa3c0e` | MIT | MMG 3DOF ODE 对照后端 | real-backend-integration-verified；KVLCC2_L64 基准；不等于目标船物理验证 |
 | [NetworkX](https://github.com/networkx/networkx) | `pyproject.toml` 依赖范围；解析版本由 `uv.lock` 固定 | BSD-3-Clause | A*、Yen shortest_simple_paths、导航图 | real-backend-integration-verified：真实 ENC→ENU→occupancy→DiGraph + 10 条航向约束路线；10/10 KVLCC2_L64 基准路线通过首轮连续 MMG 跟踪筛选 |
 | [COLAV Simulator](https://github.com/ntnu-itk-autonomous-ship-lab/colav-simulator) | 1.0.0, `a385e0fcbcf7b7de3edaada35d37dd63f2b027c2` | MIT | 多船仿真、ENC、IModel/IController/ICOLAV 接口 | real-backend-integration-verified：真实 Simulator.run() + KVLCC2_L64 MMG own-ship + 双船时序；正/负舵角与艏摇符号均通过；不是动态避碰验证 |
@@ -25,6 +25,7 @@
 | Kartverket `Sjøkart - Dybdedata`（Geonorge） | `More_og_Romsdal_utm33.gdb` fixture from pinned COLAV submodule | CC BY 4.0 | ENC depth-area/land/shore research fixture | source-reviewed；仅离线仿真；不是可直接用于航行的导航产品；需署名 Kartverket |
 | Project `shipnav.geospatial` adapter | PR #1, branch `work/enc-enu-navigation-graph` | Project code | CRS/ENU conversion, depth masks, clearance, occupancy raster | real ENC integration verified in run `46568875038`; 118 tests passed with optional geospatial stack |
 | Project `shipnav.global_planner.route_tracking` + MMG screen | PR #1, branch `work/enc-enu-navigation-graph` | Project code | Polyline look-ahead, real `pstep` route tracking, rudder/speed/yaw/cross-track and safe-water validation | real MMG integration verified in run `46572191483`; 10/10 static-chart benchmark candidates reached goal; not target-ship validation |
+| Project `shipnav.experiments.route_robustness` | PR #1, branch `work/enc-enu-navigation-graph` | Project code | One-factor speed/heading/controller sensitivity; per-route diagnostics and pass matrix | real MMG integration verified in run `46576434915`; 100 `pstep` simulations, 88 feasible; not target-ship validation |
 | AI Captain | DOI 10.1016/j.oceaneng.2025.121988 | 论文 | 对话式任务规划研究参考 | 未核实官方可运行代码仓库 |
 
 ## MMG 真实后端运行证据
@@ -34,6 +35,7 @@
 - 当前主分支基础 CI：[run 45796524094](https://github.com/297947/autonomous-navigation/actions/runs/45796524094)，105 tests passed。
 - 详细条件、数值和限制见 `docs/mmg_full_validation_report.md` 与 `docs/mmg_marin_reference_validation.md`。
 - 连续 ENC 候选航线 MMG 跟踪筛选：[run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483)，artifact `15450528963`；固定 KVLCC2_L64、3.568 m/s 初速、0.5 s 步长下 10/10 候选到达目标，检查舵角/舵速/艏摇/船速/横向偏差和缓冲安全水域覆盖。
+- MMG 航线鲁棒性 OFAT：[run 46576434915](https://github.com/297947/autonomous-navigation/actions/runs/46576434915)，artifact `15452123926`；10 个工况 × 10 条候选 = 100 次真实 `pstep` 仿真，88 次通过；失效为 -15° 初始航向下 9 次横向误差超限，以及 Kp=0.6 下 3 次越出缓冲安全水域。
 
 以上状态只证明 KVLCC2 基准下真实上游算法被安装并运行。它不证明上游完整测试套件全部通过，也不证明模型已通过独立物理试验验证，更不证明论文目标船模型已建立。
 

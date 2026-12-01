@@ -18,16 +18,18 @@ Project version: `0.8.3`
 | COLAV integration artifact | artifact `15105376533` from run `45796524070` | contains negative-rudder and positive-rudder scenarios with metadata and ship CSV files |
 | ENC → ENU → occupancy → heading A* + Yen (PR #1) | [run 46568875038](https://github.com/297947/autonomous-navigation/actions/runs/46568875038), artifact `15449581018` | success; real FileGDB via seacharts 2.2.0; 118 tests passed; 6,562 free cells, 50,432 directed edges, 10 distinct routes |
 | Continuous MMG route-following screen (PR #1) | [run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483), artifact `15450528963` | success; 131 tests passed; real pymaneuvering 2.0.1 `pstep`; 10/10 ENC candidates reached goal within configured limits |
+| MMG route robustness OFAT campaign (PR #1) | [run 46576434915](https://github.com/297947/autonomous-navigation/actions/runs/46576434915), artifact `15452123926` | success; full optional-dependency suite 139 passed; 10 scenarios × 10 routes = 100 real `pstep` simulations; 88 feasible (88%); 0 candidates passed all 10 conditions |
 
 ## 2. Module-by-module status
 
 | Module | Implemented | Verified | Remaining work |
 |---|---|---|---|
-| pymaneuvering 2.0.1 | Adapter, parameter mapping, audited wake-fraction patch, continuous route-feasibility runner | Real KVLCC2_L64 full benchmark, COLAV Simulator own-ship integration and 10 ENC-route `pstep` simulations | Reconcile propeller/rudder particulars; raw reference time histories; thesis target ship and multi-condition validation |
+| pymaneuvering 2.0.1 | Adapter, parameter mapping, audited wake-fraction patch, continuous route-feasibility and OFAT robustness runners | Real KVLCC2_L64 full benchmark, COLAV Simulator own-ship integration, 10 baseline route runs and 100 robustness `pstep` simulations | Refine failure envelope; actuator dynamics; raw reference time histories; thesis target ship calibration |
 | ShipMMG 0.0.11 | Adapter and paired runner | Real KVLCC2_L64 full benchmark | Verify equation/parameter differences; thesis target ship |
 | MMG metrics | Advance, Transfer, Tactical Diameter, zig-zag overshoot, paired RMSE | Full benchmark outputs | Independent raw trial trace comparison and uncertainty |
 | NetworkX A*/Yen | A* with admissible metric heuristic, heading-expanded search, Yen K, spatial-loop filtering and diversity filtering | Unit tests plus real ENC route run; 10 distinct loopless candidates sorted by graph cost; all 10 passed the first KVLCC2_L64 MMG route-following screen | Multi-area route benchmarks, sensitivity analysis and target-ship validation |
 | Continuous MMG route feasibility | Polyline look-ahead guidance, real pymaneuvering `pstep`, rudder-angle/rate limits, speed/yaw/cross-track checks and buffered-water trajectory validation | [run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483): 10/10 candidates reached goal; no configured hard-limit or safe-water violations | Controller calibration, propeller/steering actuator dynamics, multi-speed/heading tests, dynamic traffic and thesis target ship |
+| MMG route robustness | Deterministic one-factor-at-a-time speed, initial-heading and controller-gain matrix; per-scenario and per-candidate aggregation; pass matrix and outside-segment diagnostics | [run 46576434915](https://github.com/297947/autonomous-navigation/actions/runs/46576434915): 100 simulations, 88 feasible; failures isolated to -15° heading and Kp=0.6 | Refine failure thresholds, extend time cap, combined perturbations, randomized robustness and target-vessel calibration |
 | Occupancy grid | Full-cell-covered local-ENU raster and metric directed NetworkX graph; diagonal corner cutting disabled | Real ENC run: 112 × 112 grid, 6,562 free cells, 50,432 directed edges | Resolution sensitivity, restricted-area layer, multi-chart coverage |
 | Project geospatial adapter | `LocalENUFrame`, pinned seacharts loader, CRS validation, depth-bin selector, conservative clearance and occupancy raster | Real `More_og_Romsdal_utm33.gdb` load through the project adapter; endpoint and route-geometry safety checks passed | Additional CRS zones, restricted-area source, tide/UKC/squat corrections |
 | CPA/TCPA | Constant-relative-velocity calculation | Project unit tests and CI | Target prediction, uncertainty, dynamic ship domain |
@@ -113,7 +115,39 @@ All 10 runs reached the 75 m goal radius without leaving the buffered navigable 
 Artifact outputs include `route_feasibility.csv`, per-step `mmg_trajectory_points.csv`, WGS84 `mmg_trajectories.geojson`, `metadata.json` and `mmg_route_feasibility.png`.
 
 **Scope boundary:** this is one static-chart route-following baseline for the KVLCC2_L64 software fixture. The 0.5 s `pstep` integration uses a command slew limiter, not a separately identified physical rudder actuator model. No propeller dynamics, moving targets, COLREGs, wind/current, tide, squat, dynamic UKC or independent target-ship parameter validation is included. The result is not a physical-model or real-vessel safety certificate.
-## 6. MMG benchmark boundary
+## 6. MMG route-following robustness evidence
+
+Successful full optional-dependency run: [GitHub Actions 46576434915](https://github.com/297947/autonomous-navigation/actions/runs/46576434915), artifact `15452123926`. The full suite reported **139 passed**; the core workflow reported **132 passed, 7 skipped** because the core job intentionally omits optional `pyproj`/`shapely` dependencies.
+
+The campaign reused the real ENC-derived candidate routes and buffered-water WKB, then executed 10 deterministic one-factor-at-a-time operating conditions for each of 10 candidates (100 real pymaneuvering 2.0.1 `pstep` simulations).
+
+| One-factor condition | Feasible routes | Pass rate |
+|---|---:|---:|
+| Nominal: 3.568 m/s, 0°, Kp=0.8, Kd=1.5 | 10/10 | 100% |
+| Speed 2.8 m/s | 10/10 | 100% |
+| Speed 4.2 m/s | 10/10 | 100% |
+| Initial heading -10° | 10/10 | 100% |
+| Initial heading +10° | 10/10 | 100% |
+| Initial heading +15° | 10/10 | 100% |
+| Initial heading -15° | 1/10 | 10% |
+| Low heading gain Kp=0.6 | 7/10 | 70% |
+| High heading gain Kp=1.0 | 10/10 | 100% |
+| Higher yaw damping Kd=2.0 | 10/10 | 100% |
+
+Overall 88/100 simulations passed (88%). No candidate passed all ten scenarios. Candidate 1 passed 9/10; candidates 2 and 3 passed 8/10; candidates 4–10 passed 9/10.
+
+Failure analysis:
+- The -15° initial-heading case caused candidates 2–10 to exceed the 75 m cross-track limit (maximum 76.369 m, reached after 29 s). Their sampled trajectories did not leave the buffered safe-water polygon; this is a tracking-error failure, not a chart-grounding failure.
+- Kp=0.6 caused candidates 1–3 to leave the buffered safe-water polygon. The maximum outside length of the first violating 0.5 s trajectory segment was 0.998 m. Candidates 4–10 passed.
+- The -10°, +10° and +15° initial-heading cases all passed. The asymmetry between -15° and +15° indicates that the initial heading error interacts with local route geometry and available water, not just its absolute magnitude.
+- The 2.8 m/s case passed all routes, but candidate 2 required 1,193 s against the 1,200 s time cap; rerun boundary cases with a longer cap before interpreting this as generous schedule margin.
+
+Metric semantics: `min_buffer_margin_m` is an **unsigned** point-to-boundary distance and must not be interpreted as a signed clearance metric when a segment crosses outside the polygon. `unsafe_segment_length_m` separately records the portion of each sampled integration segment outside the buffered safe-water polygon. The campaign terminates each candidate at the first detected hard-constraint violation.
+
+Outputs include `robustness_summary.csv`, `robustness_by_scenario.csv`, `robustness_by_candidate.csv`, `trajectory_index.csv`, `robustness_pass_matrix.png`, per-scenario trajectories/GeoJSON/metadata and the exact ENC WKB geometry. See [full MMG route robustness report](mmg_route_robustness_report.md).
+
+**Scope boundary:** this is a deterministic one-factor-at-a-time sensitivity campaign for the KVLCC2_L64 1:5 benchmark model, fixed static chart and baseline LOS/look-ahead controller. It does not include combined factor interactions, Monte Carlo perturbations, moving targets, COLREGs, wind/current, tide, squat, dynamic UKC, identified rudder/propeller dynamics or thesis target-vessel calibration. It is software/benchmark robustness evidence, not physical validation or a real-vessel safety certificate.
+## 7. MMG benchmark boundary
 
 The full workflow used KVLCC2_L64 (64 m, 1:5 KVLCC2 benchmark model), not the thesis target ship. It ran straight, 35-degree turning and 10/10 zig-zag trials at 0.25 s and 0.5 s and checked maneuver completion.
 
@@ -127,14 +161,14 @@ Evidence:
 - [Reference data and scale conversion](mmg_reference_data.md)
 - [Audited upstream patch](upstream_pymaneuvering_patch.md)
 
-## 7. Engineering and environment findings
+## 8. Engineering and environment findings
 
 - The pinned COLAV Simulator 1.0.0 source has a duplicate Hatch wheel inclusion entry. A packaging-only patch under `patches/colav-simulator/` removes the duplicate; upstream algorithm code and the MIT license are unchanged.
 - Python 3.11.18 in the GDAL 3.12 container required OpenSSL 3.3 symbols unavailable in that image. The COLAV integration workflow pins Python 3.11.9 and verifies the Python/OpenSSL ABI before installing packages.
 - OpenCV's runtime import required `libgthread-2.0.so.0`; the workflow installs `libglib2.0-0t64` alongside the GDAL build/runtime dependencies.
 - Optional upstream `rrt_star_lib` emits a warning when absent. The current LOS smoke does not use the RRT* planner.
 
-## 8. Acceptance policy
+## 9. Acceptance policy
 
 - A green CI run proves only the checks that actually ran.
 - Fake/stub contract tests do not prove upstream runtime compatibility.

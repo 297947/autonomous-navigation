@@ -117,12 +117,16 @@ No LLM output may directly command a rudder or propeller. The project is researc
 - [x] All tested candidates remain inside the buffered charted safe-water geometry; endpoint connectors are also checked.
 - [ ] Restricted-area masks are included when an authoritative layer becomes available.
 - [x] Every one of the 10 candidates in the KVLCC2_L64 baseline scenario has an explicit continuous-MMG route-following result.
-- [ ] Repeat across speed/heading/controller sensitivity conditions and calibrated thesis-target-vessel parameters.
+- [x] Run a deterministic 10-condition OFAT sweep across speed (2.8/3.568/4.2 m/s), initial heading (-15/-10/0/+10/+15°) and controller gains (Kp 0.6/0.8/1.0; Kd 1.5/2.0): 88/100 feasible simulations.
+- [ ] Refine the -15° heading and Kp=0.6 failure boundaries; repeat with a longer time cap and combined factor interactions.
+- [ ] Calibrate and validate the thesis target-vessel MMG model using sourced/identified parameters and reference trial data.
 - [x] Discrete heading bins are not treated as proof of continuous vessel maneuverability.
 
 **Real ENC route evidence:** [Actions run 46568875038](https://github.com/297947/autonomous-navigation/actions/runs/46568875038), artifact `15449581018`. Ten distinct routes were produced. All had 46 nodes and a 2,954.163 m grid length in this particular 50 m raster scenario; equal length is a grid-cost tie, not evidence of equal dynamic feasibility or ETA. Pairwise directed-edge overlap ranged from 0.000 to 0.844 (mean 0.306).
 
 **Continuous MMG screening evidence:** [Actions run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483), artifact `15450528963`. The real pymaneuvering 2.0.1 `pstep` model simulated all 10 routes at 3.568 m/s initial speed and 0.5 s integration step. All 10 reached the 75 m goal radius without leaving the buffered navigable geometry or violating the configured rudder (35°), rudder-rate (5.14296°/s), yaw-rate (0.05 rad/s), speed (1.0–5.5 m/s) or cross-track (75 m) limits. Run times were 867.0–948.5 s; maximum cross-track was 40.4–62.2 m; maximum yaw rate was 0.0201–0.0257 rad/s. The minimum residual margin inside the already-buffered safe-water geometry was 2.38 m for candidates 2/3, and candidates 5/6 briefly reached the 35° rudder cap. This is a first software/benchmark feasibility screen only: no dynamic targets, environmental disturbances, identified actuator dynamics or thesis target-ship calibration.
+
+**OFAT robustness evidence:** [Actions run 46576434915](https://github.com/297947/autonomous-navigation/actions/runs/46576434915), artifact `15452123926`. Ten one-factor conditions × ten routes = 100 real MMG simulations; 88 passed. The -15° initial-heading condition passed 1/10, with nine cross-track-limit failures at 76.37 m. The Kp=0.6 condition passed 7/10; candidates 1–3 crossed the buffered safe-water boundary, with up to 0.998 m of the first violating sampled segment outside. All speed cases (2.8/3.568/4.2 m/s), -10°/+10°/+15° heading cases, Kp=1.0 and Kd=2.0 passed 10/10. No candidate passed all ten conditions. Full report: `docs/mmg_route_robustness_report.md`.
 
 ### P4 — Segment speed and route/speed decision
 
@@ -253,7 +257,9 @@ Use fixed seeds for paired comparisons and enough independent seeds for stochast
 3. [x] Complete the core P2 ENC → ENU → occupancy → NetworkX pipeline on a real FileGDB; restricted-area source remains deferred.
 4. [x] Complete real-chart heading-constrained A* + Yen K generation and route-geometry validation.
 5. [x] Complete the first continuous KVLCC2_L64 MMG screen for all 10 chart-backed candidate routes.
-6. [ ] Run multi-speed, initial-heading and controller-gain sensitivity campaigns; calibrate the thesis target-vessel MMG model before promoting this screen beyond benchmark status.
+6. [x] Run the first 10-condition, 100-simulation OFAT robustness campaign (88/100 passed); isolate heading and low-Kp failure modes.
+7. [ ] Refine the -15° heading and Kp=0.6 boundaries; rerun with a 1,500 s time cap and test selected combined perturbations.
+8. [ ] Calibrate the thesis target-vessel MMG model before promoting this screen beyond benchmark status.
 
 ## Change-control rule
 
