@@ -267,12 +267,16 @@ def _simulate_candidate(
                 (state.x_m, state.y_m),
             ]
         )
-        outside_segment_length = float(
-            segment.difference(navigable_geometry).length
-        )
-        unsafe_segment_length += outside_segment_length
-        if outside_segment_length > 1e-9:
+        if navigable_geometry.covers(segment):
+            outside_segment_length = 0.0
+        else:
+            # Compute the expensive overlay only for a segment already known
+            # to leave the safe polygon; normal in-water integration stays cheap.
+            outside_segment_length = float(
+                segment.difference(navigable_geometry).length
+            )
             failure_reason = "trajectory_left_buffered_safe_water"
+        unsafe_segment_length += outside_segment_length
         point = Point(state.x_m, state.y_m)
         # This is an unsigned point-to-boundary distance. The separate outside
         # segment length records actual sampled trajectory geometry violations.
