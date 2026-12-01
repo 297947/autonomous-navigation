@@ -63,49 +63,62 @@ No LLM output may directly command a rudder or propeller. The project is researc
 - [ ] No coordinate/sign/unit conversion is duplicated outside adapters and is validated with maneuvering cases.
 - If COLAV's interface prevents the required two-actuator MMG loop, use the project `SimulationAdapter` and keep COLAV as an optional environment/benchmark rather than distorting the ship model.
 
-### P2 — ENC/geospatial pipeline
+### P2 — ENC/geospatial pipeline (core pipeline completed 2026-12-01; restricted-area data pending)
 
 **Work**
-- Use the `More_og_Romsdal_utm33.gdb` fixture already present in the pinned COLAV Simulator submodule. The source is Kartverket's `Sjøkart - Dybdedata` dataset, catalogued by Geonorge under CC BY 4.0; include attribution and do not redistribute beyond license terms.
-- Import chart features and bathymetry through the pinned `seacharts` 2.2.0 API; do not reimplement the FileGDB parser.
-- Project WGS84 to a local metric ENU frame and record origin/projection.
-- Build land, shallow-water, restricted-area and obstacle masks.
-- Apply vessel-footprint and safety-margin buffers.
-- Convert the occupancy layer to the existing metric NetworkX graph.
+- [x] Use the `More_og_Romsdal_utm33.gdb` fixture in the pinned COLAV Simulator submodule. Its source is Kartverket's `Sjøkart - Dybdedata`, Geonorge metadata UUID `2751aacf-5472-4850-a208-3532a51c529a`, CC BY 4.0.
+- [x] Reuse the pinned `seacharts` 2.2.0 FileGDB parser; do not reimplement ENC parsing.
+- [x] Validate the source EPSG:25833 CRS and convert projected geometry through WGS84/ECEF into a local ENU tangent frame.
+- [x] Build charted safe water from the shallowest upstream minimum-depth bin not less than draft + UKC; block shallow and unmapped regions.
+- [x] Buffer unsafe regions with a conservative circular hull footprint plus safety margin.
+- [x] Rasterize only full cells covered by the navigable geometry and convert the result to the existing metric NetworkX graph.
+- [ ] Add restricted-area geometry when a licensed, correctly classified source layer is identified; the pinned seacharts 2.2.0 supported-layer API exposes seabed, land and shore, not a validated restricted-area layer.
 
 **Deliverables**
-- `geospatial/coordinate_transform.py`
-- `geospatial/enc_loader.py`
-- `geospatial/occupancy_builder.py`
-- `geospatial/bathymetry.py`
-- A small reproducible ENC fixture or a documented external-data fetch procedure.
+- `src/shipnav/geospatial/coordinate_transform.py`
+- `src/shipnav/geospatial/enc_loader.py`
+- `src/shipnav/geospatial/bathymetry.py`
+- `src/shipnav/geospatial/obstacle_buffer.py`
+- `src/shipnav/geospatial/occupancy_builder.py`
+- `scripts/run_enc_route_smoke.py` and CI artifact with CSV/GeoJSON/JSON/PNG outputs.
 
 **Acceptance**
-- Known control points transform to expected metric coordinates.
-- Raster row/column orientation is tested.
-- Land and restricted areas cannot be traversed.
-- Shallow water is checked against vessel draft plus under-keel clearance.
-- No longitude/latitude values are passed directly to metric graph search.
+- [x] Known projected origin maps to local ENU (0, 0, 0); projected/ENU round trip and geometry scale tests pass.
+- [x] Raster rows increase North from the lower-left origin; only fully covered cells are free.
+- [x] Land, shore, shallow and unmapped chart regions cannot be traversed in the tested ENC extent.
+- [ ] Restricted areas cannot be traversed once an authoritative restricted-area source is integrated.
+- [x] Draft 4.16 m + UKC 2.0 m selects the conservative 10 m minimum-depth layer.
+- [x] Longitude/latitude is not passed to metric NetworkX graph search.
 
-### P3 — Global route generation and ship maneuverability
+**Real ENC evidence:** [Actions run 46568875038](https://github.com/297947/autonomous-navigation/actions/runs/46568875038), artifact `15449581018`. The actual FileGDB was read through seacharts 2.2.0 and the project adapter. The resulting 112 × 112, 50 m grid had 6,562 free cells and 50,432 directed graph edges. The test used a 57.52 m clearance radius. No tide, water-level, squat or dynamic UKC correction is applied.
+
+### P3 — Global route generation and ship maneuverability (in progress)
 
 **Work**
-- Use existing NetworkX A*, heading-expanded search, Yen K and diversity filtering.
-- Run against the ENC-derived graph.
-- Add goal-heading and route-smoothing options where justified.
-- Simulate each candidate with the selected MMG model and a baseline route follower.
-- Reject routes that violate actuator, yaw-rate, speed, cross-track or obstacle constraints.
+- [x] Use the existing NetworkX A*, heading-expanded search, Yen K and diversity filtering.
+- [x] Run heading-constrained A* and Yen K on the real ENC-derived metric navigation graph.
+- [x] Add an admissible metric A* heuristic using the minimum graph-cost-per-metre lower bound.
+- [x] Filter spatially repeated base nodes from Yen paths generated over heading-expanded states.
+- [x] Generate 10 distinct chart-backed candidates with maximum pairwise directed-edge overlap 0.844 under a 0.85 threshold.
+- [x] Check every route centreline and the original start/goal connectors against buffered navigable geometry.
+- [ ] Add route smoothing and explicit goal-heading constraints where justified.
+- [ ] Simulate each candidate with the selected MMG model and a baseline route follower.
+- [ ] Reject routes violating rudder, yaw-rate, speed, cross-track, swept-hull or actuator constraints.
 
 **Deliverables**
-- Multiple distinct chart-backed candidate routes.
-- Per-route geometry, risk and maneuverability diagnostics.
+- Ten chart-backed candidate routes with CSV, GeoJSON, metadata and route-overlay plot.
+- Per-route length/cost and pairwise edge-overlap diagnostics.
 - A benchmark comparing ordinary A*, heading-constrained A* and A*+Yen.
+- A continuous MMG feasibility report for each retained candidate (pending).
 
 **Acceptance**
-- Candidate paths are loopless at the intended state-space level and sorted by cost.
-- All candidates remain outside buffered obstacles and restricted areas.
-- Every route entering later decision stages has an explicit MMG feasibility result.
-- Discrete heading bins are not treated as proof of continuous maneuverability.
+- [x] Returned candidates are spatially loopless and sorted by graph search cost.
+- [x] All tested candidates remain inside the buffered charted safe-water geometry; endpoint connectors are also checked.
+- [ ] Restricted-area masks are included when an authoritative layer becomes available.
+- [ ] Every route entering later decision stages has an explicit continuous-MMG feasibility result.
+- [x] Discrete heading bins are not treated as proof of continuous vessel maneuverability.
+
+**Real ENC route evidence:** [Actions run 46568875038](https://github.com/297947/autonomous-navigation/actions/runs/46568875038), artifact `15449581018`. Ten distinct routes were produced. All had 46 nodes and a 2,954.163 m grid length in this particular 50 m raster scenario; equal length is a grid-cost tie, not evidence of equal dynamic feasibility or ETA. Pairwise directed-edge overlap ranged from 0.000 to 0.844 (mean 0.306).
 
 ### P4 — Segment speed and route/speed decision
 
@@ -232,10 +245,10 @@ Use fixed seeds for paired comparisons and enough independent seeds for stochast
 ## Current first execution batch
 
 1. [x] Complete P0 docs/lockfile and locked CI.
-2. [x] Inspect the exact pinned COLAV Simulator API and its example scenario.
-3. [x] Build a real upstream two-ship ENC smoke run using the MMG adapter.
-4. [ ] Complete nonzero rudder/yaw-response and rudder-sign follow-up.
-5. [ ] Complete the project-owned ENC-to-ENU occupancy/navigation graph and chart-backed A*+Yen path; this is the current engineering focus.
+2. [x] Complete P1 real COLAV Simulator + MMG integration, including positive/negative rudder and yaw signs.
+3. [x] Complete the core P2 ENC → ENU → occupancy → NetworkX pipeline on a real FileGDB; restricted-area source remains deferred.
+4. [x] Complete real-chart heading-constrained A* + Yen K generation and route-geometry validation.
+5. [ ] Implement continuous MMG maneuverability screening for the 10 candidates; this is the next engineering focus.
 
 ## Change-control rule
 
