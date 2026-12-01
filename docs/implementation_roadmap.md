@@ -2,7 +2,7 @@
 
 - Repository: `297947/autonomous-navigation`
 - Baseline: `main`, project version `0.8.3`
-- Last updated: 2026-11-26
+- Last updated: 2026-12-01
 - Purpose: turn the current research codebase into a reproducible, end-to-end large-ship autonomous-navigation simulation and experimentation platform.
 
 ## Guiding architecture
@@ -37,13 +37,13 @@ No LLM output may directly command a rudder or propeller. The project is researc
 
 **Evidence:** [lockfile and reproducible baseline run 45786997069](https://github.com/297947/autonomous-navigation/actions/runs/45786997069). It resolved 105 packages, ran `uv sync --locked --extra dev`, passed 103 tests, ran the demo and CLI checks, and committed `uv.lock`.
 
-### P1 — Real COLAV Simulator execution (in progress)
+### P1 — Real COLAV Simulator execution (completed 2026-11-26)
 
 **Work**
 1. [x] Install the pinned COLAV Simulator and seacharts revisions in Python 3.11.9.
 2. [x] Instantiate a real upstream `IModel` and `IController` for the MMG own-ship, plus an upstream `ICOLAV`-compatible LOS nominal route planner.
 3. [x] Run the upstream head-on ENC scenario with an explicitly selected KVLCC2_L64 benchmark vessel and explicit geometry/control bounds.
-4. [ ] Complete nonzero rudder/yaw-response validation and positive/negative rudder sign tests; verify speed and actuator limits.
+4. [x] Complete nonzero rudder/yaw-response validation in both positive and negative rudder directions; verify speed and actuator limits.
 5. [x] Add one moving target vessel and export both vessels' time histories.
 6. [ ] Add wind/current only after the simulator's disturbance semantics and MMG adapter mapping are checked.
 
@@ -51,23 +51,23 @@ No LLM output may directly command a rudder or propeller. The project is researc
 - Runnable scenario script and pinned CI job.
 - Simulation config, logs, own-ship/target-ship CSV, plots and run metadata.
 
-**First successful real run:** [COLAV Simulator + MMG run 45793460294](https://github.com/297947/autonomous-navigation/actions/runs/45793460294), artifact `15102978395`. The real upstream `Simulator.run()` completed a 40 s, 0.5 s-step, two-ship ENC scenario with 80 records per ship. The KVLCC2_L64 own-ship and target ship each moved 140.936 m. This first run was straight-line LOS following with essentially zero rudder because initial heading matched the route.
+**Real dual-direction integration evidence:** [COLAV Simulator + MMG run 45796524070](https://github.com/297947/autonomous-navigation/actions/runs/45796524070), artifact `15105376533`. The pinned upstream `Simulator.run()` completed two 40 s, 0.5 s-step, two-ship ENC scenarios with 80 records per ship per scenario. The 60° initial-heading case produced negative rudder/yaw/heading response; the 30° case produced positive response. Both runs passed explicit actuator, finite-state and displacement assertions. The target vessel remains the upstream non-MMG model.
 
-**Maneuvering follow-up:** [run 45794446153](https://github.com/297947/autonomous-navigation/actions/runs/45794446153) changes own-ship initial heading to 60° while nominal route heading is 45°, asserts a nonzero rudder command and yaw-rate response, and fixes target CSV columns so the non-MMG target's generalized forces are not mislabeled as rudder/propeller data. It was in progress at the last status check.
+**Scope boundary:** these runs verify the real simulator/model/controller bridge and LOS nominal route tracking. They do not validate dynamic COLAV avoidance, COLREGs, MPC, safe passing distance or wind/current disturbance response.
 
 **Acceptance**
 - [x] The real upstream `Simulator.run()` completes, not merely adapter unit tests.
 - [x] A straight-line invariant and actuator bounds pass in the first run.
 - [x] Target-ship state is visible in the same time base.
-- [ ] Nonzero rudder and yaw response pass; positive/negative rudder sign tests remain.
+- [x] Nonzero rudder and yaw response pass in both positive and negative rudder directions.
 - [ ] No coordinate/sign/unit conversion is duplicated outside adapters and is validated with maneuvering cases.
 - If COLAV's interface prevents the required two-actuator MMG loop, use the project `SimulationAdapter` and keep COLAV as an optional environment/benchmark rather than distorting the ship model.
 
 ### P2 — ENC/geospatial pipeline
 
 **Work**
-- Select a small ENC test area with known license/provenance.
-- Import chart features and bathymetry through the pinned chart stack.
+- Use the `More_og_Romsdal_utm33.gdb` fixture already present in the pinned COLAV Simulator submodule. The source is Kartverket's `Sjøkart - Dybdedata` dataset, catalogued by Geonorge under CC BY 4.0; include attribution and do not redistribute beyond license terms.
+- Import chart features and bathymetry through the pinned `seacharts` 2.2.0 API; do not reimplement the FileGDB parser.
 - Project WGS84 to a local metric ENU frame and record origin/projection.
 - Build land, shallow-water, restricted-area and obstacle masks.
 - Apply vessel-footprint and safety-margin buffers.
@@ -235,7 +235,7 @@ Use fixed seeds for paired comparisons and enough independent seeds for stochast
 2. [x] Inspect the exact pinned COLAV Simulator API and its example scenario.
 3. [x] Build a real upstream two-ship ENC smoke run using the MMG adapter.
 4. [ ] Complete nonzero rudder/yaw-response and rudder-sign follow-up.
-5. Begin the project-owned ENC-to-ENU occupancy/navigation graph and chart-backed A*+Yen path after P1 maneuvering checks.
+5. [ ] Complete the project-owned ENC-to-ENU occupancy/navigation graph and chart-backed A*+Yen path; this is the current engineering focus.
 
 ## Change-control rule
 
