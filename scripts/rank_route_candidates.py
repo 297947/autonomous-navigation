@@ -109,7 +109,7 @@ def main() -> int:
         )
         route_lengths[candidate_id] = _finite(route, "length_m")
         scenario_counts[candidate_id] = int(robustness["scenario_count"])
-        failure_scenarios[candidate_id] = robustness.get("failure_scenarios", "")
+        failure_scenarios[candidate_id] = robustness.get("failure_scenarios_json", "")
 
     ranked = list(
         rank_route_candidates(
