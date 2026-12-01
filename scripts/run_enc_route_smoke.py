@@ -517,6 +517,8 @@ def main() -> int:
         "yen_k_requested": args.k,
         "diversity_max_edge_overlap_ratio": args.max_overlap_ratio,
         "diverse_route_count": len(diverse_paths),
+        "navigable_geometry_file": "navigable_water_enu.wkb",
+        "navigable_geometry_coordinate_frame": "local ENU metres; WGS84 origin recorded above",
         "route_diversity": {
             "pairwise_edge_overlap_min": min(pairwise_overlaps, default=0.0),
             "pairwise_edge_overlap_max": max(pairwise_overlaps, default=0.0),
@@ -537,6 +539,9 @@ def main() -> int:
     _write_outputs(
         args.output_dir, metadata, graph, grid, frame, diverse_paths
     )
+    # Preserve the exact buffered navigable polygon for downstream continuous
+    # MMG trajectory validation; WKB avoids a lossy GeoJSON CRS reinterpretation.
+    (args.output_dir / "navigable_water_enu.wkb").write_bytes(navigable_enu.wkb)
     _plot_routes(
         args.output_dir / "enc_route_candidates.png",
         safe_water_enu,
