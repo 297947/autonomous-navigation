@@ -11,7 +11,7 @@
 | 模块 | 当前状态 | 尚未完成的关键工作 |
 |---|---|---|
 | MMG | pymaneuvering 2.0.1 与 ShipMMG 0.0.11 已在 GitHub Actions 中真实安装并完成 KVLCC2_L64 操纵积分 | 参数/方程校准、原始试验时序对照、目标船参数 |
-| 全局搜索 | NetworkX A*、Yen K、航向扩展图；真实 ENC→ENU→occupancy→NetworkX 图及 10 条航向约束候选航线已通过 CI | MMG 连续操纵可行性筛选、其他 ENC 区域与受限区数据接入 |
+| 全局搜索 | 真实 ENC→ENU→occupancy→NetworkX 图、航向约束 A*/Yen 及 10 条候选航线均已通过 CI；10 条均通过 KVLCC2_L64 首轮连续 MMG 静态图航线跟踪筛选 | 多速度/初始航向敏感性、目标船参数、动态障碍与受限区数据 |
 | 动态风险 | CPA/TCPA、CORALL 风险评分适配 | 目标船跟踪预测、完整 COLREGs 分类与规则约束 |
 | 仿真 | COLAV Simulator 1.0.0 真实 `Simulator.run()` 双船/ENC 场景已通过；KVLCC2_L64 MMG 本船正、负舵角及艏摇响应均已验证 | 动态避碰、MPC、COLREGs、风流扰动闭环尚未完成 |
 | MPC | MPCPlanner 接口 | CasADi + MMG 的真实 NMPC 求解器与独立安全验证 |
@@ -168,14 +168,34 @@ uv run --locked python scripts/run_enc_route_smoke.py \
 
 **研究边界：** 测试采用 KVLCC2_L64 的 64 m × 11.6 m 基准尺寸，不是论文目标船参数；海图采用 10 m 最小水深等级，测试吃水 4.16 m、UKC 2.0 m。当前不含潮位、动态 UKC、squat、受限区数据层和 MMG 连续操纵可行性验证。Kartverket 数据按 CC BY 4.0 署名，仅用于离线研究仿真，不是导航产品。
 
-## 9. 接下来实施顺序
+## 9. 连续 MMG 航线操纵可行性筛选
+
+ENC 路线生成后，可使用固定版本的 pymaneuvering 2.0.1 `pstep` 对每条候选航线执行连续三自由度 MMG 仿真：
+
+```bash
+uv sync --locked --extra dev --extra colav --extra pymaneuvering
+uv run --locked python scripts/run_mmg_route_feasibility.py \
+  --enc-output-dir results/enc_route_smoke \
+  --output-dir results/mmg_route_feasibility \
+  --preset KVLCC2_L64 --speed-mps 3.568 --dt-s 0.5 \
+  --max-duration-s 1200 --lookahead-m 150 \
+  --max-cross-track-m 75 --max-candidates 10
+```
+
+该 runner 使用项目 `PymaneuveringAdapter.step()` 和真实 MMG `pstep`，配合确定性 LOS/look-ahead 航线跟踪控制器，并对舵角、舵速、艏摇角速度、船速、横向偏差和整个轨迹的缓冲安全水域覆盖进行检查。ENC runner 同时输出精确的局部 ENU WKB 安全水域几何，供连续轨迹检查复用。
+
+真实运行：[GitHub Actions run 46572191483](https://github.com/297947/autonomous-navigation/actions/runs/46572191483)，artifact `15450528963`。本轮 KVLCC2_L64 基准工况下 10/10 条候选航线到达目标，且均未违反配置的硬约束。航线跟踪时间为 867–948.5 s，最大横向偏差为 40.4–62.2 m，最大艏摇角速度为 0.0201–0.0257 rad/s。
+
+**边界：** 这是单一船型基准、单一航速、静态海图和基线控制器的首轮软件可行性筛选，不是目标船物理验证或动态避碰验证。KVLCC2_L64 不是论文目标船；尚未加入移动目标船、COLREGs、风流、潮位、squat、推进器动态或独立 NMPC。候选 2/3 的最小剩余缓冲几何裕度约 2.38 m，候选 5/6 短时触及 35°舵角上限，应在后续敏感性试验中重点检查。
+
+## 10. 接下来实施顺序
 
 详见 [完整实现路线图](docs/implementation_roadmap.md)。近期顺序为：
 
 1. 工程基线、依赖锁定和状态文档统一；
 2. COLAV Simulator 真实端到端运行与双方向舵角响应验证（已完成）；
 3. ENC/海图到可航行栅格与 NetworkX 图（核心链路已完成）；
-4. 航向约束 A* + Yen K（真实海图已通过），下一步是 MMG 连续操纵可行性筛选；
+4. 航向约束 A* + Yen K 与 KVLCC2_L64 首轮连续 MMG 静态图筛选（10/10 通过）；下一步进行多速度/初始航向敏感性与目标船模型校准；
 5. 分段航速、ETA 与能耗评价；
 6. 目标船预测、CPA/TCPA 和 COLREGs；
 7. CasADi + MMG MPC、独立安全校验；
@@ -185,7 +205,7 @@ uv run --locked python scripts/run_enc_route_smoke.py \
 
 每一阶段必须有可复现输入、验收指标和失败回退；如果实验暴露新问题，允许调整算法与架构。
 
-## 10. 开源复用与许可证
+## 11. 开源复用与许可证
 
 1. 上游仓库固定 commit，并保留原始 LICENSE。
 2. 上游源码放在 `repos/`，本项目只在 `src/` 中维护适配器和研究代码。
@@ -194,6 +214,6 @@ uv run --locked python scripts/run_enc_route_smoke.py \
 5. 区分 source-reviewed、adapter-added、contract-tested 和 real-backend-integration-verified。
 6. 详细登记见 [opensource_register.md](docs/opensource_register.md)。
 
-## 11. 研究边界
+## 12. 研究边界
 
 本项目面向离线研究仿真。任何规划/控制算法都必须经过适用的船舶动力学、执行器、海图和碰撞约束检查。不得将仿真通过、单元测试通过或 LLM 生成结果解释为实船适航、安全或法规符合性认证。
