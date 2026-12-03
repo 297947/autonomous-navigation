@@ -239,3 +239,17 @@ Evidence:
 - Detailed methodology, condition deduplication, candidate results and limitations: [MMG route-robustness fine-boundary and geometry-metric report](mmg_route_robustness_fine_boundary_report.md).
 
 The 77.41% pooled pass rate remains a descriptive deterministic-OFAT result, not a Monte Carlo estimate, real-vessel success probability or physical-validation claim.
+
+
+## 12. Archived 270-condition downstream speed planning and Pareto ranking (2026-12-03)
+
+- Downstream workflow [run 47051068216](https://github.com/297947/autonomous-navigation/actions/runs/47051068216), artifact `15693051340`, downloaded the original MMG artifact `15462784121` from source run `46598254923`.
+- The workflow reused the original 100 + 80 + 90 = 270 simulations and reprocessed their saved trajectories. It recorded `mmg_simulations_executed: 0`; no vessel model or MMG solver was invoked.
+- The 270-condition candidate summary was passed to the deterministic speed planner. It generated 30 plans (ten routes × three preferences), and every row carries robustness and geometry metrics for all 27 campaign-scoped conditions.
+- Mean time-priority ETA/energy proxy: 603.739 s / 6,141.896 equivalent-distance m. Balanced: 728.841 s / 4,087.977 m. Energy-proxy priority: 822.264 s / 3,179.031 m.
+- All four tested speed scales remained kinematically feasible for all ten candidates. Robustness is retained as a separate diagnostic and is not inserted into the speed planner's ETA/energy objective weights.
+- Pareto route rankings were generated independently for time, balanced and energy preferences. Each has two non-dominated layers; front-1 candidate sets are recorded in [the downstream decision report](mmg_270_downstream_decision_report.md).
+- No candidate passes all 27 conditions. Candidate 1 has 25/27 passes but two safe-water geometry excursions; candidates 4–10 have no recorded geometry excursions but exceed the 75 m cross-track limit in some conditions; candidates 2/3 have both failure types and 15/27 passes.
+- Pareto front membership is not a safety acceptance decision. ETA, energy proxy, robustness pass rate, cross-track error, signed clearance and excursion diagnostics remain separate.
+
+The full downstream workflow is an offline rebuild from the archived artifact. It does not trigger or repeat the 270 real-MMG simulations.
