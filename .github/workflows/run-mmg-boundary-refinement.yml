@@ -1,0 +1,149 @@
+name: Focused MMG heading-Kp boundary refinement (six new runs)
+
+on:
+  push:
+    branches:
+      - work/enc-enu-navigation-graph
+    paths:
+      - ".github/workflows/run-mmg-boundary-refinement.yml"
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Completed workflow run containing the archived ENC route artifact"
+        required: false
+        type: string
+        default: "46598254923"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: focused-mmg-heading-kp-boundary-refinement
+  cancel-in-progress: false
+
+jobs:
+  boundary-refinement:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/osgeo/gdal:ubuntu-small-3.12.0-amd64
+    timeout-minutes: 60
+    env:
+      UV_LINK_MODE: copy
+      MPLBACKEND: Agg
+      PYTHONUNBUFFERED: "1"
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install system runtime dependencies
+        run: |
+          timeout 180s apt-get update -o Acquire::ForceIPv4=true -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15
+          timeout 180s apt-get install -y --no-install-recommends git-lfs libsm6 libxext6 libgl1 libglib2.0-0t64
+          git lfs install
+      - uses: actions/checkout@v5
+        with:
+          lfs: true
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+      - name: Verify Python and OpenSSL ABI
+        run: |
+          python -c "import ssl, sys; print(sys.version); print(ssl.OPENSSL_VERSION); import _ssl"
+      - name: Install uv
+        id: setup-uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            **/uv.lock
+            **/pyproject.toml
+      - name: Install native build tools when the uv cache is cold
+        if: steps.setup-uv.outputs.cache-hit != 'true'
+        run: timeout 300s apt-get install -y --no-install-recommends build-essential g++
+      - name: Apply audited COLAV packaging-only patch
+        run: python scripts/prepare_colav_upstream.py
+      - name: Verify pinned dependency lock
+        run: uv lock --check
+      - name: Install real MMG backend and project runtime
+        run: uv sync --locked --extra dev --extra pymaneuvering --extra colav
+      - name: Download original ENC routes and safe-water geometry (read-only)
+        uses: actions/download-artifact@v4
+        with:
+          name: colav-mmg-and-enc-route-integration
+          path: archive
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.source_run_id || '46598254923' }}
+      - name: Validate archived ENC route inputs
+        run: |
+          test -f archive/enc_route_smoke/route_points.csv
+          test -f archive/enc_route_smoke/navigable_water_enu.wkb
+      - name: Run only three previously untested heading-Kp pairs (six pstep runs)
+        run: |
+          uv run --locked python scripts/run_mmg_route_interaction_study.py \
+            --enc-output-dir archive/enc_route_smoke \
+            --output-dir results/mmg_route_interaction_boundary_6 \
+            --preset KVLCC2_L64 \
+            --candidate-ids 2,3 \
+            --interaction-pairs=-12.5:0.785,-12.75:0.79,-13.0:0.79 \
+            --base-speed-mps 3.568 \
+            --yaw-rate-kd 1.5 \
+            --dt-s 0.5 \
+            --max-duration-s 1500 \
+            --lookahead-m 150 \
+            --max-cross-track-m 75
+      - name: Verify exactly six new simulations and zero repeated pairs
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          output = Path("results/mmg_route_interaction_boundary_6")
+          metadata = json.loads((output / "interaction_metadata.json").read_text())
+          expected = [
+              (-12.5, 0.785),
+              (-12.75, 0.79),
+              (-13.0, 0.79),
+          ]
+          previous = {
+              (heading, kp)
+              for heading in (-12.5, -13.5, -14.0, -14.5)
+              for kp in (0.68, 0.69, 0.78, 0.79)
+          }
+          actual = [
+              (float(row["initial_heading_offset_deg"]), float(row["heading_kp"]))
+              for row in metadata["tested_pairs"]
+          ]
+          assert actual == expected, actual
+          assert set(actual).isdisjoint(previous)
+          assert metadata["combination_mode"] == "explicit_pairs"
+          assert metadata["candidate_ids"] == [2, 3]
+          assert metadata["scenario_count"] == 3
+          assert metadata["simulation_count"] == 6
+          assert metadata["exact_ofat_pair_overlap_count"] == 0
+          provenance = {
+              "status": "completed",
+              "source_run_id": ${{ inputs.source_run_id || '46598254923' }},
+              "source_artifact": "colav-mmg-and-enc-route-integration",
+              "previous_interaction_run_id": 47052857320,
+              "previous_interaction_simulations_reused": 32,
+              "new_interaction_pairs": [
+                  {"heading_offset_deg": h, "heading_kp": kp}
+                  for h, kp in actual
+              ],
+              "new_simulation_count": metadata["simulation_count"],
+              "mmg_simulations_repeated": 0,
+          }
+          (output / "boundary_refinement_provenance.json").write_text(
+              json.dumps(provenance, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(provenance, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload six-run MMG boundary-refinement outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: mmg-heading-kp-boundary-refinement-6
+          path: results/mmg_route_interaction_boundary_6/
+          if-no-files-found: error
+          retention-days: 30
