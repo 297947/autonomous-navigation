@@ -152,6 +152,18 @@ def main() -> int:
         "pareto_optimal_candidate_ids": [
             int(row["candidate_id"]) for row in ranked if bool(row["is_pareto_optimal"])
         ],
+        "hard_gate_accepted_candidate_ids": [
+            int(row["candidate_id"]) for row in ranked if bool(row["hard_gate_accepted"])
+        ],
+        "hard_acceptance_gates": {
+            "all_recorded_robustness_conditions_feasible": "robustness_pass_rate == 1.0",
+            "maximum_cross_track_error_m": f"<= {args.cross_track_limit_m:g}",
+            "no_sampled_buffered_safe_water_excursion": True,
+            "interpretation": (
+                "These are separate hard screening gates, not Pareto objectives or a weighted score. "
+                "A candidate is accepted only when all three gates pass."
+            ),
+        },
         "cross_track_limit_m": args.cross_track_limit_m,
         "objective_directions": {
             "minimize": [
@@ -188,6 +200,7 @@ def main() -> int:
             "A safe-water clearance objective is used only when no sampled water excursion was observed in any of the 27 conditions.",
             "Outside length, excursion depth and unsafe duration are separate objectives; no weighted composite score is introduced.",
             "A Pareto front is a comparative screening result, not a navigation safety certificate.",
+            "Hard acceptance gates are reported separately: all recorded conditions feasible, cross-track within limit, and no sampled buffered-safe-water excursion.",
             "The speed and energy inputs are provisional benchmark planning assumptions; the energy metric is a relative proxy, not kWh or fuel.",
         ],
     }
@@ -234,6 +247,7 @@ def main() -> int:
                 "candidate_count": len(ranked),
                 "pareto_front_count": metadata["pareto_front_count"],
                 "pareto_optimal_candidate_ids": metadata["pareto_optimal_candidate_ids"],
+                "hard_gate_accepted_candidate_ids": metadata["hard_gate_accepted_candidate_ids"],
                 "output_dir": str(output_dir),
             },
             ensure_ascii=False,
