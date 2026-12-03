@@ -94,6 +94,22 @@ All three rankings have two non-dominated layers.
 
 A Pareto-front-1 label is not a safety acceptance decision. For example, candidate 2 remains non-dominated under the current objective set because it has a short ETA, despite its 55.56% pass rate, seven outside chord intervals and 0.692 m maximum sampled excursion. It must not be selected on ETA or Pareto-front membership alone.
 
+### 4.1 Separate hard route-acceptance gates
+
+Pareto ranking is a comparison of trade-offs. It is not the route-acceptance rule. The candidate screen now reports three separate hard gates:
+
+1. All 27 recorded OFAT conditions must be feasible (`pass_rate = 1.0`).
+2. Maximum cross-track error must remain at or below 75 m.
+3. No sampled excursion outside the pre-buffered safe-water geometry may be observed.
+
+| Candidate | 27/27 feasible | Cross-track ≤75 m | No safe-water excursion | Hard-gate result |
+|---|---|---|---|---|
+| 1 | No (25/27) | Yes (67.881 m) | No (2 excursions) | Reject |
+| 2–3 | No (15/27) | No (76.914 m) | No (7 excursions each) | Reject |
+| 4–10 | No (22/27 each) | No (76.914 m) | Yes (0 excursions) | Reject |
+
+**No candidate passes all three hard gates.** The Pareto-front-1 candidates are therefore a comparative shortlist only; none is currently accepted for route selection under these gates. The ranker writes `hard_gate_accepted` and `hard_gate_failure_reasons` separately from `pareto_front`, so a non-dominated candidate cannot be mistaken for an accepted route.
+
 The most important screening trade-off is:
 
 - Candidate 1 has the highest pass rate and stays within the cross-track limit, but it has two safe-water geometry excursions.
