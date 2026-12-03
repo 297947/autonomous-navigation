@@ -279,3 +279,11 @@ Detailed scenario-level evidence: [MMG heading/Kp interaction report](mmg_headin
 - These six runs are separate follow-up evidence. The original 270-case OFAT pass rate remains 209/270 and was not changed.
 
 Detailed results: [MMG heading/Kp boundary refinement report](mmg_heading_kp_boundary_refinement_report.md).
+
+
+## 15. Pareto 之外的硬性航线验收门槛 (2026-12-03)
+
+- Route ranker now emits `hard_gate_accepted` and `hard_gate_failure_reasons` separately from Pareto front membership.
+- Three gates are evaluated independently: all 27 recorded conditions feasible; maximum cross-track error <=75 m; zero sampled excursion outside the pre-buffered safe-water geometry.
+- Current 270-case evidence yields **zero accepted candidates**. Candidate 1 fails all-condition feasibility and the no-excursion gate; candidates 2/3 fail all three gates; candidates 4–10 fail all-condition feasibility and the cross-track gate.
+- A non-dominated Pareto candidate must not be treated as accepted for route selection. The downstream Pareto outputs are being rebuilt from the archived 270-case artifact to include the new hard-gate fields; no MMG simulation is required.
