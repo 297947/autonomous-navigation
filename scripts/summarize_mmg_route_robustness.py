@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -80,6 +81,19 @@ def _plot_pass_matrix(
     plt.close(figure)
 
 
+def _condition_key(row: dict[str, Any], *, include_duration: bool) -> tuple[Any, ...]:
+    key = (
+        float(row["speed_mps"]),
+        float(row["initial_heading_offset_deg"]),
+        float(row["heading_kp"]),
+        float(row["yaw_rate_kd"]),
+        float(row["time_step_s"] or 0.0),
+    )
+    if include_duration:
+        key += (float(row["max_duration_s"] or 0.0),)
+    return key
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -127,8 +141,35 @@ def main() -> int:
 
     feasible_count = sum(bool(row["feasible"]) for row in rows)
     simulation_count = len(rows)
+    scenario_id_counts = Counter(str(row["scenario_id"]) for row in scenario_summary)
+    parameter_conditions = Counter(
+        _condition_key(row, include_duration=False) for row in scenario_summary
+    )
+    run_configurations = Counter(
+        _condition_key(row, include_duration=True) for row in scenario_summary
+    )
+    exact_duplicate_configurations = [
+        {
+            "speed_mps": key[0],
+            "initial_heading_offset_deg": key[1],
+            "heading_kp": key[2],
+            "yaw_rate_kd": key[3],
+            "time_step_s": key[4],
+            "max_duration_s": key[5],
+            "occurrences": count,
+        }
+        for key, count in run_configurations.items()
+        if count > 1
+    ]
+    failure_reasons = Counter(
+        str(row["failure_reason"])
+        for row in rows
+        if not bool(row["feasible"]) and str(row["failure_reason"])
+    )
+    geometry_rows = [row for row in rows if row["geometry_metrics_available"]]
     metadata = {
         "status": "completed",
+        "operation": "offline_campaign_aggregation",
         "campaign_design": "separate deterministic OFAT campaigns; no cross-product",
         "campaigns": [Path(path).name for path in args.campaign_dirs],
         "candidate_count": len(candidate_ids),
@@ -137,12 +178,53 @@ def main() -> int:
         "feasible_simulation_count": feasible_count,
         "infeasible_simulation_count": simulation_count - feasible_count,
         "overall_pass_rate": feasible_count / simulation_count,
+        "failure_reason_counts": dict(sorted(failure_reasons.items())),
         "robust_candidates_across_all_scenarios": sum(
             bool(row["robust_across_all_scenarios"]) for row in candidate_summary
         ),
+        "geometry_metrics_available_simulations": len(geometry_rows),
+        "geometry_metrics_missing_simulations": simulation_count - len(geometry_rows),
+        "geometry_metrics_summary": {
+            "minimum_signed_buffer_clearance_m": min(
+                float(row["min_signed_buffer_clearance_m"]) for row in geometry_rows
+            ) if geometry_rows else None,
+            "maximum_outside_excursion_depth_m": max(
+                float(row["max_outside_excursion_depth_m"] or 0.0)
+                for row in geometry_rows
+            ) if geometry_rows else None,
+            "total_unsafe_segment_length_m": sum(
+                float(row["total_unsafe_segment_length_m"] or 0.0)
+                for row in geometry_rows
+            ),
+            "unsafe_segment_count": sum(
+                int(row["unsafe_segment_count"] or 0) for row in geometry_rows
+            ),
+            "unsafe_duration_s": sum(
+                float(row["unsafe_duration_s"] or 0.0) for row in geometry_rows
+            ),
+        },
+        "condition_deduplication": {
+            "unique_parameter_condition_count": len(parameter_conditions),
+            "unique_run_configuration_count": len(run_configurations),
+            "exact_duplicate_run_configuration_occurrences": (
+                len(scenario_summary) - len(run_configurations)
+            ),
+            "scenario_id_occurrences": dict(sorted(scenario_id_counts.items())),
+            "repeated_scenario_ids": {
+                key: count for key, count in sorted(scenario_id_counts.items()) if count > 1
+            },
+            "exact_duplicate_configurations": exact_duplicate_configurations,
+            "interpretation": (
+                "Campaign/scenario rows are retained for provenance. Repeated parameter "
+                "settings and nominal baselines are not independent random samples; "
+                "the pooled pass rate is descriptive only. Maximum-duration differences "
+                "are retained as distinct run configurations."
+            ),
+        },
         "interpretation_note": (
-            "Pooled pass rate is descriptive only: campaigns overlap at nominal "
-            "conditions and are not a random sample of operating conditions."
+            "The pooled pass rate is a descriptive summary of deterministic OFAT "
+            "campaign outcomes, not an estimated probability of real-vessel success. "
+            "Repeated parameter settings are retained and explicitly identified."
         ),
     }
     (output_dir / "combined_robustness_metadata.json").write_text(
