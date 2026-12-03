@@ -358,6 +358,9 @@ Full results: [MMG heading/Kp boundary refinement report](mmg_heading_kp_boundar
 - [x] Add three hard gates to route-ranking output: all recorded robustness conditions feasible, cross-track within 75 m, and no sampled buffered-safe-water excursion.
 - [x] Emit per-candidate `hard_gate_accepted` and explicit failure reasons without altering the Pareto objective vector.
 - [x] Add regression tests proving that a Pareto-ranked route can still fail a hard gate.
-- [ ] Verify the rebuilt time/balanced/energy ranking artifacts contain the hard-gate fields and report the accepted candidate set.
+- [x] Verify the rebuilt time/balanced/energy ranking artifacts contain the hard-gate fields; all three report an empty accepted-candidate set.
 
 Current archived evidence implies no candidate passes all three gates. See [270-condition downstream decision report](mmg_270_downstream_decision_report.md).
+
+
+The verified rebuild is [run 47056554596](https://github.com/297947/autonomous-navigation/actions/runs/47056554596), artifact `15695083091`. It reused the archived 270 MMG outcomes and executed zero MMG simulations.
