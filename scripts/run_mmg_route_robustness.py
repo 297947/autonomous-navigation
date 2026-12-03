@@ -409,6 +409,8 @@ def main() -> int:
                     enriched[key] = value.strip().lower() == "true"
                 elif key == "candidate_id" or key == "trajectory_points":
                     enriched[key] = int(value)
+                elif not str(value).strip():
+                    enriched[key] = None
                 else:
                     try:
                         enriched[key] = float(value)
