@@ -135,8 +135,24 @@ Artifact outputs:
 
 Next: calibrate speed/acceleration/turn constraints from target-vessel data, incorporate current and ground-speed effects, and evaluate route smoothing plus joint route/speed ranking.
 
-## 7. Robustness-summary version boundary (2026-12-03)
+## 7. Updated 270-condition robustness input and Pareto ranking (2026-12-03)
 
-The 30 speed plans documented in this report were generated before the third 90-case fine-boundary campaign was incorporated into the unified robustness summary. Their robustness inputs therefore reflect the earlier 18-condition (100 + 80 simulation) aggregation, not the corrected 27-condition / 270-simulation matrix.
+The original 30 speed plans in [run 46587332840](https://github.com/297947/autonomous-navigation/actions/runs/46587332840) used the earlier 18-condition robustness summary. They remain historical results and are not relabelled.
 
-The geometry-metric correction deliberately did not rerun MMG or silently relabel those historical speed-planning outputs. The integration workflow has been reordered so that, when a full campaign is explicitly run in the future, all three campaigns are geometry-enriched and aggregated first, and the deterministic speed planner and Pareto route ranking then consume the 270-case candidate summary. Re-running those downstream deterministic planners does not require rerunning the vessel model, but updated 270-conditioned speed-plan results have not been claimed in this report.
+The downstream rebuild [run 47051068216](https://github.com/297947/autonomous-navigation/actions/runs/47051068216), artifact `15693051340`, reused the original three campaign outputs and the signed geometry metrics. It did not rerun MMG (`mmg_simulations_executed: 0`). It rebuilt all 30 plans with the complete 27-condition candidate summary and generated Pareto rankings for time, balanced and energy-proxy preferences.
+
+| Objective preference | Mean ETA | Mean relative energy proxy | Selected speed scale |
+|---|---:|---:|---:|
+| Time | 603.739 s | 6,141.896 equivalent-distance m | 1.0 |
+| Balanced | 728.841 s | 4,087.977 equivalent-distance m | 0.8 |
+| Energy proxy | 822.264 s | 3,179.031 equivalent-distance m | 0.7 |
+
+All ten route candidates have 27/27 robustness geometry records attached to each of their three speed-plan rows. The robustness and geometry values are separate diagnostics; the speed planner does not fold them into its ETA/energy objective weights.
+
+The three Pareto rankings each produced two fronts. Front-1 candidate IDs:
+
+- Time: 1, 2, 4, 5, 7, 8, 9, 10.
+- Balanced: 1, 2, 4, 5, 8, 9, 10.
+- Energy proxy: 1, 2, 4, 5, 7, 8, 9, 10.
+
+Pareto-front membership is not a safety acceptance decision. Candidate 1 has the highest 270-condition pass rate (25/27) and remains within the cross-track limit, but has two buffered-safe-water excursions. Candidates 4–10 have no sampled safe-water excursion but exceed the cross-track limit in some conditions. No candidate passes all 27 conditions. See [the 270-condition downstream decision report](mmg_270_downstream_decision_report.md) for candidate diagnostics, metric definitions and limitations.
