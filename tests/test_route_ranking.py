@@ -46,7 +46,7 @@ def test_tradeoff_candidates_remain_on_same_pareto_front():
 
 
 def test_candidate_with_water_excursion_cannot_claim_unsigned_clearance():
-    with pytest.raises(ValueError, match="unsigned boundary distance"):
+    with pytest.raises(ValueError, match="water excursion"):
         RouteCandidateMetrics(
             candidate_id=1,
             eta_s=600,
