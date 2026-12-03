@@ -94,3 +94,14 @@ Source links:
 - The corrected global minimum signed clearance is -0.6920 m; maximum sampled excursion depth is 0.6920 m; observed outside chord length is 8.2051 m across 16 chord intervals; estimated outside duration is 2.8733 s.
 - The old unsigned boundary-distance field is retained only as a legacy diagnostic. It is not a signed safety margin.
 - Full definitions, candidate-level diagnostics, duplicate-condition accounting and limitations: [MMG fine-boundary and geometry-metric report](mmg_route_robustness_fine_boundary_report.md).
+
+
+## Archived 270-condition downstream decision evidence
+
+- [Offline downstream rebuild run 47051068216](https://github.com/297947/autonomous-navigation/actions/runs/47051068216), artifact `15693051340`.
+- Source artifact: run `46598254923`, artifact `15462784121`; original campaign sizes 100 + 80 + 90 = 270.
+- The rebuild reused 398,173 recorded trajectory state points, generated 30 speed plans and three Pareto route rankings, and recorded `mmg_simulations_executed: 0`.
+- All 30 speed-plan rows carry 27/27 candidate robustness and geometry diagnostics.
+- Pareto outputs preserve ETA, relative energy proxy, robustness pass rate, cross-track error, signed clearance, excursion length/depth/duration and graph cost as separate objectives; no weighted scalar score is introduced.
+- No candidate passes all 27 OFAT conditions. This is deterministic benchmark screening evidence using KVLCC2_L64 and a static ENC fixture, not target-vessel validation or a navigation safety certificate.
+- Detailed report: [270-condition downstream decision report](mmg_270_downstream_decision_report.md).
