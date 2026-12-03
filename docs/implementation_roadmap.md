@@ -321,7 +321,7 @@ Full numerical results and metric semantics are recorded in [the fine-boundary a
 ### Still pending
 
 1. [x] Run the focused 32-case candidate-2/3 interaction matrix; only -12.5° / Kp=0.79 passes both candidates.
-2. [ ] Optionally refine the local transition with six new simulations: Kp=0.785 at -12.5°, and heading offsets -12.75°/-13.0° at Kp=0.79, candidates 2/3 only.
+2. [x] Refine the local transition with six new simulations: Kp=0.785 at -12.5°, and heading offsets -12.75°/-13.0° at Kp=0.79, candidates 2/3 only; 6/6 passed.
 3. [ ] Establish explicit route acceptance gates for both cross-track and buffered-safe-water geometry; do not rely on Pareto ranking alone.
 4. [ ] Calibrate target-vessel MMG, actuator and speed/energy parameters from sourced trials before operational interpretation.
 5. [ ] Continue with moving-target traffic, COLREGs, environmental disturbances, dynamic UKC and target-vessel validation as separate acceptance stages.
@@ -336,6 +336,17 @@ Full numerical results: [270-condition downstream decision report](mmg_270_downs
 - [x] Identify the only passing pair in this matrix: -12.5° initial heading offset with Kp=0.79 (2/2 candidates pass).
 - [x] Confirm that -13.5° to -14.5° exceeds the 75 m cross-track limit for all four tested gains.
 - [x] Record six geometry failures at -12.5° / Kp=0.68, 0.69 and 0.78; maximum sampled depth 0.6689 m.
-- [ ] If useful, perform the six-case local transition refinement described above; no additional MMG runs are scheduled by this roadmap update.
+- [x] Complete the six-case local transition refinement: all six runs passed, with no geometry excursion and maximum cross-track error 74.4835 m.
 
 Full results: [MMG heading/Kp interaction report](mmg_heading_kp_interaction_report.md).
+
+
+### Six-run local transition evidence (2026-12-03)
+
+- [x] Run only the three previously untested explicit heading/Kp pairs on candidates 2 and 3; no Cartesian grid and no repeated pairs.
+- [x] Confirm -12.5° / Kp=0.785 passes both candidates; local gain transition bracket is now 0.78–0.785.
+- [x] Confirm -12.75° and -13.0° at Kp=0.79 pass both candidates; local heading transition bracket is -13.0° to -13.5°.
+- [x] Verify 6/6 feasible, zero cross-track failures, zero geometry excursions, minimum signed clearance +0.5558 m.
+- [x] Preserve the original 270-case OFAT statistics unchanged.
+
+Full results: [MMG heading/Kp boundary refinement report](mmg_heading_kp_boundary_refinement_report.md).
