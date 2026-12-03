@@ -6,6 +6,14 @@ on:
       - work/enc-enu-navigation-graph
     paths:
       - ".github/workflows/rebuild-archived-downstream.yml"
+      - "scripts/enrich_mmg_route_geometry.py"
+      - "scripts/summarize_mmg_route_robustness.py"
+      - "scripts/run_speed_planning.py"
+      - "scripts/rank_route_candidates.py"
+      - "src/shipnav/experiments/geometry_metrics.py"
+      - "src/shipnav/experiments/robustness_summary.py"
+      - "src/shipnav/experiments/route_ranking.py"
+      - "src/shipnav/speed_planner/**"
   workflow_dispatch:
     inputs:
       source_run_id:
