@@ -7,6 +7,7 @@ from scripts.run_mmg_route_interaction_study import (
     _parse_float_list,
     _parse_int_list,
     _summarize_by_candidate,
+    _parse_interaction_pairs,
 )
 
 
@@ -66,3 +67,47 @@ def test_candidate_id_parser_rejects_duplicate_ids():
     assert _parse_int_list("2,3", argument_name="--candidate-ids") == [2, 3]
     with pytest.raises(argparse.ArgumentTypeError):
         _parse_int_list("2,2", argument_name="--candidate-ids")
+
+
+def test_sparse_interaction_pairs_create_only_the_requested_six_simulations():
+    pairs = _parse_interaction_pairs("-12.5:0.785,-12.75:0.79,-13.0:0.79")
+    assert [(heading, kp) for heading, kp, _ in pairs] == [
+        (-12.5, 0.785),
+        (-12.75, 0.79),
+        (-13.0, 0.79),
+    ]
+    assert len(pairs) == 3
+    assert len({scenario_id for _, _, scenario_id in pairs}) == 3
+    # Two candidates per explicit pair = six new pstep simulations.
+    assert len(pairs) * 2 == 6
+
+
+def test_sparse_interaction_pairs_do_not_repeat_the_previous_32_case_matrix():
+    previous = {
+        (heading, kp)
+        for heading in (-12.5, -13.5, -14.0, -14.5)
+        for kp in (0.68, 0.69, 0.78, 0.79)
+    }
+    new = {
+        (heading, kp)
+        for heading, kp, _ in _parse_interaction_pairs(
+            "-12.5:0.785,-12.75:0.79,-13.0:0.79"
+        )
+    }
+    assert new.isdisjoint(previous)
+    assert len(new) == 3
+
+
+@pytest.mark.parametrize(
+    "value, message",
+    [
+        ("0:0.785", "zero-heading"),
+        ("-12.5:0.8", "baseline-Kp"),
+        ("-12.5:-0.1", "valid heading/Kp bounds"),
+        ("-12.5:0.785,-12.5:0.785", "duplicate"),
+        ("-12.5", "expected heading_deg:Kp"),
+    ],
+)
+def test_sparse_interaction_pairs_reject_invalid_or_repeated_entries(value, message):
+    with pytest.raises(argparse.ArgumentTypeError, match=message):
+        _parse_interaction_pairs(value)
