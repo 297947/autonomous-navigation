@@ -270,7 +270,7 @@ Use fixed seeds for paired comparisons and enough independent seeds for stochast
 6. [x] Run the first 10-condition, 100-simulation OFAT robustness campaign (88/100 passed).
 7. [x] Run an 8-condition, 80-simulation boundary refinement (64/80 passed) and bracket route-specific heading/Kp failure regions.
 8. [x] Complete the first segment-speed / ETA / relative-energy-proxy baseline for all 10 chart-backed candidates under three objective preferences.
-9. [ ] Use candidate-level robustness and speed/ETA trade-offs for route ranking; calibrate target-vessel limits before treating speed plans as operational.
+9. [x] Integrate the 270-condition robustness summary into 30 deterministic speed plans and three Pareto route rankings; target-vessel calibration remains pending.
 10. [ ] Calibrate the thesis target-vessel MMG model before promoting this screen beyond benchmark status.
 
 ## Change-control rule
@@ -298,3 +298,31 @@ The opening proposal is the initial research plan, not an immutable technical co
 4. [ ] Keep route-ranking inputs separate: graph cost, cross-track error, signed clearance, excursion depth/length, unsafe duration, ETA and energy proxy. Do not hide failure mechanisms in an unsupported weighted score.
 
 Full numerical results and metric semantics are recorded in [the fine-boundary and geometry-metric report](mmg_route_robustness_fine_boundary_report.md).
+
+
+## P3 downstream speed and route-ranking status (2026-12-03)
+
+### Completed from archived results, without rerunning MMG
+
+- [x] Rebuild 30 deterministic speed plans (10 ENC routes × time/balanced/energy preferences) using the complete 27-condition candidate robustness summary.
+- [x] Carry pass rate, signed clearance, excursion depth, outside length, unsafe chord count and unsafe duration into each speed-plan row.
+- [x] Generate three Pareto route rankings using ETA, relative energy proxy, robustness pass rate, cross-track error, unsafe length/depth/duration, valid signed clearance and graph search cost as separate objectives.
+- [x] Verify ten candidates × 27 conditions have complete geometry coverage and preserve the original campaign source files.
+- [x] Record the downstream provenance: source run 46598254923, artifact 15462784121, zero MMG simulations executed during rebuild.
+
+### Findings that constrain the next stage
+
+- No candidate passes all 27 deterministic OFAT conditions.
+- Candidate 1 has the highest pass rate (25/27) and maximum cross-track error below 75 m, but two buffered-safe-water geometry excursions.
+- Candidates 4–10 have no recorded safe-water excursion, but exceed the 75 m cross-track limit in some conditions.
+- Candidates 2/3 have lower pass rates and both cross-track and geometry failures.
+- Pareto front membership is a comparative trade-off, not a safety acceptance criterion.
+
+### Still pending
+
+1. [ ] Select a small candidate × heading-offset × Kp interaction matrix, prioritizing candidates 1–3 and geometry-clean but cross-track-sensitive comparators 4–10.
+2. [ ] Establish explicit route acceptance gates for both cross-track and buffered-safe-water geometry; do not rely on Pareto ranking alone.
+3. [ ] Calibrate target-vessel MMG, actuator and speed/energy parameters from sourced trials before operational interpretation.
+4. [ ] Continue with moving-target traffic, COLREGs, environmental disturbances, dynamic UKC and target-vessel validation as separate acceptance stages.
+
+Full numerical results: [270-condition downstream decision report](mmg_270_downstream_decision_report.md).
