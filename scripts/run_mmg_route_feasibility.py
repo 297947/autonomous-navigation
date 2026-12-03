@@ -143,7 +143,7 @@ def _simulate_candidate(
                 "max_yaw_rate_radps": 0.0,
                 "min_speed_mps": speed_mps,
                 "max_speed_mps": speed_mps,
-                "min_legacy_unsigned_boundary_distance_m": 0.0,
+                "min_legacy_unsigned_boundary_distance_m": None,
                 "trajectory_points": 0,
                 "final_east_m": float(route[0][0]),
                 "final_north_m": float(route[0][1]),
@@ -377,6 +377,7 @@ def _simulate_candidate(
         "actual_track_length_m": trajectory_length,
         "route_progress_m": progress_m,
         "unsafe_segment_length_m": unsafe_segment_length,  # legacy: accumulated until termination
+        "route_outside_segment_length_m": 0.0,  # legacy: accumulated until termination
         **geometry_metrics,
         "max_cross_track_m": max_cross_track,
         "max_rudder_deg": math.degrees(max_rudder),
@@ -442,6 +443,9 @@ def _write_outputs(
                     "simulation_time_s": result["simulation_time_s"],
                     "max_cross_track_m": result["max_cross_track_m"],
                     "unsafe_segment_length_m": result["unsafe_segment_length_m"],
+                    "min_signed_buffer_clearance_m": result["min_signed_buffer_clearance_m"],
+                    "max_outside_excursion_depth_m": result["max_outside_excursion_depth_m"],
+                    "total_unsafe_segment_length_m": result["total_unsafe_segment_length_m"],
                 },
                 "geometry": mapping(LineString(coordinates)),
             }
