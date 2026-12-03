@@ -141,3 +141,10 @@ The follow-up 80-simulation campaign is documented separately in [MMG route robu
 - The rudder slew limiter is not an identified actuator model; propeller dynamics are not independently modelled.
 - No independent MARIN time histories or thesis-target-ship trials are used for physical validation.
 - The Kartverket ENC fixture is CC BY 4.0 and is used for offline research simulation only; this system is not a navigation product.
+
+
+## 9. Three-campaign and geometry-metric correction
+
+The 80-case refinement and 90-case fine-boundary campaign are now consolidated with this original 100-case sweep. The combined deterministic matrix contains 270 simulations (209 feasible). The unsigned `min_buffer_margin_m` is no longer interpreted as a signed safety margin.
+
+The archived trajectories have been reprocessed against the original already-buffered ENC WKB without rerunning MMG. See [MMG route-robustness fine-boundary and geometry-metric report](mmg_route_robustness_fine_boundary_report.md) for corrected signed clearance, excursion depth, outside length/duration, candidate pass rates, duplicate-condition accounting and observation-window limitations.
