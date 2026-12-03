@@ -125,3 +125,12 @@ Source links:
 - No pair was repeated from the previous 32-run interaction matrix or the 270-case OFAT campaigns.
 - Local bracket at -12.5°: Kp 0.78 failed geometry, Kp 0.785 passed. At Kp=0.79: -13.0° passed, -13.5° failed cross-track.
 - Detailed report: [MMG heading/Kp boundary refinement report](mmg_heading_kp_boundary_refinement_report.md).
+
+
+## Hard-gate Pareto decision output
+
+- [Offline rebuild run 47056554596](https://github.com/297947/autonomous-navigation/actions/runs/47056554596), artifact `15695083091`.
+- Reused the original 270-case MMG artifact; `mmg_simulations_executed: 0`.
+- All three time/balanced/energy Pareto outputs now include hard-gate acceptance status and failure reasons.
+- All three outputs report no accepted candidates under the separate gates: 27/27 feasible conditions, maximum cross-track <=75 m, and no sampled safe-water excursion.
+- This is a conservative benchmark screening result, not a real-vessel safety decision.
