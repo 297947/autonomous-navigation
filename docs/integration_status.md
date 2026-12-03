@@ -253,3 +253,18 @@ The 77.41% pooled pass rate remains a descriptive deterministic-OFAT result, not
 - Pareto front membership is not a safety acceptance decision. ETA, energy proxy, robustness pass rate, cross-track error, signed clearance and excursion diagnostics remain separate.
 
 The full downstream workflow is an offline rebuild from the archived artifact. It does not trigger or repeat the 270 real-MMG simulations.
+
+
+## 13. Focused heading-offset × Kp interaction study (2026-12-03)
+
+- Workflow [run 47052857320](https://github.com/297947/autonomous-navigation/actions/runs/47052857320), artifact `15693317750`, completed **32 new real MMG simulations** for candidates 2 and 3.
+- Matrix: four initial heading offsets (-12.5°, -13.5°, -14.0°, -14.5°) × four heading gains (Kp=0.68, 0.69, 0.78, 0.79) × two candidates.
+- Exact heading/Kp pairs do not overlap the prior OFAT points: no zero-heading gain cases and no baseline-Kp heading cases were rerun.
+- Outcome: 2/32 feasible (6.25%); 24 cross-track-limit failures and 6 buffered-safe-water geometry failures.
+- The only passing pair is -12.5° / Kp=0.79 (both candidates pass). At -12.5°, Kp=0.68, 0.69 and 0.78 cause geometry excursions even though cross-track error remains below 75 m.
+- At -13.5°, -14.0° and -14.5°, all four tested Kp values exceed the 75 m cross-track limit; increasing Kp within this tested range does not recover feasibility.
+- Maximum sampled excursion depth is 0.6689 m; minimum signed clearance is -0.6689 m. Candidates 2 and 3 have identical recorded outcomes in this matrix.
+- Candidate 1 was not rerun; its 270-condition OFAT record remains the comparator.
+- This is a deterministic KVLCC2_L64 interaction study, not Monte Carlo, target-vessel physical validation or a safety certificate.
+
+Detailed scenario-level evidence: [MMG heading/Kp interaction report](mmg_heading_kp_interaction_report.md).
