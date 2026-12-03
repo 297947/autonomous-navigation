@@ -116,12 +116,21 @@ It records `mmg_simulations_executed: 0`, reuses source run `46598254923`, verif
 
 The source MMG artifact remains immutable. The derived outputs are stored separately.
 
-## 6. Remaining work
+## 6. Follow-up interaction evidence and remaining work
 
-1. Select a small set of candidate × heading-offset × controller-gain interactions. Prioritize candidate 1 and the geometry-sensitive candidates 2/3, with candidate 4–10 as geometry-clean but cross-track-sensitive comparators.
-2. Keep the interaction matrix deliberately small and avoid repeating the 27 existing OFAT conditions.
-3. Re-evaluate candidate acceptance criteria before route selection: no sampled safe-water excursion and cross-track error within the declared limit should be separate hard screening checks, not merely tie-break objectives.
-4. Calibrate the thesis target-vessel MMG parameters and controller limits from sourced parameters and reference trials before promoting the benchmark results to target-vessel conclusions.
-5. Preserve ETA, relative energy proxy, pass rate, cross-track error, signed clearance, excursion depth/length and unsafe duration as separate diagnostics.
+The candidate-2/3 heading/Kp interaction stage has now been completed in two small, non-overlapping follow-ups:
+
+- The 32-run interaction matrix (run `47052857320`) tested 16 combined pairs; 2/32 passed. Only -12.5° / Kp=0.79 passed both candidates.
+- The six-run boundary refinement (run `47054912216`) tested only three additional pairs: -12.5° / Kp=0.785, -12.75° / Kp=0.79, and -13.0° / Kp=0.79. All six passed, with zero cross-track or geometry failures.
+
+The local transition brackets are now:
+- At -12.5°, Kp=0.78 failed geometry and Kp=0.785 passed.
+- At Kp=0.79, -13.0° passed and -13.5° failed the cross-track limit.
+
+Remaining work:
+
+1. Re-evaluate candidate acceptance criteria before route selection: no sampled safe-water excursion and cross-track error within the declared limit should be separate hard screening checks, not merely tie-break objectives.
+2. Calibrate the thesis target-vessel MMG parameters and controller limits from sourced parameters and reference trials before promoting the benchmark results to target-vessel conclusions.
+3. Preserve ETA, relative energy proxy, pass rate, cross-track error, signed clearance, excursion depth/length and unsafe duration as separate diagnostics.
 
 This is software and benchmark evidence for a KVLCC2_L64 fixture on a static ENC chart. It is not physical validation, dynamic collision-avoidance validation, a navigation product or a real-vessel safety certificate.
