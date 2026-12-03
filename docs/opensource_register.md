@@ -115,3 +115,13 @@ Source links:
 - 2/32 simulations passed; 24 failed the 75 m cross-track limit and 6 left the pre-buffered safe-water geometry.
 - The only passing pair was -12.5° / Kp=0.79. At -13.5° to -14.5°, all four tested gains exceeded the cross-track limit.
 - Detailed outputs and limitations: [MMG heading/Kp interaction report](mmg_heading_kp_interaction_report.md).
+
+
+## Six-run MMG heading/Kp boundary-refinement evidence
+
+- [GitHub Actions run 47054912216](https://github.com/297947/autonomous-navigation/actions/runs/47054912216), artifact `15695170797`.
+- Six new real pymaneuvering 2.0.1 `pstep` simulations, candidates 2 and 3, across three explicit heading/Kp pairs.
+- All six passed. Maximum cross-track error 74.4835 m; minimum signed safe-water clearance +0.5558 m; no outside chord intervals.
+- No pair was repeated from the previous 32-run interaction matrix or the 270-case OFAT campaigns.
+- Local bracket at -12.5°: Kp 0.78 failed geometry, Kp 0.785 passed. At Kp=0.79: -13.0° passed, -13.5° failed cross-track.
+- Detailed report: [MMG heading/Kp boundary refinement report](mmg_heading_kp_boundary_refinement_report.md).
