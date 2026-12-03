@@ -98,7 +98,7 @@ def main() -> int:
         unsafe_duration = _finite(robustness, "unsafe_duration_s_sum")
         unsafe_segment_count = int(robustness["unsafe_segment_count_sum"])
         signed_clearance = _finite(robustness, "minimum_signed_buffer_clearance_m")
-        in_water_clearance = _finite(robustness, "minimum_in_water_clearance_m")
+        _finite(robustness, "minimum_in_water_clearance_m")
         water_excursion = (
             unsafe_segment_count > 0
             or total_unsafe_length > 1e-9
@@ -106,7 +106,7 @@ def main() -> int:
             or unsafe_duration > 1e-9
             or signed_clearance < -1e-9
         )
-        clearance = None if water_excursion else in_water_clearance
+        clearance = None if water_excursion else signed_clearance
         metrics.append(
             RouteCandidateMetrics(
                 candidate_id=candidate_id,
