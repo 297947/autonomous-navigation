@@ -11,6 +11,13 @@ on:
       - "src/shipnav/global_planner/heading_graph.py"
       - "src/shipnav/global_planner/route_tracking.py"
       - "src/shipnav/experiments/route_robustness.py"
+      - "src/shipnav/experiments/geometry_metrics.py"
+      - "src/shipnav/experiments/robustness_summary.py"
+      - "scripts/enrich_mmg_route_geometry.py"
+      - "scripts/summarize_mmg_route_robustness.py"
+      - "tests/test_geometry_metrics.py"
+      - "tests/test_mmg_geometry_enrichment.py"
+      - "tests/test_robustness_summary.py"
       - "src/shipnav/speed_planner/**"
       - "src/shipnav/experiments/route_ranking.py"
       - "src/shipnav/ship_model/pymaneuvering_adapter.py"
@@ -32,6 +39,12 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      run_full_mmg_campaigns:
+        description: "Run the full 270-case real MMG campaign (uses substantial compute)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -41,7 +54,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  geometry-regression:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.run_full_mmg_campaigns)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            **/uv.lock
+            **/pyproject.toml
+      - name: Install core development dependencies
+        run: uv sync --locked --extra dev
+      - name: Run signed geometry and offline aggregation regressions
+        run: |
+          uv run --with shapely==2.2.0 pytest -q \
+            tests/test_geometry_metrics.py \
+            tests/test_mmg_geometry_enrichment.py \
+            tests/test_robustness_summary.py
+
   colav-mmg-smoke:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.run_full_mmg_campaigns)
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/osgeo/gdal:ubuntu-small-3.12.0-amd64
@@ -166,13 +203,40 @@ jobs:
             --lookahead-m 150 \
             --max-cross-track-m 75 \
             --max-candidates 10
-      - name: Aggregate MMG route robustness campaigns
+      - name: Run MMG route robustness fine-boundary sweep
+        run: |
+          uv run --locked python scripts/run_mmg_route_robustness.py \
+            --enc-output-dir results/enc_route_smoke \
+            --output-dir results/mmg_route_robustness_fine \
+            --preset KVLCC2_L64 \
+            --base-speed-mps 3.568 \
+            --speeds-mps 3.568 \
+            --heading-offsets-deg=-13,-13.5,-14,-14.5 \
+            --controller-profiles baseline,heading_kp_068,heading_kp_069,heading_kp_078,heading_kp_079 \
+            --dt-s 0.5 \
+            --max-duration-s 1500 \
+            --lookahead-m 150 \
+            --max-cross-track-m 75 \
+            --max-candidates 10
+      - name: Recompute geometry metrics from archived MMG trajectories
+        run: |
+          uv run --locked python scripts/enrich_mmg_route_geometry.py --help
+          uv run --locked python scripts/enrich_mmg_route_geometry.py \
+            --campaign-dirs \
+              results/mmg_route_robustness \
+              results/mmg_route_robustness_refinement \
+              results/mmg_route_robustness_fine \
+            --navigable-geometry-wkb results/enc_route_smoke/navigable_water_enu.wkb \
+            --output-dir results/mmg_route_geometry_metrics \
+            --max-sample-spacing-m 0.25
+      - name: Aggregate all 270 MMG route robustness simulations
         run: |
           uv run --locked python scripts/summarize_mmg_route_robustness.py --help
           uv run --locked python scripts/summarize_mmg_route_robustness.py \
             --campaign-dirs \
-              results/mmg_route_robustness \
-              results/mmg_route_robustness_refinement \
+              results/mmg_route_geometry_metrics/mmg_route_robustness \
+              results/mmg_route_geometry_metrics/mmg_route_robustness_refinement \
+              results/mmg_route_geometry_metrics/mmg_route_robustness_fine \
             --output-dir results/mmg_route_robustness_combined
       - name: Run ENC candidate segment speed planning
         run: |
@@ -200,21 +264,6 @@ jobs:
             --objective balanced \
             --cross-track-limit-m 75 \
             --output-dir results/route_ranking
-      - name: Run MMG route robustness fine-boundary sweep
-        run: |
-          uv run --locked python scripts/run_mmg_route_robustness.py \
-            --enc-output-dir results/enc_route_smoke \
-            --output-dir results/mmg_route_robustness_fine \
-            --preset KVLCC2_L64 \
-            --base-speed-mps 3.568 \
-            --speeds-mps 3.568 \
-            --heading-offsets-deg=-13,-13.5,-14,-14.5 \
-            --controller-profiles baseline,heading_kp_068,heading_kp_069,heading_kp_078,heading_kp_079 \
-            --dt-s 0.5 \
-            --max-duration-s 1500 \
-            --lookahead-m 150 \
-            --max-cross-track-m 75 \
-            --max-candidates 10
       - name: Upload COLAV/MMG and ENC route integration outputs
         if: always()
         uses: actions/upload-artifact@v4
@@ -228,6 +277,7 @@ jobs:
             results/mmg_route_robustness_refinement/
             results/mmg_route_robustness_combined/
             results/mmg_route_robustness_fine/
+            results/mmg_route_geometry_metrics/
             results/speed_planning/
             results/route_ranking/
           if-no-files-found: warn
