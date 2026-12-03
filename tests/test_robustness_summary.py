@@ -114,3 +114,50 @@ def test_rejects_invalid_boolean_values(tmp_path):
     _write_campaign(campaign, [row])
     with pytest.raises(ValueError, match="invalid boolean"):
         load_robustness_campaigns([campaign])
+
+
+def test_loads_and_aggregates_optional_signed_geometry_metrics(tmp_path):
+    campaign = tmp_path / "geometry_campaign"
+    first = _row("nominal", 1, True)
+    second = _row("nominal", 2, False, "trajectory_left_buffered_safe_water")
+    for row, signed, depth, length, count, duration in [
+        (first, 2.0, 0.0, 0.0, 0, 0.0),
+        (second, -0.5, 0.5, 1.25, 2, 0.4),
+    ]:
+        row.update(
+            {
+                "time_step_s": "0.5",
+                "max_duration_s": "1500",
+                "min_signed_buffer_clearance_m": str(signed),
+                "max_outside_excursion_depth_m": str(depth),
+                "total_unsafe_segment_length_m": str(length),
+                "unsafe_segment_count": str(count),
+                "unsafe_duration_s": str(duration),
+                "first_violation_time_s": "10.0" if depth else "",
+                "min_in_water_clearance_m": "2.0",
+                "geometry_sample_spacing_m": "0.25",
+                "trajectory_interval_count": "10",
+                "legacy_min_unsigned_boundary_distance_m": "0.5",
+            }
+        )
+    _write_campaign(campaign, [first, second])
+
+    rows, scenario_keys, candidate_ids = load_robustness_campaigns([campaign])
+    candidates = summarize_robustness_candidates(rows, candidate_ids, 1)
+    assert candidates[0]["minimum_signed_buffer_clearance_m"] == pytest.approx(2.0)
+    assert candidates[1]["maximum_outside_excursion_depth_m"] == pytest.approx(0.5)
+    assert candidates[1]["total_unsafe_segment_length_m_sum"] == pytest.approx(1.25)
+    scenarios = summarize_robustness_scenarios(rows, scenario_keys, 2)
+    assert scenarios[0]["minimum_signed_buffer_clearance_m"] == pytest.approx(-0.5)
+    assert scenarios[0]["unsafe_segment_count_sum"] == 2
+    assert scenarios[0]["unsafe_duration_s_sum"] == pytest.approx(0.4)
+
+
+def test_accepts_legacy_campaigns_without_geometry_fields(tmp_path):
+    campaign = tmp_path / "legacy"
+    _write_campaign(campaign, [_row("nominal", 1, True)])
+    rows, scenario_keys, candidate_ids = load_robustness_campaigns([campaign])
+    assert rows[0]["geometry_metrics_available"] is False
+    summary = summarize_robustness_candidates(rows, candidate_ids, 1)
+    assert summary[0]["geometry_metrics_scenario_count"] == 0
+    assert summary[0]["minimum_signed_buffer_clearance_m"] == ""
