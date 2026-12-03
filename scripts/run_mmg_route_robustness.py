@@ -94,8 +94,26 @@ def _summarize_by_scenario(
                 "max_yaw_rate_radps": max(
                     float(row["max_yaw_rate_radps"]) for row in selected
                 ),
-                "minimum_buffer_margin_m": min(
-                    float(row["min_buffer_margin_m"]) for row in selected
+                "minimum_signed_buffer_clearance_m": min(
+                    float(row["min_signed_buffer_clearance_m"])
+                    for row in selected
+                    if row["min_signed_buffer_clearance_m"] is not None
+                ),
+                "max_outside_excursion_depth_m": max(
+                    float(row["max_outside_excursion_depth_m"]) for row in selected
+                ),
+                "total_unsafe_segment_length_m": sum(
+                    float(row["total_unsafe_segment_length_m"]) for row in selected
+                ),
+                "unsafe_segment_count": sum(
+                    int(row["unsafe_segment_count"]) for row in selected
+                ),
+                "unsafe_duration_s": sum(
+                    float(row["unsafe_duration_s"]) for row in selected
+                ),
+                "minimum_legacy_unsigned_boundary_distance_m": min(
+                    float(row["min_legacy_unsigned_boundary_distance_m"])
+                    for row in selected
                 ),
                 "max_unsafe_segment_length_m": max(
                     float(row["unsafe_segment_length_m"]) for row in selected
@@ -135,8 +153,26 @@ def _summarize_by_candidate(
                 "max_yaw_rate_radps": max(
                     float(row["max_yaw_rate_radps"]) for row in selected
                 ),
-                "minimum_buffer_margin_m": min(
-                    float(row["min_buffer_margin_m"]) for row in selected
+                "minimum_signed_buffer_clearance_m": min(
+                    float(row["min_signed_buffer_clearance_m"])
+                    for row in selected
+                    if row["min_signed_buffer_clearance_m"] is not None
+                ),
+                "max_outside_excursion_depth_m": max(
+                    float(row["max_outside_excursion_depth_m"]) for row in selected
+                ),
+                "total_unsafe_segment_length_m": sum(
+                    float(row["total_unsafe_segment_length_m"]) for row in selected
+                ),
+                "unsafe_segment_count": sum(
+                    int(row["unsafe_segment_count"]) for row in selected
+                ),
+                "unsafe_duration_s": sum(
+                    float(row["unsafe_duration_s"]) for row in selected
+                ),
+                "minimum_legacy_unsigned_boundary_distance_m": min(
+                    float(row["min_legacy_unsigned_boundary_distance_m"])
+                    for row in selected
                 ),
                 "max_unsafe_segment_length_m": max(
                     float(row["unsafe_segment_length_m"]) for row in selected
@@ -442,6 +478,8 @@ def main() -> int:
         "scope_notes": [
             "Each sensitivity dimension is varied independently around one nominal condition.",
             "No random perturbations are applied; these are deterministic parameter sensitivity cases.",
+            "Signed clearance uses the already-buffered safe-water geometry; no additional hull buffer is applied.",
+            "Geometry metrics cover only the recorded centreline up to termination; they are not a continuous MMG curve or oriented swept-hull check.",
             "The chart, KVLCC2_L64 model and static obstacle geometry are unchanged between cases.",
             "This campaign does not include target-ship traffic, COLREGs, wind/current, tide, squat or dynamic UKC.",
             "The rudder slew limiter is a command-rate constraint, not an identified physical actuator model.",
