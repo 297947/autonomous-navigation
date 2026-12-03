@@ -95,3 +95,19 @@ The pinned COLAV Simulator 1.0.0 revision fails a standard Hatchling wheel build
 - OpenCV import required `libgthread-2.0.so.0`; the integration image installs `libglib2.0-0t64`.
 - The optional upstream `rrt_star_lib` emits a warning when absent. The current LOS nominal route-following smoke does not use the RRT* planner.
 - The corrected dual-direction artifact is ID `15105376533` from run `45796524070`. The upstream target model is not an MMG rudder-propeller vessel, so its generalized-force outputs are not labeled as rudder angle or propeller rate; the runner leaves those columns blank for the target ship.
+
+
+## MMG geometry metrics and archived-campaign reuse (2026-12-03)
+
+- Replace unsigned `boundary.distance(point)` as the safety interpretation with a signed convention: positive inside the already-buffered navigable geometry, zero on its boundary, negative outside.
+- Retain the old unsigned boundary distance only as a clearly named legacy diagnostic. Never infer safe-water membership from its sign.
+- Use exact Shapely line-difference length for each saved straight trajectory chord. Count a chord as unsafe whenever its outside length is positive; do not discard short excursions using a metre-scale threshold.
+- Estimate outside duration by the outside-chord-length fraction of the recorded interval. Interpolate first violation time along the first exterior chord component. Sample maximum excursion depth at no more than 0.25 m spacing.
+- Compute minimum clearance along fully covered chords from chord-to-boundary distance; report minimum in-water clearance separately at recorded state points.
+- Treat `total_unsafe_segment_length_m` and `unsafe_duration_s` as totals over the saved observation window. The original simulator stops on a hard failure, so these values do not extrapolate beyond termination.
+- Do not apply a second hull buffer: the ENC WKB is already conservatively buffered for the benchmark hull.
+- Recompute geometry metrics from the archived 270-run artifact instead of rerunning the vessel model. Keep original artifact files immutable and write derived outputs to a separate directory.
+- Keep campaign/scenario namespaces and record repeated nominal/parameter conditions. The 209/270 pooled pass rate is descriptive deterministic-OFAT evidence, not a probability estimate.
+- Pull-request CI runs only geometry/offline aggregation tests. Full real-MMG campaigns are opt-in on manual dispatch to prevent routine PR updates from repeating expensive simulations.
+
+See [MMG fine-boundary and geometry-metric report](mmg_route_robustness_fine_boundary_report.md) for the derived results and limitations.
