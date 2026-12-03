@@ -190,3 +190,46 @@ def test_negative_signed_clearance_cannot_be_paired_with_positive_safe_clearance
             safe_water_clearance_m=10.0,
             minimum_signed_buffer_clearance_m=-0.01,
         )
+
+
+def test_hard_acceptance_gates_are_separate_from_pareto_front_membership():
+    rows = rank_route_candidates(
+        [
+            candidate(
+                1,
+                robustness=25 / 27,
+                cross_track=67.9,
+                unsafe=0.27784,
+                clearance=None,
+            ),
+            candidate(
+                2,
+                robustness=22 / 27,
+                cross_track=76.914,
+                unsafe=0.0,
+                clearance=100.0,
+            ),
+            candidate(
+                3,
+                robustness=1.0,
+                cross_track=74.4,
+                unsafe=0.0,
+                clearance=1.0,
+            ),
+        ],
+        cross_track_limit_m=75.0,
+    )
+    by_id = {row["candidate_id"]: row for row in rows}
+
+    assert by_id[1]["hard_gate_accepted"] is False
+    assert by_id[1]["hard_gate_failure_reasons"] == (
+        "not_all_recorded_conditions_feasible;buffered_safe_water_excursion"
+    )
+    assert by_id[2]["hard_gate_accepted"] is False
+    assert by_id[2]["hard_gate_failure_reasons"] == (
+        "not_all_recorded_conditions_feasible;cross_track_limit_exceeded"
+    )
+    assert by_id[3]["hard_gate_accepted"] is True
+    assert by_id[3]["hard_gate_failure_reasons"] == ""
+    # Pareto front membership is deliberately not rewritten by hard-gate status.
+    assert by_id[3]["pareto_front"] in {1, 2, 3}
