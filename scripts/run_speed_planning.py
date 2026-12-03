@@ -49,18 +49,62 @@ def _load_candidates(path: Path) -> dict[int, list[tuple[float, float]]]:
     return candidates
 
 
-def _load_robustness_rates(path: Path | None) -> dict[int, float]:
+def _optional_finite_float(row: dict[str, str], key: str) -> float | None:
+    value = str(row.get(key, "")).strip()
+    if not value:
+        return None
+    parsed = float(value)
+    if not math.isfinite(parsed):
+        raise ValueError(f"{key} must be finite when supplied")
+    return parsed
+
+
+def _load_robustness_metrics(path: Path | None) -> dict[int, dict[str, Any]]:
     if path is None:
         return {}
-    rates: dict[int, float] = {}
+    metrics: dict[int, dict[str, Any]] = {}
     with path.open(newline="", encoding="utf-8") as stream:
         for row in csv.DictReader(stream):
             candidate_id = int(row["candidate_id"])
+            if candidate_id in metrics:
+                raise ValueError(f"duplicate robustness candidate_id: {candidate_id}")
             pass_rate = float(row["pass_rate"])
             if not math.isfinite(pass_rate) or not 0.0 <= pass_rate <= 1.0:
                 raise ValueError("robustness pass_rate must be finite and within [0, 1]")
-            rates[candidate_id] = pass_rate
-    return rates
+            scenario_count = int(row["scenario_count"])
+            geometry_count = int(row.get("geometry_metrics_scenario_count") or 0)
+            if scenario_count < 1:
+                raise ValueError("robustness scenario_count must be positive")
+            if geometry_count != scenario_count:
+                raise ValueError(
+                    f"candidate {candidate_id} has geometry metrics for "
+                    f"{geometry_count}/{scenario_count} conditions"
+                )
+            metrics[candidate_id] = {
+                "pass_rate": pass_rate,
+                "scenario_count": scenario_count,
+                "geometry_metrics_scenario_count": geometry_count,
+                "minimum_signed_buffer_clearance_m": _optional_finite_float(
+                    row, "minimum_signed_buffer_clearance_m"
+                ),
+                "maximum_outside_excursion_depth_m": _optional_finite_float(
+                    row, "maximum_outside_excursion_depth_m"
+                ),
+                "maximum_unsafe_segment_length_m": _optional_finite_float(
+                    row, "maximum_unsafe_segment_length_m"
+                ),
+                "total_unsafe_segment_length_m_sum": _optional_finite_float(
+                    row, "total_unsafe_segment_length_m_sum"
+                ),
+                "unsafe_segment_count_sum": int(row.get("unsafe_segment_count_sum") or 0),
+                "unsafe_duration_s_sum": _optional_finite_float(
+                    row, "unsafe_duration_s_sum"
+                ),
+                "minimum_in_water_clearance_m": _optional_finite_float(
+                    row, "minimum_in_water_clearance_m"
+                ),
+            }
+    return metrics
 
 
 def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
@@ -175,11 +219,18 @@ def main() -> int:
     if not route_csv.is_file():
         parser.error(f"route points CSV does not exist: {route_csv}")
     candidates = _load_candidates(route_csv)
-    robustness_rates = _load_robustness_rates(
+    robustness_metrics = _load_robustness_metrics(
         args.robustness_candidate_csv.expanduser().resolve()
         if args.robustness_candidate_csv
         else None
     )
+    missing_robustness_ids = set(candidates) - set(robustness_metrics)
+    extra_robustness_ids = set(robustness_metrics) - set(candidates)
+    if robustness_metrics and (missing_robustness_ids or extra_robustness_ids):
+        raise ValueError(
+            "robustness candidate IDs must match ENC routes; "
+            f"missing={sorted(missing_robustness_ids)}, extra={sorted(extra_robustness_ids)}"
+        )
 
     output_dir = args.output_dir.expanduser().resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -226,7 +277,46 @@ def main() -> int:
                     "rejected_speed_scales": ";".join(
                         f"{value:g}" for value in result.rejected_speed_scales
                     ),
-                    "robustness_pass_rate": robustness_rates.get(candidate_id),
+                    "robustness_pass_rate": (
+                        robustness_metrics[candidate_id]["pass_rate"]
+                        if candidate_id in robustness_metrics else None
+                    ),
+                    "robustness_scenario_count": (
+                        robustness_metrics[candidate_id]["scenario_count"]
+                        if candidate_id in robustness_metrics else None
+                    ),
+                    "geometry_metrics_scenario_count": (
+                        robustness_metrics[candidate_id]["geometry_metrics_scenario_count"]
+                        if candidate_id in robustness_metrics else None
+                    ),
+                    "minimum_signed_buffer_clearance_m": (
+                        robustness_metrics[candidate_id]["minimum_signed_buffer_clearance_m"]
+                        if candidate_id in robustness_metrics else None
+                    ),
+                    "maximum_outside_excursion_depth_m": (
+                        robustness_metrics[candidate_id]["maximum_outside_excursion_depth_m"]
+                        if candidate_id in robustness_metrics else None
+                    ),
+                    "maximum_unsafe_segment_length_m": (
+                        robustness_metrics[candidate_id]["maximum_unsafe_segment_length_m"]
+                        if candidate_id in robustness_metrics else None
+                    ),
+                    "total_unsafe_segment_length_m_sum": (
+                        robustness_metrics[candidate_id]["total_unsafe_segment_length_m_sum"]
+                        if candidate_id in robustness_metrics else None
+                    ),
+                    "unsafe_segment_count_sum": (
+                        robustness_metrics[candidate_id]["unsafe_segment_count_sum"]
+                        if candidate_id in robustness_metrics else None
+                    ),
+                    "unsafe_duration_s_sum": (
+                        robustness_metrics[candidate_id]["unsafe_duration_s_sum"]
+                        if candidate_id in robustness_metrics else None
+                    ),
+                    "minimum_in_water_clearance_m": (
+                        robustness_metrics[candidate_id]["minimum_in_water_clearance_m"]
+                        if candidate_id in robustness_metrics else None
+                    ),
                 }
             )
             for index, segment in enumerate(result.segments):
@@ -309,6 +399,14 @@ def main() -> int:
             str(args.robustness_candidate_csv.expanduser().resolve())
             if args.robustness_candidate_csv
             else None
+        ),
+        "robustness_input_scenario_count": (
+            next(iter(robustness_metrics.values()))["scenario_count"]
+            if robustness_metrics else None
+        ),
+        "robustness_geometry_metrics": (
+            "signed safe-water clearance and excursion metrics from the archived 270-case OFAT summary"
+            if robustness_metrics else None
         ),
         "scope_notes": [
             "This is a deterministic speed-scale grid-search baseline, not a continuous optimizer.",
