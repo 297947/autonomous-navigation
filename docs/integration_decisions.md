@@ -125,3 +125,17 @@ See [MMG fine-boundary and geometry-metric report](mmg_route_robustness_fine_bou
 - Keep combined heading-offset × controller-gain experiments small and explicitly distinct from the already completed OFAT matrix.
 
 Evidence and complete results: [270-condition downstream decision report](mmg_270_downstream_decision_report.md), [workflow run 47051068216](https://github.com/297947/autonomous-navigation/actions/runs/47051068216), artifact `15693051340`.
+
+
+## Focused initial-heading × Kp interaction decision (2026-12-03)
+
+- After consolidating the completed 270-case OFAT matrix, run only the previously untested combined pairs for candidates 2 and 3: four heading offsets × four non-baseline Kp values = 16 pairs × 2 routes = 32 simulations.
+- Exclude zero-heading gain cases and baseline-Kp heading cases so no exact pair repeats the earlier OFAT matrix.
+- Observed 2/32 passes. The only passing pair is -12.5° / Kp=0.79 for both candidates.
+- At -12.5°, Kp=0.68, 0.69 and 0.78 produce geometry excursions even though cross-track remains below 75 m. At -13.5° to -14.5°, all four tested gains exceed the 75 m cross-track limit.
+- Keep cross-track and geometry failure modes separate; a track can remain within the cross-track limit while leaving buffered safe water.
+- Do not generalize Kp=0.79 as a global safe gain. It only passed the -12.5° pair in this matrix; it did not recover the larger negative heading offsets.
+- Candidate 1 remains an archived comparator and was not rerun.
+- Optional next refinement: six new runs only—Kp=0.785 at -12.5°, plus -12.75° and -13.0° at Kp=0.79, candidates 2/3. Do not launch this refinement unless a narrower local boundary is required.
+
+Evidence: [interaction run 47052857320](https://github.com/297947/autonomous-navigation/actions/runs/47052857320), artifact `15693317750`; [interaction report](mmg_heading_kp_interaction_report.md).
