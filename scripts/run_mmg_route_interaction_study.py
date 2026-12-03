@@ -72,6 +72,40 @@ def _build_interaction_combinations(
     return combinations
 
 
+def _parse_interaction_pairs(value: str) -> list[tuple[float, float, str]]:
+    """Parse a sparse list of explicit heading:Kp pairs without adding a Cartesian product."""
+    pairs: list[tuple[float, float, str]] = []
+    seen: set[tuple[float, float]] = set()
+    try:
+        tokens = [item.strip() for item in value.split(",") if item.strip()]
+        for token in tokens:
+            parts = token.split(":")
+            if len(parts) != 2:
+                raise ValueError(f"invalid pair {token!r}; expected heading_deg:Kp")
+            heading, kp = (float(part.strip()) for part in parts)
+            if not math.isfinite(heading) or not math.isfinite(kp):
+                raise ValueError(f"pair {token!r} must contain finite values")
+            if abs(heading) <= 1e-9:
+                raise ValueError("explicit interaction pairs exclude zero-heading OFAT points")
+            if abs(kp - 0.8) <= 1e-9:
+                raise ValueError("explicit interaction pairs exclude baseline-Kp OFAT points")
+            if not -180.0 <= heading <= 180.0 or kp < 0.0:
+                raise ValueError(f"pair {token!r} is outside valid heading/Kp bounds")
+            key = (heading, kp)
+            if key in seen:
+                raise ValueError(f"duplicate interaction pair {token!r}")
+            seen.add(key)
+            pairs.append((heading, kp, f"heading_{_slug(heading)}_kp_{_slug(kp)}"))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+    if not pairs:
+        raise argparse.ArgumentTypeError("--interaction-pairs must contain at least one heading:Kp pair")
+    scenario_ids = [item[2] for item in pairs]
+    if len(scenario_ids) != len(set(scenario_ids)):
+        raise argparse.ArgumentTypeError("scenario ID collision in explicit interaction pairs")
+    return pairs
+
+
 def _read_csv(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
@@ -240,6 +274,10 @@ def main() -> int:
     parser.add_argument("--candidate-ids", default="2,3")
     parser.add_argument("--heading-offsets-deg", default="-12.5,-13.5,-14,-14.5")
     parser.add_argument("--heading-kp-values", default="0.68,0.69,0.78,0.79")
+    parser.add_argument(
+        "--interaction-pairs",
+        help="Optional sparse list of heading_deg:Kp pairs; when supplied, no Cartesian product is formed",
+    )
     parser.add_argument("--base-speed-mps", type=float, default=3.568)
     parser.add_argument("--yaw-rate-kd", type=float, default=1.5)
     parser.add_argument("--dt-s", type=float, default=0.5)
@@ -256,12 +294,18 @@ def main() -> int:
 
     try:
         candidate_ids = _parse_int_list(args.candidate_ids, argument_name="--candidate-ids")
-        heading_offsets = _parse_float_list(
-            args.heading_offsets_deg, argument_name="--heading-offsets-deg"
-        )
-        heading_gains = _parse_float_list(
-            args.heading_kp_values, argument_name="--heading-kp-values"
-        )
+        if args.interaction_pairs:
+            combinations = _parse_interaction_pairs(args.interaction_pairs)
+            heading_offsets = sorted({item[0] for item in combinations})
+            heading_gains = sorted({item[1] for item in combinations})
+        else:
+            heading_offsets = _parse_float_list(
+                args.heading_offsets_deg, argument_name="--heading-offsets-deg"
+            )
+            heading_gains = _parse_float_list(
+                args.heading_kp_values, argument_name="--heading-kp-values"
+            )
+            combinations = _build_interaction_combinations(heading_offsets, heading_gains)
     except argparse.ArgumentTypeError as exc:
         parser.error(str(exc))
 
@@ -313,10 +357,6 @@ def main() -> int:
     if missing:
         parser.error(f"candidate IDs are absent from ENC route points: {sorted(missing)}")
 
-    try:
-        combinations = _build_interaction_combinations(heading_offsets, heading_gains)
-    except ValueError as exc:
-        parser.error(str(exc))
     scenario_ids = [item[2] for item in combinations]
 
     output_dir = args.output_dir.expanduser().resolve()
@@ -384,7 +424,11 @@ def main() -> int:
         for row in scenario_results:
             enriched: dict[str, Any] = {
                 "scenario_id": scenario_id,
-                "scenario_type": "heading_offset_x_heading_kp",
+                "scenario_type": (
+                    "explicit_heading_kp_pair"
+                    if args.interaction_pairs
+                    else "heading_offset_x_heading_kp"
+                ),
                 "initial_heading_offset_deg": heading,
                 "heading_kp": kp,
                 "candidate_id": int(row["candidate_id"]),
@@ -441,7 +485,16 @@ def main() -> int:
     )
     metadata = {
         "status": "completed",
-        "study_design": "candidate-specific combined initial-heading-offset × heading-Kp matrix",
+        "study_design": (
+            "candidate-specific sparse explicit initial-heading-offset × heading-Kp pairs"
+            if args.interaction_pairs
+            else "candidate-specific combined initial-heading-offset × heading-Kp matrix"
+        ),
+        "combination_mode": "explicit_pairs" if args.interaction_pairs else "cartesian_grid",
+        "tested_pairs": [
+            {"initial_heading_offset_deg": heading, "heading_kp": kp}
+            for heading, kp, _scenario_id in combinations
+        ],
         "model": "pymaneuvering 2.0.1 real MMG pstep",
         "preset": args.preset,
         "base_speed_mps": args.base_speed_mps,
