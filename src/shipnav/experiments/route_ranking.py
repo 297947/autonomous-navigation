@@ -166,8 +166,9 @@ def rank_route_candidates(
     """Create Pareto fronts and an explicit lexicographic presentation order.
 
     The presentation order is not a scalar optimization score: front first,
-    then higher robustness pass rate, lower unsafe length, larger valid clearance,
-    lower ETA, lower energy proxy, lower graph cost and candidate ID.
+    then higher robustness pass rate, lower total unsafe length, lower maximum
+    excursion depth, shorter unsafe duration, lower worst-condition unsafe length,
+    larger valid clearance, lower ETA, lower energy proxy, lower graph cost and ID.
     """
     limit = float(cross_track_limit_m)
     if not isfinite(limit) or limit <= 0:
