@@ -158,9 +158,10 @@ jobs:
               "source_files_modified": False,
           }
           target = Path("results/downstream_270_rebuild_provenance.json")
-          target.write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          target.write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(provenance, ensure_ascii=False, indent=2))
           PY
+          python -m json.tool results/downstream_270_rebuild_provenance.json > /dev/null
       - name: Upload 270-case downstream decision outputs
         uses: actions/upload-artifact@v4
         with:
