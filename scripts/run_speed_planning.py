@@ -104,6 +104,29 @@ def _load_robustness_metrics(path: Path | None) -> dict[int, dict[str, Any]]:
                     row, "minimum_in_water_clearance_m"
                 ),
             }
+            required_geometry_fields = (
+                "minimum_signed_buffer_clearance_m",
+                "maximum_outside_excursion_depth_m",
+                "maximum_unsafe_segment_length_m",
+                "total_unsafe_segment_length_m_sum",
+                "unsafe_duration_s_sum",
+                "minimum_in_water_clearance_m",
+            )
+            missing_geometry = [
+                field for field in required_geometry_fields if metrics[candidate_id][field] is None
+            ]
+            if missing_geometry:
+                raise ValueError(
+                    f"candidate {candidate_id} has blank geometry metrics: {missing_geometry}"
+                )
+            for field in (
+                "maximum_outside_excursion_depth_m",
+                "maximum_unsafe_segment_length_m",
+                "total_unsafe_segment_length_m_sum",
+                "unsafe_duration_s_sum",
+            ):
+                if float(metrics[candidate_id][field]) < 0:
+                    raise ValueError(f"{field} must be non-negative")
     return metrics
 
 
@@ -405,7 +428,7 @@ def main() -> int:
             if robustness_metrics else None
         ),
         "robustness_geometry_metrics": (
-            "signed safe-water clearance and excursion metrics from the archived 270-case OFAT summary"
+            "signed safe-water clearance and excursion metrics from the supplied complete OFAT summary"
             if robustness_metrics else None
         ),
         "scope_notes": [
