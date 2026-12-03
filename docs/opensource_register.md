@@ -105,3 +105,13 @@ Source links:
 - Pareto outputs preserve ETA, relative energy proxy, robustness pass rate, cross-track error, signed clearance, excursion length/depth/duration and graph cost as separate objectives; no weighted scalar score is introduced.
 - No candidate passes all 27 OFAT conditions. This is deterministic benchmark screening evidence using KVLCC2_L64 and a static ENC fixture, not target-vessel validation or a navigation safety certificate.
 - Detailed report: [270-condition downstream decision report](mmg_270_downstream_decision_report.md).
+
+
+## Focused MMG heading/controller interaction evidence
+
+- [GitHub Actions run 47052857320](https://github.com/297947/autonomous-navigation/actions/runs/47052857320), artifact `15693317750`.
+- Executed 32 new real pymaneuvering 2.0.1 `pstep` simulations: 16 combined initial-heading-offset × Kp pairs on ENC candidates 2 and 3.
+- No exact combined pair was repeated from the completed OFAT axes. Candidate 1 was not rerun.
+- 2/32 simulations passed; 24 failed the 75 m cross-track limit and 6 left the pre-buffered safe-water geometry.
+- The only passing pair was -12.5° / Kp=0.79. At -13.5° to -14.5°, all four tested gains exceeded the cross-track limit.
+- Detailed outputs and limitations: [MMG heading/Kp interaction report](mmg_heading_kp_interaction_report.md).
