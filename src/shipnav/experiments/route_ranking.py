@@ -19,6 +19,10 @@ class RouteCandidateMetrics:
     max_unsafe_segment_length_m: float
     graph_search_cost: float
     safe_water_clearance_m: float | None = None
+    minimum_signed_buffer_clearance_m: float | None = None
+    total_unsafe_segment_length_m: float = 0.0
+    max_outside_excursion_depth_m: float = 0.0
+    unsafe_duration_s: float = 0.0
 
     def __post_init__(self) -> None:
         values = (
@@ -27,6 +31,9 @@ class RouteCandidateMetrics:
             self.robustness_pass_rate,
             self.max_cross_track_m,
             self.max_unsafe_segment_length_m,
+            self.total_unsafe_segment_length_m,
+            self.max_outside_excursion_depth_m,
+            self.unsafe_duration_s,
             self.graph_search_cost,
         )
         if not all(isfinite(float(value)) for value in values):
@@ -35,25 +42,41 @@ class RouteCandidateMetrics:
             raise ValueError("ETA must be positive and energy proxy non-negative")
         if not 0.0 <= self.robustness_pass_rate <= 1.0:
             raise ValueError("robustness_pass_rate must be within [0, 1]")
-        if self.max_cross_track_m < 0 or self.max_unsafe_segment_length_m < 0:
+        if (
+            self.max_cross_track_m < 0
+            or self.max_unsafe_segment_length_m < 0
+            or self.total_unsafe_segment_length_m < 0
+            or self.max_outside_excursion_depth_m < 0
+            or self.unsafe_duration_s < 0
+        ):
             raise ValueError("trajectory error metrics must be non-negative")
         if self.graph_search_cost < 0:
             raise ValueError("graph_search_cost must be non-negative")
         if self.safe_water_clearance_m is not None:
             if not isfinite(float(self.safe_water_clearance_m)) or self.safe_water_clearance_m < 0:
                 raise ValueError("safe_water_clearance_m must be finite and non-negative")
-            if self.max_unsafe_segment_length_m > 1e-9:
+            if (
+                self.max_unsafe_segment_length_m > 1e-9
+                or self.total_unsafe_segment_length_m > 1e-9
+                or self.max_outside_excursion_depth_m > 1e-9
+                or self.unsafe_duration_s > 1e-9
+            ):
                 raise ValueError(
-                    "unsigned boundary distance cannot be used as clearance after a water excursion"
+                    "safe-water clearance cannot be claimed after a sampled water excursion"
                 )
+        if self.minimum_signed_buffer_clearance_m is not None and not isfinite(
+            float(self.minimum_signed_buffer_clearance_m)
+        ):
+            raise ValueError("minimum_signed_buffer_clearance_m must be finite when supplied")
 
 
 def route_objective_vector(candidate: RouteCandidateMetrics) -> tuple[float, ...]:
     """Return a minimization vector without collapsing objectives into a weighted sum.
 
     Objectives: ETA, relative energy proxy, robustness failure rate, maximum
-    cross-track error, unsafe trajectory length, negative safe-water clearance,
-    and graph search cost. Clearance is zero when an unsafe segment was observed.
+    cross-track error, worst-case and total unsafe length, maximum excursion depth,
+    unsafe duration, negative valid safe-water clearance, and graph search cost.
+    Clearance is zero when an unsafe segment was observed.
     """
     clearance = (
         candidate.safe_water_clearance_m
@@ -66,6 +89,9 @@ def route_objective_vector(candidate: RouteCandidateMetrics) -> tuple[float, ...
         1.0 - candidate.robustness_pass_rate,
         candidate.max_cross_track_m,
         candidate.max_unsafe_segment_length_m,
+        candidate.total_unsafe_segment_length_m,
+        candidate.max_outside_excursion_depth_m,
+        candidate.unsafe_duration_s,
         -clearance,
         candidate.graph_search_cost,
     )
@@ -161,7 +187,12 @@ def rank_route_candidates(
             for other in items
             if other.candidate_id != candidate.candidate_id
         )
-        water_excursion = candidate.max_unsafe_segment_length_m > epsilon
+        water_excursion = (
+            candidate.max_unsafe_segment_length_m > epsilon
+            or candidate.total_unsafe_segment_length_m > epsilon
+            or candidate.max_outside_excursion_depth_m > epsilon
+            or candidate.unsafe_duration_s > epsilon
+        )
         clearance = (
             candidate.safe_water_clearance_m
             if not water_excursion
@@ -180,6 +211,10 @@ def rank_route_candidates(
                 "max_cross_track_m": candidate.max_cross_track_m,
                 "cross_track_limit_exceeded": candidate.max_cross_track_m > limit + epsilon,
                 "max_unsafe_segment_length_m": candidate.max_unsafe_segment_length_m,
+                "total_unsafe_segment_length_m": candidate.total_unsafe_segment_length_m,
+                "max_outside_excursion_depth_m": candidate.max_outside_excursion_depth_m,
+                "unsafe_duration_s": candidate.unsafe_duration_s,
+                "minimum_signed_buffer_clearance_m": candidate.minimum_signed_buffer_clearance_m,
                 "water_excursion_observed": water_excursion,
                 "safe_water_clearance_m": clearance,
                 "graph_search_cost": candidate.graph_search_cost,
@@ -191,6 +226,9 @@ def rank_route_candidates(
         key=lambda row: (
             int(row["pareto_front"]),
             -float(row["robustness_pass_rate"]),
+            float(row["total_unsafe_segment_length_m"]),
+            float(row["max_outside_excursion_depth_m"]),
+            float(row["unsafe_duration_s"]),
             float(row["max_unsafe_segment_length_m"]),
             -float(row["safe_water_clearance_m"] or 0.0),
             float(row["eta_s"]),
