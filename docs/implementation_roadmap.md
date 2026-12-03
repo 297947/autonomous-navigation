@@ -276,3 +276,25 @@ Use fixed seeds for paired comparisons and enough independent seeds for stochast
 ## Change-control rule
 
 The opening proposal is the initial research plan, not an immutable technical constraint. If a benchmark or integration test exposes a physical, algorithmic or architectural limitation, record the finding, propose alternatives, run a controlled comparison and update this roadmap. Do not keep an unsuitable algorithm merely to preserve the original wording.
+
+
+## P3 geometry and archived-campaign status (2026-12-03)
+
+### Completed without rerunning the archived MMG campaigns
+
+- [x] Correct signed point clearance: positive inside the pre-buffered safe-water geometry, zero on boundary, negative outside.
+- [x] Separate minimum signed clearance, maximum excursion depth, exact sampled-chord outside length, unsafe chord count, estimated unsafe duration, first violation time and in-water sample clearance.
+- [x] Add geometry regression cases for interior/boundary/exterior points, MultiPolygon, holes, segment crossing with internal endpoints, very short excursions and time-step convergence on an analytic curve.
+- [x] Offline-enrich all 27 archived scenarios and 398,173 recorded trajectory points from artifact `15462784121`; the enrichment metadata records zero MMG simulations executed.
+- [x] Combine all three campaigns: 270 simulations, 209 feasible, 61 infeasible. Preserve campaign namespaces and repeated conditions.
+- [x] Add candidate-level and scenario-level signed geometry aggregates without a weighted composite score.
+- [x] Gate the expensive full campaign out of pull-request CI. Manual full-campaign execution requires the explicit `run_full_mmg_campaigns` input.
+
+### Still pending
+
+1. [ ] Run selected combined heading-offset × Kp interaction cases only after the independent OFAT boundaries have been reviewed.
+2. [ ] If actual solver-step convergence is required, design a small, targeted MMG step-size study; the current 0.5/0.25/0.1 s convergence regression is a synthetic geometry-unit test, not a rerun of historical MMG cases.
+3. [ ] Calibrate the thesis target-vessel MMG model from sourced parameters and reference trial data before promoting benchmark conclusions to target-vessel conclusions.
+4. [ ] Keep route-ranking inputs separate: graph cost, cross-track error, signed clearance, excursion depth/length, unsafe duration, ETA and energy proxy. Do not hide failure mechanisms in an unsupported weighted score.
+
+Full numerical results and metric semantics are recorded in [the fine-boundary and geometry-metric report](mmg_route_robustness_fine_boundary_report.md).
