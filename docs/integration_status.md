@@ -268,3 +268,14 @@ The full downstream workflow is an offline rebuild from the archived artifact. I
 - This is a deterministic KVLCC2_L64 interaction study, not Monte Carlo, target-vessel physical validation or a safety certificate.
 
 Detailed scenario-level evidence: [MMG heading/Kp interaction report](mmg_heading_kp_interaction_report.md).
+
+
+## 14. Six-run heading/Kp local boundary refinement (2026-12-03)
+
+- Workflow [run 47054912216](https://github.com/297947/autonomous-navigation/actions/runs/47054912216), artifact `15695170797`, completed six new real MMG simulations for candidates 2 and 3.
+- Only three explicit, previously untested pairs were run: (-12.5°, Kp=0.785), (-12.75°, Kp=0.79), and (-13.0°, Kp=0.79). The exact pair list was checked against the previous 32-run matrix; zero repeats.
+- All six simulations passed and reached the goal. Maximum cross-track error was 74.4835 m; minimum signed clearance was +0.5558 m; outside length, unsafe duration and geometry-failure count were all zero.
+- The local Kp transition at -12.5° is bracketed between 0.78 (geometry failure) and 0.785 (pass). At Kp=0.79, the heading transition is bracketed between -13.0° (pass) and -13.5° (cross-track failure).
+- These six runs are separate follow-up evidence. The original 270-case OFAT pass rate remains 209/270 and was not changed.
+
+Detailed results: [MMG heading/Kp boundary refinement report](mmg_heading_kp_boundary_refinement_report.md).
