@@ -134,3 +134,9 @@ Artifact outputs:
 - Robustness pass rate is reported separately and must be considered with ETA, energy proxy, safety margin and route cost in any later candidate-ranking study.
 
 Next: calibrate speed/acceleration/turn constraints from target-vessel data, incorporate current and ground-speed effects, and evaluate route smoothing plus joint route/speed ranking.
+
+## 7. Robustness-summary version boundary (2026-12-03)
+
+The 30 speed plans documented in this report were generated before the third 90-case fine-boundary campaign was incorporated into the unified robustness summary. Their robustness inputs therefore reflect the earlier 18-condition (100 + 80 simulation) aggregation, not the corrected 27-condition / 270-simulation matrix.
+
+The geometry-metric correction deliberately did not rerun MMG or silently relabel those historical speed-planning outputs. The integration workflow has been reordered so that, when a full campaign is explicitly run in the future, all three campaigns are geometry-enriched and aggregated first, and the deterministic speed planner and Pareto route ranking then consume the 270-case candidate summary. Re-running those downstream deterministic planners does not require rerunning the vessel model, but updated 270-conditioned speed-plan results have not been claimed in this report.
