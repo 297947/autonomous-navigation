@@ -19,6 +19,8 @@ on:
       - "tests/test_mmg_geometry_enrichment.py"
       - "tests/test_robustness_summary.py"
       - "tests/test_speed_planning_robustness_input.py"
+      - "scripts/run_mmg_route_interaction_study.py"
+      - "tests/test_mmg_route_interaction_study.py"
       - "src/shipnav/speed_planner/**"
       - "src/shipnav/experiments/route_ranking.py"
       - "src/shipnav/ship_model/pymaneuvering_adapter.py"
@@ -83,7 +85,8 @@ jobs:
             tests/test_mmg_geometry_enrichment.py \
             tests/test_robustness_summary.py \
             tests/test_route_ranking.py \
-            tests/test_speed_planning_robustness_input.py
+            tests/test_speed_planning_robustness_input.py \
+            tests/test_mmg_route_interaction_study.py
 
   archived-downstream-rebuild:
     if: github.event_name == 'workflow_dispatch' && inputs.run_archived_downstream && !inputs.run_full_mmg_campaigns
