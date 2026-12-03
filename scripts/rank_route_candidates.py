@@ -85,14 +85,28 @@ def main() -> int:
         speed = speed_by_id[candidate_id]
         robustness = robustness_by_id[candidate_id]
         route = route_by_id[candidate_id]
-        unsafe_length = _finite(robustness, "max_unsafe_segment_length_m")
-        # min_buffer_margin_m is unsigned. It is meaningful as an in-water
-        # clearance only when no sampled trajectory segment left safe water.
-        clearance = (
-            _finite(robustness, "minimum_buffer_margin_m")
-            if unsafe_length <= 1e-9
-            else None
+        scenario_count = int(robustness["scenario_count"])
+        geometry_count = int(robustness["geometry_metrics_scenario_count"])
+        if geometry_count != scenario_count:
+            parser.error(
+                f"candidate {candidate_id} has geometry metrics for {geometry_count}/"
+                f"{scenario_count} robustness conditions"
+            )
+        max_unsafe_length = _finite(robustness, "maximum_unsafe_segment_length_m")
+        total_unsafe_length = _finite(robustness, "total_unsafe_segment_length_m_sum")
+        max_excursion_depth = _finite(robustness, "maximum_outside_excursion_depth_m")
+        unsafe_duration = _finite(robustness, "unsafe_duration_s_sum")
+        unsafe_segment_count = int(robustness["unsafe_segment_count_sum"])
+        signed_clearance = _finite(robustness, "minimum_signed_buffer_clearance_m")
+        in_water_clearance = _finite(robustness, "minimum_in_water_clearance_m")
+        water_excursion = (
+            unsafe_segment_count > 0
+            or total_unsafe_length > 1e-9
+            or max_excursion_depth > 1e-9
+            or unsafe_duration > 1e-9
+            or signed_clearance < -1e-9
         )
+        clearance = None if water_excursion else in_water_clearance
         metrics.append(
             RouteCandidateMetrics(
                 candidate_id=candidate_id,
@@ -102,7 +116,11 @@ def main() -> int:
                 ),
                 robustness_pass_rate=_finite(robustness, "pass_rate"),
                 max_cross_track_m=_finite(robustness, "max_cross_track_m"),
-                max_unsafe_segment_length_m=unsafe_length,
+                max_unsafe_segment_length_m=max_unsafe_length,
+                total_unsafe_segment_length_m=total_unsafe_length,
+                max_outside_excursion_depth_m=max_excursion_depth,
+                unsafe_duration_s=unsafe_duration,
+                minimum_signed_buffer_clearance_m=signed_clearance,
                 graph_search_cost=_finite(route, "search_cost"),
                 safe_water_clearance_m=clearance,
             )
@@ -140,7 +158,10 @@ def main() -> int:
                 "eta_s",
                 "relative_energy_proxy_m",
                 "max_cross_track_m",
-                "max_unsafe_segment_length_m",
+                "maximum_unsafe_segment_length_m_per_condition",
+                "total_unsafe_segment_length_m_across_27_conditions",
+                "maximum_outside_excursion_depth_m",
+                "unsafe_duration_s_across_27_conditions",
                 "graph_search_cost",
             ],
             "maximize": [
@@ -151,7 +172,9 @@ def main() -> int:
         "presentation_tie_break": [
             "pareto_front ascending",
             "robustness_pass_rate descending",
-            "max_unsafe_segment_length_m ascending",
+            "total_unsafe_segment_length_m ascending",
+            "max_outside_excursion_depth_m ascending",
+            "unsafe_duration_s ascending",
             "valid safe_water_clearance_m descending",
             "eta_s ascending",
             "relative_energy_proxy_m ascending",
@@ -160,8 +183,10 @@ def main() -> int:
         ],
         "scope_notes": [
             "Pareto ranking preserves trade-offs and does not create an arbitrary weighted scalar score.",
-            "The robustness pass rate is based on the 18 deterministic OFAT cases, including the repeated nominal condition.",
-            "The unsigned min_buffer_margin_m is used as clearance only when no unsafe trajectory segment was observed.",
+            "The robustness pass rate is based on the 27 campaign-scoped deterministic OFAT conditions from the 100/80/90 simulation campaigns.",
+            "Signed clearance is positive inside, zero on the boundary and negative outside the already-buffered safe-water geometry.",
+            "A safe-water clearance objective is used only when no sampled water excursion was observed in any of the 27 conditions.",
+            "Outside length, excursion depth and unsafe duration are separate objectives; no weighted composite score is introduced.",
             "A Pareto front is a comparative screening result, not a navigation safety certificate.",
             "The speed and energy inputs are provisional benchmark planning assumptions; the energy metric is a relative proxy, not kWh or fuel.",
         ],
