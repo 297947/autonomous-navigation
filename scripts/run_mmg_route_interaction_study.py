@@ -54,6 +54,24 @@ def _slug(value: float) -> str:
     return f"{value:.6g}".replace("-", "m").replace(".", "p")
 
 
+def _build_interaction_combinations(
+    heading_offsets: list[float], heading_gains: list[float]
+) -> list[tuple[float, float, str]]:
+    if any(abs(value) <= 1e-9 for value in heading_offsets):
+        raise ValueError("interaction study excludes zero-heading OFAT points")
+    if any(abs(value - 0.8) <= 1e-9 for value in heading_gains):
+        raise ValueError("interaction study excludes baseline-Kp OFAT points")
+    combinations = [
+        (heading, kp, f"heading_{_slug(heading)}_kp_{_slug(kp)}")
+        for heading in heading_offsets
+        for kp in heading_gains
+    ]
+    scenario_ids = [item[2] for item in combinations]
+    if len(scenario_ids) != len(set(scenario_ids)):
+        raise ValueError("scenario ID collision in heading/Kp interaction matrix")
+    return combinations
+
+
 def _read_csv(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
@@ -247,11 +265,6 @@ def main() -> int:
     except argparse.ArgumentTypeError as exc:
         parser.error(str(exc))
 
-    if any(abs(value) <= 1e-9 for value in heading_offsets):
-        parser.error("interaction study excludes zero-heading OFAT points")
-    if any(abs(value - 0.8) <= 1e-9 for value in heading_gains):
-        parser.error("interaction study excludes baseline-Kp OFAT points")
-
     numeric = (
         args.base_speed_mps,
         args.yaw_rate_kd,
@@ -300,14 +313,11 @@ def main() -> int:
     if missing:
         parser.error(f"candidate IDs are absent from ENC route points: {sorted(missing)}")
 
-    combinations = [
-        (heading, kp, f"heading_{_slug(heading)}_kp_{_slug(kp)}")
-        for heading in heading_offsets
-        for kp in heading_gains
-    ]
+    try:
+        combinations = _build_interaction_combinations(heading_offsets, heading_gains)
+    except ValueError as exc:
+        parser.error(str(exc))
     scenario_ids = [item[2] for item in combinations]
-    if len(scenario_ids) != len(set(scenario_ids)):
-        parser.error("scenario ID collision in heading/Kp interaction matrix")
 
     output_dir = args.output_dir.expanduser().resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
