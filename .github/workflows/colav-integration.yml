@@ -67,6 +67,7 @@ on:
 permissions:
   contents: read
   actions: read
+  actions: read
 
 concurrency:
   group: colav-mmg-integration-main
@@ -202,7 +203,7 @@ jobs:
           retention-days: 30
 
   downstream-replan:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_downstream_only && !inputs.run_full_mmg_campaigns
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.run_downstream_only && !inputs.run_full_mmg_campaigns)
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/osgeo/gdal:ubuntu-small-3.12.0-amd64
