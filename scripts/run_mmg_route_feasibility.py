@@ -19,6 +19,7 @@ from typing import Any
 
 import numpy as np
 
+from shipnav.experiments.geometry_metrics import measure_trajectory_geometry
 from shipnav.global_planner.route_tracking import (
     cumulative_route_lengths,
     lookahead_target,
@@ -120,6 +121,7 @@ def _simulate_candidate(
 
     route_line = LineString(route)
     if not navigable_geometry.covers(route_line):
+        empty_geometry_metrics, _ = measure_trajectory_geometry([], navigable_geometry)
         return (
             {
                 "candidate_id": candidate_id,
@@ -130,16 +132,18 @@ def _simulate_candidate(
                 "route_length_m": route_line.length,
                 "actual_track_length_m": 0.0,
                 "route_progress_m": 0.0,
-                "unsafe_segment_length_m": float(
+                "unsafe_segment_length_m": 0.0,
+                "route_outside_segment_length_m": float(
                     route_line.difference(navigable_geometry).length
                 ),
+                **empty_geometry_metrics,
                 "max_cross_track_m": 0.0,
                 "max_rudder_deg": 0.0,
                 "max_rudder_rate_deg_s": 0.0,
                 "max_yaw_rate_radps": 0.0,
                 "min_speed_mps": speed_mps,
                 "max_speed_mps": speed_mps,
-                "min_buffer_margin_m": 0.0,
+                "min_legacy_unsigned_boundary_distance_m": 0.0,
                 "trajectory_points": 0,
                 "final_east_m": float(route[0][0]),
                 "final_north_m": float(route[0][1]),
@@ -165,7 +169,9 @@ def _simulate_candidate(
     previous_rudder_enu = 0.0
     trajectory: list[dict[str, Any]] = []
     initial_point = Point(state.x_m, state.y_m)
-    min_buffer_margin = float(navigable_geometry.boundary.distance(initial_point))
+    min_legacy_unsigned_boundary_distance = float(
+        navigable_geometry.boundary.distance(initial_point)
+    )
     max_cross_track = 0.0
     max_rudder = 0.0
     max_rudder_rate = 0.0
@@ -197,7 +203,7 @@ def _simulate_candidate(
             "propeller_rps": float(adapter.backend.nps_from_u(speed_mps)),
             "cross_track_m": 0.0,
             "route_progress_m": 0.0,
-            "buffer_margin_m": min_buffer_margin,
+            "legacy_unsigned_boundary_distance_m": min_legacy_unsigned_boundary_distance,
             "outside_segment_length_m": 0.0,
         }
     )
@@ -281,7 +287,9 @@ def _simulate_candidate(
         # This is an unsigned point-to-boundary distance. The separate outside
         # segment length records actual sampled trajectory geometry violations.
         buffer_margin = float(navigable_geometry.boundary.distance(point))
-        min_buffer_margin = min(min_buffer_margin, buffer_margin)
+        min_legacy_unsigned_boundary_distance = min(
+            min_legacy_unsigned_boundary_distance, buffer_margin
+        )
 
         speed = math.hypot(state.surge_mps, state.sway_mps)
         rudder_rate = abs(rudder_enu - previous_rudder_enu) / dt_s
@@ -306,7 +314,7 @@ def _simulate_candidate(
                 "propeller_rps": propeller_rps,
                 "cross_track_m": cross_track,
                 "route_progress_m": progress_m,
-                "buffer_margin_m": buffer_margin,
+                "legacy_unsigned_boundary_distance_m": buffer_margin,
                 "outside_segment_length_m": outside_segment_length,
             }
         )
@@ -351,6 +359,14 @@ def _simulate_candidate(
         failure_reason = "cross_track_limit_exceeded"
 
     feasible = reached_goal and failure_reason is None
+    geometry_metrics, point_geometry_metrics = measure_trajectory_geometry(
+        trajectory, navigable_geometry
+    )
+    for trajectory_row, point_metrics in zip(
+        trajectory, point_geometry_metrics, strict=True
+    ):
+        trajectory_row.update(point_metrics)
+
     result = {
         "candidate_id": candidate_id,
         "feasible": feasible,
@@ -360,14 +376,15 @@ def _simulate_candidate(
         "route_length_m": total_route_length,
         "actual_track_length_m": trajectory_length,
         "route_progress_m": progress_m,
-        "unsafe_segment_length_m": unsafe_segment_length,
+        "unsafe_segment_length_m": unsafe_segment_length,  # legacy: accumulated until termination
+        **geometry_metrics,
         "max_cross_track_m": max_cross_track,
         "max_rudder_deg": math.degrees(max_rudder),
         "max_rudder_rate_deg_s": math.degrees(max_rudder_rate),
         "max_yaw_rate_radps": max_yaw_rate,
         "min_speed_mps": min_speed if math.isfinite(min_speed) else speed_mps,
         "max_speed_mps": max_speed,
-        "min_buffer_margin_m": min_buffer_margin,
+        "min_legacy_unsigned_boundary_distance_m": min_legacy_unsigned_boundary_distance,
         "trajectory_points": len(trajectory),
         "final_east_m": state.x_m,
         "final_north_m": state.y_m,
@@ -662,7 +679,10 @@ def main() -> int:
         "scope_notes": [
             "This is static-chart route following with a deterministic baseline controller.",
             "Each candidate is simulated from its first grid-cell centre with the ENC scenario initial heading plus the configured sensitivity offset.",
-            "The complete simulated centreline is checked against the buffered safe-water polygon.",
+            "The complete recorded centreline is checked against the already-buffered safe-water polygon.",
+            "Signed clearance is positive inside, zero on the boundary and negative outside; the legacy unsigned distance is retained only for traceability.",
+            "Outside length is exact for sampled straight chords; maximum excursion depth is sampled at no more than 0.25 m spacing.",
+            "The recorded interval ends at the first hard failure or normal stop; cumulative unsafe length/duration do not extrapolate beyond termination.",
             "The buffer uses the KVLCC2_L64 circumscribed hull plus margin; it is not an oriented swept-hull model.",
             "No dynamic target ships, COLREGs, wind/current, tide, squat or dynamic UKC are included.",
             "Passing this screen is not a real-vessel safety or physical-validation certificate.",
