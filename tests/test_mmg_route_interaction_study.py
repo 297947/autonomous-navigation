@@ -1,3 +1,5 @@
+import argparse
+
 import pytest
 
 from scripts.run_mmg_route_interaction_study import (
@@ -62,5 +64,5 @@ def test_candidate_summary_keeps_cross_track_and_geometry_failures_separate():
 
 def test_candidate_id_parser_rejects_duplicate_ids():
     assert _parse_int_list("2,3", argument_name="--candidate-ids") == [2, 3]
-    with pytest.raises(Exception):
+    with pytest.raises(argparse.ArgumentTypeError):
         _parse_int_list("2,2", argument_name="--candidate-ids")
