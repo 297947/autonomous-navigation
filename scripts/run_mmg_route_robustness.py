@@ -98,7 +98,7 @@ def _summarize_by_scenario(
                     float(row["min_signed_buffer_clearance_m"])
                     for row in selected
                     if row["min_signed_buffer_clearance_m"] is not None
-                ),
+                ) if any(row["min_signed_buffer_clearance_m"] is not None for row in selected) else "",
                 "max_outside_excursion_depth_m": max(
                     float(row["max_outside_excursion_depth_m"]) for row in selected
                 ),
@@ -114,7 +114,8 @@ def _summarize_by_scenario(
                 "minimum_legacy_unsigned_boundary_distance_m": min(
                     float(row["min_legacy_unsigned_boundary_distance_m"])
                     for row in selected
-                ),
+                    if row["min_legacy_unsigned_boundary_distance_m"] is not None
+                ) if any(row["min_legacy_unsigned_boundary_distance_m"] is not None for row in selected) else "",
                 "max_unsafe_segment_length_m": max(
                     float(row["unsafe_segment_length_m"]) for row in selected
                 ),
@@ -157,7 +158,7 @@ def _summarize_by_candidate(
                     float(row["min_signed_buffer_clearance_m"])
                     for row in selected
                     if row["min_signed_buffer_clearance_m"] is not None
-                ),
+                ) if any(row["min_signed_buffer_clearance_m"] is not None for row in selected) else "",
                 "max_outside_excursion_depth_m": max(
                     float(row["max_outside_excursion_depth_m"]) for row in selected
                 ),
@@ -173,7 +174,8 @@ def _summarize_by_candidate(
                 "minimum_legacy_unsigned_boundary_distance_m": min(
                     float(row["min_legacy_unsigned_boundary_distance_m"])
                     for row in selected
-                ),
+                    if row["min_legacy_unsigned_boundary_distance_m"] is not None
+                ) if any(row["min_legacy_unsigned_boundary_distance_m"] is not None for row in selected) else "",
                 "max_unsafe_segment_length_m": max(
                     float(row["unsafe_segment_length_m"]) for row in selected
                 ),
