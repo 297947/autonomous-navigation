@@ -25,7 +25,8 @@
 | Kartverket `Sjøkart - Dybdedata`（Geonorge） | `More_og_Romsdal_utm33.gdb` fixture from pinned COLAV submodule | CC BY 4.0 | ENC depth-area/land/shore research fixture | source-reviewed；仅离线仿真；不是可直接用于航行的导航产品；需署名 Kartverket |
 | Project `shipnav.geospatial` adapter | PR #1, branch `work/enc-enu-navigation-graph` | Project code | CRS/ENU conversion, depth masks, clearance, occupancy raster | real ENC integration verified in run `46568875038`; 118 tests passed with optional geospatial stack |
 | Project `shipnav.global_planner.route_tracking` + MMG screen | PR #1, branch `work/enc-enu-navigation-graph` | Project code | Polyline look-ahead, real `pstep` route tracking, rudder/speed/yaw/cross-track and safe-water validation | real MMG integration verified in run `46572191483`; 10/10 static-chart benchmark candidates reached goal; not target-ship validation |
-| Project `shipnav.experiments.route_robustness` | PR #1, branch `work/enc-enu-navigation-graph` | Project code | One-factor speed/heading/controller sensitivity; per-route diagnostics, pass matrices and boundary refinement | real MMG integration verified in run `46579017290`; 180 `pstep` simulations across main + refinement campaigns, 152 feasible; not target-ship validation |
+| Project `shipnav.experiments.geometry_metrics` | PR #1, branch `work/enc-enu-navigation-graph` | Project code | Signed safe-water clearance, chord outside length/depth, unsafe duration and first-violation timing; offline archived-trajectory enrichment | geometry regression tests cover polygon interiors/boundaries/exteriors, holes, MultiPolygon, short excursions and sampling convergence; derived from artifact `15462784121` without rerunning MMG |
+| Project `shipnav.experiments.route_robustness` | PR #1, branch `work/enc-enu-navigation-graph` | Project code | One-factor speed/heading/controller sensitivity; per-route diagnostics, pass matrices and boundary refinement | real MMG integration verified in run `46598254923`; 270 `pstep` simulations across three campaigns, 209 feasible; deterministic OFAT benchmark only, not target-ship validation |
 | Project `shipnav.speed_planner` | PR #1, branch `work/enc-enu-navigation-graph` | Project code | Metric route segmentation, curvature-proxy speed caps, acceleration/deceleration passes, ETA and relative energy proxy | real ENC speed-planning integration verified in run `46587332840`; 30 plans across 10 candidates and 3 objective preferences; not target-ship calibration |
 | AI Captain | DOI 10.1016/j.oceaneng.2025.121988 | 论文 | 对话式任务规划研究参考 | 未核实官方可运行代码仓库 |
 
@@ -83,3 +84,13 @@ Source links:
 - [Geonorge dataset metadata](https://data.norge.no/nb/datasets/48cc18ef-1317-3ddd-9ca4-a06d8ffa0196/sjokart-dybdedata)
 - [Geonorge metadata record](https://kartkatalog.geonorge.no/metadata/uuid/2751aacf-5472-4850-a208-3532a51c529a)
 - [Creative Commons BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+
+## Three-campaign MMG robustness and geometry correction evidence
+
+- [GitHub Actions run 46598254923](https://github.com/297947/autonomous-navigation/actions/runs/46598254923), artifact `15462784121`, contains the original 100-, 80- and 90-simulation OFAT campaigns.
+- The campaigns were consolidated offline: 270 simulations, 209 feasible, 61 infeasible. Failure reasons are 45 cross-track-limit violations and 16 buffered-safe-water geometry violations.
+- The 27 saved trajectory CSVs contain 398,173 recorded state points. Geometry was recomputed against the original pre-buffered `navigable_water_enu.wkb`; no MMG simulation was executed during this correction and the original artifact was not modified.
+- The corrected global minimum signed clearance is -0.6920 m; maximum sampled excursion depth is 0.6920 m; observed outside chord length is 8.2051 m across 16 chord intervals; estimated outside duration is 2.8733 s.
+- The old unsigned boundary-distance field is retained only as a legacy diagnostic. It is not a signed safety margin.
+- Full definitions, candidate-level diagnostics, duplicate-condition accounting and limitations: [MMG fine-boundary and geometry-metric report](mmg_route_robustness_fine_boundary_report.md).
