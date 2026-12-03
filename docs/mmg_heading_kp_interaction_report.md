@@ -83,14 +83,17 @@ At -13.5°, the maximum cross-track error across the two routes ranges from 75.3
 3. Geometry and cross-track failures remain distinct. At -12.5°, the failed pairs have cross-track errors below 75 m but leave buffered safe water; at -13.5° and beyond, the runs stop on cross-track error while the recorded centreline remains inside safe water.
 4. Candidates 2 and 3 have identical results in these 32 runs. The archived OFAT evidence also showed matching pass counts and geometry summaries for these routes. This observation does not prove the route geometries are identical outside the recorded failure windows.
 
-## 5. Targeted next refinement
+## 5. Completed six-run boundary refinement
 
-The current data bracket two local transitions:
+The follow-up was completed in [workflow run 47054912216](https://github.com/297947/autonomous-navigation/actions/runs/47054912216), artifact `15695170797`. It executed exactly six new `pstep` simulations across three previously untested pairs and candidates 2/3:
 
-- At heading -12.5°, the tested Kp transition lies between 0.78 (geometry failure) and 0.79 (2/2 feasible).
-- At Kp=0.79, the heading transition lies between -12.5° (2/2 feasible) and -13.5° (0/2 cross-track failures).
+- -12.5° / Kp=0.785: 2/2 feasible.
+- -12.75° / Kp=0.79: 2/2 feasible.
+- -13.0° / Kp=0.79: 2/2 feasible.
 
-A small follow-up could test Kp=0.785 at -12.5°, and heading offsets -12.75° and -13.0° at Kp=0.79. That would require only six additional simulations across candidates 2 and 3. These points are not included in the present artifact.
+No pair from the preceding 32-run interaction matrix was repeated. The local Kp transition at -12.5° is now bracketed between 0.78 (geometry failure) and 0.785 (pass). At Kp=0.79, the heading transition is bracketed between -13.0° (pass) and -13.5° (cross-track failure).
+
+Across the six runs, the maximum cross-track error was 74.4835 m, minimum signed clearance +0.5558 m, and there were no sampled safe-water excursions. See [MMG heading × Kp boundary refinement report](mmg_heading_kp_boundary_refinement_report.md) for the full table and limitations.
 
 ## 6. Scope and limitations
 
