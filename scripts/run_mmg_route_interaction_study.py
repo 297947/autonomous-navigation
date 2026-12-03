@@ -78,7 +78,9 @@ def _sha256(path: Path) -> str:
 
 
 def _summarize_by_candidate(
-    rows: list[dict[str, Any]], candidate_ids: list[int]
+    rows: list[dict[str, Any]],
+    candidate_ids: list[int],
+    cross_track_limit_m: float,
 ) -> list[dict[str, Any]]:
     output: list[dict[str, Any]] = []
     for candidate_id in candidate_ids:
@@ -119,7 +121,7 @@ def _summarize_by_candidate(
                     sorted(
                         str(row["scenario_id"])
                         for row in selected
-                        if float(row["max_cross_track_m"]) > 75.0
+                        if float(row["max_cross_track_m"]) > cross_track_limit_m
                     ),
                     ensure_ascii=False,
                 ),
@@ -407,7 +409,9 @@ def main() -> int:
 
     if not all_rows:
         raise RuntimeError("interaction study produced no simulation results")
-    candidate_summary = _summarize_by_candidate(all_rows, candidate_ids)
+    candidate_summary = _summarize_by_candidate(
+        all_rows, candidate_ids, args.max_cross_track_m
+    )
     scenario_summary = _summarize_by_scenario(all_rows, scenario_ids)
     _write_csv(output_dir / "interaction_summary.csv", all_rows)
     _write_csv(output_dir / "interaction_by_candidate.csv", candidate_summary)
