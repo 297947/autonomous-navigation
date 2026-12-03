@@ -224,3 +224,18 @@ Evidence:
 - The dual-direction COLAV smoke proves Simulator/model/controller integration and LOS rudder/yaw response only; it is not a dynamic collision-avoidance benchmark.
 - Every result must record source revision, config, random seed, ship/environment state, units, timestamps and output artifacts.
 - If a test exposes a method limitation, revise the method and rerun the controlled comparison; do not force the result to fit the original proposal.
+
+
+## 11. MMG geometry-metric correction and three-campaign consolidation (2026-12-03)
+
+- Verified the latest full real-backend run [46598254923](https://github.com/297947/autonomous-navigation/actions/runs/46598254923), artifact `15462784121`, branch `work/enc-enu-navigation-graph`, commit `bc9403be`. The run completed successfully and contains the 100-, 80- and 90-simulation campaigns.
+- Reprocessed the 27 saved trajectory CSVs (398,173 recorded state points) against the original pre-buffered `navigable_water_enu.wkb`. No MMG simulation was executed during this geometry correction; source artifact files remain unchanged.
+- Combined result: **270 simulations, 209 feasible, 61 infeasible (77.41%)**. Failure categories: 45 cross-track-limit violations and 16 buffered-safe-water geometry violations.
+- Corrected geometry metrics include signed clearance, maximum excursion depth, observed total outside chord length, outside-segment count, estimated outside duration, first violation time and minimum clearance at recorded in-water state points.
+- Across all saved trajectories: minimum signed clearance -0.6920 m; maximum outside excursion 0.6920 m; observed outside chord length 8.2051 m; 16 outside chord intervals; estimated outside duration 2.8733 s.
+- The legacy unsigned `min_buffer_margin_m` is retained only for traceability. It can be positive on a trajectory that is already outside safe water and must not be used as a safety margin.
+- The original geometry already includes the conservative hull-clearance buffer. The new metric code applies no additional hull buffer.
+- Pull-request CI now runs the geometry and offline aggregation regression tests without launching the 270-case MMG campaign. Full campaigns require an explicit manual workflow input; the previous successful artifact remains the source evidence for this correction.
+- Detailed methodology, condition deduplication, candidate results and limitations: [MMG route-robustness fine-boundary and geometry-metric report](mmg_route_robustness_fine_boundary_report.md).
+
+The 77.41% pooled pass rate remains a descriptive deterministic-OFAT result, not a Monte Carlo estimate, real-vessel success probability or physical-validation claim.
