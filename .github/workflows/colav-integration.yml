@@ -115,7 +115,7 @@ jobs:
           test -f archive/mmg_route_robustness/robustness_summary.csv
           test -f archive/mmg_route_robustness_refinement/robustness_summary.csv
           test -f archive/mmg_route_robustness_fine/robustness_summary.csv
-          test -f archive/mmg_route_robustness_fine/metadata.json
+          test -f archive/mmg_route_robustness_fine/robustness_metadata.json
       - name: Recompute signed geometry metrics from archived trajectories only
         run: |
           python scripts/enrich_mmg_route_geometry.py --campaign-dirs \
