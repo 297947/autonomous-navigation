@@ -287,3 +287,12 @@ Detailed results: [MMG heading/Kp boundary refinement report](mmg_heading_kp_bou
 - Three gates are evaluated independently: all 27 recorded conditions feasible; maximum cross-track error <=75 m; zero sampled excursion outside the pre-buffered safe-water geometry.
 - Current 270-case evidence yields **zero accepted candidates**. Candidate 1 fails all-condition feasibility and the no-excursion gate; candidates 2/3 fail all three gates; candidates 4–10 fail all-condition feasibility and the cross-track gate.
 - A non-dominated Pareto candidate must not be treated as accepted for route selection. The downstream Pareto outputs are being rebuilt from the archived 270-case artifact to include the new hard-gate fields; no MMG simulation is required.
+
+
+## 16. Hard-gate Pareto output verification (2026-12-03)
+
+- Offline rebuild [run 47056554596](https://github.com/297947/autonomous-navigation/actions/runs/47056554596), artifact `15695083091`, regenerated the 30 speed plans and time/balanced/energy Pareto outputs with explicit hard-gate fields.
+- The workflow reused the archived 270-case artifact and recorded `mmg_simulations_executed: 0`.
+- Each of the three ranking CSVs contains ten candidates and `hard_gate_accepted` / `hard_gate_failure_reasons`. Each metadata file reports `hard_gate_accepted_candidate_ids: []`.
+- Candidate 1 fails all-condition feasibility and the no-excursion gate; candidates 2/3 fail all three gates; candidates 4–10 fail all-condition feasibility and cross-track.
+- No candidate currently passes the hard route-acceptance policy. Pareto ranking remains comparative and does not authorize route selection.
