@@ -60,6 +60,10 @@ class RouteCandidateMetrics:
                 or self.total_unsafe_segment_length_m > 1e-9
                 or self.max_outside_excursion_depth_m > 1e-9
                 or self.unsafe_duration_s > 1e-9
+                or (
+                    self.minimum_signed_buffer_clearance_m is not None
+                    and self.minimum_signed_buffer_clearance_m < -1e-9
+                )
             ):
                 raise ValueError(
                     "safe-water clearance cannot be claimed after a sampled water excursion"
@@ -192,6 +196,10 @@ def rank_route_candidates(
             or candidate.total_unsafe_segment_length_m > epsilon
             or candidate.max_outside_excursion_depth_m > epsilon
             or candidate.unsafe_duration_s > epsilon
+            or (
+                candidate.minimum_signed_buffer_clearance_m is not None
+                and candidate.minimum_signed_buffer_clearance_m < -epsilon
+            )
         )
         clearance = (
             candidate.safe_water_clearance_m
