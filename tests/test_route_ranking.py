@@ -159,3 +159,34 @@ def test_candidate_with_any_aggregated_excursion_cannot_claim_clearance():
             graph_search_cost=3000.0,
             safe_water_clearance_m=10.0,
         )
+
+
+def test_negative_signed_clearance_alone_marks_water_excursion():
+    candidate_with_negative_clearance = RouteCandidateMetrics(
+        candidate_id=1,
+        eta_s=600.0,
+        relative_energy_proxy_m=4000.0,
+        robustness_pass_rate=0.9,
+        max_cross_track_m=50.0,
+        max_unsafe_segment_length_m=0.0,
+        graph_search_cost=3000.0,
+        minimum_signed_buffer_clearance_m=-0.01,
+    )
+    row = rank_route_candidates([candidate_with_negative_clearance])[0]
+    assert row["water_excursion_observed"] is True
+    assert row["safe_water_clearance_m"] is None
+
+
+def test_negative_signed_clearance_cannot_be_paired_with_positive_safe_clearance():
+    with pytest.raises(ValueError, match="water excursion"):
+        RouteCandidateMetrics(
+            candidate_id=1,
+            eta_s=600.0,
+            relative_energy_proxy_m=4000.0,
+            robustness_pass_rate=0.9,
+            max_cross_track_m=50.0,
+            max_unsafe_segment_length_m=0.0,
+            graph_search_cost=3000.0,
+            safe_water_clearance_m=10.0,
+            minimum_signed_buffer_clearance_m=-0.01,
+        )
