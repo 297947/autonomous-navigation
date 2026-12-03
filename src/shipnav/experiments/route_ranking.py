@@ -162,7 +162,7 @@ def rank_route_candidates(
     *,
     cross_track_limit_m: float = 75.0,
     epsilon: float = 1e-9,
-) -> tuple[dict[str, int | float | bool | None], ...]:
+) -> tuple[dict[str, int | float | bool | str | None], ...]:
     """Create Pareto fronts and an explicit lexicographic presentation order.
 
     The presentation order is not a scalar optimization score: front first,
@@ -207,6 +207,13 @@ def rank_route_candidates(
             if not water_excursion
             else None
         )
+        hard_gate_failure_reasons: list[str] = []
+        if candidate.robustness_pass_rate < 1.0 - epsilon:
+            hard_gate_failure_reasons.append("not_all_recorded_conditions_feasible")
+        if candidate.max_cross_track_m > limit + epsilon:
+            hard_gate_failure_reasons.append("cross_track_limit_exceeded")
+        if water_excursion:
+            hard_gate_failure_reasons.append("buffered_safe_water_excursion")
         output.append(
             {
                 "candidate_id": candidate.candidate_id,
@@ -228,6 +235,8 @@ def rank_route_candidates(
                 "safe_water_clearance_m": clearance,
                 "graph_search_cost": candidate.graph_search_cost,
                 "has_robustness_failures": candidate.robustness_pass_rate < 1.0 - epsilon,
+                "hard_gate_accepted": not hard_gate_failure_reasons,
+                "hard_gate_failure_reasons": ";".join(hard_gate_failure_reasons),
             }
         )
 
