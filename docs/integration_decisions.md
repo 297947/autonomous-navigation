@@ -111,3 +111,17 @@ The pinned COLAV Simulator 1.0.0 revision fails a standard Hatchling wheel build
 - Pull-request CI runs only geometry/offline aggregation tests. Full real-MMG campaigns are opt-in on manual dispatch to prevent routine PR updates from repeating expensive simulations.
 
 See [MMG fine-boundary and geometry-metric report](mmg_route_robustness_fine_boundary_report.md) for the derived results and limitations.
+
+
+## 270-condition speed planning and Pareto ranking (2026-12-03)
+
+- Reuse the 270 archived MMG outcomes as the robustness input to downstream planning; do not rerun the vessel model to refresh speed or route rankings.
+- The deterministic speed planner produces 30 plans (10 routes × 3 preferences). The 27-condition pass rate and geometry metrics are attached as diagnostics, not included in the ETA/relative-energy objective weights.
+- Retain the declared objective preferences: time=(1,0), balanced=(0.7,0.3), energy=(0,1). These are policy choices, not learned or physically optimal weights.
+- Keep relative energy proxy `integral(v² ds)` in equivalent-distance metres; do not relabel it as fuel, shaft energy or kWh.
+- Pareto ranking minimizes ETA, energy proxy, cross-track error, worst-condition and total unsafe length, maximum excursion depth, unsafe duration and graph search cost; it maximizes pass rate and valid signed clearance when no excursion was observed.
+- Never grant a positive safe-water clearance objective to a route with a negative signed clearance or any sampled water excursion.
+- Do not interpret a Pareto-front-1 route as safe. No candidate passes all 27 conditions: candidate 1 has two geometry excursions; candidates 4–10 have cross-track-limit failures; candidates 2/3 have both failure mechanisms and lower pass rates.
+- Keep combined heading-offset × controller-gain experiments small and explicitly distinct from the already completed OFAT matrix.
+
+Evidence and complete results: [270-condition downstream decision report](mmg_270_downstream_decision_report.md), [workflow run 47051068216](https://github.com/297947/autonomous-navigation/actions/runs/47051068216), artifact `15693051340`.
