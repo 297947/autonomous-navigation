@@ -18,6 +18,7 @@ on:
       - "tests/test_geometry_metrics.py"
       - "tests/test_mmg_geometry_enrichment.py"
       - "tests/test_robustness_summary.py"
+      - "tests/test_speed_planning_robustness_input.py"
       - "src/shipnav/speed_planner/**"
       - "src/shipnav/experiments/route_ranking.py"
       - "src/shipnav/ship_model/pymaneuvering_adapter.py"
@@ -45,9 +46,20 @@ on:
         required: false
         type: boolean
         default: false
+      run_archived_downstream:
+        description: "Rebuild geometry summary, speed plans and Pareto rankings from an existing artifact (no MMG rerun)"
+        required: false
+        type: boolean
+        default: false
+      source_run_id:
+        description: "Completed GitHub Actions run containing the archived MMG artifact"
+        required: false
+        type: string
+        default: "46598254923"
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: colav-mmg-integration-main
@@ -70,6 +82,116 @@ jobs:
             tests/test_geometry_metrics.py \
             tests/test_mmg_geometry_enrichment.py \
             tests/test_robustness_summary.py
+            tests/test_route_ranking.py \
+            tests/test_speed_planning_robustness_input.py
+
+  archived-downstream-rebuild:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_archived_downstream && !inputs.run_full_mmg_campaigns
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MPLBACKEND: Agg
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install offline geometry and planning dependencies
+        run: python -m pip install --disable-pip-version-check "numpy>=1.26" "shapely==2.2.0" "matplotlib>=3.8"
+      - name: Download the completed source MMG artifact (read-only)
+        uses: actions/download-artifact@v4
+        with:
+          name: colav-mmg-and-enc-route-integration
+          path: archive
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.source_run_id }}
+      - name: Validate archived source inputs
+        run: |
+          test -f archive/enc_route_smoke/route_points.csv
+          test -f archive/enc_route_smoke/route_candidates.csv
+          test -f archive/enc_route_smoke/navigable_water_enu.wkb
+          test -f archive/mmg_route_robustness/robustness_summary.csv
+          test -f archive/mmg_route_robustness_refinement/robustness_summary.csv
+          test -f archive/mmg_route_robustness_fine/robustness_summary.csv
+          test -f archive/mmg_route_robustness_fine/metadata.json
+      - name: Recompute signed geometry metrics from archived trajectories only
+        run: |
+          python scripts/enrich_mmg_route_geometry.py --campaign-dirs \
+            archive/mmg_route_robustness \
+            archive/mmg_route_robustness_refinement \
+            archive/mmg_route_robustness_fine \
+            --navigable-geometry-wkb archive/enc_route_smoke/navigable_water_enu.wkb \
+            --output-dir results/mmg_route_geometry_metrics_270 \
+            --max-sample-spacing-m 0.25
+      - name: Aggregate the archived 270 MMG outcomes
+        run: |
+          python scripts/summarize_mmg_route_robustness.py \
+            --campaign-dirs \
+              results/mmg_route_geometry_metrics_270/mmg_route_robustness \
+              results/mmg_route_geometry_metrics_270/mmg_route_robustness_refinement \
+              results/mmg_route_geometry_metrics_270/mmg_route_robustness_fine \
+            --output-dir results/mmg_route_robustness_combined_270
+      - name: Rebuild 30 deterministic speed plans using the 270-condition robustness input
+        run: |
+          python scripts/run_speed_planning.py \
+            --route-points-csv archive/enc_route_smoke/route_points.csv \
+            --output-dir results/speed_planning_270 \
+            --objectives time,balanced,energy \
+            --robustness-candidate-csv results/mmg_route_robustness_combined_270/combined_robustness_by_candidate.csv \
+            --deadline-s 1800 \
+            --start-speed-mps 3.568 \
+            --terminal-speed-mps 0 \
+            --max-speed-mps 5.5 \
+            --max-accel-mps2 0.05 \
+            --max-decel-mps2 0.10 \
+            --max-lateral-accel-mps2 0.25 \
+            --max-yaw-rate-radps 0.05
+      - name: Rebuild Pareto route rankings for all three speed preferences
+        run: |
+          for objective in time balanced energy; do
+            python scripts/rank_route_candidates.py \
+              --speed-plan-summary results/speed_planning_270/speed_plan_summary.csv \
+              --robustness-candidate-csv results/mmg_route_robustness_combined_270/combined_robustness_by_candidate.csv \
+              --route-candidates-csv archive/enc_route_smoke/route_candidates.csv \
+              --objective "$objective" \
+              --cross-track-limit-m 75 \
+              --output-dir "results/route_ranking_270/$objective"
+          done
+      - name: Record downstream rebuild provenance
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          target = Path("results/downstream_270_rebuild_provenance.json")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_text(json.dumps({
+              "status": "completed",
+              "source_run_id": int(os.environ["SOURCE_RUN_ID"]),
+              "source_artifact_name": "colav-mmg-and-enc-route-integration",
+              "operation": "offline_geometry_aggregation_speed_planning_and_pareto_ranking",
+              "mmg_simulations_executed": 0,
+              "campaign_sizes": [100, 80, 90],
+              "speed_plan_count_expected": 30,
+              "route_ranking_objectives": ["time", "balanced", "energy"],
+              "source_files_modified": False
+          }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          PY
+      - name: Upload 270-case downstream decision outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: mmg-270-downstream-rebuild
+          path: |
+            results/mmg_route_geometry_metrics_270/
+            results/mmg_route_robustness_combined_270/
+            results/speed_planning_270/
+            results/route_ranking_270/
+            results/downstream_270_rebuild_provenance.json
+          if-no-files-found: error
+          retention-days: 30
 
   colav-mmg-smoke:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.run_full_mmg_campaigns)
