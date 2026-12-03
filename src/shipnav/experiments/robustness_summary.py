@@ -29,6 +29,48 @@ def _finite_float(row: dict[str, str], field: str) -> float:
     return value
 
 
+def _optional_float(row: dict[str, str], field: str) -> float | None:
+    value = str(row.get(field, "")).strip()
+    if not value:
+        return None
+    try:
+        parsed = float(value)
+    except ValueError as exc:
+        raise ValueError(f"invalid optional numeric field {field!r}: {value!r}") from exc
+    if not math.isfinite(parsed):
+        raise ValueError(f"non-finite optional numeric field {field!r}")
+    return parsed
+
+
+def _optional_int(row: dict[str, str], field: str) -> int | None:
+    value = str(row.get(field, "")).strip()
+    if not value:
+        return None
+    try:
+        return int(value)
+    except ValueError as exc:
+        raise ValueError(f"invalid optional integer field {field!r}: {value!r}") from exc
+
+
+def _first_optional_float(row: dict[str, str], fields: tuple[str, ...]) -> float | None:
+    for field in fields:
+        if str(row.get(field, "")).strip():
+            return _optional_float(row, field)
+    return None
+
+
+_GEOMETRY_FLOAT_FIELDS = (
+    "min_signed_buffer_clearance_m",
+    "max_outside_excursion_depth_m",
+    "total_unsafe_segment_length_m",
+    "unsafe_duration_s",
+    "first_violation_time_s",
+    "min_in_water_clearance_m",
+    "geometry_sample_spacing_m",
+)
+_GEOMETRY_INT_FIELDS = ("unsafe_segment_count", "trajectory_interval_count")
+
+
 def load_robustness_campaigns(
     campaign_dirs: Iterable[Path],
 ) -> tuple[list[dict[str, Any]], list[str], list[int]]:
@@ -78,29 +120,34 @@ def load_robustness_campaigns(
             campaign_candidates.add(candidate_id)
             scenario_candidates.setdefault(scenario_key, set()).add(candidate_id)
 
-            combined_rows.append(
-                {
-                    "campaign_id": campaign_id,
-                    "scenario_key": scenario_key,
-                    "scenario_id": scenario_id,
-                    "scenario_type": str(row.get("scenario_type", "")),
-                    "candidate_id": candidate_id,
-                    "feasible": _parse_bool(row.get("feasible", ""), field="feasible"),
-                    "failure_reason": str(row.get("failure_reason", "")),
-                    "speed_mps": _finite_float(row, "speed_mps"),
-                    "initial_heading_offset_deg": _finite_float(
-                        row, "initial_heading_offset_deg"
-                    ),
-                    "heading_kp": _finite_float(row, "heading_kp"),
-                    "yaw_rate_kd": _finite_float(row, "yaw_rate_kd"),
-                    "simulation_time_s": _finite_float(row, "simulation_time_s"),
-                    "max_cross_track_m": _finite_float(row, "max_cross_track_m"),
-                    "unsafe_segment_length_m": _finite_float(
-                        row, "unsafe_segment_length_m"
-                    ),
-                    "min_buffer_margin_m": _finite_float(row, "min_buffer_margin_m"),
-                }
-            )
+            parsed: dict[str, Any] = {
+                "campaign_id": campaign_id,
+                "scenario_key": scenario_key,
+                "scenario_id": scenario_id,
+                "scenario_type": str(row.get("scenario_type", "")),
+                "candidate_id": candidate_id,
+                "feasible": _parse_bool(row.get("feasible", ""), field="feasible"),
+                "failure_reason": str(row.get("failure_reason", "")),
+                "speed_mps": _finite_float(row, "speed_mps"),
+                "initial_heading_offset_deg": _finite_float(row, "initial_heading_offset_deg"),
+                "heading_kp": _finite_float(row, "heading_kp"),
+                "yaw_rate_kd": _finite_float(row, "yaw_rate_kd"),
+                "simulation_time_s": _finite_float(row, "simulation_time_s"),
+                "max_cross_track_m": _finite_float(row, "max_cross_track_m"),
+                "unsafe_segment_length_m_legacy": _optional_float(row, "unsafe_segment_length_m"),
+                "legacy_min_unsigned_boundary_distance_m": _first_optional_float(
+                    row,
+                    ("legacy_min_unsigned_boundary_distance_m", "min_legacy_unsigned_boundary_distance_m", "min_buffer_margin_m"),
+                ),
+                "time_step_s": _optional_float(row, "time_step_s"),
+                "max_duration_s": _optional_float(row, "max_duration_s"),
+            }
+            for field in _GEOMETRY_FLOAT_FIELDS:
+                parsed[field] = _optional_float(row, field)
+            for field in _GEOMETRY_INT_FIELDS:
+                parsed[field] = _optional_int(row, field)
+            parsed["geometry_metrics_available"] = parsed["min_signed_buffer_clearance_m"] is not None
+            combined_rows.append(parsed)
 
         if expected_candidate_ids is None:
             expected_candidate_ids = campaign_candidates
@@ -123,6 +170,38 @@ def load_robustness_campaigns(
     return combined_rows, scenario_keys, sorted(expected_candidate_ids)
 
 
+def _geometry_aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    available = [row for row in rows if row.get("geometry_metrics_available")]
+    if not available:
+        return {
+            "geometry_metrics_scenario_count": 0,
+            "minimum_signed_buffer_clearance_m": "",
+            "maximum_outside_excursion_depth_m": "",
+            "total_unsafe_segment_length_m_sum": "",
+            "unsafe_segment_count_sum": "",
+            "unsafe_duration_s_sum": "",
+            "maximum_unsafe_duration_s": "",
+            "earliest_first_violation_time_s": "",
+            "minimum_in_water_clearance_m": "",
+            "minimum_legacy_unsigned_boundary_distance_m": "",
+        }
+    first_times = [float(r["first_violation_time_s"]) for r in available if r.get("first_violation_time_s") is not None]
+    in_water = [float(r["min_in_water_clearance_m"]) for r in available if r.get("min_in_water_clearance_m") is not None]
+    legacy = [float(r["legacy_min_unsigned_boundary_distance_m"]) for r in rows if r.get("legacy_min_unsigned_boundary_distance_m") is not None]
+    return {
+        "geometry_metrics_scenario_count": len(available),
+        "minimum_signed_buffer_clearance_m": min(float(r["min_signed_buffer_clearance_m"]) for r in available),
+        "maximum_outside_excursion_depth_m": max(float(r["max_outside_excursion_depth_m"] or 0.0) for r in available),
+        "total_unsafe_segment_length_m_sum": sum(float(r["total_unsafe_segment_length_m"] or 0.0) for r in available),
+        "unsafe_segment_count_sum": sum(int(r["unsafe_segment_count"] or 0) for r in available),
+        "unsafe_duration_s_sum": sum(float(r["unsafe_duration_s"] or 0.0) for r in available),
+        "maximum_unsafe_duration_s": max(float(r["unsafe_duration_s"] or 0.0) for r in available),
+        "earliest_first_violation_time_s": min(first_times) if first_times else "",
+        "minimum_in_water_clearance_m": min(in_water) if in_water else "",
+        "minimum_legacy_unsigned_boundary_distance_m": min(legacy) if legacy else "",
+    }
+
+
 def summarize_robustness_candidates(
     rows: list[dict[str, Any]],
     candidate_ids: list[int],
@@ -141,27 +220,20 @@ def summarize_robustness_candidates(
         failed_conditions = sorted(
             str(row["scenario_key"]) for row in selected if not bool(row["feasible"])
         )
-        summaries.append(
-            {
-                "candidate_id": candidate_id,
-                "scenario_count": len(selected),
-                "feasible_count": feasible_count,
-                "pass_rate": feasible_count / len(selected),
-                "robust_across_all_scenarios": feasible_count == len(selected),
-                "failure_scenarios_json": json.dumps(
-                    failed_conditions, ensure_ascii=False
-                ),
-                "max_cross_track_m": max(
-                    float(row["max_cross_track_m"]) for row in selected
-                ),
-                "max_unsafe_segment_length_m": max(
-                    float(row["unsafe_segment_length_m"]) for row in selected
-                ),
-                "minimum_buffer_margin_m": min(
-                    float(row["min_buffer_margin_m"]) for row in selected
-                ),
-            }
-        )
+        summary = {
+            "candidate_id": candidate_id,
+            "scenario_count": len(selected),
+            "feasible_count": feasible_count,
+            "pass_rate": feasible_count / len(selected),
+            "robust_across_all_scenarios": feasible_count == len(selected),
+            "failure_scenarios_json": json.dumps(failed_conditions, ensure_ascii=False),
+            "max_cross_track_m": max(float(row["max_cross_track_m"]) for row in selected),
+            "max_unsafe_segment_length_m_legacy": max(
+                float(row["unsafe_segment_length_m_legacy"] or 0.0) for row in selected
+            ),
+        }
+        summary.update(_geometry_aggregate(selected))
+        summaries.append(summary)
     return summaries
 
 
@@ -185,24 +257,23 @@ def summarize_robustness_scenarios(
             for row in selected
             if not bool(row["feasible"])
         )
-        summaries.append(
-            {
-                "scenario_key": scenario_key,
-                "campaign_id": selected[0]["campaign_id"],
-                "scenario_id": selected[0]["scenario_id"],
-                "scenario_type": selected[0]["scenario_type"],
-                "candidate_count": len(selected),
-                "feasible_count": feasible_count,
-                "pass_rate": feasible_count / len(selected),
-                "failure_reasons_json": __import__("json").dumps(
-                    dict(sorted(failures.items())), ensure_ascii=False
-                ),
-                "max_cross_track_m": max(
-                    float(row["max_cross_track_m"]) for row in selected
-                ),
-                "max_unsafe_segment_length_m": max(
-                    float(row["unsafe_segment_length_m"]) for row in selected
-                ),
-            }
-        )
+        summary = {
+            "scenario_key": scenario_key,
+            "campaign_id": selected[0]["campaign_id"],
+            "scenario_id": selected[0]["scenario_id"],
+            "scenario_type": selected[0]["scenario_type"],
+            "candidate_count": len(selected),
+            "feasible_count": feasible_count,
+            "pass_rate": feasible_count / len(selected),
+            "failure_reasons_json": json.dumps(dict(sorted(failures.items())), ensure_ascii=False),
+            "max_cross_track_m": max(float(row["max_cross_track_m"]) for row in selected),
+            "speed_mps": selected[0]["speed_mps"],
+            "initial_heading_offset_deg": selected[0]["initial_heading_offset_deg"],
+            "heading_kp": selected[0]["heading_kp"],
+            "yaw_rate_kd": selected[0]["yaw_rate_kd"],
+            "time_step_s": selected[0]["time_step_s"],
+            "max_duration_s": selected[0]["max_duration_s"],
+        }
+        summary.update(_geometry_aggregate(selected))
+        summaries.append(summary)
     return summaries
