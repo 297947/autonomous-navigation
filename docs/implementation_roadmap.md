@@ -292,7 +292,7 @@ The opening proposal is the initial research plan, not an immutable technical co
 
 ### Still pending
 
-1. [ ] Run selected combined heading-offset × Kp interaction cases only after the independent OFAT boundaries have been reviewed.
+1. [x] Run 32 new candidate-2/3 heading-offset × Kp interaction simulations; all 16 combined parameter pairs were excluded from the prior OFAT matrix.
 2. [ ] If actual solver-step convergence is required, design a small, targeted MMG step-size study; the current 0.5/0.25/0.1 s convergence regression is a synthetic geometry-unit test, not a rerun of historical MMG cases.
 3. [ ] Calibrate the thesis target-vessel MMG model from sourced parameters and reference trial data before promoting benchmark conclusions to target-vessel conclusions.
 4. [ ] Keep route-ranking inputs separate: graph cost, cross-track error, signed clearance, excursion depth/length, unsafe duration, ETA and energy proxy. Do not hide failure mechanisms in an unsupported weighted score.
@@ -320,9 +320,22 @@ Full numerical results and metric semantics are recorded in [the fine-boundary a
 
 ### Still pending
 
-1. [ ] Select a small candidate × heading-offset × Kp interaction matrix, prioritizing candidates 1–3 and geometry-clean but cross-track-sensitive comparators 4–10.
-2. [ ] Establish explicit route acceptance gates for both cross-track and buffered-safe-water geometry; do not rely on Pareto ranking alone.
-3. [ ] Calibrate target-vessel MMG, actuator and speed/energy parameters from sourced trials before operational interpretation.
-4. [ ] Continue with moving-target traffic, COLREGs, environmental disturbances, dynamic UKC and target-vessel validation as separate acceptance stages.
+1. [x] Run the focused 32-case candidate-2/3 interaction matrix; only -12.5° / Kp=0.79 passes both candidates.
+2. [ ] Optionally refine the local transition with six new simulations: Kp=0.785 at -12.5°, and heading offsets -12.75°/-13.0° at Kp=0.79, candidates 2/3 only.
+3. [ ] Establish explicit route acceptance gates for both cross-track and buffered-safe-water geometry; do not rely on Pareto ranking alone.
+4. [ ] Calibrate target-vessel MMG, actuator and speed/energy parameters from sourced trials before operational interpretation.
+5. [ ] Continue with moving-target traffic, COLREGs, environmental disturbances, dynamic UKC and target-vessel validation as separate acceptance stages.
 
 Full numerical results: [270-condition downstream decision report](mmg_270_downstream_decision_report.md).
+
+
+## P3 heading/controller interaction evidence (2026-12-03)
+
+- [x] Execute 16 new heading-offset × Kp pairs on candidates 2 and 3 (32 real MMG simulations) without repeating an existing OFAT pair.
+- [x] Preserve per-candidate signed geometry metrics and separate cross-track failure classification.
+- [x] Identify the only passing pair in this matrix: -12.5° initial heading offset with Kp=0.79 (2/2 candidates pass).
+- [x] Confirm that -13.5° to -14.5° exceeds the 75 m cross-track limit for all four tested gains.
+- [x] Record six geometry failures at -12.5° / Kp=0.68, 0.69 and 0.78; maximum sampled depth 0.6689 m.
+- [ ] If useful, perform the six-case local transition refinement described above; no additional MMG runs are scheduled by this roadmap update.
+
+Full results: [MMG heading/Kp interaction report](mmg_heading_kp_interaction_report.md).
