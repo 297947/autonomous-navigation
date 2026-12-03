@@ -48,6 +48,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_downstream_only:
+        description: "Reuse the archived 270-case artifact; rerun geometry aggregation, speed planning and route ranking only"
+        required: false
+        type: boolean
+        default: false
       run_archived_downstream:
         description: "Rebuild geometry summary, speed plans and Pareto rankings from an existing artifact (no MMG rerun)"
         required: false
@@ -194,6 +199,101 @@ jobs:
             results/route_ranking_270/
             results/downstream_270_rebuild_provenance.json
           if-no-files-found: error
+          retention-days: 30
+
+  downstream-replan:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_downstream_only && !inputs.run_full_mmg_campaigns
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/osgeo/gdal:ubuntu-small-3.12.0-amd64
+    timeout-minutes: 30
+    env:
+      UV_LINK_MODE: copy
+      MPLBACKEND: Agg
+      PYTHONUNBUFFERED: "1"
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install runtime dependencies
+        run: |
+          timeout 180s apt-get update -o Acquire::ForceIPv4=true -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15
+          timeout 180s apt-get install -y --no-install-recommends git-lfs libsm6 libxext6 libgl1 libglib2.0-0t64
+          git lfs install
+      - uses: actions/checkout@v5
+        with:
+          lfs: true
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            **/uv.lock
+            **/pyproject.toml
+      - name: Prepare pinned COLAV package
+        run: python scripts/prepare_colav_upstream.py
+      - name: Install locked analysis dependencies (no MMG model execution)
+        run: uv sync --locked --extra dev --extra colav --extra pymaneuvering
+      - name: Download archived 270-case MMG evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: colav-mmg-and-enc-route-integration
+          run-id: 46598254923
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: archived-results
+      - name: Verify archived campaign inventory
+        run: |
+          test -s archived-results/enc_route_smoke/navigable_water_enu.wkb
+          test -s archived-results/enc_route_smoke/route_points.csv
+          test -s archived-results/mmg_route_robustness/robustness_summary.csv
+          test -s archived-results/mmg_route_robustness_refinement/robustness_summary.csv
+          test -s archived-results/mmg_route_robustness_fine/robustness_summary.csv
+      - name: Recompute geometry from archived trajectories
+        run: |
+          uv run --locked python scripts/enrich_mmg_route_geometry.py \
+            --campaign-dirs \
+              archived-results/mmg_route_robustness \
+              archived-results/mmg_route_robustness_refinement \
+              archived-results/mmg_route_robustness_fine \
+            --navigable-geometry-wkb archived-results/enc_route_smoke/navigable_water_enu.wkb \
+            --output-dir results/mmg_route_geometry_metrics \
+            --max-sample-spacing-m 0.25
+      - name: Aggregate the 270 archived simulations
+        run: |
+          uv run --locked python scripts/summarize_mmg_route_robustness.py \
+            --campaign-dirs \
+              results/mmg_route_geometry_metrics/mmg_route_robustness \
+              results/mmg_route_geometry_metrics/mmg_route_robustness_refinement \
+              results/mmg_route_geometry_metrics/mmg_route_robustness_fine \
+            --output-dir results/mmg_route_robustness_combined
+      - name: Recompute speed plans using the 27-condition robustness summary
+        run: |
+          uv run --locked python scripts/run_speed_planning.py \
+            --route-points-csv archived-results/enc_route_smoke/route_points.csv \
+            --output-dir results/speed_planning_270 \
+            --objectives time,balanced,energy \
+            --robustness-candidate-csv results/mmg_route_robustness_combined/combined_robustness_by_candidate.csv \
+            --deadline-s 1800 --start-speed-mps 3.568 --terminal-speed-mps 0 \
+            --max-speed-mps 5.5 --max-accel-mps2 0.05 --max-decel-mps2 0.10 \
+            --max-lateral-accel-mps2 0.25 --max-yaw-rate-radps 0.05
+      - name: Recompute Pareto route ranking from 270-case evidence
+        run: |
+          uv run --locked python scripts/rank_route_candidates.py \
+            --speed-plan-summary results/speed_planning_270/speed_plan_summary.csv \
+            --robustness-candidate-csv results/mmg_route_robustness_combined/combined_robustness_by_candidate.csv \
+            --route-candidates-csv archived-results/enc_route_smoke/route_candidates.csv \
+            --objective balanced --cross-track-limit-m 75 \
+            --output-dir results/route_ranking_270
+      - name: Upload offline downstream outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: mmg-270-downstream-replan
+          path: |
+            results/mmg_route_geometry_metrics/
+            results/mmg_route_robustness_combined/
+            results/speed_planning_270/
+            results/route_ranking_270/
           retention-days: 30
 
   colav-mmg-smoke:
