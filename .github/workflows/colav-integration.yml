@@ -178,7 +178,7 @@ jobs:
               "speed_plan_count_expected": 30,
               "route_ranking_objectives": ["time", "balanced", "energy"],
               "source_files_modified": False
-          }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
       - name: Upload 270-case downstream decision outputs
         uses: actions/upload-artifact@v4
