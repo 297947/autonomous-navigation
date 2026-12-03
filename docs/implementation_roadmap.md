@@ -350,3 +350,14 @@ Full results: [MMG heading/Kp interaction report](mmg_heading_kp_interaction_rep
 - [x] Preserve the original 270-case OFAT statistics unchanged.
 
 Full results: [MMG heading/Kp boundary refinement report](mmg_heading_kp_boundary_refinement_report.md).
+
+
+## P3 hard route-acceptance gate implementation (2026-12-03)
+
+- [x] Keep Pareto non-dominance and route acceptance as separate decisions.
+- [x] Add three hard gates to route-ranking output: all recorded robustness conditions feasible, cross-track within 75 m, and no sampled buffered-safe-water excursion.
+- [x] Emit per-candidate `hard_gate_accepted` and explicit failure reasons without altering the Pareto objective vector.
+- [x] Add regression tests proving that a Pareto-ranked route can still fail a hard gate.
+- [ ] Verify the rebuilt time/balanced/energy ranking artifacts contain the hard-gate fields and report the accepted candidate set.
+
+Current archived evidence implies no candidate passes all three gates. See [270-condition downstream decision report](mmg_270_downstream_decision_report.md).
