@@ -105,3 +105,57 @@ def test_ranker_rejects_duplicate_candidate_ids():
 def test_dominance_rejects_invalid_epsilon():
     with pytest.raises(ValueError, match="epsilon"):
         dominates(candidate(1), candidate(2), epsilon=-1.0)
+
+
+def test_270_case_excursion_metrics_are_independent_pareto_objectives():
+    shallow_short = RouteCandidateMetrics(
+        candidate_id=1,
+        eta_s=600.0,
+        relative_energy_proxy_m=4000.0,
+        robustness_pass_rate=0.9,
+        max_cross_track_m=50.0,
+        max_unsafe_segment_length_m=0.2,
+        total_unsafe_segment_length_m=0.5,
+        max_outside_excursion_depth_m=0.1,
+        unsafe_duration_s=0.2,
+        minimum_signed_buffer_clearance_m=-0.1,
+        graph_search_cost=3000.0,
+    )
+    deeper_longer = RouteCandidateMetrics(
+        candidate_id=2,
+        eta_s=600.0,
+        relative_energy_proxy_m=4000.0,
+        robustness_pass_rate=0.9,
+        max_cross_track_m=50.0,
+        max_unsafe_segment_length_m=0.5,
+        total_unsafe_segment_length_m=1.5,
+        max_outside_excursion_depth_m=0.7,
+        unsafe_duration_s=0.8,
+        minimum_signed_buffer_clearance_m=-0.7,
+        graph_search_cost=3000.0,
+    )
+    assert dominates(shallow_short, deeper_longer)
+    rows = rank_route_candidates([deeper_longer, shallow_short])
+    by_id = {row["candidate_id"]: row for row in rows}
+    assert by_id[1]["total_unsafe_segment_length_m"] == pytest.approx(0.5)
+    assert by_id[2]["max_outside_excursion_depth_m"] == pytest.approx(0.7)
+    assert by_id[2]["unsafe_duration_s"] == pytest.approx(0.8)
+    assert by_id[2]["minimum_signed_buffer_clearance_m"] == pytest.approx(-0.7)
+    assert by_id[2]["safe_water_clearance_m"] is None
+
+
+def test_candidate_with_any_aggregated_excursion_cannot_claim_clearance():
+    with pytest.raises(ValueError, match="water excursion"):
+        RouteCandidateMetrics(
+            candidate_id=1,
+            eta_s=600.0,
+            relative_energy_proxy_m=4000.0,
+            robustness_pass_rate=0.9,
+            max_cross_track_m=50.0,
+            max_unsafe_segment_length_m=0.0,
+            total_unsafe_segment_length_m=0.2,
+            max_outside_excursion_depth_m=0.1,
+            unsafe_duration_s=0.1,
+            graph_search_cost=3000.0,
+            safe_water_clearance_m=10.0,
+        )
