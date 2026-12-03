@@ -117,3 +117,10 @@ Outputs include per-condition CSV, trajectories, GeoJSON, metadata, plots, an ag
 5. Calibrate the thesis-target-vessel MMG model using sourced parameters and reference trial data.
 
 This remains a static-chart, deterministic benchmark sensitivity study. It does not include random sea-state disturbances, moving targets, COLREGs, wind/current, tide, squat, dynamic UKC or identified rudder/propeller actuator dynamics. It is not physical validation or a real-vessel safety certificate.
+
+
+## 8. Three-campaign geometry-metric consolidation
+
+This campaign is now included in the 270-simulation combined analysis. Its original files remain unchanged; the signed geometry metrics were recomputed offline from the saved trajectories and original pre-buffered safe-water WKB. No MMG simulations were rerun for the consolidation.
+
+See [MMG route-robustness fine-boundary and geometry-metric report](mmg_route_robustness_fine_boundary_report.md) for the consolidated results and corrected interpretation of the unsigned legacy boundary-distance field.
