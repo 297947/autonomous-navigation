@@ -69,6 +69,18 @@ def _load_candidates(points_csv: Path) -> dict[int, list[tuple[float, float]]]:
     return candidates
 
 
+def _parse_candidate_ids(value: str) -> list[int]:
+    try:
+        parsed = [int(item.strip()) for item in value.split(",") if item.strip()]
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("--candidate-ids must be comma-separated integers") from exc
+    if not parsed or any(candidate_id < 1 for candidate_id in parsed):
+        raise argparse.ArgumentTypeError("--candidate-ids must contain positive IDs")
+    if len(parsed) != len(set(parsed)):
+        raise argparse.ArgumentTypeError("--candidate-ids must not contain duplicates")
+    return parsed
+
+
 def _controller_state_ne(state: ShipState) -> np.ndarray:
     north, east = enu_position_to_ne(state.x_m, state.y_m)
     surge, sway_starboard, yaw_clockwise = enu_body_state_to_ne(
@@ -529,6 +541,11 @@ def main() -> int:
     parser.add_argument("--min-speed-mps", type=float, default=1.0)
     parser.add_argument("--max-speed-mps", type=float, default=5.5)
     parser.add_argument("--max-candidates", type=int, default=10)
+    parser.add_argument(
+        "--candidate-ids",
+        type=_parse_candidate_ids,
+        help="Optional comma-separated explicit route IDs; overrides --max-candidates",
+    )
     args = parser.parse_args()
 
     numeric = (
@@ -587,7 +604,13 @@ def main() -> int:
     if navigable_geometry.is_empty or not navigable_geometry.is_valid:
         raise RuntimeError("Buffered navigable geometry is empty or invalid")
     candidates = _load_candidates(points_csv)
-    candidate_items = list(candidates.items())[: args.max_candidates]
+    if args.candidate_ids is not None:
+        missing_ids = set(args.candidate_ids) - set(candidates)
+        if missing_ids:
+            parser.error(f"Requested candidate IDs are absent from ENC routes: {sorted(missing_ids)}")
+        candidate_items = [(candidate_id, candidates[candidate_id]) for candidate_id in args.candidate_ids]
+    else:
+        candidate_items = list(candidates.items())[: args.max_candidates]
     initial_heading = float(enc_metadata["initial_heading_enu_rad"])
     if not math.isfinite(initial_heading):
         raise ValueError("ENC metadata initial heading must be finite")
@@ -675,6 +698,7 @@ def main() -> int:
             "rudder_slew_rate_limiter": "enabled",
         },
         "enc_run_metadata": str(metadata_path.name),
+        "selected_candidate_ids": [candidate_id for candidate_id, _ in candidate_items],
         "versions": {
             "pymaneuvering": _package_version("pymaneuvering"),
             "numpy": _package_version("numpy"),
