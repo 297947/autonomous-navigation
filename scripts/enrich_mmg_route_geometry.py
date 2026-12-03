@@ -144,7 +144,9 @@ def enrich_campaign(
         candidate_id = int(row["candidate_id"])
         metrics = metrics_by_key[(scenario_id, candidate_id)]
         enriched = dict(row)
-        enriched["legacy_min_unsigned_boundary_distance_m"] = row.get("min_buffer_margin_m", "")
+        enriched["legacy_min_unsigned_boundary_distance_m"] = row.get(
+            "min_legacy_unsigned_boundary_distance_m", row.get("min_buffer_margin_m", "")
+        )
         enriched["time_step_s"] = float(scenario_metadata[scenario_id]["time_step_s"])
         enriched["max_duration_s"] = float(scenario_metadata[scenario_id]["max_duration_s"])
         for field in SUMMARY_METRICS:
