@@ -19,7 +19,6 @@ from typing import Any
 
 import numpy as np
 
-from shipnav.experiments.geometry_metrics import measure_trajectory_geometry
 from shipnav.global_planner.route_tracking import (
     cumulative_route_lengths,
     lookahead_target,
@@ -118,6 +117,7 @@ def _simulate_candidate(
     max_speed_mps: float,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     from shapely.geometry import LineString, Point
+    from shipnav.experiments.geometry_metrics import measure_trajectory_geometry
 
     route_line = LineString(route)
     if not navigable_geometry.covers(route_line):
