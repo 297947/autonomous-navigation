@@ -150,3 +150,18 @@ Remaining work:
 3. Preserve ETA, relative energy proxy, pass rate, cross-track error, signed clearance, excursion depth/length and unsafe duration as separate diagnostics.
 
 This is software and benchmark evidence for a KVLCC2_L64 fixture on a static ENC chart. It is not physical validation, dynamic collision-avoidance validation, a navigation product or a real-vessel safety certificate.
+
+
+## 7. Verified hard-gate ranking outputs (2026-12-03)
+
+The route ranker now writes `hard_gate_accepted` and `hard_gate_failure_reasons` independently of Pareto front membership. The offline rebuild [run 47056554596](https://github.com/297947/autonomous-navigation/actions/runs/47056554596), artifact `15695083091`, regenerated all three objective rankings from the archived 270-case evidence. It records `mmg_simulations_executed: 0`.
+
+The time, balanced and energy ranking CSVs each contain ten candidates and the three hard-gate fields. All three metadata files report an empty `hard_gate_accepted_candidate_ids` list.
+
+Failure classifications are consistent across the three speed preferences:
+
+- Candidate 1: fails all-condition feasibility and the no-safe-water-excursion gate; its cross-track maximum remains within 75 m.
+- Candidates 2 and 3: fail all-condition feasibility, cross-track and no-safe-water-excursion gates.
+- Candidates 4–10: fail all-condition feasibility and the 75 m cross-track gate; no sampled water excursion was recorded.
+
+This is the current decision outcome: **no route is accepted under the three explicit hard gates**. Pareto front 1 remains useful for comparing trade-offs but cannot override a failed gate. The rebuild reused the original 270 simulations; no MMG solver was run.
