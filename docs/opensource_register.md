@@ -134,3 +134,13 @@ Source links:
 - All three time/balanced/energy Pareto outputs now include hard-gate acceptance status and failure reasons.
 - All three outputs report no accepted candidates under the separate gates: 27/27 feasible conditions, maximum cross-track <=75 m, and no sampled safe-water excursion.
 - This is a conservative benchmark screening result, not a real-vessel safety decision.
+
+
+## Candidate 13 optimized-route and robustness evidence
+
+- Geometry optimization screen: [run 47258991813](https://github.com/297947/autonomous-navigation/actions/runs/47258991813), artifact `15804188738`; three new turn/clearance-optimized routes, 3/3 nominal MMG passes.
+- Candidate-13 robustness validation: [run 47259764821](https://github.com/297947/autonomous-navigation/actions/runs/47259764821), artifact `15806415285`; 26/26 unique configurations feasible, max cross-track 48.749 m, minimum signed clearance +206.627 m, no sampled excursion.
+- Common-matrix comparison: [run 47261114903](https://github.com/297947/autonomous-navigation/actions/runs/47261114903), artifact `15806775703`; 11 routes × 26 unique configurations, 33 speed plans and three Pareto rankings, zero MMG runs in the comparison workflow.
+- Candidate 13 is the only route passing all three hard gates in the eleven-route comparison.
+- One exact duplicate nominal candidate-13 MMG call occurred between the initial screen and robustness campaign; the raw result rows were identical and the duplicate is not treated as independent evidence. The duplicate fine nominal in the original campaign design was skipped.
+- Detailed report: [candidate 13 common-matrix comparison](mmg_route13_common_matrix_comparison_report.md).
