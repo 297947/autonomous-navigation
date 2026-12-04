@@ -24,6 +24,8 @@ on:
       - "src/shipnav/speed_planner/**"
       - "src/shipnav/experiments/route_geometry.py"
       - "scripts/run_enc_route_geometry_optimization.py"
+      - "scripts/merge_route_geometry_candidate.py"
+      - "tests/test_merge_route_geometry_candidate.py"
       - "tests/test_route_geometry.py"
       - "tests/test_route_robustness.py"
       - "src/shipnav/experiments/route_ranking.py"
@@ -95,6 +97,7 @@ jobs:
             tests/test_robustness_summary.py \
             tests/test_route_geometry.py \
             tests/test_route_robustness.py \
+            tests/test_merge_route_geometry_candidate.py \
             tests/test_route_ranking.py \
             tests/test_speed_planning_robustness_input.py \
             tests/test_mmg_route_interaction_study.py
