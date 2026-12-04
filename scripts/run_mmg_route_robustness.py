@@ -50,6 +50,24 @@ def _parse_candidate_ids(value: str) -> list[int]:
     return parsed
 
 
+def _filter_scenarios(
+    scenarios: tuple[Any, ...],
+    excluded_scenario_ids: set[str],
+) -> tuple[Any, ...]:
+    """Drop explicitly excluded scenarios, rejecting unknown IDs."""
+    known = {scenario.scenario_id for scenario in scenarios}
+    unknown = excluded_scenario_ids - known
+    if unknown:
+        raise ValueError(f"unknown scenario IDs requested for exclusion: {sorted(unknown)}")
+    selected = tuple(
+        scenario for scenario in scenarios
+        if scenario.scenario_id not in excluded_scenario_ids
+    )
+    if not selected:
+        raise ValueError("scenario exclusion removed every robustness condition")
+    return selected
+
+
 def _read_csv(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
@@ -280,6 +298,11 @@ def main() -> int:
         type=_parse_candidate_ids,
         help="Optional comma-separated explicit route IDs; overrides --max-candidates",
     )
+    parser.add_argument(
+        "--exclude-scenario-ids",
+        default="",
+        help="Optional comma-separated scenario IDs to skip (e.g. duplicate nominal run)",
+    )
     args = parser.parse_args()
 
     numeric = (
@@ -320,6 +343,15 @@ def main() -> int:
             heading_offsets_deg=offsets,
             controller_profile_names=profiles,
         )
+        excluded_items = [
+            item.strip()
+            for item in args.exclude_scenario_ids.split(",")
+            if item.strip()
+        ]
+        excluded_scenario_ids = set(excluded_items)
+        if len(excluded_scenario_ids) != len(excluded_items):
+            parser.error("--exclude-scenario-ids must not contain duplicates")
+        scenarios = _filter_scenarios(scenarios, excluded_scenario_ids)
     except (ValueError, argparse.ArgumentTypeError) as exc:
         parser.error(str(exc))
 
@@ -502,6 +534,7 @@ def main() -> int:
             "max_cross_track_m": args.max_cross_track_m,
         },
         "scenario_count": len(scenarios),
+        "excluded_scenario_ids": sorted(excluded_scenario_ids),
         "candidate_count": len({int(row["candidate_id"]) for row in combined_rows}),
         "simulation_count": total_runs,
         "feasible_simulation_count": overall_feasible,
