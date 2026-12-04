@@ -165,3 +165,12 @@ Failure classifications are consistent across the three speed preferences:
 - Candidates 4–10: fail all-condition feasibility and the 75 m cross-track gate; no sampled water excursion was recorded.
 
 This is the current decision outcome: **no route is accepted under the three explicit hard gates**. Pareto front 1 remains useful for comparing trade-offs but cannot override a failed gate. The rebuild reused the original 270 simulations; no MMG solver was run.
+
+
+## 8. New optimized route candidate 13 (2026-12-04)
+
+The original ten-candidate 270-case conclusion remains unchanged: none of those ten routes passed all original hard gates. A separate geometry-optimization stage generated new route candidates 11–13. Candidate 13 passed the nominal screen and then passed all 26 unique run configurations represented by the original OFAT matrix (one exact duplicate campaign nominal was removed).
+
+The eleven-route common-matrix comparison [run 47261114903](https://github.com/297947/autonomous-navigation/actions/runs/47261114903), artifact `15806775703`, shows candidate 13 is the only route passing all three hard gates: 26/26 feasible, maximum cross-track 48.749 m, and minimum signed clearance +206.627 m with no sampled water excursion. It is priority order 1 in time, balanced and energy Pareto rankings. This new route does not retroactively change the original 270 outcomes.
+
+See [candidate 13 common-matrix comparison report](mmg_route13_common_matrix_comparison_report.md). The result remains KVLCC2_L64 benchmark evidence, not target-vessel physical validation.
