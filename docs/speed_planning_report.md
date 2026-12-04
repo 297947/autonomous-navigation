@@ -156,3 +156,24 @@ The three Pareto rankings each produced two fronts. Front-1 candidate IDs:
 - Energy proxy: 1, 2, 4, 5, 7, 8, 9, 10.
 
 Pareto-front membership is not a safety acceptance decision. Candidate 1 has the highest 270-condition pass rate (25/27) and remains within the cross-track limit, but has two buffered-safe-water excursions. Candidates 4–10 have no sampled safe-water excursion but exceed the cross-track limit in some conditions. No candidate passes all 27 conditions. See [the 270-condition downstream decision report](mmg_270_downstream_decision_report.md) for candidate diagnostics, metric definitions and limitations.
+
+
+## 8. Optimized route 13 and common 26-configuration ranking (2026-12-04)
+
+The clearance/turn-optimized route 13 passed all 26 unique benchmark run configurations. The original 270-case campaign rows were reduced to their 26 unique run configurations by removing the exact duplicate fine-campaign nominal. Candidate 13's 26-condition summary was merged with candidates 1–10, then speed planning and Pareto ranking were rebuilt offline.
+
+Candidate 13 speed plans:
+
+| Preference | Speed scale | ETA | Relative energy proxy |
+|---|---:|---:|---:|
+| Time | 1.0 | 587.269 s | 6,415.011 equivalent-distance m |
+| Balanced | 0.8 | 709.131 s | 4,262.318 equivalent-distance m |
+| Energy proxy | 0.7 | 800.478 s | 3,303.842 equivalent-distance m |
+
+Across all eleven routes, mean ETA / energy proxy for time, balanced and energy preferences are 602.242 s / 6,166.724 m, 727.049 s / 4,103.826 m and 820.283 s / 3,190.377 m respectively.
+
+The three Pareto rankings each have two fronts. Candidate 13 is priority order 1 and the only hard-gate accepted candidate in all three. The hard gates are all 26 unique configurations feasible, maximum cross-track <=75 m, and no sampled buffered-safe-water excursion.
+
+Comparison workflow [run 47261114903](https://github.com/297947/autonomous-navigation/actions/runs/47261114903), artifact `15806775703`, generated 33 plans and three rankings with zero MMG simulations. The 26-run candidate-13 robustness campaign did contain one exact duplicate of its earlier nominal screen; this was verified identical and is disclosed in the common-matrix report.
+
+Detailed candidate-level results: [candidate 13 common-matrix comparison report](mmg_route13_common_matrix_comparison_report.md).
