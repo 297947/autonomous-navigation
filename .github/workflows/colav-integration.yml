@@ -92,7 +92,7 @@ jobs:
             tests/test_geometry_metrics.py \
             tests/test_mmg_geometry_enrichment.py \
             tests/test_robustness_summary.py \
-            tests/test_route_geometry.py
+            tests/test_route_geometry.py \\
             tests/test_route_ranking.py \
             tests/test_speed_planning_robustness_input.py \
             tests/test_mmg_route_interaction_study.py
