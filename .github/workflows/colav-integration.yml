@@ -22,6 +22,9 @@ on:
       - "scripts/run_mmg_route_interaction_study.py"
       - "tests/test_mmg_route_interaction_study.py"
       - "src/shipnav/speed_planner/**"
+      - "src/shipnav/experiments/route_geometry.py"
+      - "scripts/run_enc_route_geometry_optimization.py"
+      - "tests/test_route_geometry.py"
       - "src/shipnav/experiments/route_ranking.py"
       - "src/shipnav/ship_model/pymaneuvering_adapter.py"
       - "src/shipnav/simulation/colav_controller.py"
@@ -89,6 +92,7 @@ jobs:
             tests/test_geometry_metrics.py \
             tests/test_mmg_geometry_enrichment.py \
             tests/test_robustness_summary.py \
+            tests/test_route_geometry.py
             tests/test_route_ranking.py \
             tests/test_speed_planning_robustness_input.py \
             tests/test_mmg_route_interaction_study.py
