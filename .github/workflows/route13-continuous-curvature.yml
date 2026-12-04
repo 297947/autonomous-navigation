@@ -1,0 +1,161 @@
+name: Candidate 13 continuous-curvature validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/shipnav/global_planner/route_smoothing.py"
+      - "scripts/run_route13_continuous_curvature_optimization.py"
+      - "tests/test_route_smoothing.py"
+      - ".github/workflows/route13-continuous-curvature.yml"
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Completed workflow run containing the archived candidate-13 ENC/WKB artifact"
+        required: false
+        type: string
+        default: "47258991813"
+      run_mmg_nominal:
+        description: "Run one real KVLCC2_L64 nominal MMG screen after offline geometry checks"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: route13-continuous-curvature-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  route13-continuous-curvature:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/osgeo/gdal:ubuntu-small-3.12.0-amd64
+    timeout-minutes: 90
+    env:
+      UV_LINK_MODE: copy
+      MPLBACKEND: Agg
+      PYTHONUNBUFFERED: "1"
+      DEBIAN_FRONTEND: noninteractive
+      SOURCE_RUN_ID: ${{ inputs.source_run_id || '47258991813' }}
+    steps:
+      - name: Install system runtime dependencies
+        run: |
+          timeout 180s apt-get update \
+            -o Acquire::ForceIPv4=true \
+            -o Acquire::Retries=1 \
+            -o Acquire::http::Timeout=15 \
+            -o Acquire::https::Timeout=15
+          timeout 180s apt-get install -y --no-install-recommends \
+            git-lfs libsm6 libxext6 libgl1 libglib2.0-0t64
+          git lfs install
+      - uses: actions/checkout@v5
+        with:
+          lfs: true
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+      - name: Install uv
+        id: setup-uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            **/uv.lock
+            **/pyproject.toml
+      - name: Install native build tools when the uv cache is cold
+        if: steps.setup-uv.outputs.cache-hit != 'true'
+        run: timeout 300s apt-get install -y --no-install-recommends build-essential g++
+      - name: Apply audited COLAV packaging-only patch
+        run: python scripts/prepare_colav_upstream.py
+      - name: Verify pinned dependency lock
+        run: uv lock --check
+      - name: Install locked MMG, geospatial and test dependencies
+        run: uv sync --locked --extra dev --extra pymaneuvering --extra colav --extra visualization
+      - name: Run continuous-curvature unit tests
+        run: uv run --locked pytest -q tests/test_route_smoothing.py
+      - name: Download the archived candidate-13 ENC geometry
+        uses: actions/download-artifact@v4
+        with:
+          name: mmg-route-geometry-optimization-3
+          path: source-artifact
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ env.SOURCE_RUN_ID }}
+      - name: Validate archived source inputs
+        run: |
+          test -s source-artifact/route_geometry_optimization/metadata.json
+          test -s source-artifact/route_geometry_optimization/route_points.csv
+          test -s source-artifact/route_geometry_optimization/navigable_water_enu.wkb
+      - name: Generate candidate 14 and validate its continuous geometry
+        run: |
+          uv run --locked python scripts/run_route13_continuous_curvature_optimization.py \
+            --source-enc-dir source-artifact/route_geometry_optimization \
+            --output-dir results/route13_continuous_curvature \
+            --source-candidate-id 13 \
+            --candidate-id 14 \
+            --source-run-id "$SOURCE_RUN_ID" \
+            --max-curvature-inv-m 0.004 \
+            --transition-length-m 100 \
+            --sample-spacing-m 2 \
+            --min-straight-length-m 10 \
+            --reference-speeds-mps 3.568,4.2,5.5
+      - name: Run one real nominal KVLCC2_L64 MMG screen
+        if: github.event_name == 'pull_request' || inputs.run_mmg_nominal
+        run: |
+          uv run --locked python scripts/run_mmg_route_feasibility.py \
+            --enc-output-dir results/route13_continuous_curvature \
+            --output-dir results/mmg_route14_nominal \
+            --preset KVLCC2_L64 \
+            --speed-mps 3.568 \
+            --dt-s 0.5 \
+            --max-duration-s 1200 \
+            --lookahead-m 150 \
+            --max-cross-track-m 75 \
+            --candidate-ids 14
+      - name: Enforce nominal MMG acceptance gates
+        if: github.event_name == 'pull_request' || inputs.run_mmg_nominal
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          path = Path("results/mmg_route14_nominal/route_feasibility.csv")
+          with path.open(newline="", encoding="utf-8") as stream:
+              rows = list(csv.DictReader(stream))
+          if len(rows) != 1 or int(rows[0]["candidate_id"]) != 14:
+              raise SystemExit(f"expected exactly candidate 14 in {path}")
+          row = rows[0]
+          summary = {
+              "candidate_id": int(row["candidate_id"]),
+              "feasible": row["feasible"].strip().lower() == "true",
+              "reached_goal": row["reached_goal"].strip().lower() == "true",
+              "failure_reason": row["failure_reason"],
+              "max_cross_track_m": float(row["max_cross_track_m"]),
+              "min_signed_buffer_clearance_m": float(row["min_signed_buffer_clearance_m"]),
+              "max_rudder_deg": float(row["max_rudder_deg"]),
+              "max_yaw_rate_radps": float(row["max_yaw_rate_radps"]),
+          }
+          print(json.dumps(summary, ensure_ascii=False, indent=2))
+          if not summary["feasible"] or not summary["reached_goal"]:
+              raise SystemExit("candidate 14 failed the nominal MMG feasibility gate")
+          if summary["max_cross_track_m"] > 75.0:
+              raise SystemExit("candidate 14 exceeded the 75 m cross-track limit")
+          if summary["min_signed_buffer_clearance_m"] < 0.0:
+              raise SystemExit("candidate 14 left the pre-buffered safe-water geometry")
+          PY
+      - name: Upload continuous-curvature geometry and MMG outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: route13-continuous-curvature-validation
+          path: |
+            results/route13_continuous_curvature/
+            results/mmg_route14_nominal/
+          if-no-files-found: warn
+          retention-days: 30
