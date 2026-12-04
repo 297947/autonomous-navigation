@@ -1,6 +1,6 @@
 import pytest
 
-from scripts.run_mmg_route_robustness import _parse_candidate_ids
+from scripts.run_mmg_route_robustness import _filter_scenarios, _parse_candidate_ids
 
 from shipnav.experiments.route_robustness import (
     CONTROLLER_PROFILES,
@@ -161,3 +161,33 @@ def test_robustness_runner_rejects_invalid_candidate_id_selection(value):
 
     with pytest.raises(ArgumentTypeError):
         _parse_candidate_ids(value)
+
+
+def test_robustness_runner_can_exclude_a_repeated_nominal_configuration():
+    scenarios = build_route_robustness_scenarios(
+        base_speed_mps=3.568,
+        speed_values_mps=[3.568],
+        heading_offsets_deg=[-13.0, -13.5, -14.0, -14.5],
+        controller_profile_names=[
+            "baseline",
+            "heading_kp_068",
+            "heading_kp_069",
+            "heading_kp_078",
+            "heading_kp_079",
+        ],
+    )
+    selected = _filter_scenarios(scenarios, {"nominal"})
+    assert len(scenarios) == 9
+    assert len(selected) == 8
+    assert "nominal" not in {scenario.scenario_id for scenario in selected}
+
+
+def test_robustness_runner_rejects_unknown_excluded_scenario():
+    scenarios = build_route_robustness_scenarios(
+        base_speed_mps=3.568,
+        speed_values_mps=[3.568],
+        heading_offsets_deg=[0.0],
+        controller_profile_names=["baseline"],
+    )
+    with pytest.raises(ValueError, match="unknown scenario"):
+        _filter_scenarios(scenarios, {"not_a_scenario"})
