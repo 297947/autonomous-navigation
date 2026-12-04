@@ -122,7 +122,7 @@ jobs:
               "mmg_simulations_rerun_in_audit": 0,
           }
           target = Path("results/route13_common_matrix/candidate13_nominal_repeat_audit.json")
-          target.write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          target.write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(audit, ensure_ascii=False, indent=2))
           PY
       - name: Aggregate eleven routes over the 26 unique run configurations
