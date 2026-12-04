@@ -11,7 +11,6 @@ import csv
 import hashlib
 import json
 import math
-import shutil
 from pathlib import Path
 from typing import Any
 
@@ -125,34 +124,22 @@ def generate_optimized_routes(source_dir: Path, output_dir: Path) -> dict[str, A
     resolution = float(metadata["grid_resolution_m"])
     bounds = tuple(float(value) for value in metadata["extent_bounds_enu_m"])
     grid = build_occupancy_grid(navigable, bounds, resolution)
-    graph = build_clearance_aware_navigation_graph(
-        grid.occupancy,
-        resolution_m=grid.resolution_m,
-        origin_x_m=grid.origin_x_m,
-        origin_y_m=grid.origin_y_m,
-        navigable_geometry=navigable,
-        target_clearance_m=150.0,
-        clearance_weight=1.0,
-    )
     start = tuple(int(value) for value in metadata["start_grid_cell"])
     goal = tuple(int(value) for value in metadata["goal_grid_cell"])
     initial_heading = float(metadata["initial_heading_enu_rad"])
     max_heading_change = math.radians(float(metadata["max_heading_change_deg"]))
     heading_bins = int(metadata["heading_bin_count"])
 
-    original_by_id: dict[int, list[tuple[int, int]]] = {}
+    original_by_id: dict[int, list[tuple[int, int, int]]] = {}
     for row in original_points:
         original_by_id.setdefault(int(row["candidate_id"]), []).append(
-            (int(row["grid_x"]), int(row["grid_y"]))
+            (int(row["sequence"]), int(row["grid_x"]), int(row["grid_y"]))
         )
-    for route in original_by_id.values():
-        route.sort(key=lambda cell: original_points[
-            next(
-                index for index, row in enumerate(original_points)
-                if int(row["candidate_id"]) == int(row.get("candidate_id", -1))
-            )
-        ]["sequence"] if False else 0)
-    original_signatures = {_sha256_route(route) for route in original_by_id.values()}
+    original_routes = {
+        candidate_id: [(x, y) for _sequence, x, y in sorted(entries)]
+        for candidate_id, entries in original_by_id.items()
+    }
+    original_signatures = {_sha256_route(route) for route in original_routes.values()}
 
     frame_data = metadata["local_enu_origin"]
     frame = LocalENUFrame(
