@@ -92,6 +92,39 @@ jobs:
             --candidate-route-candidates archive_route_geometry/route_geometry_optimization/route_candidates.csv \
             --candidate-id 13 \
             --exclude-fine-scenario-id nominal
+      - name: Audit the repeated candidate-13 nominal result without rerunning MMG
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          initial_path = Path("archive_route_geometry/mmg_route_geometry_optimization/route_feasibility.csv")
+          repeated_path = Path("archive_route13/route13_robustness_refinement/nominal/route_feasibility.csv")
+          with initial_path.open(newline="") as stream:
+              initial_rows = list(csv.DictReader(stream))
+          with repeated_path.open(newline="") as stream:
+              repeated_rows = list(csv.DictReader(stream))
+          initial = next(row for row in initial_rows if int(row["candidate_id"]) == 13)
+          repeated = next(row for row in repeated_rows if int(row["candidate_id"]) == 13)
+          assert initial == repeated, "candidate-13 nominal rerun differs from original nominal screen"
+          audit = {
+              "status": "verified_exact_duplicate",
+              "candidate_id": 13,
+              "initial_nominal_screen_run_id": 47258991813,
+              "robustness_campaign_run_id": 47259764821,
+              "initial_nominal_screen_runs": 1,
+              "candidate13_robustness_runs_executed": 26,
+              "exact_repeated_candidate13_nominal_runs": 1,
+              "candidate13_unique_run_configurations": 26,
+              "unique_additional_configurations_beyond_initial_nominal_screen": 25,
+              "duplicate_row_used_for_common_matrix": "candidate13 robustness refinement nominal; identical to initial screen result",
+              "mmg_simulations_rerun_in_audit": 0,
+          }
+          target = Path("results/route13_common_matrix/candidate13_nominal_repeat_audit.json")
+          target.write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          print(json.dumps(audit, ensure_ascii=False, indent=2))
+          PY
       - name: Aggregate eleven routes over the 26 unique run configurations
         run: |
           python scripts/summarize_mmg_route_robustness.py \
@@ -172,7 +205,11 @@ jobs:
               "status": "completed",
               "operation": "offline_common_matrix_merge_speed_planning_and_pareto_comparison",
               "original_mmg_simulations_reused": 270,
-              "candidate_13_new_mmg_simulations_reused": 26,
+              "candidate_13_robustness_mmg_runs_executed": 26,
+              "candidate_13_initial_nominal_screen_runs": 1,
+              "candidate_13_exact_duplicate_nominal_runs": 1,
+              "candidate_13_unique_run_configurations": 26,
+              "candidate_13_unique_additional_configurations_beyond_initial_screen": 25,
               "mmg_simulations_executed_in_this_workflow": 0,
               "exact_duplicate_run_configurations_removed": 1,
               "common_unique_run_configuration_count": 26,
