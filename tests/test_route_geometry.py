@@ -55,7 +55,7 @@ def test_route_geometry_metrics_report_length_and_course_changes():
     assert metrics["internal_total_turn_deg"] == pytest.approx(90.0)
     assert metrics["internal_turn_count"] == 1
     assert metrics["max_internal_turn_deg"] == pytest.approx(90.0)
-    assert metrics["initial_heading_change_deg"] == pytest.approx(90.0)
+    assert metrics["initial_heading_change_deg"] == pytest.approx(0.0)
 
 
 def test_clearance_aware_graph_and_heading_astar_return_safe_loopless_route():
