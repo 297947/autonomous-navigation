@@ -38,6 +38,18 @@ def _parse_string_list(value: str, *, argument_name: str) -> list[str]:
     return parsed
 
 
+def _parse_candidate_ids(value: str) -> list[int]:
+    try:
+        parsed = [int(item.strip()) for item in value.split(",") if item.strip()]
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("--candidate-ids must be comma-separated integers") from exc
+    if not parsed or any(candidate_id < 1 for candidate_id in parsed):
+        raise argparse.ArgumentTypeError("--candidate-ids must contain positive integer IDs")
+    if len(parsed) != len(set(parsed)):
+        raise argparse.ArgumentTypeError("--candidate-ids must not contain duplicates")
+    return parsed
+
+
 def _read_csv(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
@@ -263,6 +275,11 @@ def main() -> int:
     parser.add_argument("--min-speed-mps", type=float, default=1.0)
     parser.add_argument("--max-speed-mps", type=float, default=5.5)
     parser.add_argument("--max-candidates", type=int, default=10)
+    parser.add_argument(
+        "--candidate-ids",
+        type=_parse_candidate_ids,
+        help="Optional comma-separated explicit route IDs; overrides --max-candidates",
+    )
     args = parser.parse_args()
 
     numeric = (
@@ -327,11 +344,24 @@ def main() -> int:
     if not single_run_script.is_file():
         parser.error(f"Single-scenario MMG runner is missing: {single_run_script}")
 
+    available_candidate_ids = {
+        int(row["candidate_id"]) for row in _read_csv(enc_dir / "route_points.csv")
+    }
+    if args.candidate_ids is not None:
+        missing_candidate_ids = set(args.candidate_ids) - available_candidate_ids
+        if missing_candidate_ids:
+            parser.error(
+                f"Requested candidate IDs are absent from ENC route points: "
+                f"{sorted(missing_candidate_ids)}"
+            )
+        expected_candidate_ids: set[int] | None = set(args.candidate_ids)
+    else:
+        expected_candidate_ids = None
+
     output_dir.mkdir(parents=True, exist_ok=True)
     combined_rows: list[dict[str, Any]] = []
     trajectory_index: list[dict[str, Any]] = []
     scenario_metadata: list[dict[str, Any]] = []
-    expected_candidate_ids: set[int] | None = None
 
     for scenario in scenarios:
         scenario_dir = output_dir / scenario.scenario_id
@@ -372,9 +402,11 @@ def main() -> int:
             str(args.min_speed_mps),
             "--max-speed-mps",
             str(args.max_speed_mps),
-            "--max-candidates",
-            str(args.max_candidates),
         ]
+        if args.candidate_ids is not None:
+            command.extend(["--candidate-ids", ",".join(map(str, args.candidate_ids))])
+        else:
+            command.extend(["--max-candidates", str(args.max_candidates)])
         print(f"RUN scenario={scenario.scenario_id} parameters={scenario.to_dict()}", flush=True)
         subprocess.run(command, cwd=repo_root, check=True)
 
