@@ -6,6 +6,9 @@ on:
       - work/enc-enu-navigation-graph
     paths:
       - ".github/workflows/run-mmg-route-geometry-optimization.yml"
+      - "src/shipnav/global_planner/route_geometry.py"
+      - "scripts/run_enc_route_geometry_optimization.py"
+      - "scripts/run_mmg_route_feasibility.py"
   workflow_dispatch:
     inputs:
       source_run_id:
