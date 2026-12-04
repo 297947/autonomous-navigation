@@ -296,3 +296,15 @@ Detailed results: [MMG heading/Kp boundary refinement report](mmg_heading_kp_bou
 - Each of the three ranking CSVs contains ten candidates and `hard_gate_accepted` / `hard_gate_failure_reasons`. Each metadata file reports `hard_gate_accepted_candidate_ids: []`.
 - Candidate 1 fails all-condition feasibility and the no-excursion gate; candidates 2/3 fail all three gates; candidates 4–10 fail all-condition feasibility and cross-track.
 - No candidate currently passes the hard route-acceptance policy. Pareto ranking remains comparative and does not authorize route selection.
+
+
+## 17. Candidate 13 route geometry optimization and common-matrix acceptance (2026-12-04)
+
+- Three new ENC routes (IDs 11–13) were generated from the archived pre-buffered safe-water WKB using turn penalties and clearance-risk penalties. All three passed their nominal MMG screen; candidate 13 had the lowest nominal cross-track error (33.644 m) and largest route-boundary clearance (229.679 m).
+- Candidate 13 was validated against the 26 unique run configurations represented by the original three OFAT campaigns: 26/26 feasible, maximum cross-track 48.749 m, minimum signed clearance +206.627 m, zero sampled water excursions.
+- One exact candidate-13 nominal MMG run was repeated between the initial nominal screen and the refinement campaign. The CSV results were verified identical; the duplicate is disclosed and is not treated as independent evidence. One duplicate fine nominal from the original 270-case design was skipped.
+- Offline common-matrix workflow [run 47261114903](https://github.com/297947/autonomous-navigation/actions/runs/47261114903), artifact `15806775703`, merged candidate 13 with original candidates 1–10 over the same 26 unique configurations, generated 33 speed plans and three Pareto rankings, and executed zero MMG simulations.
+- Candidate 13 is the only one of eleven routes that passes all hard gates: all 26 configurations feasible, cross-track <=75 m, and no sampled buffered-safe-water excursion. It is priority order 1 in all three preference rankings.
+- The conclusion is limited to deterministic KVLCC2_L64 benchmark evidence on the static ENC fixture; it is not target-vessel physical validation or an operational safety certificate.
+
+Detailed report: [candidate 13 common-matrix comparison](mmg_route13_common_matrix_comparison_report.md).
