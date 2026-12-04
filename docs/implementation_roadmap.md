@@ -364,3 +364,20 @@ Current archived evidence implies no candidate passes all three gates. See [270-
 
 
 The verified rebuild is [run 47056554596](https://github.com/297947/autonomous-navigation/actions/runs/47056554596), artifact `15695083091`. It reused the archived 270 MMG outcomes and executed zero MMG simulations.
+
+
+## P3 route geometry optimization and common-matrix validation (2026-12-04)
+
+- [x] Add clearance-aware graph-edge cost and turn-penalized heading A* route generation.
+- [x] Generate three non-duplicate route geometries (IDs 11–13) from the archived pre-buffered ENC geometry.
+- [x] Run nominal MMG screening on the three new routes; all three reached the goal and passed.
+- [x] Select candidate 13 for robustness validation based on nominal tracking, rudder demand and safe-water clearance.
+- [x] Validate candidate 13 across the 26 unique OFAT run configurations: 26/26 feasible, max cross-track 48.749 m, min signed clearance +206.627 m, zero water excursions.
+- [x] Merge candidate 13 with original candidates 1–10 on a common 26-configuration matrix; rebuild 33 speed plans and time/balanced/energy Pareto rankings offline.
+- [x] Add and verify three separate hard route-acceptance gates. Candidate 13 is the only accepted candidate in the eleven-route comparison.
+- [ ] Calibrate target-vessel MMG parameters and validate against reference trials before extending this benchmark acceptance to the thesis vessel.
+- [ ] Add dynamic traffic/COLREGs, current/wind/tide and dynamic UKC as separately validated model layers.
+
+Compute note: the 270 original OFAT runs and the prior 32 + 6 interaction runs were not rerun. One candidate-13 nominal run was repeated once in the 26-run validation; it was verified identical and disclosed. The offline common-matrix comparison ran zero MMG simulations.
+
+Full results: [candidate 13 common-matrix comparison report](mmg_route13_common_matrix_comparison_report.md).
