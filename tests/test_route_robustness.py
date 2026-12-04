@@ -1,5 +1,7 @@
 import pytest
 
+from scripts.run_mmg_route_robustness import _parse_candidate_ids
+
 from shipnav.experiments.route_robustness import (
     CONTROLLER_PROFILES,
     RouteRobustnessScenario,
@@ -146,3 +148,16 @@ def test_route_robustness_fine_boundary_matrix_has_nine_conditions():
         "controller_heading_kp_078",
         "controller_heading_kp_079",
     ]
+
+
+def test_robustness_runner_accepts_explicit_candidate_ids_for_targeted_reuse():
+    assert _parse_candidate_ids("13") == [13]
+    assert _parse_candidate_ids("11,13") == [11, 13]
+
+
+@pytest.mark.parametrize("value", ["", "0", "-1", "13,13", "x"])
+def test_robustness_runner_rejects_invalid_candidate_id_selection(value):
+    from argparse import ArgumentTypeError
+
+    with pytest.raises(ArgumentTypeError):
+        _parse_candidate_ids(value)
