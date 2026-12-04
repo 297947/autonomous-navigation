@@ -54,13 +54,31 @@ Candidate 13 is the strongest nominal result: compared with candidates 11 and 12
 
 For context, the original ten candidates also passed their nominal screen. Candidate 13's nominal cross-track error (33.644 m) is below the original ten-route nominal maximums; its 863.5 s simulation time is slightly shorter than the fastest original nominal result (867.0 s). This is a benchmark comparison, not a robust-route acceptance claim.
 
-## 4. Decision and next validation
+## 4. Multi-condition robustness validation and decision
 
-Candidate 13 is selected for a targeted robustness validation because it combines the highest route boundary clearance, the fewest internal turns (tied with candidate 12), and the best nominal MMG tracking metrics.
+Candidate 13 was evaluated against all **26 unique run configurations** represented by the original three OFAT campaign matrices. The validation reused the original speed, heading-offset and controller-profile settings, 0.5 s integration step, cross-track threshold and campaign-specific duration caps.
 
-A separate workflow is validating candidate 13 against the 26 unique run configurations represented by the original three OFAT campaign matrices. The duplicate 1,500 s nominal configuration in the fine-boundary campaign is explicitly skipped because it is identical to the refinement nominal run. This validation uses the same 0.5 s step, controller profiles, speed and heading offsets, cross-track threshold, and campaign duration caps as the original benchmark design.
+**26/26 unique configurations passed.**
 
-Until that validation completes, candidate 13 is **nominally feasible only**. It has not yet passed the multi-condition hard gates and must not be described as a robustly accepted route.
+| Metric | Candidate 13 |
+|---|---:|
+| Feasible configurations | 26/26 |
+| Pass rate | 100% |
+| Maximum cross-track error | 48.749 m |
+| Minimum signed safe-water clearance | +206.627 m |
+| Maximum outside excursion depth | 0 m |
+| Total outside chord length | 0 m |
+| Unsafe chord intervals | 0 |
+| Unsafe duration | 0 s |
+| Geometry metric coverage | 26/26 |
+
+Candidate 13 is the only one of the eleven compared routes that passes all three hard gates: every unique configuration feasible, maximum cross-track error no greater than 75 m, and no sampled excursion outside the pre-buffered safe-water geometry.
+
+The candidate-13 robustness workflow executed 26 calls. One 1,500 s nominal call exactly duplicated the initial candidate-13 nominal screen from run `47258991813`; the raw outputs were verified identical. Thus there are 26 unique candidate-13 run configurations, 25 unique additional configurations beyond the initial nominal screen, and one redundant nominal call. The duplicate fine-campaign nominal configuration from the original 270-case matrix was also skipped. The redundant result is retained for audit but is not treated as independent evidence.
+
+The final common-matrix comparison [run 47261114903](https://github.com/297947/autonomous-navigation/actions/runs/47261114903), artifact `15806775703`, merged candidate 13 with the original ten routes on the same 26 unique configurations. It rebuilt 33 speed plans and three Pareto rankings without executing any MMG simulations. Candidate 13 is the only hard-gate accepted route and is priority order 1 in all three preference rankings.
+
+Candidate 13 is therefore the leading **KVLCC2_L64 benchmark route** under the declared deterministic test matrix. This is not target-vessel physical validation, an operational navigation recommendation or a safety certificate.
 
 ## 5. Provenance and limitations
 
