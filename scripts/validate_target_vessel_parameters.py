@@ -190,7 +190,8 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
             continue
         if not _nonempty(source.get("title")):
             parameter_errors.append(f"sources[{index}].title is required")
-        if not isinstance(source.get("source_type"), str) or source.get("source_type") not in SOURCE_TYPES:
+        source_type = source.get("source_type")
+        if not isinstance(source_type, str) or source_type not in SOURCE_TYPES:
             parameter_errors.append(
                 f"sources[{index}].source_type must be one of {sorted(SOURCE_TYPES)}"
             )
@@ -218,7 +219,8 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
             )
         if not _nonempty(entry.get("locator")):
             parameter_errors.append(
-                f"parameter_provenance.{field}.locator must identify a page, table, figure, equation or dataset field"
+                f"parameter_provenance.{field}.locator must identify a page, table, figure, "
+                "equation or dataset field"
             )
         method = entry.get("method")
         if not isinstance(method, str) or method not in PROVENANCE_METHODS:
@@ -246,7 +248,8 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
                 )
             if not _nonempty(entry.get("identification_method")):
                 parameter_errors.append(
-                    f"parameter_provenance.{field}.identification_method is required for identified values"
+                    f"parameter_provenance.{field}.identification_method is required "
+                    "for identified values"
                 )
         if method == "empirical_estimate":
             empirical_estimate_count += 1
@@ -268,9 +271,16 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
             )
 
     model_status = target.get("model_status", "unparameterized")
-    if not isinstance(model_status, str) or model_status not in {"unparameterized", "parameterized", "calibrated", "validated"}:
+    valid_model_statuses = {
+        "unparameterized",
+        "parameterized",
+        "calibrated",
+        "validated",
+    }
+    if not isinstance(model_status, str) or model_status not in valid_model_statuses:
         parameter_errors.append(
-            "target_vessel.model_status must be unparameterized, parameterized, calibrated or validated"
+            "target_vessel.model_status must be one of "
+            "unparameterized, parameterized, calibrated or validated"
         )
 
     validation_trials = target.get("validation_trials", [])
@@ -297,7 +307,8 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
             or source.get("source_type") not in {"model_test", "sea_trial"}
         ):
             validation_errors.append(
-                f"target_vessel.validation_trials[{index}] must reference a model_test or sea_trial source"
+                f"target_vessel.validation_trials[{index}] must reference a "
+                "model_test or sea_trial source"
             )
         if not _nonempty(trial.get("test_condition")):
             validation_errors.append(

@@ -102,7 +102,12 @@ def test_rejects_missing_required_state_channels(tmp_path):
         fields = [name for name in REQUIRED_COLUMNS if name != "sway_mps"]
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
-        writer.writerows([{key: value for key, value in row.items() if key in fields} for row in rows])
+        writer.writerows(
+            [
+                {key: value for key, value in row.items() if key in fields}
+                for row in rows
+            ]
+        )
 
     report = validate_trial_dataset(csv_path, manifest_path)
 
