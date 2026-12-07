@@ -268,7 +268,7 @@ def main() -> int:
     parser.add_argument("--max-lateral-accel-mps2", type=float, default=0.25)
     parser.add_argument("--max-yaw-rate-radps", type=float, default=0.05)
     parser.add_argument("--minimum-turn-length-m", type=float, default=25.0)
-    parser.add_argument("--max-planning-segment-length-m", type=float, default=50.0)
+    parser.add_argument("--max-planning-segment-length-m", type=float, default=70.71067811865476)
     parser.add_argument("--reference-speed-mps", type=float, default=3.568)
     parser.add_argument("--speed-scales", default="1.0,0.9,0.8,0.7")
     args = parser.parse_args()

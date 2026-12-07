@@ -211,7 +211,7 @@ jobs:
             --max-decel-mps2 0.10 \
             --max-lateral-accel-mps2 0.25 \
             --max-yaw-rate-radps 0.05 \
-            --max-planning-segment-length-m 50
+            --max-planning-segment-length-m 70.710678
       - name: Rank all 12 routes for time, balanced and energy preferences
         run: |
           for objective in time balanced energy; do
