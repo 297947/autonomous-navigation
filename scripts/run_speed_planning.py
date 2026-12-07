@@ -50,6 +50,43 @@ def _load_candidates(path: Path) -> dict[int, list[tuple[float, float]]]:
 
 
 
+def _densify_route_with_curvature(
+    route: list[tuple[float, float]],
+    curvature_profile_per_m: tuple[float, ...] | None,
+    *,
+    max_segment_length_m: float,
+) -> tuple[list[tuple[float, float]], tuple[float, ...] | None]:
+    """Subdivide long legs so piecewise-acceleration ETA does not span kilometre legs."""
+    maximum = float(max_segment_length_m)
+    if not math.isfinite(maximum) or maximum <= 0.0:
+        raise ValueError("max_segment_length_m must be finite and positive")
+    if curvature_profile_per_m is not None and len(curvature_profile_per_m) != len(route):
+        raise ValueError("curvature profile length must match the source route")
+
+    points = [route[0]]
+    curvatures = (
+        [float(curvature_profile_per_m[0])]
+        if curvature_profile_per_m is not None
+        else None
+    )
+    for index, (first, second) in enumerate(zip(route, route[1:])):
+        distance = math.hypot(second[0] - first[0], second[1] - first[1])
+        subdivisions = max(1, math.ceil(distance / maximum))
+        for subdivision in range(1, subdivisions + 1):
+            fraction = subdivision / subdivisions
+            points.append((
+                first[0] + fraction * (second[0] - first[0]),
+                first[1] + fraction * (second[1] - first[1]),
+            ))
+            if curvatures is not None:
+                first_curvature = float(curvature_profile_per_m[index])
+                second_curvature = float(curvature_profile_per_m[index + 1])
+                curvatures.append(
+                    first_curvature + fraction * (second_curvature - first_curvature)
+                )
+    return points, tuple(curvatures) if curvatures is not None else None
+
+
 def _load_curvature_profiles(path: Path) -> dict[int, tuple[float, ...]]:
     """Load complete per-vertex analytic curvature profiles when the CSV supplies them."""
     profiles: dict[int, tuple[float, ...]] = {}
@@ -231,6 +268,7 @@ def main() -> int:
     parser.add_argument("--max-lateral-accel-mps2", type=float, default=0.25)
     parser.add_argument("--max-yaw-rate-radps", type=float, default=0.05)
     parser.add_argument("--minimum-turn-length-m", type=float, default=25.0)
+    parser.add_argument("--max-planning-segment-length-m", type=float, default=50.0)
     parser.add_argument("--reference-speed-mps", type=float, default=3.568)
     parser.add_argument("--speed-scales", default="1.0,0.9,0.8,0.7")
     args = parser.parse_args()
@@ -245,6 +283,7 @@ def main() -> int:
         args.max_lateral_accel_mps2,
         args.max_yaw_rate_radps,
         args.minimum_turn_length_m,
+        args.max_planning_segment_length_m,
         args.reference_speed_mps,
     )
     if not all(math.isfinite(value) for value in numeric):
@@ -282,6 +321,14 @@ def main() -> int:
     curvature_profiles = _load_curvature_profiles(route_csv)
     if set(curvature_profiles) - set(candidates):
         raise ValueError("curvature profile candidate IDs must be present in route points")
+    for candidate_id, route in list(candidates.items()):
+        candidates[candidate_id], densified_profile = _densify_route_with_curvature(
+            route,
+            curvature_profiles.get(candidate_id),
+            max_segment_length_m=args.max_planning_segment_length_m,
+        )
+        if densified_profile is not None:
+            curvature_profiles[candidate_id] = densified_profile
     robustness_metrics = _load_robustness_metrics(
         args.robustness_candidate_csv.expanduser().resolve()
         if args.robustness_candidate_csv
@@ -446,6 +493,7 @@ def main() -> int:
         "status": "completed",
         "route_source": str(route_csv),
         "candidate_count": len(candidates),
+        "max_planning_segment_length_m": args.max_planning_segment_length_m,
         "curvature_profile_source_by_candidate": {
             str(candidate_id): (
                 "analytic_route_points_csv"
@@ -493,7 +541,8 @@ def main() -> int:
             "This is a deterministic speed-scale grid-search baseline, not a continuous optimizer.",
             "A complete analytic curvature_inv_m profile in the route-point CSV is used directly; routes without that field use the discrete waypoint course-change proxy.",
             "Lateral-acceleration and yaw-rate limits are explicit planning assumptions, not calibrated target-vessel limits.",
-            "ETA assumes piecewise constant acceleration between waypoint speeds; additional within-segment speed changes are not represented.",
+            f"Routes are subdivided so no planning segment exceeds {args.max_planning_segment_length_m:g} m before piecewise-constant-acceleration ETA estimation.",
+            "ETA assumes piecewise constant acceleration between the densified waypoint speeds; additional within-segment speed changes are not represented.",
             "The relative energy proxy is proportional to integral(v^2 ds) under a constant resistance/efficiency coefficient; it is not kWh, shaft energy or fuel consumption.",
             "Robustness pass rate is reported as a separate diagnostic; it is not folded into a weighted scalar objective.",
             "KVLCC2_L64 and the current static ENC are benchmark fixtures, not the thesis target vessel or a navigation product.",

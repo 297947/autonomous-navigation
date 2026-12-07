@@ -60,3 +60,45 @@ def test_rejects_non_finite_analytic_curvature_profile(tmp_path):
 
     with pytest.raises(ValueError, match="non-finite"):
         _load_curvature_profiles(path)
+
+
+def test_densifies_long_route_legs_and_interpolates_analytic_curvature():
+    from scripts.run_speed_planning import _densify_route_with_curvature
+
+    points, curvature = _densify_route_with_curvature(
+        [(0.0, 0.0), (120.0, 0.0)],
+        (0.0, 0.003),
+        max_segment_length_m=50.0,
+    )
+
+    assert points == [(0.0, 0.0), (40.0, 0.0), (80.0, 0.0), (120.0, 0.0)]
+    assert curvature == pytest.approx((0.0, 0.001, 0.002, 0.003))
+    assert max(
+        ((second[0] - first[0]) ** 2 + (second[1] - first[1]) ** 2) ** 0.5
+        for first, second in zip(points, points[1:])
+    ) <= 50.0
+
+
+def test_densifies_long_straight_without_inventing_curvature():
+    from scripts.run_speed_planning import _densify_route_with_curvature
+
+    points, curvature = _densify_route_with_curvature(
+        [(0.0, 0.0), (1755.0, 0.0)],
+        None,
+        max_segment_length_m=50.0,
+    )
+
+    assert len(points) == 37
+    assert curvature is None
+    assert points[-1] == (1755.0, 0.0)
+
+
+def test_densification_rejects_invalid_maximum_segment_length():
+    from scripts.run_speed_planning import _densify_route_with_curvature
+
+    with pytest.raises(ValueError, match="finite and positive"):
+        _densify_route_with_curvature(
+            [(0.0, 0.0), (100.0, 0.0)],
+            None,
+            max_segment_length_m=0.0,
+        )
