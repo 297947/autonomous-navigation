@@ -34,7 +34,7 @@ concurrency:
 
 jobs:
   offline-speed-and-pareto:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       ROUTE13_COMPARISON_RUN_ID: ${{ inputs.route13_comparison_run_id || '47261114903' }}
