@@ -94,7 +94,7 @@ jobs:
           test -s route13_common/campaign_main/robustness_summary.csv
           test -s route13_common/campaign_refinement/robustness_summary.csv
           test -s route13_common/campaign_fine/robustness_summary.csv
-          test -s route14_robustness/route14_geometry_metrics/route14_robustness_combined/combined_robustness_by_candidate.csv
+          test -s route14_robustness/route14_robustness_combined/combined_robustness_by_candidate.csv
           test -s route14_geometry/route13_continuous_curvature/route_points.csv
           test -s route14_geometry/route13_continuous_curvature/route_candidates.csv
           python - <<'PY'
