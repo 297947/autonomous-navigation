@@ -132,7 +132,7 @@ def validate_trial_dataset(csv_path: Path, manifest_path: Path) -> dict[str, Any
     if not _nonempty(expected_hash):
         errors.append("manifest.normalized_csv_sha256 must contain the CSV SHA-256")
     elif expected_hash.lower() != actual_hash:
-        errors.append("normalized_csv_sha256 does not match the supplied CSV file")
+        errors.append("normalized_csv_sha256 SHA-256 does not match the supplied CSV file")
 
     channels = manifest.get("channels")
     if not isinstance(channels, dict):
