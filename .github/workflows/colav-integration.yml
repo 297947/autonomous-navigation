@@ -97,6 +97,7 @@ jobs:
             tests/test_robustness_summary.py \
             tests/test_route_geometry.py \
             tests/test_route_smoothing.py \
+            tests/test_route_robustness_comparison.py \
             tests/test_route_robustness.py \
             tests/test_merge_route_geometry_candidate.py \
             tests/test_route_ranking.py \

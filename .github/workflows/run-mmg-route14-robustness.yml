@@ -1,0 +1,273 @@
+name: Candidate 14 26-configuration MMG robustness and paired comparison
+
+on:
+  push:
+    branches:
+      - work/enc-enu-navigation-graph
+    paths:
+      - ".github/workflows/run-mmg-route14-robustness.yml"
+  workflow_dispatch:
+    inputs:
+      route14_source_run_id:
+        description: "Run containing candidate 14 geometry and its nominal MMG result"
+        required: false
+        type: string
+        default: "47283589380"
+      route13_baseline_run_id:
+        description: "Run containing the archived candidate-13 26-configuration baseline"
+        required: false
+        type: string
+        default: "47259764821"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: route14-26-configuration-robustness
+  cancel-in-progress: true
+
+jobs:
+  route14-robustness:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/osgeo/gdal:ubuntu-small-3.12.0-amd64
+    timeout-minutes: 120
+    env:
+      UV_LINK_MODE: copy
+      MPLBACKEND: Agg
+      PYTHONUNBUFFERED: "1"
+      DEBIAN_FRONTEND: noninteractive
+      ROUTE14_SOURCE_RUN_ID: ${{ inputs.route14_source_run_id || '47283589380' }}
+      ROUTE13_BASELINE_RUN_ID: ${{ inputs.route13_baseline_run_id || '47259764821' }}
+    steps:
+      - name: Install system runtime dependencies
+        run: |
+          timeout 180s apt-get update \
+            -o Acquire::ForceIPv4=true \
+            -o Acquire::Retries=1 \
+            -o Acquire::http::Timeout=15 \
+            -o Acquire::https::Timeout=15
+          timeout 180s apt-get install -y --no-install-recommends \
+            git-lfs libsm6 libxext6 libgl1 libglib2.0-0t64
+          git lfs install
+      - uses: actions/checkout@v5
+        with:
+          lfs: true
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+      - name: Install uv
+        id: setup-uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            **/uv.lock
+            **/pyproject.toml
+      - name: Install native build tools when the uv cache is cold
+        if: steps.setup-uv.outputs.cache-hit != 'true'
+        run: timeout 300s apt-get install -y --no-install-recommends build-essential g++
+      - name: Apply audited COLAV packaging-only patch
+        run: python scripts/prepare_colav_upstream.py
+      - name: Verify pinned dependency lock
+        run: uv lock --check
+      - name: Install locked MMG and geospatial dependencies
+        run: uv sync --locked --extra dev --extra pymaneuvering --extra colav
+      - name: Run paired-comparison unit tests
+        run: uv run --locked pytest -q tests/test_route_robustness_comparison.py
+      - name: Download candidate 14 geometry and its completed nominal MMG run
+        uses: actions/download-artifact@v4
+        with:
+          name: route13-continuous-curvature-validation
+          path: route14_source
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ env.ROUTE14_SOURCE_RUN_ID }}
+      - name: Download the archived candidate 13 baseline without rerunning it
+        uses: actions/download-artifact@v4
+        with:
+          name: mmg-route13-robustness-26
+          path: route13_baseline
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ env.ROUTE13_BASELINE_RUN_ID }}
+      - name: Validate source artifacts and exact baseline matrix
+        run: |
+          test -s route14_source/route13_continuous_curvature/route_points.csv
+          test -s route14_source/route13_continuous_curvature/navigable_water_enu.wkb
+          test -s route14_source/mmg_route14_nominal/route_feasibility.csv
+          test -s route13_baseline/route13_robustness_combined/combined_robustness_summary.csv
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+
+          route14_points = Path(
+              "route14_source/route13_continuous_curvature/route_points.csv"
+          )
+          with route14_points.open(newline="", encoding="utf-8") as stream:
+              route14_ids = {int(row["candidate_id"]) for row in csv.DictReader(stream)}
+          assert route14_ids == {14}, route14_ids
+
+          baseline = Path(
+              "route13_baseline/route13_robustness_combined/combined_robustness_summary.csv"
+          )
+          with baseline.open(newline="", encoding="utf-8") as stream:
+              rows = list(csv.DictReader(stream))
+          assert len(rows) == 26, len(rows)
+          assert {int(row["candidate_id"]) for row in rows} == {13}
+          PY
+      - name: Reuse candidate 14 nominal result instead of rerunning it
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          import os
+          import shutil
+          from pathlib import Path
+
+          source = Path("route14_source/mmg_route14_nominal")
+          campaign = Path("results/route14_robustness_nominal_reused")
+          scenario = campaign / "nominal"
+          scenario.mkdir(parents=True, exist_ok=True)
+          for name in ("metadata.json", "route_feasibility.csv", "mmg_trajectory_points.csv", "mmg_trajectories.geojson", "mmg_route_feasibility.png"):
+              source_file = source / name
+              if source_file.is_file():
+                  shutil.copy2(source_file, scenario / name)
+
+          metadata = json.loads((scenario / "metadata.json").read_text(encoding="utf-8"))
+          with (scenario / "route_feasibility.csv").open(newline="", encoding="utf-8") as stream:
+              result_rows = list(csv.DictReader(stream))
+          assert len(result_rows) == 1 and int(result_rows[0]["candidate_id"]) == 14
+          result = result_rows[0]
+          row = {
+              "scenario_id": "nominal",
+              "scenario_type": "nominal",
+              "speed_mps": metadata["initial_speed_mps"],
+              "initial_heading_offset_deg": metadata["initial_heading_offset_deg"],
+              "heading_kp": metadata["controller"]["heading_kp"],
+              "yaw_rate_kd": metadata["controller"]["yaw_rate_kd"],
+              **result,
+          }
+          with (campaign / "robustness_summary.csv").open("w", newline="", encoding="utf-8") as stream:
+              writer = csv.DictWriter(stream, fieldnames=list(row))
+              writer.writeheader()
+              writer.writerow(row)
+
+          provenance = {
+              "operation": "reuse_previously_completed_nominal_mmg_result",
+              "source_run_id": int(os.environ["ROUTE14_SOURCE_RUN_ID"]),
+              "source_artifact": "route13-continuous-curvature-validation",
+              "source_scenario": "mmg_route14_nominal",
+              "candidate_id": 14,
+              "time_step_s": metadata["time_step_s"],
+              "max_duration_s": metadata["max_duration_s"],
+              "new_mmg_simulations_executed": 0,
+              "reason": "The completed 1200 s nominal run exactly matches the main-matrix nominal configuration.",
+          }
+          (campaign / "nominal_reuse_provenance.json").write_text(
+              json.dumps(provenance, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(provenance, ensure_ascii=False, indent=2))
+          PY
+      - name: Run the nine remaining main-matrix configurations
+        run: |
+          uv run --locked python scripts/run_mmg_route_robustness.py \
+            --enc-output-dir route14_source/route13_continuous_curvature \
+            --output-dir results/route14_robustness_main \
+            --preset KVLCC2_L64 \
+            --base-speed-mps 3.568 \
+            --speeds-mps 2.8,3.568,4.2 \
+            --heading-offsets-deg=-15,-10,0,10,15 \
+            --controller-profiles baseline,low_heading_gain,high_heading_gain,high_yaw_damping \
+            --exclude-scenario-ids nominal \
+            --dt-s 0.5 --max-duration-s 1200 --lookahead-m 150 \
+            --max-cross-track-m 75 --candidate-ids 14
+      - name: Run the eight boundary-refinement configurations
+        run: |
+          uv run --locked python scripts/run_mmg_route_robustness.py \
+            --enc-output-dir route14_source/route13_continuous_curvature \
+            --output-dir results/route14_robustness_refinement \
+            --preset KVLCC2_L64 \
+            --base-speed-mps 3.568 \
+            --speeds-mps 3.568 \
+            --heading-offsets-deg=-5,-7.5,-12.5,-15 \
+            --controller-profiles baseline,heading_kp_065,heading_kp_070,heading_kp_075 \
+            --dt-s 0.5 --max-duration-s 1500 --lookahead-m 150 \
+            --max-cross-track-m 75 --candidate-ids 14
+      - name: Run eight fine-boundary configurations without a duplicate nominal
+        run: |
+          uv run --locked python scripts/run_mmg_route_robustness.py \
+            --enc-output-dir route14_source/route13_continuous_curvature \
+            --output-dir results/route14_robustness_fine \
+            --preset KVLCC2_L64 \
+            --base-speed-mps 3.568 \
+            --speeds-mps 3.568 \
+            --heading-offsets-deg=-13,-13.5,-14,-14.5 \
+            --controller-profiles baseline,heading_kp_068,heading_kp_069,heading_kp_078,heading_kp_079 \
+            --exclude-scenario-ids nominal \
+            --dt-s 0.5 --max-duration-s 1500 --lookahead-m 150 \
+            --max-cross-track-m 75 --candidate-ids 14
+      - name: Recompute signed geometry metrics for all 26 candidate 14 configurations
+        run: |
+          uv run --locked python scripts/enrich_mmg_route_geometry.py \
+            --campaign-dirs \
+              results/route14_robustness_main \
+              results/route14_robustness_refinement \
+              results/route14_robustness_fine \
+              results/route14_robustness_nominal_reused \
+            --navigable-geometry-wkb route14_source/route13_continuous_curvature/navigable_water_enu.wkb \
+            --output-dir results/route14_geometry_metrics \
+            --max-sample-spacing-m 0.25
+      - name: Aggregate the 26 unique candidate 14 configurations
+        run: |
+          uv run --locked python scripts/summarize_mmg_route_robustness.py \
+            --campaign-dirs \
+              results/route14_geometry_metrics/route14_robustness_main \
+              results/route14_geometry_metrics/route14_robustness_refinement \
+              results/route14_geometry_metrics/route14_robustness_fine \
+              results/route14_geometry_metrics/route14_robustness_nominal_reused \
+            --output-dir results/route14_robustness_combined
+      - name: Compare candidate 14 with candidate 13 on identical configurations
+        run: |
+          uv run --locked python scripts/compare_mmg_route_robustness_candidates.py \
+            --baseline-csv route13_baseline/route13_robustness_combined/combined_robustness_summary.csv \
+            --candidate-csv results/route14_robustness_combined/combined_robustness_summary.csv \
+            --output-dir results/route13_vs_route14_comparison \
+            --baseline-candidate-id 13 \
+            --candidate-id 14 \
+            --expected-configurations 26 \
+            --cross-track-limit-m 75 \
+            --baseline-run-id "$ROUTE13_BASELINE_RUN_ID" \
+            --candidate-run-id "$GITHUB_RUN_ID"
+      - name: Enforce candidate 14 benchmark hard gates
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path(
+              "results/route13_vs_route14_comparison/candidate13_vs_candidate14_comparison.json"
+          )
+          result = json.loads(path.read_text(encoding="utf-8"))
+          print(json.dumps(result["candidate"], ensure_ascii=False, indent=2))
+          if not result["candidate"]["hard_gate_accepted"]:
+              raise SystemExit("candidate 14 did not pass all 26-configuration benchmark hard gates")
+          PY
+      - name: Upload candidate 14 robustness and paired comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mmg-route14-robustness-26-and-candidate13-comparison
+          path: |
+            results/route14_robustness_main/
+            results/route14_robustness_refinement/
+            results/route14_robustness_fine/
+            results/route14_robustness_nominal_reused/
+            results/route14_geometry_metrics/
+            results/route14_robustness_combined/
+            results/route13_vs_route14_comparison/
+          if-no-files-found: warn
+          retention-days: 30
