@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          lfs: true
+          lfs: false
           submodules: recursive
       - uses: actions/setup-python@v5
         with:
