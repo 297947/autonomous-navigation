@@ -1,5 +1,9 @@
 from copy import deepcopy
 
+from pathlib import Path
+
+import yaml
+
 from scripts.validate_target_vessel_parameters import (
     BASIC_REQUIRED,
     MANEUVERING_REQUIRED,
@@ -277,3 +281,16 @@ def test_malformed_unhashable_metadata_is_reported_without_crashing():
     assert any("scale_basis" in error for error in report["parameterization_errors"])
     assert any("coordinate_convention" in error for error in report["parameterization_errors"])
     assert any("model_status" in error for error in report["parameterization_errors"])
+
+
+
+def test_checked_in_target_vessel_example_remains_intentionally_blocked():
+    template_path = Path("configs/ship_parameters.example.yaml")
+    config = yaml.safe_load(template_path.read_text(encoding="utf-8"))
+
+    report = validate_target_vessel_config(config)
+
+    assert report["status"] == "blocked"
+    assert report["parameterization_ready"] is False
+    assert report["physical_validation_ready"] is False
+    assert report["target_vessel_id"] is None

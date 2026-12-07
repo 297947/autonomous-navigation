@@ -21,6 +21,13 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Run unit tests
         run: pytest -q
+      - name: Lint target-vessel intake tooling
+        run: |
+          ruff check \
+            scripts/validate_target_vessel_parameters.py \
+            scripts/validate_mmg_trial_data.py \
+            tests/test_target_vessel_parameter_validation.py \
+            tests/test_mmg_trial_data_validation.py
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
