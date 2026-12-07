@@ -101,7 +101,8 @@ No LLM output may directly command a rudder or propeller. The project is researc
 - [x] Filter spatially repeated base nodes from Yen paths generated over heading-expanded states.
 - [x] Generate 10 distinct chart-backed candidates with maximum pairwise directed-edge overlap 0.844 under a 0.85 threshold.
 - [x] Check every route centreline and the original start/goal connectors against buffered navigable geometry.
-- [ ] Add route smoothing and explicit goal-heading constraints where justified.
+- [x] Add G2 continuous-curvature smoothing for candidate 13 using symmetric clothoid–circular-arc–clothoid fillets; validate the conservative curve envelope against the original pre-buffered safe-water geometry.
+- [ ] Add explicit goal-heading constraints where justified.
 - [x] Simulate all 10 candidates with the real pymaneuvering 2.0.1 `pstep` KVLCC2_L64 model and deterministic look-ahead route follower.
 - [x] Reject routes that leave the exact buffered safe-water geometry or violate configured rudder-angle, rudder-rate, yaw-rate, speed and cross-track limits.
 - [ ] Add identified rudder/propeller actuator dynamics, goal-heading constraints and dynamic swept-hull/target-ship checks.
@@ -119,7 +120,7 @@ No LLM output may directly command a rudder or propeller. The project is researc
 - [x] Every one of the 10 candidates in the KVLCC2_L64 baseline scenario has an explicit continuous-MMG route-following result.
 - [x] Run a deterministic 10-condition OFAT sweep across speed (2.8/3.568/4.2 m/s), initial heading (-15/-10/0/+10/+15°) and controller gains (Kp 0.6/0.8/1.0; Kd 1.5/2.0): 88/100 feasible simulations.
 - [x] Refine the first-order failure brackets with 80 additional simulations and a 1,500 s cap: -12.5° passes 10/10 while -15° passes 1/10; Kp=0.65/0.70/0.75 pass 7/10, 8/10 and 8/10.
-- [ ] Narrow route-specific boundaries further and test selected combined heading/gain interactions.
+- [x] Complete the 32-run candidate-2/3 heading × Kp interaction study and six-run local boundary refinement; preserve the original OFAT results.
 - [ ] Calibrate and validate the thesis target-vessel MMG model using sourced/identified parameters and reference trial data.
 - [x] Discrete heading bins are not treated as proof of continuous vessel maneuverability.
 
@@ -147,6 +148,7 @@ Detailed report: [Candidate 14 continuous-curvature and robustness report](mmg_r
 - [x] Add a relative propulsion-energy proxy proportional to the distance integral of squared speed; do not label it kWh or fuel.
 - [x] Compare time, balanced (70% ETA / 30% energy proxy) and energy-proxy preferences with a deterministic speed-scale grid search.
 - [x] Carry route-robustness pass rate as a separate diagnostic rather than hiding it in an unvalidated weighted score.
+- [x] Rebuild all 36 speed plans across candidates 1–10, 13 and 14 on the common 26-configuration robustness matrix; use candidate 14's analytic curvature profile.
 - [ ] Calibrate speed, acceleration, deceleration, lateral-acceleration and yaw-rate constraints to sourced target-vessel parameters.
 - [ ] Couple through-water speed to current vector and ground speed; add tide, squat and dynamic UKC only with validated inputs.
 - [ ] Replace the relative energy proxy with a resistance / propeller / efficiency model when vessel data is available.
@@ -163,6 +165,8 @@ Detailed report: [Candidate 14 continuous-curvature and robustness report](mmg_r
 - [x] Units, objective weights, speed-scale candidates and parameter provenance are recorded.
 - [x] Unsupported energy inputs remain a relative proxy, not physical shaft energy or fuel consumption.
 - [ ] Repeat after target-vessel parameter calibration and with current / ground-speed effects.
+
+**Candidate 14 common-matrix speed/Pareto evidence:** [Actions run 47740416478](https://github.com/297947/autonomous-navigation/actions/runs/47740416478), artifact `16025358764`. The offline rebuild merged candidate 14 into the archived ten routes and candidate 13, yielding 12 routes × 26 unique configurations, 312 route-condition records and 36 speed plans (three preferences per route), with zero new MMG simulations. Candidate 14 ranked ahead of candidate 13 under time, balanced and energy preferences: ETA reductions were 46.690 s, 39.190 s and 36.190 s respectively, with corresponding relative energy-proxy increases of 561.187 m, 215.492 m and 123.068 m. These are kinematic/proxy planning outputs, not MMG times or physical energy.
 
 **Real ENC speed-planning evidence:** [Actions run 46587332840](https://github.com/297947/autonomous-navigation/actions/runs/46587332840), artifact `15457976446`. Ten candidates × three objective preferences produced 30 plans. Mean ETA was 603.7 s (time), 728.8 s (balanced) and 822.3 s (energy proxy); mean relative energy proxy was 6,141.9 m, 4,088.0 m and 3,179.0 m respectively. All four speed scales were feasible for all ten candidates. The 1,800 s deadline margin remained positive by at least 950.9 s. These are deterministic benchmark planning outputs, not target-vessel performance or physical energy validation.
 ### P5 — Target tracking, CPA and COLREGs
