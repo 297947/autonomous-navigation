@@ -42,7 +42,7 @@ Project version: `0.8.3`
 | Route recovery | Four-condition deterministic decision function | Unit tests | Actual return-trajectory solver and event-triggered closed loop |
 | Speed planning | Metric route segmentation, corner-curvature proxy, forward/backward acceleration constraints, ETA and relative energy proxy; time/balanced/energy grid-search preferences | [run 46587332840](https://github.com/297947/autonomous-navigation/actions/runs/46587332840): 30 plans over 10 real ENC routes; mean ETA 603.7/728.8/822.3 s for time/balanced/energy preferences | Calibrate target-vessel limits, current/ground-speed coupling, propulsion power/fuel model, finer Pareto search and route-speed joint ranking |
 | LLM agents | Three role classes, provider-neutral protocol, workflow routing | Schema/routing tests | Real LLM provider, tool schemas, LangGraph compile and E2E |
-| Target vessel | Null-valued parameter template | No target-ship parameter validation | Source/measurement/identification data and uncertainty |
+| Target vessel | Null-valued parameter template, source/provenance preflight and x_R backend-compatibility warning | Preflight unit tests only; no target-ship parameters or physical trials supplied | Exact vessel identity, source/measurement/identification data, uncertainty and independent maneuvering validation |
 
 ## 3. COLAV + MMG real-run evidence and scope
 
@@ -308,3 +308,8 @@ Detailed results: [MMG heading/Kp boundary refinement report](mmg_heading_kp_bou
 - The conclusion is limited to deterministic KVLCC2_L64 benchmark evidence on the static ENC fixture; it is not target-vessel physical validation or an operational safety certificate.
 
 Detailed report: [candidate 13 common-matrix comparison](mmg_route13_common_matrix_comparison_report.md).
+
+
+## 5. Target-vessel MMG intake status (2026-12-07)
+
+The repository handover identifies a parameterized typical thousand-ton-class research vessel but contains no exact vessel identity or primary target-vessel parameter/trial sources. The target template remains null-valued. The new parameter/provenance preflight is a data-quality gate only; it does not estimate coefficients or run MMG. KVLCC2 benchmark evidence remains separate from target-vessel physical validation.

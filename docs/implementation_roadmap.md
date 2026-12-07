@@ -2,7 +2,7 @@
 
 - Repository: `297947/autonomous-navigation`
 - Baseline: `main`, project version `0.8.3`
-- Last updated: 2026-12-01
+- Last updated: 2026-12-07
 - Purpose: turn the current research codebase into a reproducible, end-to-end large-ship autonomous-navigation simulation and experimentation platform.
 
 ## Guiding architecture
@@ -389,3 +389,18 @@ The verified rebuild is [run 47056554596](https://github.com/297947/autonomous-n
 Compute note: the 270 original OFAT runs and the prior 32 + 6 interaction runs were not rerun. One candidate-13 nominal run was repeated once in the 26-run validation; it was verified identical and disclosed. The offline common-matrix comparison ran zero MMG simulations.
 
 Full results: [candidate 13 common-matrix comparison report](mmg_route13_common_matrix_comparison_report.md).
+
+
+## P3 target-vessel MMG parameter intake and provenance gate (2026-12-07)
+
+- [x] Audit the repository and project handover for target-vessel source data. The available description is only a parameterized typical thousand-ton-class ship; no exact vessel ID, approved loading condition, primary particulars, propulsion/rudder drawing, target derivative set or target trial dataset is present.
+- [x] Preserve the null-valued target parameter template; do not infer dimensions or copy KVLCC2 coefficients.
+- [x] Add a source/provenance preflight that checks all required ShipMMG numeric fields, source references, parameter locators, methods, uncertainty statements, scale/loading metadata and x_R consistency.
+- [x] Explicitly flag that the paired pymaneuvering-to-ShipMMG adapter supports only x_R/Lpp=-0.5; a different target rudder arm must not be silently forced to that value.
+- [x] Define separate readiness states for parameterized, calibrated and physically validated models.
+- [ ] Obtain the target vessel's exact identity and primary technical data package.
+- [ ] Source or identify mass properties, propulsion/rudder parameters and MMG derivatives for a frozen loading condition.
+- [ ] Calibrate on one set of maneuvering data and validate independently on straight, turning-circle and zig-zag trials.
+- [ ] Revisit target-vessel speed/acceleration limits and physical propulsion-energy modelling only after parameter identification.
+
+The new preflight is an evidence gate, not a parameter-identification algorithm or a physical-validation result. See [target-vessel MMG parameter identification protocol](target_vessel_parameter_identification_protocol.md).

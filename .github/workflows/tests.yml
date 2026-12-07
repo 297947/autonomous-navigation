@@ -39,3 +39,4 @@ jobs:
           python scripts/summarize_mmg_route_robustness.py --help
           python scripts/run_speed_planning.py --help
           python scripts/rank_route_candidates.py --help
+          python scripts/validate_target_vessel_parameters.py --help

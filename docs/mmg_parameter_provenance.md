@@ -8,16 +8,31 @@ The pymaneuvering repository documents:
 
 Both are useful for software smoke tests and maneuvering benchmark comparisons. Neither should be treated as the parameter set of the thesis's parameterized typical thousand-ton ship. ShipMMG example parameters have the same benchmark-only status.
 
+The repository currently has no exact target-vessel identity, principal-particulars document, loading-condition record, propulsion/rudder drawing, target-vessel hydrodynamic derivative set or target-vessel maneuvering trial dataset. configs/ship_parameters.example.yaml is a null-valued intake template. No target-vessel MMG simulation or physical-validation claim is supported yet.
+
 ## Required target-ship provenance
 
 Record:
+- exact vessel identity, loading condition, model scale and water density;
 - principal particulars: Lpp, breadth, draft, displacement, block coefficient, propeller/rudder particulars;
 - mass properties: mass, CG, yaw moment of inertia;
 - MMG hydrodynamic derivatives and identification source;
-- loading condition and water density;
 - parameter units and sign conventions;
 - source document, model test, sea trial, or identification procedure;
+- uncertainty or an explicit not_reported statement for every parameter;
 - validation maneuvers and error metrics.
+
+Use docs/target_vessel_parameter_identification_protocol.md as the intake and calibration protocol.
+
+## Automated parameter/provenance preflight
+
+Run:
+
+python scripts/validate_target_vessel_parameters.py --config configs/ship_parameters.yaml --json-out results/target_vessel_parameter_preflight.json
+
+The checker does not infer missing values and does not run an MMG backend. It verifies the required ShipMMG parameter groups, dimensional sanity, source registry, per-parameter provenance, scale/loading metadata, coordinate-convention basis and x_R consistency.
+
+The result distinguishes a parameterized set from a physically validated model. A complete parameter set may be ready for a backend smoke test while still remaining explicitly not physically validated. A validated status requires source-backed straight, turning-circle and zig-zag trial records. Empirical-estimate coefficients cannot be used to claim physical validation.
 
 ## pymaneuvering construction modes
 
@@ -37,4 +52,4 @@ Therefore:
 
 ## Validation before thesis use
 
-Run straight-line, turning-circle, and zig-zag maneuvers. Compare advance, transfer, tactical diameter, overshoot angles, speed loss, and time histories with trusted reference data. Record the calibration source, test condition, solver, step size, and parameter revision. Do not tune the model solely to make a planner's output look smooth.
+Run straight-line, turning-circle, and zig-zag maneuvers. Compare advance, transfer, tactical diameter, overshoot angles, speed loss, and time histories with trusted reference data. Use separate calibration and validation data. Record the calibration source, test condition, solver, step size, parameter revision and uncertainty. Do not tune the model solely to make a planner's output look smooth.
