@@ -44,6 +44,9 @@ jobs:
       PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v5
+        with:
+          lfs: true
+          submodules: recursive
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11.9"
@@ -54,6 +57,8 @@ jobs:
           cache-dependency-glob: |
             **/uv.lock
             **/pyproject.toml
+      - name: Apply audited COLAV packaging-only patch
+        run: python scripts/prepare_colav_upstream.py
       - name: Verify lock and install offline analysis dependencies
         run: |
           uv lock --check
