@@ -262,3 +262,18 @@ def test_model_scale_requires_an_explicit_scale_ratio():
 
     assert report["parameterization_ready"] is False
     assert any("scale_to_full" in error for error in report["parameterization_errors"])
+
+
+
+def test_malformed_unhashable_metadata_is_reported_without_crashing():
+    config = _complete_config()
+    config["target_vessel"]["model_status"] = ["validated"]
+    config["target_vessel"]["scale_basis"] = ["full_scale"]
+    config["shipmmg_coordinate_convention"] = ["enu"]
+
+    report = validate_target_vessel_config(config)
+
+    assert report["parameterization_ready"] is False
+    assert any("scale_basis" in error for error in report["parameterization_errors"])
+    assert any("coordinate_convention" in error for error in report["parameterization_errors"])
+    assert any("model_status" in error for error in report["parameterization_errors"])

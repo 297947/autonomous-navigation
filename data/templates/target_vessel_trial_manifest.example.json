@@ -1,0 +1,24 @@
+{
+  "dataset_id": "REPLACE_WITH_UNIQUE_ID",
+  "vessel_id": "REPLACE_WITH_EXACT_VESSEL_ID",
+  "loading_condition": "REPLACE_WITH_DOCUMENTED_CONDITION",
+  "test_condition": "REPLACE_WITH_SPEED_RPM_DEPTH_WEATHER_AND_RUDDER_SCHEDULE",
+  "raw_source_reference": "REPLACE_WITH_ORIGINAL_TRIAL_FILE_OR_DOCUMENT",
+  "source_type": "sea_trial",
+  "maneuver": "turning_circle",
+  "scale_basis": "full_scale",
+  "scale_to_full": 1.0,
+  "coordinate_convention": "enu",
+  "normalized_csv_sha256": "REPLACE_WITH_64_CHARACTER_SHA256",
+  "channels": {
+    "time_s": {"unit": "s", "method": "measured", "source_locator": "sensor/channel", "uncertainty": "not_reported"},
+    "x_east_m": {"unit": "m", "method": "derived", "source_locator": "GNSS position", "uncertainty": "not_reported", "processing": "projected to local ENU"},
+    "y_north_m": {"unit": "m", "method": "derived", "source_locator": "GNSS position", "uncertainty": "not_reported", "processing": "projected to local ENU"},
+    "heading_enu_rad": {"unit": "rad", "method": "derived", "source_locator": "gyrocompass heading", "uncertainty": "not_reported", "processing": "converted to ENU and unwrapped"},
+    "surge_mps": {"unit": "m/s", "method": "measured", "source_locator": "speed log / inertial navigation", "uncertainty": "not_reported"},
+    "sway_mps": {"unit": "m/s", "method": "estimated", "source_locator": "GNSS and heading", "uncertainty": "not_reported", "processing": "REPLACE_WITH_DOCUMENTED_ESTIMATOR"},
+    "yaw_rate_radps": {"unit": "rad/s", "method": "measured", "source_locator": "rate gyro", "uncertainty": "not_reported"},
+    "rudder_angle_rad": {"unit": "rad", "method": "measured", "source_locator": "rudder feedback sensor", "uncertainty": "not_reported"},
+    "propeller_rps": {"unit": "rev/s", "method": "measured", "source_locator": "shaft tachometer", "uncertainty": "not_reported"}
+  }
+}

@@ -90,7 +90,7 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
             parameter_errors.append(f"target_vessel.{key} must be supplied")
 
     scale_basis = target.get("scale_basis")
-    if scale_basis not in {"full_scale", "model_scale"}:
+    if not isinstance(scale_basis, str) or scale_basis not in {"full_scale", "model_scale"}:
         parameter_errors.append(
             "target_vessel.scale_basis must be 'full_scale' or 'model_scale'"
         )
@@ -110,7 +110,7 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
         )
 
     convention = config.get("shipmmg_coordinate_convention")
-    if convention not in {"enu", "ne"}:
+    if not isinstance(convention, str) or convention not in {"enu", "ne"}:
         parameter_errors.append(
             "shipmmg_coordinate_convention must be explicitly set to 'enu' or 'ne'"
         )
@@ -190,7 +190,7 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
             continue
         if not _nonempty(source.get("title")):
             parameter_errors.append(f"sources[{index}].title is required")
-        if source.get("source_type") not in SOURCE_TYPES:
+        if not isinstance(source.get("source_type"), str) or source.get("source_type") not in SOURCE_TYPES:
             parameter_errors.append(
                 f"sources[{index}].source_type must be one of {sorted(SOURCE_TYPES)}"
             )
@@ -221,7 +221,7 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
                 f"parameter_provenance.{field}.locator must identify a page, table, figure, equation or dataset field"
             )
         method = entry.get("method")
-        if method not in PROVENANCE_METHODS:
+        if not isinstance(method, str) or method not in PROVENANCE_METHODS:
             parameter_errors.append(
                 f"parameter_provenance.{field}.method must be one of {sorted(PROVENANCE_METHODS)}"
             )
@@ -268,7 +268,7 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
             )
 
     model_status = target.get("model_status", "unparameterized")
-    if model_status not in {"unparameterized", "parameterized", "calibrated", "validated"}:
+    if not isinstance(model_status, str) or model_status not in {"unparameterized", "parameterized", "calibrated", "validated"}:
         parameter_errors.append(
             "target_vessel.model_status must be unparameterized, parameterized, calibrated or validated"
         )
@@ -285,13 +285,17 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
             continue
         maneuver = trial.get("maneuver")
         source_id = trial.get("source_id")
-        if maneuver not in REQUIRED_VALIDATION_MANEUVERS:
+        if not isinstance(maneuver, str) or maneuver not in REQUIRED_VALIDATION_MANEUVERS:
             validation_errors.append(
                 f"target_vessel.validation_trials[{index}].maneuver must be one of "
                 f"{sorted(REQUIRED_VALIDATION_MANEUVERS)}"
             )
         source = source_by_id.get(source_id) if _nonempty(source_id) else None
-        if source is None or source.get("source_type") not in {"model_test", "sea_trial"}:
+        if (
+            source is None
+            or not isinstance(source.get("source_type"), str)
+            or source.get("source_type") not in {"model_test", "sea_trial"}
+        ):
             validation_errors.append(
                 f"target_vessel.validation_trials[{index}] must reference a model_test or sea_trial source"
             )

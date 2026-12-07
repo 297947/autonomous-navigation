@@ -408,3 +408,19 @@ Full results: [candidate 13 common-matrix comparison report](mmg_route13_common_
 - [ ] Revisit target-vessel speed/acceleration limits and physical propulsion-energy modelling only after parameter identification.
 
 The new preflight is an evidence gate, not a parameter-identification algorithm or a physical-validation result. See [target-vessel MMG parameter identification protocol](target_vessel_parameter_identification_protocol.md).
+
+
+## P3 target-vessel parameter and experimental-data intake (2026-12-07)
+
+- [x] Audit available repository/project evidence; exact target-vessel identity and primary technical/trial data are not present.
+- [x] Keep target-vessel MMG configuration null-valued; do not infer parameters from tonnage or copy KVLCC2 coefficients.
+- [x] Add per-parameter source, locator, method and uncertainty preflight.
+- [x] Ensure metadata-only trial declarations can never produce a physically_validated status.
+- [x] Add canonical SI maneuvering-trial CSV schema and JSON provenance manifest.
+- [x] Add a dataset validator for CSV hash, required channels, finite values, strictly increasing time, units, channel provenance and basic turning/zig-zag rudder excitation.
+- [x] Add regression tests for valid/invalid datasets and parameter-validation state boundaries.
+- [ ] Obtain target-vessel identity, loading condition, approved principal particulars and propulsion/rudder drawings.
+- [ ] Obtain or generate traceable straight, turning-circle and zig-zag trial datasets.
+- [ ] Establish coefficient identifiability, then implement staged MMG parameter estimation with uncertainty and independent hold-out validation.
+
+The new tools are evidence-intake gates only. They do not estimate coefficients or certify a physical model.

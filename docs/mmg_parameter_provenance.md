@@ -24,15 +24,21 @@ Record:
 
 Use docs/target_vessel_parameter_identification_protocol.md as the intake and calibration protocol.
 
-## Automated parameter/provenance preflight
+## Automated parameter and trial-data preflight
 
-Run:
+Parameter preflight:
 
 python scripts/validate_target_vessel_parameters.py --config configs/ship_parameters.yaml --json-out results/target_vessel_parameter_preflight.json
 
-The checker does not infer missing values and does not run an MMG backend. It verifies the required ShipMMG parameter groups, dimensional sanity, source registry, per-parameter provenance, scale/loading metadata, coordinate-convention basis and x_R consistency.
+Trial dataset preflight:
 
-The result distinguishes a parameterized set from a physically validated model. A complete parameter set may be ready for a backend smoke test while still remaining explicitly not physically validated. A validated status requires source-backed straight, turning-circle and zig-zag trial records. Empirical-estimate coefficients cannot be used to claim physical validation.
+python scripts/validate_mmg_trial_data.py --csv PATH --manifest PATH --json-out REPORT.json
+
+The parameter checker verifies the required ShipMMG parameter groups, dimensional sanity, source registry, per-parameter provenance, scale/loading metadata, coordinate-convention basis and x_R consistency.
+
+The trial-data checker validates the exact normalized CSV bytes against a SHA-256 manifest, canonical SI channels, finite numeric values, strictly increasing timestamps, channel provenance and basic rudder excitation for turning-circle/zig-zag inputs. The standard format is documented in docs/mmg_trial_data_schema.md.
+
+These checks establish data and parameter readiness only. Neither tool identifies coefficients, runs MMG, compares model predictions with trial data or certifies physical validity. Even when all three trial types are declared, the parameter preflight returns validation_evidence_declared_review_required and requires independent technical review; it never outputs physically_validated.
 
 ## pymaneuvering construction modes
 
@@ -52,4 +58,6 @@ Therefore:
 
 ## Validation before thesis use
 
-Run straight-line, turning-circle, and zig-zag maneuvers. Compare advance, transfer, tactical diameter, overshoot angles, speed loss, and time histories with trusted reference data. Use separate calibration and validation data. Record the calibration source, test condition, solver, step size, parameter revision and uncertainty. Do not tune the model solely to make a planner's output look smooth.
+Use separate calibration and validation datasets. Run straight-line, turning-circle, and zig-zag maneuvers. Compare advance, transfer, tactical diameter, overshoot angles, speed loss, and full time histories with trusted reference data. Record the calibration source, test condition, solver, step size, parameter revision and uncertainty. Do not tune the model solely to make a planner's output look smooth.
+
+A dataset passing the structural validator is not a model-validation result. Physical validation requires actual backend runs, independent experimental data, documented error metrics and scientific review.

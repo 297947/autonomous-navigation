@@ -1,16 +1,16 @@
-# Thesis target-vessel MMG parameter identification protocol
+# Target-vessel MMG parameter identification protocol
 
-**Status: intake and preflight implemented; target-vessel parameter identification has not started.**
+**Status: parameter intake and dataset-quality tooling implemented; target-vessel identification has not started.**
 
 ## 1. Current evidence audit
 
-The project handover identifies the research object only as a parameterized, typical thousand-ton-class ship. The repository does not currently contain an exact target-vessel identity, approved loading condition, principal-particulars source, propulsion/rudder drawings, target-vessel MMG derivative set, or target-vessel maneuvering trial data. The checked-in configs/ship_parameters.example.yaml is deliberately null-valued. It is a data-entry template, not a parameter set.
+The project handover identifies the research object only as a parameterized, typical thousand-ton-class ship. The repository does not currently contain an exact target-vessel identity, approved loading condition, primary particulars, propulsion/rudder drawings, target-vessel MMG derivative set, or target-vessel maneuvering trial data. The checked-in target parameter template is deliberately null-valued.
 
 Accordingly:
 - KVLCC2_L64 and KVLCC2_FULL remain software/reference benchmarks only.
-- No target-vessel parameter values are inferred from the nominal tonnage.
+- No target-vessel parameter values are inferred from nominal tonnage.
 - No KVLCC2 coefficient is copied into the target-vessel configuration.
-- No target-vessel MMG run or physical-validation claim is authorized by the current repository evidence.
+- No target-vessel MMG run or physical-validation claim is authorized by the current evidence.
 
 ## 2. Required evidence package
 
@@ -20,9 +20,9 @@ Accordingly:
 | Principal particulars | Lpp, B, draft, displacement mass/volume, Cb | general arrangement, hydrostatic table, stability booklet |
 | Mass properties | longitudinal CG, yaw inertia, added masses/inertia | inclining/stability data, loading calculation, captive-test identification |
 | Propeller | diameter, position, open-water Kt/Kq coefficients, wake fraction, thrust deduction, operating rpm | propeller drawing, open-water test, propulsion trial |
-| Rudder | movable area, span/chord, x_R, aspect ratio, lift gradient, interaction and flow-straightening factors | rudder arrangement and profile drawings, rudder test |
+| Rudder | movable area, span/chord, x_R, aspect ratio, lift gradient, interaction and flow-straightening factors | rudder arrangement/profile drawings and rudder test |
 | Hull/MMG derivatives | X/Y/N derivatives and resistance terms | PMM/CMT captive tests, validated identification dataset, or explicitly labelled empirical prior |
-| Actuators | rudder angle/rate limits, steering gear response, propeller rpm/rate limits | steering-gear and propulsion specifications, measured response |
+| Actuators | rudder angle/rate limits, steering-gear response, propeller rpm/rate limits | steering-gear and propulsion specifications, measured response |
 | Validation references | straight run, turning circle, zig-zag, loading/speed/propeller/rudder conditions | model test or sea-trial time histories and maneuvering indices |
 
 Every parameter must have a source ID, exact page/table/figure/equation/dataset locator, derivation or identification method, units, sign convention and uncertainty statement. If a source does not report uncertainty, record not_reported; do not invent an uncertainty value.
@@ -31,19 +31,40 @@ Every parameter must have a source ID, exact page/table/figure/equation/dataset 
 
 1. **Measured / manufacturer specification** — directly reported in a drawing, technical specification, model test or sea trial.
 2. **Derived** — computed from sourced inputs. Record the equation, input source IDs and propagated uncertainty.
-3. **Identified** — estimated from a named dataset using a documented objective function, constraints, fitting domain and parameter bounds. Preserve the raw dataset and fitting code.
+3. **Identified** — estimated from a named dataset using a documented objective function, constraints, fitting domain and parameter bounds. Preserve raw data and fitting code.
 4. **Empirical estimate** — an initial prior only. The upstream pymaneuvering MinimalVessel calibrator can provide an initial MMGVessel estimate, but this is not target-vessel identification and is not physical validation.
 
 Do not mix parameter values from different loading conditions or scales without an explicit conversion and provenance record.
 
-## 4. Recommended identification sequence
+## 4. Standard maneuvering-trial data format
 
-### Stage A — freeze the vessel and operating condition
+Each raw model-test/sea-trial file must remain immutable. Convert a working copy into the canonical SI CSV format documented in docs/mmg_trial_data_schema.md. One CSV and one JSON manifest represent one vessel, one loading condition, one maneuver and one test condition.
+
+The canonical CSV columns are:
+- time_s
+- x_east_m, y_north_m
+- heading_enu_rad
+- surge_mps, sway_mps
+- yaw_rate_radps
+- rudder_angle_rad
+- propeller_rps
+
+The manifest records vessel identity, loading condition, scale, original source reference, SHA-256 of the normalized CSV, channel units, measurement/derivation method, source locator and uncertainty. Do not fill unavailable state channels with zero. If a channel is derived or estimated, record the processing method and uncertainty.
+
+Run the dataset-quality validator before any identification:
+
+python scripts/validate_mmg_trial_data.py --csv data/target_vessel/trials/turning_circle.csv --manifest data/target_vessel/trials/turning_circle.manifest.json --json-out results/turning_circle_dataset_check.json
+
+A result of valid_dataset means only that the file passed structural, numeric, hash, channel-provenance and maneuver-input checks. It does not mean the MMG model is identified or physically validated.
+
+## 5. Recommended identification sequence
+
+### Stage A — freeze vessel and operating condition
 
 - Assign an exact vessel ID and configuration revision.
-- Freeze the loading condition and displacement.
-- Decide whether the model is full scale or model scale; record the length scale ratio.
-- Record water density and the source of the value.
+- Freeze loading condition and displacement.
+- Decide full-scale or model-scale; record length scale ratio.
+- Record water density and its source.
 - Resolve body-axis, rudder-angle and yaw-rate sign conventions.
 
 ### Stage B — establish geometry and mass properties
@@ -71,7 +92,7 @@ Use separate calibration and validation datasets. At minimum, retain:
 
 Compare full time histories as well as summary indices. Record loading condition, initial speed, propeller rate, rudder schedule/rate, water density, depth, solver, time step and parameter revision. Conduct time-step and parameter-sensitivity checks. Validation data must not also be used as the only calibration data.
 
-## 5. Backend compatibility constraints
+## 6. Backend compatibility constraints
 
 ### ShipMMG
 
@@ -83,7 +104,7 @@ PymaneuveringAdapter.from_custom_mmg_vessel() accepts a complete upstream MMGVes
 
 The inspected pymaneuvering yaw-moment equation hard-codes the rudder moment arm at -0.5 Lpp and its MMGVessel does not expose a matching x_R field. The paired pymaneuvering-to-ShipMMG adapter therefore currently accepts only x_R/Lpp=-0.5. If the target vessel has another rudder arm:
 - do not force its value to -0.5;
-- either use a backend that represents the sourced geometry, or modify and regression-validate the upstream pymaneuvering yaw-moment equation;
+- use a backend that represents the sourced geometry, or modify and regression-validate the upstream pymaneuvering yaw-moment equation;
 - do not describe a mismatched cross-backend run as a same-parameter comparison.
 
 The effective-flow parameter l_R is not a substitute for x_R.
@@ -92,28 +113,25 @@ The effective-flow parameter l_R is not a substitute for x_R.
 
 The existing KVLCC2 MARIN comparison records unresolved differences between the Froude-scaled MARIN propeller operating point and the upstream preset's self-equilibrium RPM, as well as rudder-area definition and propeller open-water provenance. These are KVLCC2 benchmark issues; they do not supply target-vessel parameters.
 
-## 6. Automated preflight and acceptance states
+## 7. Automated preflight and acceptance states
 
-Run:
+Parameter preflight:
 
 python scripts/validate_target_vessel_parameters.py --config configs/ship_parameters.yaml --json-out results/target_vessel_parameter_preflight.json
 
-The validator checks:
-- all required ShipMMG fields are present and finite;
-- positive/non-negative dimensional quantities have valid signs;
-- target identity, loading condition, scale and coordinate-convention basis are declared;
-- x_R is consistent with x_R/Lpp;
-- every parameter has traceable source provenance and an uncertainty statement;
-- identified coefficients name their dataset and identification method;
-- a non--0.5 x_R/Lpp is flagged as incompatible with the current paired pymaneuvering adapter.
+Dataset preflight:
 
-Readiness states are intentionally separate:
-- **blocked** — required values, metadata or provenance are missing;
-- **parameterized_not_physically_validated** — a complete sourced parameter set is available for a backend smoke test, but physical validation is not complete;
-- **physically_validated** — the model has source-backed straight, turning-circle and zig-zag validation trials and contains no parameters still labelled empirical estimates.
+python scripts/validate_mmg_trial_data.py --csv PATH --manifest PATH --json-out REPORT.json
 
-Passing this preflight is not a substitute for running the real backend or comparing it with independent trial data.
+The parameter preflight checks required ShipMMG fields, dimensional sanity, source registry, per-parameter provenance, scale/loading metadata, coordinate-convention basis and x_R consistency. The dataset validator checks the actual normalized CSV bytes and SHA-256, canonical SI columns, finite values, strictly increasing time, channel provenance and basic maneuver-input excitation.
 
-## 7. Immediate next input required
+Readiness states:
+- **blocked** — required values, metadata or provenance are missing/invalid.
+- **parameterized_not_physically_validated** — a complete sourced parameter set is available for backend smoke tests, but physical validation is not complete.
+- **validation_evidence_declared_review_required** — the configuration declares the three maneuver types; the parameter preflight has not inspected raw trial files or model errors. Independent technical review remains mandatory.
 
-The next research action depends on obtaining the target vessel's exact identity and at least one primary data package: approved principal particulars/general arrangement, loading-condition data, propulsion/rudder drawings, and any model-test or sea-trial maneuvering records. Until those are available, keep the target configuration null and continue only with software, benchmark and parameter-intake work.
+Neither validator may output a physically validated status. Passing them is not a substitute for real backend simulation, calibration/identification, comparison with independent trial data and scientific review.
+
+## 8. Immediate next input required
+
+The next research action depends on obtaining the target vessel's exact identity and primary data package: approved principal particulars/general arrangement, loading-condition data, propulsion/rudder drawings, and model-test or sea-trial maneuvering records. Until those are available, keep the target configuration null and continue only with software, benchmark and data-intake work.
