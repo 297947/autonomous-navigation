@@ -129,6 +129,12 @@ def main() -> int:
         scenario_counts[candidate_id] = int(robustness["scenario_count"])
         failure_scenarios[candidate_id] = robustness.get("failure_scenarios_json", "")
 
+    robustness_condition_counts = set(scenario_counts.values())
+    if len(robustness_condition_counts) != 1:
+        parser.error(
+            "all route candidates must use the same number of robustness run configurations"
+        )
+    robustness_condition_count = next(iter(robustness_condition_counts))
     ranked = list(
         rank_route_candidates(
             metrics,
@@ -171,9 +177,9 @@ def main() -> int:
                 "relative_energy_proxy_m",
                 "max_cross_track_m",
                 "maximum_unsafe_segment_length_m_per_condition",
-                "total_unsafe_segment_length_m_across_27_conditions",
+                f"total_unsafe_segment_length_m_across_{robustness_condition_count}_run_configurations",
                 "maximum_outside_excursion_depth_m",
-                "unsafe_duration_s_across_27_conditions",
+                f"unsafe_duration_s_across_{robustness_condition_count}_run_configurations",
                 "graph_search_cost",
             ],
             "maximize": [
@@ -195,9 +201,9 @@ def main() -> int:
         ],
         "scope_notes": [
             "Pareto ranking preserves trade-offs and does not create an arbitrary weighted scalar score.",
-            "The robustness pass rate is based on the 27 campaign-scoped deterministic OFAT conditions from the 100/80/90 simulation campaigns.",
+            f"The robustness pass rate is based on {robustness_condition_count} matched deterministic run configurations for every route candidate.",
             "Signed clearance is positive inside, zero on the boundary and negative outside the already-buffered safe-water geometry.",
-            "A safe-water clearance objective is used only when no sampled water excursion was observed in any of the 27 conditions.",
+            f"A safe-water clearance objective is used only when no sampled water excursion was observed in any of the {robustness_condition_count} conditions.",
             "Outside length, excursion depth and unsafe duration are separate objectives; no weighted composite score is introduced.",
             "A Pareto front is a comparative screening result, not a navigation safety certificate.",
             "Hard acceptance gates are reported separately: all recorded conditions feasible, cross-track within limit, and no sampled buffered-safe-water excursion.",

@@ -49,6 +49,43 @@ def _load_candidates(path: Path) -> dict[int, list[tuple[float, float]]]:
     return candidates
 
 
+
+def _load_curvature_profiles(path: Path) -> dict[int, tuple[float, ...]]:
+    """Load complete per-vertex analytic curvature profiles when the CSV supplies them."""
+    profiles: dict[int, tuple[float, ...]] = {}
+    grouped: dict[int, list[tuple[int, str]]] = defaultdict(list)
+    with path.open(newline="", encoding="utf-8") as stream:
+        reader = csv.DictReader(stream)
+        if "curvature_inv_m" not in (reader.fieldnames or []):
+            return profiles
+        for row in reader:
+            grouped[int(row["candidate_id"])].append(
+                (int(row["sequence"]), str(row.get("curvature_inv_m", "")).strip())
+            )
+
+    for candidate_id, entries in grouped.items():
+        entries.sort(key=lambda item: item[0])
+        if [item[0] for item in entries] != list(range(len(entries))):
+            raise ValueError(
+                f"candidate {candidate_id} curvature profile has missing or duplicate sequence indices"
+            )
+        supplied = [value for _sequence, value in entries]
+        if not any(supplied):
+            continue
+        if any(not value for value in supplied):
+            raise ValueError(
+                f"candidate {candidate_id} has a partial curvature profile; "
+                "all route points must provide curvature_inv_m"
+            )
+        values = tuple(float(value) for value in supplied)
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError(
+                f"candidate {candidate_id} curvature profile contains non-finite values"
+            )
+        profiles[candidate_id] = values
+    return profiles
+
+
 def _optional_finite_float(row: dict[str, str], key: str) -> float | None:
     value = str(row.get(key, "")).strip()
     if not value:
@@ -242,6 +279,9 @@ def main() -> int:
     if not route_csv.is_file():
         parser.error(f"route points CSV does not exist: {route_csv}")
     candidates = _load_candidates(route_csv)
+    curvature_profiles = _load_curvature_profiles(route_csv)
+    if set(curvature_profiles) - set(candidates):
+        raise ValueError("curvature profile candidate IDs must be present in route points")
     robustness_metrics = _load_robustness_metrics(
         args.robustness_candidate_csv.expanduser().resolve()
         if args.robustness_candidate_csv
@@ -269,6 +309,7 @@ def main() -> int:
                 constraints=constraints,
                 speed_scales=scales,
                 reference_speed_mps=args.reference_speed_mps,
+                curvature_profile_per_m=curvature_profiles.get(candidate_id),
             )
             selected = result.selected
             deadline_margin = (
@@ -285,6 +326,15 @@ def main() -> int:
                     "selected_speed_scale": selected.speed_scale,
                     "segment_count": len(result.segments),
                     "route_length_m": sum(segment.length_m for segment in result.segments),
+                    "curvature_source": (
+                        "analytic_route_points_csv"
+                        if candidate_id in curvature_profiles
+                        else "discrete_course_change_proxy"
+                    ),
+                    "max_curvature_proxy_per_m": max(
+                        (segment.curvature_proxy_per_m for segment in result.segments),
+                        default=0.0,
+                    ),
                     "eta_s": selected.eta_s,
                     "deadline_s": args.deadline_s,
                     "deadline_margin_s": deadline_margin,
@@ -396,6 +446,14 @@ def main() -> int:
         "status": "completed",
         "route_source": str(route_csv),
         "candidate_count": len(candidates),
+        "curvature_profile_source_by_candidate": {
+            str(candidate_id): (
+                "analytic_route_points_csv"
+                if candidate_id in curvature_profiles
+                else "discrete_course_change_proxy"
+            )
+            for candidate_id in sorted(candidates)
+        },
         "objective_preferences": objectives,
         "objective_weights": {
             name: {
@@ -433,7 +491,7 @@ def main() -> int:
         ),
         "scope_notes": [
             "This is a deterministic speed-scale grid-search baseline, not a continuous optimizer.",
-            "Curvature is approximated from discrete waypoint course changes and adjacent segment lengths.",
+            "A complete analytic curvature_inv_m profile in the route-point CSV is used directly; routes without that field use the discrete waypoint course-change proxy.",
             "Lateral-acceleration and yaw-rate limits are explicit planning assumptions, not calibrated target-vessel limits.",
             "ETA assumes piecewise constant acceleration between waypoint speeds; additional within-segment speed changes are not represented.",
             "The relative energy proxy is proportional to integral(v^2 ds) under a constant resistance/efficiency coefficient; it is not kWh, shaft energy or fuel consumption.",

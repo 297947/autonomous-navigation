@@ -70,6 +70,7 @@ def optimize_route_speed(
     constraints: SpeedConstraints | None = None,
     speed_scales: Sequence[float] = (1.0, 0.9, 0.8, 0.7),
     reference_speed_mps: float = 3.568,
+    curvature_profile_per_m: Sequence[float] | None = None,
 ) -> SpeedOptimizationResult:
     """Search a small deterministic set of constrained speed profiles.
 
@@ -82,6 +83,7 @@ def optimize_route_speed(
     segments = build_route_segments(
         route,
         minimum_turn_length_m=selected_constraints.minimum_turn_length_m,
+        curvature_profile_per_m=curvature_profile_per_m,
     )
     scales = tuple(float(value) for value in speed_scales)
     if not scales or not all(isfinite(value) and 0.0 < value <= 1.0 for value in scales):

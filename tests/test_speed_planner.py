@@ -179,3 +179,57 @@ def test_optimizer_reports_no_feasible_speed_scale():
     )
     with pytest.raises(InfeasibleSpeedProfileError, match="no tested speed scale"):
         optimize_route_speed(route, constraints=constraints)
+
+
+def test_route_segmenter_uses_supplied_analytic_curvature_profile():
+    segments = build_route_segments(
+        [(0.0, 0.0), (2.0, 0.0), (4.0, 0.0)],
+        curvature_profile_per_m=(0.0, 0.004, -0.004),
+    )
+
+    assert segments[0].curvature_start_per_m == pytest.approx(0.0)
+    assert segments[0].curvature_end_per_m == pytest.approx(0.004)
+    assert segments[1].curvature_start_per_m == pytest.approx(0.004)
+    assert segments[1].curvature_end_per_m == pytest.approx(0.004)
+    assert max(segment.curvature_proxy_per_m for segment in segments) == pytest.approx(0.004)
+
+
+def test_route_segmenter_rejects_invalid_analytic_curvature_profile():
+    route = [(0.0, 0.0), (2.0, 0.0), (4.0, 0.0)]
+    with pytest.raises(ValueError, match="one value per route point"):
+        build_route_segments(route, curvature_profile_per_m=(0.0, 0.004))
+    with pytest.raises(ValueError, match="must be finite"):
+        build_route_segments(
+            route,
+            curvature_profile_per_m=(0.0, math.inf, 0.0),
+        )
+
+
+def test_optimizer_enforces_speed_caps_from_analytic_curvature_profile():
+    route = [
+        (0.0, 0.0),
+        (100.0, 0.0),
+        (200.0, 0.0),
+        (300.0, 0.0),
+    ]
+    constraints = SpeedConstraints(
+        min_speed_mps=1.0,
+        max_speed_mps=5.5,
+        start_speed_mps=2.0,
+        terminal_speed_mps=0.0,
+        max_lateral_accel_mps2=0.25,
+        max_yaw_rate_radps=0.05,
+    )
+    result = optimize_route_speed(
+        route,
+        objective="time",
+        constraints=constraints,
+        speed_scales=(1.0,),
+        curvature_profile_per_m=(0.0, 0.02, 0.02, 0.0),
+    )
+
+    assert result.segments[0].curvature_end_per_m == pytest.approx(0.02)
+    assert result.selected.node_speed_profile.node_speeds_mps[1] <= 2.5 + 1e-9
+    assert result.selected.node_speed_profile.node_speeds_mps[2] <= 2.5 + 1e-9
+    assert result.selected.node_speed_profile.max_yaw_rate_proxy_radps <= 0.05 + 1e-9
+    assert result.selected.node_speed_profile.max_lateral_accel_proxy_mps2 <= 0.25 + 1e-9

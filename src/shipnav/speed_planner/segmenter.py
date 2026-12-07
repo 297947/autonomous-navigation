@@ -39,12 +39,15 @@ def build_route_segments(
     route: Sequence[Point2D],
     *,
     minimum_turn_length_m: float = 25.0,
+    curvature_profile_per_m: Sequence[float] | None = None,
 ) -> tuple[RouteSegment, ...]:
-    """Convert an ENU polyline into metric legs and conservative corner-curvature proxies.
+    """Convert an ENU polyline into metric legs with explicit or proxy curvature.
 
-    The corner curvature proxy is |course change| divided by half the sum of adjacent
-    leg lengths, floored by minimum_turn_length_m. It is a planning approximation,
-    not a continuous curvature reconstruction or an MMG-derived turning radius.
+    When curvature_profile_per_m is supplied, its value at each route vertex is
+    used directly (absolute magnitude) for speed constraints. Otherwise, corner
+    curvature is estimated as |course change| divided by half the adjacent-leg
+    length, floored by minimum_turn_length_m. The fallback is a planning proxy,
+    not a continuous-curvature reconstruction or an MMG-derived turning radius.
     """
     minimum_turn_length = float(minimum_turn_length_m)
     if not isfinite(minimum_turn_length) or minimum_turn_length <= 0.0:
@@ -68,7 +71,7 @@ def build_route_segments(
         courses.append(atan2(dy, dx))
 
     turn_angles = [0.0] * len(points)
-    turn_curvatures = [0.0] * len(points)
+    discrete_turn_curvatures = [0.0] * len(points)
     for node_index in range(1, len(points) - 1):
         turn = wrap_angle_rad(courses[node_index] - courses[node_index - 1])
         turn_length = max(
@@ -76,7 +79,19 @@ def build_route_segments(
             0.5 * (lengths[node_index - 1] + lengths[node_index]),
         )
         turn_angles[node_index] = turn
-        turn_curvatures[node_index] = abs(turn) / turn_length
+        discrete_turn_curvatures[node_index] = abs(turn) / turn_length
+
+    if curvature_profile_per_m is None:
+        turn_curvatures = discrete_turn_curvatures
+    else:
+        if len(curvature_profile_per_m) != len(points):
+            raise ValueError(
+                "curvature_profile_per_m must contain one value per route point"
+            )
+        supplied_curvature = [float(value) for value in curvature_profile_per_m]
+        if not all(isfinite(value) for value in supplied_curvature):
+            raise ValueError("curvature_profile_per_m values must be finite")
+        turn_curvatures = [abs(value) for value in supplied_curvature]
 
     segments = []
     for index, (start, end) in enumerate(zip(points, points[1:])):

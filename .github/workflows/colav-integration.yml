@@ -102,6 +102,8 @@ jobs:
             tests/test_merge_route_geometry_candidate.py \
             tests/test_route_ranking.py \
             tests/test_speed_planning_robustness_input.py \
+            tests/test_speed_planning_curvature_input.py \
+            tests/test_speed_planner.py \
             tests/test_mmg_route_interaction_study.py
 
   archived-downstream-rebuild:

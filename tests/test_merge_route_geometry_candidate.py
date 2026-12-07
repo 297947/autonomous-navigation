@@ -115,3 +115,34 @@ def test_merge_route_tables_normalizes_search_cost_and_keeps_generation_cost(tmp
     with (output / "route_points.csv").open(newline="", encoding="utf-8") as stream:
         points = list(csv.DictReader(stream))
     assert {int(row["candidate_id"]) for row in points} == {1, 2, 13}
+
+
+
+def test_merge_campaign_can_keep_fine_nominal_when_base_is_already_deduplicated(tmp_path):
+    base = tmp_path / "base_fine"
+    candidate = tmp_path / "candidate_fine"
+    output = tmp_path / "merged_fine"
+    base_rows = [
+        _campaign_row("heading_m13", candidate_id)
+        for candidate_id in (1, 2, 13)
+    ]
+    candidate_rows = [_campaign_row("heading_m13", 14)]
+    _write_csv(base / "robustness_summary.csv", base_rows)
+    _write_csv(candidate / "robustness_summary.csv", candidate_rows)
+
+    metadata = merge_campaign_pair(
+        base,
+        candidate,
+        output,
+        candidate_id=14,
+        exclude_scenario_id=None,
+    )
+    with (output / "robustness_summary.csv").open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+
+    assert len(rows) == 4
+    assert {int(row["candidate_id"]) for row in rows} == {1, 2, 13, 14}
+    assert {row["scenario_id"] for row in rows} == {"heading_m13"}
+    assert metadata["scenario_count"] == 1
+    assert metadata["excluded_duplicate_scenario_id"] is None
+    assert metadata["mmg_simulations_executed"] == 0

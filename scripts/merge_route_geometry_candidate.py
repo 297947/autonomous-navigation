@@ -190,6 +190,11 @@ def main() -> int:
     parser.add_argument("--candidate-route-candidates", type=Path, required=True)
     parser.add_argument("--candidate-id", type=int, default=13)
     parser.add_argument("--exclude-fine-scenario-id", default="nominal")
+    parser.add_argument(
+        "--keep-fine-nominal",
+        action="store_true",
+        help="Keep the fine-campaign nominal row when the base matrix has already deduplicated it",
+    )
     args = parser.parse_args()
 
     if len({path.name for path in args.base_campaign_dirs}) != 3:
@@ -205,7 +210,11 @@ def main() -> int:
     ):
         name = ("main", "refinement", "fine")[index]
         output_campaign = output_root / f"campaign_{name}"
-        excluded = args.exclude_fine_scenario_id if index == 2 else None
+        excluded = (
+            args.exclude_fine_scenario_id
+            if index == 2 and not args.keep_fine_nominal
+            else None
+        )
         result = merge_campaign_pair(
             base_dir.expanduser().resolve(),
             candidate_dir.expanduser().resolve(),
