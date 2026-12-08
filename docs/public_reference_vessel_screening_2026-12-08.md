@@ -408,3 +408,17 @@ A separate 2008 Ninh Phuc Port catalogue record lists **327/QLDA**, 21 July 2008
 Source: https://luutru.ninhbinh.gov.vn/tllt/mlvb/cong-ty-co-phan-che-tao-cau-va-cac-thiet-bi-phi-tieu-chuan-bi-xin-thue-dat-lam-ben-cang-tai-phuong-bich-dao-thanh-pho-ninh-binh-nam-2008-84988.html
 
 **Acquisition implication:** request the full 2004–2005 feasibility-study file and every drawing sheet/appendix, not just the approval decisions. In particular, ask whether the slipway plan states maximum vessel length, beam, displacement or lifting capacity. Those values would characterize the shipyard's capability envelope, not the particulars of any specific vessel built there.
+
+
+## 11. Public MMG data audit (2026-12-08): application scope reduced
+
+A separate audit was added at `docs/publicly_available_mmg_data_inventory_2026-12-08.md`. It changes the data-acquisition strategy:
+
+- **No request needed:** Kołodziej & Hoffmann (2024) open-access cargo-ship MMG tables (Tables 1, 3, 4 and 5); Kulbiej (2021) N7 published parameter tables and trial indices; JICA/VIWA public reports; and the S1–S20 subset of the Yoshimura empirical database reproduced in Guzelbulut (2025), JMSE 13(3), 496.
+- **Yoshimura correction:** the open MDPI paper states the underlying database has 32 hydrodynamic behaviours from 30 ships. Its Table 1 publishes 20 selected hydrodynamic-characteristic entries (S1–S20), excluding fishing/ferry vessels, ships with trim and twin-propeller ships. These entries include non-dimensional particulars, 16 hull-derivative combinations and rudder/hull interaction coefficients. They are anonymized and do not provide absolute dimensions/displacement, full mass/propeller data or raw PMM files. Thus, request only the full 30/32 archive, ship metadata and raw captive-test data if those are needed; do not request the already-published subset.
+- **SIMMAN 2020:** raw captive/free-running benchmark files are held on an FTP server. Access is by Interested Persons Form and credentials, not a paper-author data request. This is benchmark-model data for KVLCC2/KCS/ONRT, not a target cargo ship.
+- **N7 correction:** the published parameter table is public. Contact Kulbiej only for unresolved source/equation clarifications and original NMEA/CSV trial time histories.
+- **Optional sea-river paper:** Wu et al. (2024), 120 TEU sea-river container MMG model with turning/Z-shaped model tests, is relevant but the full chapter was not found as open access. Obtain full text before deciding whether to request data.
+- **Target-vessel records:** a specific ship identity, approved loading-condition hydrostatics, propulsion/rudder drawings and raw trials remain absent. These are the only high-priority target-specific applications.
+
+The public papers provide enough material to begin an independent cargo-MMG reproduction and a public derivative-prior analysis without waiting for external replies. They do not establish the target vessel's physical validity.
