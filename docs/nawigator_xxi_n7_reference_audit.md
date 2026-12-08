@@ -233,3 +233,18 @@ Before creating an executable N7 configuration:
 7. preserve the paper's N7 coefficients only with the exact length/reference basis to which they belong.
 
 Until these gates are satisfied, this audit is a source ledger, not a ready-to-run parameter file.
+
+
+## 10. ShipMMG mapping and additional blocking findings
+
+A field-by-field mapping is documented in [Nawigator XXI N7 → ShipMMG mapping and reproduction-readiness audit](nawigator_xxi_n7_shipmmg_mapping.md). It remains a non-executable mapping.
+
+The original PDF was rechecked at page-image level:
+- Table 3 confirms the surge derivative is X'vvvv (fourth-order v term), value 0.3487.
+- Table 4 confirms R0=-0.0138 as printed.
+- The hull-force equation on printed page 472 uses -R0. Stock ShipMMG also subtracts R_0_dash and expects a positive resistance coefficient in its examples. The sign cannot be silently flipped.
+- N7's C1/C2 wake-fraction equation differs from stock ShipMMG's Gaussian wake model. The negative-branch C2 is not given clearly.
+- The N7 ship is CPP-equipped, while the current ShipMMG adapter does not expose a dynamic pitch input.
+- The paper describes a Becker rudder but presents a generic conventional-rudder force equation.
+
+The audit script scripts/validate_nawigator_n7_readiness.py checks the ledger and reports exact-reproduction readiness. It never creates a configuration or runs MMG. The correct result at present is blocked_exact_reproduction.

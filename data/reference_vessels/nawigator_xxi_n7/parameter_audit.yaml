@@ -259,9 +259,14 @@ full_scale_validation:
 
 blocking_items:
   - "Resolve Lpp 56.85 m (N7 paper) versus 54.13 m (official and 2016 paper)."
+  - "Resolve draft 3.14 m (N7 paper) versus 3.15 m (official) and 3.15-3.20 m (2016 source)."
   - "Resolve P/D 0.924 (N7 paper) versus 0.942 (2016 and ITTC)."
   - "Obtain/confirm C2 for betaP<0 or explicitly select a different fixed-wake model variant."
   - "Confirm xP reference/sign convention and the derived xP/Lpp."
   - "Confirm water density and CPP operating pitch for the reproduction."
   - "Clarify Becker rudder geometry and adequacy of the standard MMG rudder-force model."
+  - "Resolve the R0 sign conflict: the N7 equation uses -R0, Table 4 reports R0=-0.0138, and stock ShipMMG expects a positive resistance coefficient in its -R0 term."
+  - "Do not claim exact N7 reproduction with stock ShipMMG: its Gaussian wake-fraction law differs from the N7 C1/C2 law."
+  - "The current ShipMMG adapter has no dynamic CPP pitch input; the N7 full-ahead pitch percentage is not stated."
+  - "The N7 paper's generic conventional-rudder force equation must be checked against the vessel's Becker rudder."
   - "Obtain raw NMEA/CSV time histories or accept that only published indices/plots can be used."

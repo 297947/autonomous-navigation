@@ -27,7 +27,9 @@ jobs:
             scripts/validate_target_vessel_parameters.py \
             scripts/validate_mmg_trial_data.py \
             tests/test_target_vessel_parameter_validation.py \
-            tests/test_mmg_trial_data_validation.py
+            tests/test_mmg_trial_data_validation.py \
+            scripts/validate_nawigator_n7_readiness.py \
+            tests/test_nawigator_n7_readiness.py
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
@@ -48,3 +50,4 @@ jobs:
           python scripts/rank_route_candidates.py --help
           python scripts/validate_target_vessel_parameters.py --help
           python scripts/validate_mmg_trial_data.py --help
+          python scripts/validate_nawigator_n7_readiness.py --help
