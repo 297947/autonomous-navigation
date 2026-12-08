@@ -85,10 +85,10 @@ The captive-model-test database and the empirical formula derivation are particu
 
 If possible, I would be grateful for access to any of the following:
 
-1. Principal particulars, hull-form descriptors, model scales and loading conditions for the ships included in the database;
+1. Principal particulars, ship/model identities where releasable, hull-form descriptors, model scales and loading conditions for all 30 ships and 32 hydrodynamic behaviours (including records not represented by S1–S20);
 2. Non-dimensional MMG hull derivatives and added-mass/added-inertia terms for each available condition;
 3. Propeller–rudder–hull interaction coefficients, their definitions and sign conventions;
-4. Regression coefficients, normalization definitions, fitting procedures and applicability limits;
+4. Regression coefficients, normalization definitions, fitting procedures and applicability limits, including the final published Ocean Engineering 2025 definitions;
 5. Raw or processed PMM/captive-test force and moment measurements;
 6. Free-running model-test time histories or validation indices used in the paper;
 7. Information identifying any general-cargo, multipurpose, inland or sea-river model whose principal particulars are relatively close to a small cargo vessel.
@@ -115,7 +115,7 @@ Best regards,
 1. Send the preliminary Vietnamese inquiry to the Ninh Binh Historical Archives Center. Ask for file identifiers, fonds, attachments and the official online submission procedure before sending identity documents.
 2. Register through the Center's official online archive portal if instructed. Use passport details only in the official account/application channel, not in an unsolicited email attachment.
 3. Call Ninh Binh Port and request the 2000–2002 ship-call register or a referral to the historical records custodian. The first objective is to identify ship names and registration numbers.
-4. Send the academic data request to Professor Yasukawa, asking him to refer the request to Professor Yoshimura or the data custodian if necessary.
+4. Send the academic data request to Professor Yasukawa only if the full 30-ship/32-condition database, absolute ship metadata or raw PMM data are needed; the published S1–S20 table is already publicly accessible. Ask him to refer the request to Professor Yoshimura or the data custodian if necessary.
 5. Once a vessel name and registry number are identified, submit a separate, specific technical-file request to Vietnam Register. Ask for approved particulars, loading-condition hydrostatics, shafting/propeller/rudder drawings and manoeuvring records.
 
 **Do not claim that any email has been sent or any archive file has been released.**
