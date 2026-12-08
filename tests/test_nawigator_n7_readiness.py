@@ -3,9 +3,9 @@ from pathlib import Path
 import yaml
 
 from scripts.validate_nawigator_n7_readiness import (
-    audit_nawigator_n7,
     SHIPMMG_BASIC_FIELDS,
     SHIPMMG_MANEUVERING_FIELDS,
+    audit_nawigator_n7,
 )
 
 

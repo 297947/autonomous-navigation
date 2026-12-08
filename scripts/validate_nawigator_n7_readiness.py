@@ -174,9 +174,11 @@ def audit_nawigator_n7(ledger: Any) -> dict[str, Any]:
     blockers.extend(
         [
             "N7 Table 4 gives R0=-0.0138 while the paper's hull-force equation uses -R0; "
-            "the sign must be clarified before mapping to ShipMMG's positive resistance convention.",
+            "the sign must be clarified before mapping to ShipMMG's positive "
+            "resistance convention.",
             "The N7 wake-fraction law uses C1/C2 parameters; stock ShipMMG uses a different "
-            "Gaussian wake-fraction expression, so an unmodified ShipMMG run is not an exact N7 reproduction.",
+            "Gaussian wake-fraction expression, so an unmodified ShipMMG run is "
+            "not an exact N7 reproduction.",
             "The N7 vessel has a controllable-pitch propeller, but the current ShipMMG adapter "
             "does not expose a dynamic CPP pitch input.",
             "The paper identifies a Becker rudder but presents a generic conventional-rudder "
