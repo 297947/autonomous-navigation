@@ -169,3 +169,84 @@ For the current research:
 - Do not identify a final target ship or fill the target-vessel MMG YAML until a primary vessel specification is obtained.
 
 **Current conclusion:** no exact-match, publicly downloadable complete dataset has been identified. The most useful next action is to request the N7 raw data and Yoshimura 30-ship database while pursuing primary particulars for a specific sea-river cargo vessel. The target's approximately 1,000 t displacement must be verified from hydrostatics, not inferred from DWT.
+
+
+## 9. Additional primary-source evidence found on 2026-12-08
+
+### 9.1 Actual 1,000 DWT sea-cum-river service on the Cua Day–Ninh Binh corridor
+
+A second JICA source provides operational context beyond the VIWA standard-dimension table:
+
+- JICA, OCDI and Japan Port Consultants, *The Study on the Red River Inland Waterway Transport System in the Socialist Republic of Vietnam: Main Report 2 — Long-term Strategy & Master Plan*, final report, March 2003.
+- Chapter 19 states that 1,000 DWT sea-cum-river vessels were introduced on IWT Corridor 3 (Cua Day–Ninh Binh) in 2000. The report says they were mainly used to carry coal from Quang Ninh to Ninh Binh via the coastal route. The reported coastal transit time was 17 hours, versus 38–48 hours via the Luoc River route. Dredging at the Cua Day river mouth was identified as necessary for smooth operation.
+- Table 19.1.6, sourced to TUCIW (Ninh Binh Port), records the 1,000 DWT class as 73.7 m length, 10.8 m breadth, 3.9 m height, 3.0 m draft, 16.7 km/h speed and 2 × 225 CV power.
+
+Source: https://openjicareport.jica.go.jp/pdf/11718418_02.pdf (Chapter 19, pp. 19-1 to 19-4; Table 19.1.6).
+
+**Interpretation boundary:** this is evidence of an actual operating sea-cum-river vessel class, not a complete ship specification. The source does not identify the ship name, displacement, Lpp, propeller count, shaft arrangement, rudder arrangement, propeller particulars, rudder area or manoeuvring trials. The notation 2 × 225 CV indicates two reported engine power units; it does not prove two propeller shafts.
+
+### 9.2 A separate JICA 1997 standardized cargo-vessel design gives an explicit displacement
+
+The 1997 *Master Plan Study on Coastal Shipping Rehabilitation and Development Project in Vietnam* (JICA study; see also VITRANSS Technical Report No. 8) contains Table 6.3.9, “Principal Dimensions of Standardized Cargo Vessels.” Its 1,000 DWT multi-purpose cargo design is reported as:
+
+| Particular | 1,000 DWT standardized design |
+|---|---:|
+| LOA | about 69.50 m |
+| Lpp | 65.00 m |
+| Breadth | 12.00 m |
+| Depth | 5.00 m |
+| Design draft | 3.20 m |
+| Displacement | about 1,800 t |
+| Lightship weight | about 800 t |
+| DWT | 1,000 t |
+| Engine gear power | 980 PS |
+| Service speed | 11.0 (unit not stated in this table) |
+| Endurance | 2,000 S.M. |
+
+The report says the standardized multi-purpose cargo vessels were selected with shallow draft to enter river ports in the Mekong and Red River deltas and carry packed and break-bulk cargo. Figure 6.3.8 provides a general-arrangement drawing.
+
+Source: https://openjicareport.jica.go.jp/pdf/11352465_05.pdf (Chapter 6, Table 6.3.9 and Figure 6.3.8). VITRANSS Technical Report No. 8 identifies the coastal-shipping master-plan study as the 1997 JICA study: https://openjicareport.jica.go.jp/pdf/11596863.pdf.
+
+**Critical distinction:** this is a separate standardized design, not the same vessel as the 73.7 m Ninh Binh Port sea-cum-river vessel in §9.1. Its approximately 1,800 t displacement must not be assigned to that actual operating vessel. It does, however, demonstrate that a 1,000 DWT Vietnamese multi-purpose cargo design can have a design displacement materially above 1,000 t. Therefore, the 1,000 t displacement target must not be relaxed to “1,000 DWT” without an explicit research-scope decision.
+
+The published general-arrangement drawing is not a substitute for a shafting/propeller/rudder plan. No propeller count, shaft count or rudder geometry has been established from this source.
+
+### 9.3 Target-vessel records: practical acquisition route
+
+The 2003 JICA report attributes the sea-cum-river vessel particulars to TUCIW (Ninh Binh Port). A separate JICA report section describes the Ninh Binh port organization as undertaking coastal and inland-waterway transport and shipbuilding/repair. This makes the Ninh Binh port and local registry chain a more focused request route than a generic request to VIWA alone.
+
+Potential record holders to contact; archival custody and legal succession from the historical TUCIW organization have **not** been confirmed:
+
+1. **Ninh Binh Port Joint Stock Company** — public directory listing: +84 229 387 1212; Hoang Dieu Road, Hoa Lu Ward, Ninh Binh, Vietnam. Ask whether it retains TUCIW-era ship particulars, vessel call records or design/repair files for the 1,000 DWT sea-cum-river class.
+2. **Ninh Phuc Ship Repair Joint Stock Company** — public business listing: +84 229 387 1213; Phuc Thinh Street, Hoa Lu Ward, Ninh Binh, Vietnam. Ask whether it holds legacy repair, docking, machinery or shafting drawings for the relevant class.
+3. **Ninh Binh representative of the Port Authority of Inland Waterway Area No. 2** — official contact page lists +84 229 387 4870 and identifies its managed Day River reach (Km 0–94). Ask for historical vessel registration/call records and the competent archive for the Cua Day–Ninh Binh corridor. https://cangvu2.gov.vn/chi-tiet/dai-dien-ninh-binh-190.html
+4. **Vietnam Register (VR)** — head office: +84 24 3768 4719 / 4716; vr-id@vr.org.vn. Regional Inspection Office No. 2, Nam Dinh: +84 228 364 8011; cc02@vr.org.vn. Ask which office holds the technical file for the identified ship and whether the design appraisal, survey reports, approved drawings and machinery particulars can be accessed for academic research. https://www.vr.org.vn/en-us/gioi-thieu/Trang/co-cau-to-chuc.aspx?ItemID=67
+
+The Vietnam Register's published procedures explicitly cover ship-design appraisal, ship manuals, registration documents and survey reports. This is the strongest institutional route for verified displacement, approved design particulars and propulsion/rudder configuration; public access to the underlying ship file is not guaranteed.
+
+### 9.4 Yoshimura et al. (2025): publication and data-access clarification
+
+Two related 2025 publications by the same research group must be distinguished:
+
+1. **Ocean Engineering paper:** Yasuo Yoshimura, Mitsuhiro Nakamura, Takuya Taniguchi and Hironori Yasukawa, “Empirical formulas of hydrodynamic parameters for predicting ship maneuvering based on the MMG-model,” *Ocean Engineering*, Vol. 337, Article 121831, 1 October 2025, DOI 10.1016/j.oceaneng.2025.121831. Its abstract describes a captive-test database from more than 30 single-propeller/single-rudder ships. The paper develops empirical estimates from L, B, draft, Cb and trim, then validates predicted manoeuvres against free-running model tests. The source text identifies six validation models (M7, M12, M13, M16, F7 and F9).
+2. **J-STAGE paper:** “Practical Maneuvering Prediction Method from the principal particulars of ship,” *Journal of the Japan Society of Naval Architects and Ocean Engineers*, Vol. 41, pp. 21–33, released 31 July 2025, DOI 10.2534/jjasnaoe.41.21. This is a separate article with a related empirical-database approach. Its page reports “Supplementary material (0)”; it should not be treated as the same DOI or the raw 30-ship dataset.
+
+Sources:
+- Ocean Engineering article record: https://www.sciencedirect.com/science/article/pii/S0029801825015379
+- J-STAGE article: https://www.jstage.jst.go.jp/article/jjasnaoe/41/0/41_21/_article/-char/en
+
+No downloadable raw 30-ship/32-condition coefficient database has been identified. The next step is an author request, not an assumption that the article's database is open. A publicly verifiable Hiroshima University contact for co-author Prof. Hironori Yasukawa is yasukawa@naoe.hiroshima-u.ac.jp: https://www.hiroshima-u.ac.jp/en/tes/news/83019.
+
+Request, at minimum: (i) ship/model particulars and loading conditions; (ii) all non-dimensional MMG hull derivatives and added-mass terms; (iii) propeller/rudder interaction coefficients and their definitions; (iv) regression coefficients, normalizations and applicability bounds; (v) raw or processed captive-test data; (vi) free-running validation time histories; and (vii) permission/conditions for academic reuse.
+
+**Architecture boundary:** the database's documented single-propeller/single-rudder domain does not establish applicability to the Ninh Binh 2 × 225 CV vessel. First obtain the actual shaft and rudder arrangement from the ship's approved drawings.
+
+## 10. Updated evidence-based priority
+
+1. **First target-specific request:** identify the actual 1,000 DWT sea-cum-river ship class recorded by TUCIW/Ninh Binh Port and request its ship name(s), registration number(s), loading-condition displacement/hydrostatics, approved general arrangement, machinery/shafting plan, propeller and rudder drawings, and manoeuvring booklet.
+2. **Best technical archive route:** Vietnam Register, with the Ninh Binh port authority and port operator used to identify the vessel and the correct archive/inspection office.
+3. **Parallel empirical-method request:** ask Yasukawa and co-authors for the 30-ship/32-condition captive-test database and the precise regression definitions.
+4. **Keep the 650 DWT VIWA standard vessel on the candidate list:** it may be closer to the approximately 1,000 t displacement research target than the 1,000 DWT designs, but its actual displacement and propulsion remain unverified.
+5. **Do not assign the 1,800 t displacement from the 1997 standardized 1,000 DWT design to any other 1,000 DWT vessel.** Do not create a composite target by combining the 2003 ship's dimensions/power with the 1997 design's displacement or another ship's MMG coefficients.
+
+**Updated conclusion:** the 2003 JICA report gives a real operational sea-river vessel class and a concrete historical data owner (TUCIW/Ninh Binh Port), while the 1997 JICA design provides an explicit displacement benchmark. Neither supplies a complete target MMG dataset. The immediate bottleneck is now specific vessel identification and recovery of its approved technical file, not further generic DWT-to-displacement estimation.
