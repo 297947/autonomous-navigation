@@ -2,7 +2,7 @@
 
 - Repository: `297947/autonomous-navigation`
 - Baseline: `main`, project version `0.8.3`
-- Last updated: 2026-12-07
+- Last updated: 2026-12-08
 - Purpose: turn the current research codebase into a reproducible, end-to-end large-ship autonomous-navigation simulation and experimentation platform.
 
 ## Guiding architecture
