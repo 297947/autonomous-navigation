@@ -388,3 +388,23 @@ Ask the Center to confirm whether the listed records are held under the former N
 Source for operational context: https://openjicareport.jica.go.jp/pdf/11718400_12.pdf (Ninh Binh port calls) and https://openjicareport.jica.go.jp/pdf/11718418_02.pdf (Chapter 19, sea-river vessel class).
 
 **Research boundary:** the port/shipyard archive route is now much more specific, but it has not yet yielded an identified vessel, hydrostatic displacement, propulsion arrangement or maneuvering trial dataset. Do not create or execute a target-vessel MMG parameter set until those primary technical records are obtained.
+
+
+### 9.10 Further file-level detail in the 2004–2007 Ninh Phuc shipyard dossier
+
+A more detailed catalogue search on the Center's 2007 record page identifies additional records and attachments:
+
+- **770/QLDA**, 1 June 2006: company request to lease land for the Ninh Phuc ship-repair/newbuilding enterprise upgrade.
+- **53/TTr-TNMT**, 22 January 2007: Department of Natural Resources and Environment submission concerning land recovery/allocation for the same upgrade.
+- **328/QĐ-UBND**, 1 February 2007: provincial decision to recover and lease land to the inland-waterway transport/handling company for the ship-repair/newbuilding enterprise upgrade.
+- **66/UB-VP4**, 28 January 2005: provincial office document arranging land for the inland-waterway transport/handling company and Water Transport Company No. 2 at Bich Dao; a location diagram is listed.
+- **3242/QĐ-BGTVT** and **736/QĐ-BGTVT** are accompanied by the Phase-I slipway investment layout and feasibility-study summary described in §9.6.
+- A 1:500 Bich Dao cadastral map surveyed in 1997 is also listed.
+
+Source: https://luutru.ninhbinh.gov.vn/tllt/mlvb/ve-viec-de-nghi-bo-sung-chi-phi-hoat-dong-giai-phong-mat-bang-khu-cong-nghiep-ninh-phuc-huyen-yen-khanh-nam-2007-83712.html
+
+A separate 2008 Ninh Phuc Port catalogue record lists **327/QLDA**, 21 July 2008, authored by the inland-waterway transport and handling company, concerning implementation of the Ninh Phuc Port investment project. It also lists the 1995 Phase-I port feasibility approval and a 2004 provincial document concerning repair and renovation of the port operating building.
+
+Source: https://luutru.ninhbinh.gov.vn/tllt/mlvb/cong-ty-co-phan-che-tao-cau-va-cac-thiet-bi-phi-tieu-chuan-bi-xin-thue-dat-lam-ben-cang-tai-phuong-bich-dao-thanh-pho-ninh-binh-nam-2008-84988.html
+
+**Acquisition implication:** request the full 2004–2005 feasibility-study file and every drawing sheet/appendix, not just the approval decisions. In particular, ask whether the slipway plan states maximum vessel length, beam, displacement or lifting capacity. Those values would characterize the shipyard's capability envelope, not the particulars of any specific vessel built there.
