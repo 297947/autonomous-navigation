@@ -51,3 +51,5 @@ jobs:
           python scripts/validate_target_vessel_parameters.py --help
           python scripts/validate_mmg_trial_data.py --help
           python scripts/validate_nawigator_n7_readiness.py --help
+      - name: Run N7 ShipMMG exact-reproduction readiness audit
+        run: python scripts/validate_nawigator_n7_readiness.py --json-out results/nawigator_xxi_n7_readiness.json
