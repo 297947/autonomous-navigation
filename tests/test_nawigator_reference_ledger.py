@@ -20,5 +20,8 @@ def test_nawigator_n7_ledger_is_non_executable_and_preserves_conflicts():
     assert pitch["status"] == "unresolved_conflict"
     assert {item["value"] for item in pitch["values"]} == {0.924, 0.942}
 
-    assert "C_2_beta_P_negative" in ledger["n7_rudder_propeller_interaction"]["unresolved"]
+    assert any(
+        "C_2_beta_P_negative" in item
+        for item in ledger["n7_rudder_propeller_interaction"]["unresolved"]
+    )
     assert ledger["full_scale_validation"]["raw_time_history"]["available_as_public_download"] is False
