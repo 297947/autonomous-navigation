@@ -81,7 +81,7 @@ I have studied your co-authored paper with Professor Yoshimura and colleagues:
 
 “Empirical formulas of hydrodynamic parameters for predicting ship maneuvering based on the MMG-model,” *Ocean Engineering*, Volume 337, Article 121831 (2025), DOI: 10.1016/j.oceaneng.2025.121831.
 
-The captive-model-test database and the empirical formula derivation are particularly relevant to my work. I would like to ask whether the underlying database, coefficient tables or supplementary benchmark data could be made available for academic research.
+The captive-model-test database and the empirical formula derivation are particularly relevant to my work. I have also reviewed the open-access paper by Cem Guzelbulut (JMSE 2025, 13(3), 496), whose Table 1 reproduces 20 selected hydrodynamic-characteristic entries (S1–S20) from the related MMG database. I am not requesting a copy of that already-published subset. I would like to ask whether the complete underlying 30-ship/32-condition database, the original vessel metadata and the raw or processed captive-test data could be made available for academic research.
 
 If possible, I would be grateful for access to any of the following:
 
