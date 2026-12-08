@@ -248,3 +248,15 @@ The original PDF was rechecked at page-image level:
 - The paper describes a Becker rudder but presents a generic conventional-rudder force equation.
 
 The audit script scripts/validate_nawigator_n7_readiness.py checks the ledger and reports exact-reproduction readiness. It never creates a configuration or runs MMG. The correct result at present is blocked_exact_reproduction.
+
+
+## 11. Additional cargo-vessel MMG reference and target-ship screening update (2026-12-08)
+
+A further cargo-type standard-MMG captive-test reference has been identified:
+Kołodziej & Hoffmann (2024), *Determination of Propeller-Rudder-Hull Interaction Coefficients in Ship Manoeuvring Prediction*, DOI 10.2478/pomr-2024-0032. It uses a 1:25 single-propeller/single-rudder container cargo ship with Lpp=155.4 m, B=26.6 m, d=8.1 m, Cb=0.64. PMM captive tests and RANS virtual captive tests support the interaction-coefficient comparison. It is a methodology reference only; its scale is far from the target.
+
+The JICA Chapter 19 source has been rechecked at table level. Table 19.1.6 lists actual sea-cum-river vessel classes and dimensions; Table 19.1.8 lists VIWA standard dimensions; Table 19.1.7 lists actual registered 905–1,100 DWT sea vessels, including MINH TUAN 02 (1,002 DWT). None of these tables provides displacement hydrostatics or MMG coefficients. DWT must not be converted into a claimed actual displacement using a generic regression.
+
+The Yoshimura et al. (2025) MMG regression database is described in the article text as 32 ship conditions from 30 single-propeller/single-rudder ship models. This is not automatically applicable to a twin-rudder or twin-propeller target. The J-STAGE record reports no supplementary material.
+
+See public_reference_vessel_screening_2026-12-08.md for the full evidence ledger and author-data request plan.
