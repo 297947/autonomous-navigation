@@ -61,3 +61,17 @@ Therefore:
 Use separate calibration and validation datasets. Run straight-line, turning-circle, and zig-zag maneuvers. Compare advance, transfer, tactical diameter, overshoot angles, speed loss, and full time histories with trusted reference data. Record the calibration source, test condition, solver, step size, parameter revision and uncertainty. Do not tune the model solely to make a planner's output look smooth.
 
 A dataset passing the structural validator is not a model-validation result. Physical validation requires actual backend runs, independent experimental data, documented error metrics and scientific review.
+
+
+## Public literature reference: Nawigator XXI N7
+
+A source ledger is stored at data/reference_vessels/nawigator_xxi_n7/parameter_audit.yaml and reviewed in docs/nawigator_xxi_n7_reference_audit.md. It is deliberately marked non-executable. Do not use it as a target-vessel parameter file.
+
+Key unresolved items:
+- N7 paper Lpp 56.85 m conflicts with official and 2016 values of 54.13 m.
+- N7 paper P/D 0.924 conflicts with 2016/ITTC value 0.942.
+- Table 4 does not clearly provide C2 for negative propeller inflow angle.
+- xP is derived from a separate propeller arrangement source and depends on the selected Lpp basis.
+- water density, CPP pitch condition and raw manoeuvring time histories remain incomplete.
+
+Nawigator XXI is a research vessel (official DWT about 300 t; ITTC displacement about 1,150 t), not the thesis cargo target. The Rhine inland bulk carrier is a separate shallow-water reference using an extended Abkowitz model, not standard MMG. The JICA 650 DWT VIWA sea-cum-river entry supplies dimensions only, not displacement or MMG coefficients.

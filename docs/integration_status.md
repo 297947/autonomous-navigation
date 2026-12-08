@@ -320,3 +320,10 @@ The repository handover identifies a parameterized typical thousand-ton-class re
 The target remains identified only as a parameterized typical thousand-ton-class ship. No exact vessel identity, primary particulars, propulsion/rudder drawings, target MMG derivative set or trial dataset is present in the repository.
 
 The target configuration remains null-valued. The parameter preflight never certifies physical validity from metadata alone. The new normalized maneuvering-trial CSV/JSON-manifest validator checks data structure, units, finite values, monotonic time, channel provenance and file hash; it does not identify MMG coefficients or validate model predictions. See docs/mmg_trial_data_schema.md and docs/target_vessel_parameter_identification_protocol.md.
+
+
+## 7. Public reference-vessel audit (2026-12-08)
+
+Nawigator XXI N7 is recorded as a literature-only full-scale deep-water MMG reference. It is not the target cargo vessel. Its N7 paper (Kulbiej 2021) reports 16 tuned hull derivatives and turning/modified-zig-zag comparisons, but the source audit identifies unresolved Lpp and P/D conflicts, a missing negative-branch C2 wake value, an xP value requiring derivation from an independent propeller arrangement source, and no downloadable full manoeuvring time-history file. The source ledger is not executable and is not copied into configs/ship_parameters.yaml.
+
+For inland/shallow-water context, the Rhine bulk carrier study is retained as a separate reference: 2,478.451 t, single-screw/twin-rudder ducted propeller, full-scale trials and RANS-based captive-model coefficients, but an extended Abkowitz four-quadrant model rather than standard MMG. The 650 DWT VIWA sea-cum-river entry is geometry-only and has no reported displacement volume or MMG trials. See docs/nawigator_xxi_n7_reference_audit.md.

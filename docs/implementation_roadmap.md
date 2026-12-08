@@ -424,3 +424,24 @@ The new preflight is an evidence gate, not a parameter-identification algorithm 
 - [ ] Establish coefficient identifiability, then implement staged MMG parameter estimation with uncertainty and independent hold-out validation.
 
 The new tools are evidence-intake gates only. They do not estimate coefficients or certify a physical model.
+
+
+## P4 public reference-vessel audit: Nawigator XXI N7 (2026-12-08)
+
+- [x] Transcribe the N7 16-derivative set from Kulbiej (2021), Table 3, and the rudder/propeller coefficients from Table 4.
+- [x] Cross-check vessel particulars against the official Maritime University page, Gaggero et al. (2016), Weryk (2017) and ITTC (2021).
+- [x] Record the Lpp conflict (N7 paper 56.85 m versus official/2016 54.13 m); keep paper-reproduction and official-particulars bases separate.
+- [x] Recover the propeller location 3 m forward of aft perpendicular from Weryk (2017), and record xP/Lpp as a geometry-derived candidate under each Lpp basis.
+- [x] Record the P/D conflict (N7 paper 0.924 versus 2016/ITTC 0.942), missing negative-branch C2, assumed water-density calculations and CPP limitations.
+- [x] Record full-scale turning-circle indices and the modified 10°/20° zig-zag comparison, while distinguishing simulation-only standard zig-zag plots.
+- [x] Confirm that full raw manoeuvring NMEA/CSV files are not attached to the public N7 paper.
+- [x] Add a literature-only YAML source ledger; it is explicitly not an executable ShipMMG configuration.
+- [ ] Obtain author clarification of the conflicting particulars and missing wake parameter.
+- [ ] Obtain raw manoeuvring time histories or accept published indices/plots as the only public validation evidence.
+- [ ] Reproduce the N7 model only after the source conflicts are resolved.
+
+The N7 reference is a research vessel with about 1,150 t displacement and about 300 t official DWT. It is not the thesis ordinary cargo/multipurpose target. See [Nawigator XXI N7 reference audit](nawigator_xxi_n7_reference_audit.md) and data/reference_vessels/nawigator_xxi_n7/parameter_audit.yaml.
+
+The 650 DWT VIWA sea-cum-river entry in the JICA report gives dimensions only (51.50 m × 9.0 m × 3.0 m); it does not report displacement volume or MMG data. The earlier generic DWT-to-displacement estimate must not be treated as measured displacement. The Rhine carrier is an inland environmental/actuator reference (2,478.451 t, single-screw/twin-rudder) using an extended Abkowitz four-quadrant model, not a standard MMG parameter set.
+
+No single public reference ship found in this audit meets all target requirements. Keep N7, Rhine carrier, VIWA geometry and Yoshimura empirical formulas as separate reference roles. Target propulsion architecture remains unresolved.

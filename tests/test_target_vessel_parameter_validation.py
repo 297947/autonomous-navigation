@@ -212,10 +212,16 @@ def test_physical_validation_passes_only_with_three_experimental_maneuvers():
 
     report = validate_target_vessel_config(config)
 
-    assert report["status"] == "physically_validated"
+    assert report["status"] == "validation_evidence_declared_review_required"
     assert report["parameterization_ready"] is True
-    assert report["physical_validation_ready"] is True
+    assert report["validation_evidence_declared"] is True
+    assert report["physical_validation_ready"] is False
+    assert report["physical_validation_review_required"] is True
     assert set(report["validated_maneuvers"]) == {"straight", "turning_circle", "zigzag"}
+    assert any(
+        "Independent technical review is required" in warning
+        for warning in report["warnings"]
+    )
 
 
 def test_empirical_estimates_cannot_be_marked_physically_validated():
@@ -292,3 +298,32 @@ def test_checked_in_target_vessel_example_remains_intentionally_blocked():
     assert report["parameterization_ready"] is False
     assert report["physical_validation_ready"] is False
     assert report["target_vessel_id"] is None
+
+
+
+def test_metadata_only_nonexistent_trial_references_never_certify_physical_validation():
+    config = _complete_config()
+    config["sources"].append(
+        {
+            "id": "trial_declaration",
+            "title": "Declared but unavailable sea-trial files",
+            "source_type": "sea_trial",
+            "reference": "evidence/does-not-exist.zip",
+        }
+    )
+    config["target_vessel"]["model_status"] = "validated"
+    config["target_vessel"]["validation_trials"] = [
+        {
+            "maneuver": maneuver,
+            "source_id": "trial_declaration",
+            "test_condition": "declared condition only",
+            "data_reference": f"does-not-exist/{maneuver}.csv",
+        }
+        for maneuver in ("straight", "turning_circle", "zigzag")
+    ]
+
+    report = validate_target_vessel_config(config)
+
+    assert report["validation_evidence_declared"] is True
+    assert report["physical_validation_ready"] is False
+    assert report["status"] == "validation_evidence_declared_review_required"

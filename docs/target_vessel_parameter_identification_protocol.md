@@ -135,3 +135,10 @@ Neither validator may output a physically validated status. Passing them is not 
 ## 8. Immediate next input required
 
 The next research action depends on obtaining the target vessel's exact identity and primary data package: approved principal particulars/general arrangement, loading-condition data, propulsion/rudder drawings, and model-test or sea-trial maneuvering records. Until those are available, keep the target configuration null and continue only with software, benchmark and data-intake work.
+
+
+## 9. Public reference-vessel separation
+
+Nawigator XXI N7 is a separate literature-reproduction reference only. Its parameter audit is in docs/nawigator_xxi_n7_reference_audit.md and data/reference_vessels/nawigator_xxi_n7/parameter_audit.yaml. It must not be copied into the thesis target-vessel parameter file. The N7 Lpp and P/D source conflicts and incomplete wake correction must be resolved before reproduction.
+
+The Rhine inland bulk carrier study provides an inland/shallow-water reference but uses an extended Abkowitz four-quadrant model and has a different displacement. The JICA 650 DWT sea-cum-river vessel provides dimensions only. None of these references establishes the target ship's propulsion arrangement or its MMG coefficients.

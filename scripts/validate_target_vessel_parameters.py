@@ -291,15 +291,19 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
     validated_maneuvers: set[str] = set()
     for index, trial in enumerate(validation_trials):
         if not isinstance(trial, dict):
-            validation_errors.append(f"target_vessel.validation_trials[{index}] must be a mapping")
+            validation_errors.append(
+                f"target_vessel.validation_trials[{index}] must be a mapping"
+            )
             continue
         maneuver = trial.get("maneuver")
         source_id = trial.get("source_id")
+        trial_is_declared = True
         if not isinstance(maneuver, str) or maneuver not in REQUIRED_VALIDATION_MANEUVERS:
             validation_errors.append(
                 f"target_vessel.validation_trials[{index}].maneuver must be one of "
                 f"{sorted(REQUIRED_VALIDATION_MANEUVERS)}"
             )
+            trial_is_declared = False
         source = source_by_id.get(source_id) if _nonempty(source_id) else None
         if (
             source is None
@@ -310,15 +314,18 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
                 f"target_vessel.validation_trials[{index}] must reference a "
                 "model_test or sea_trial source"
             )
+            trial_is_declared = False
         if not _nonempty(trial.get("test_condition")):
             validation_errors.append(
                 f"target_vessel.validation_trials[{index}].test_condition is required"
             )
+            trial_is_declared = False
         if not _nonempty(trial.get("data_reference")):
             validation_errors.append(
                 f"target_vessel.validation_trials[{index}].data_reference is required"
             )
-        if maneuver in REQUIRED_VALIDATION_MANEUVERS and source is not None:
+            trial_is_declared = False
+        if trial_is_declared and maneuver in REQUIRED_VALIDATION_MANEUVERS:
             validated_maneuvers.add(maneuver)
 
     if model_status == "validated":
@@ -334,13 +341,23 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
             )
 
     parameterization_ready = not parameter_errors
-    physical_validation_ready = (
+    validation_evidence_declared = (
         parameterization_ready
         and model_status == "validated"
         and not validation_errors
+        and REQUIRED_VALIDATION_MANEUVERS.issubset(validated_maneuvers)
     )
-    if physical_validation_ready:
-        status = "physically_validated"
+    # This preflight only reads declarations. It does not open the referenced trial
+    # files, compare measured and simulated trajectories, or perform scientific review.
+    # Therefore it must never certify physical validation.
+    physical_validation_ready = False
+    if validation_evidence_declared:
+        status = "validation_evidence_declared_review_required"
+        warnings.append(
+            "The configuration declares straight, turning-circle and zig-zag trial evidence, "
+            "but this preflight does not inspect the referenced files or compare model outputs. "
+            "Independent technical review is required; physical validation is not certified."
+        )
     elif parameterization_ready:
         status = "parameterized_not_physically_validated"
     else:
@@ -349,7 +366,9 @@ def validate_target_vessel_config(config: Any) -> dict[str, Any]:
     return {
         "status": status,
         "parameterization_ready": parameterization_ready,
+        "validation_evidence_declared": validation_evidence_declared,
         "physical_validation_ready": physical_validation_ready,
+        "physical_validation_review_required": validation_evidence_declared,
         "target_vessel_id": target.get("vessel_id"),
         "model_status": model_status,
         "shipmmg_parameter_count": len(BASIC_REQUIRED) + len(MANEUVERING_REQUIRED),
