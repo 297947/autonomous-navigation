@@ -288,3 +288,103 @@ This is a more specific lead than simply contacting a generic port office: the 1
 
 
 **Additional corporate-record lead (checked after the first update):** the public registration page for Ninh Binh Port Joint Stock Company lists its address on Hoang Dieu Road, phone 0229 387 1212, active status and an associated branch at Phuc Thinh named “Công ty TNHH MTV Vận tải và Xếp dỡ đường thủy nội địa - Chi nhánh XN Sửa chữa Phương tiện Thủy Bộ” (branch tax code 2700132397-006). The same page lists Ninh Phuc Ship Repair Joint Stock Company as a separate company represented by the same individual. This is a stronger lead to the historical ship-repair organization, but it does not by itself establish legal succession or archive custody. Source: https://masothue.com/2700132397-cong-ty-co-phan-cang-ninh-binh.
+
+
+### 9.6 Digital archive catalogue: newly identified underlying technical attachments
+
+The Ninh Binh Historical Archives Center's catalogue search results expose more specific contents of the 2004–2005 Ninh Phuc shipyard-upgrade file than the landing-page summary alone:
+
+- **3242/QĐ-BGTVT**, 28 October 2004: approval of the investment project to upgrade the Ninh Phuc water-transport vessel repair and newbuilding enterprise.
+- **736/QĐ-BGTVT**, 22 March 2005: approval of the adjusted overall layout plan for the same upgrade project.
+- Listed attachment: “Dự án nghiên cứu khả thi đầu tư nâng cấp xí nghiệp sửa chữa và đóng mới phương tiện vận tải thủy Ninh Phúc. Hạng mục: Triền tàu. Mặt bằng đầu tư giai đoạn I” — feasibility study for upgrading the Ninh Phuc ship-repair/newbuilding enterprise, slipway item, Phase-I investment layout.
+- Listed attachment: “Dự án đầu tư nâng cấp xí nghiệp sửa chữa và đóng mới phương tiện vận tải thủy Ninh Phúc. Giai đoạn: Báo cáo nghiên cứu khả thi. Tập: Thuyết minh tóm tắt” — feasibility report, summary explanatory volume. The catalogue attributes this item to Waterway Construction Consultancy Company I (Công ty tư vấn xây dựng công trình thủy I).
+- Other listed supporting records include the 1:500 Bich Dao cadastral extract surveyed in 1997, land-lease applications and site-layout plans.
+
+Source: https://luutru.ninhbinh.gov.vn/tllt/mlvb/ve-viec-de-nghi-bo-sung-chi-phi-hoat-dong-giai-phong-mat-bang-khu-cong-nghiep-ninh-phuc-huyen-yen-khanh-nam-2007-83712.html
+
+**Why this matters:** the archive index now identifies an actual slipway investment layout and a feasibility-study report, not merely a generic land-approval record. These may reveal the yard's intended vessel-size envelope, lifting/slipway capacity, construction/repair facilities and machinery. They are still yard-infrastructure documents, not proof of any particular vessel's hull lines or MMG coefficients. Request the complete file, all annexes, drawing sheets, equipment schedules and design criteria.
+
+A second catalogue record for the 1999 Ninh Phuc Port expansion lists:
+- **3602/KHĐT**, 25 July 1995: feasibility project for Phase I of Ninh Phuc Port (1995–2000);
+- **152/TT-UB**, 25 December 1998: land recovery and lease approval for the inland-waterway transport and handling company to expand Ninh Phuc Port;
+- **1024/KHĐT**, 15 December 1998: corresponding application, with attachments including the port general layout (“Tổng mặt bằng cảng”) and land-area schedule.
+
+Source: https://luutru.ninhbinh.gov.vn/tllt/mlvb/ve-viec-cho-cong-ty-van-tai-va-xep-do-duong-thuy-noi-dia-thue-dat-de-mo-rong-cang-ninh-phuc-ninh-binh-nam-1999-82765.html
+
+The 2008 catalogue record additionally lists **327/QLDA** (21 July 2008), a Ninh Phuc Port investment-project implementation document authored by the inland-waterway transport and handling company, and a copy of the 1995 port feasibility approval.
+
+Source: https://luutru.ninhbinh.gov.vn/tllt/mlvb/cong-ty-co-phan-che-tao-cau-va-cac-thiet-bi-phi-tieu-chuan-bi-xin-thue-dat-lam-ben-cang-tai-phuong-bich-dao-thanh-pho-ninh-binh-nam-2008-84988.html
+
+### 9.7 Current Ninh Binh archival holdings and the correct retrieval route
+
+The State Archives portal published the current Ninh Binh Historical Archives Center holdings inventory on 15 October 2026. It reports **138 fonds** covering records from the three former provinces before their consolidation on 1 July 2025.
+
+Relevant inventory entries include:
+
+- Former **Ninh Binh Provincial People's Committee (1992–2015)**: 264.5 shelf-metres; available both at the Center and through its online system.
+- Former **Office of the Ninh Binh Provincial People's Committee (1992–2015)**: 53.5 shelf-metres; available both at the Center and online.
+- Former **Ninh Binh Department of Transport (2012–2013)**: 4.0 shelf-metres; the published inventory lists direct consultation only.
+- Former **Ha Nam Department of Transport (1994–2017)**: 6.1 shelf-metres.
+- Former **Nam Dinh Department of Transport (1960–1996)**: 12.5 shelf-metres.
+
+The published 138-fonds list does **not** identify Ninh Binh Port/TUCIW or Ninh Phuc shipyard as a separate fonds. The Ninh Binh Department of Transport fonds begins only in 2012, after the key 1995–2007 project period. Therefore, do not assume that the shipyard's own technical archive has been transferred to the provincial historical archive. The indexed land, port and project decisions appear in the provincial administrative-record catalogue; the full company/shipyard technical file may remain with the successor organization, the Ministry of Transport archive, or another competent custodian.
+
+The inventory assigns records from former Ninh Binh to the Center's main site at 385 Xuan Thanh Road, Hoa Lu Ward. The Nam Dinh branch at 12 Tran Thanh Tong handles records from former Ha Nam Ninh, Nam Ha and Nam Dinh; the Ha Nam branch handles former Ha Nam records. For Ninh Phuc/Ninh Binh port material, start with the **main Ninh Binh site**, not the Nam Dinh branch.
+
+Sources:
+- Official 138-fonds inventory (15 October 2026): https://luutru.gov.vn/gioi-thieu-danh-muc-cac-phong-va-suu-tap-luu-tru-bao-quan-tai-luu-tru-lich-su-tinh-ninh-binh.htm
+- Online archival search portal: https://dichvucong.luutru.ninhbinh.gov.vn/Tructuyen/timkiemhoso.aspx
+- Official contact directory: https://luutru.ninhbinh.gov.vn/pages/danh-ba-dien-thoai-1.html
+
+### 9.8 Current online archival procedure and legal boundary for overseas researchers
+
+The Center's current administrative-procedure page (based on Law No. 33/2024/QH15, Decree No. 113/2025/ND-CP and 2025 Ministry of Home Affairs circulars) states that applications can be filed **online or in person**.
+
+For online access, the applicant must register a reader account and provide:
+- full name;
+- national identity number or passport number;
+- email;
+- institution/employer;
+- contact telephone number;
+- priority category, if applicable.
+
+The published service deadlines are:
+- ordinary reading request: up to 1 working day after receipt;
+- copy/authentication request: up to 2 working days;
+- conditional-access records: up to 7 working days.
+
+These are administrative processing deadlines, not guarantees that a requested file exists, is digitized, is unrestricted, or will be approved. The online portal exposes a search interface and requires login for user operations; it is not an unrestricted anonymous download repository.
+
+Under the 2024 Law on Archives:
+- Article 23 recognizes reader access and the issuance of authenticated or unauthenticated copies;
+- Article 25 provides access rights for agencies, organizations and individuals, subject to conditional-access categories;
+- Article 26 allows use for scientific and historical research and requires correct citation of the archive number, provenance and custodian;
+- Article 24(3)(b) assigns the provincial People's Committee chairperson authority over taking provincial historical-archive documents abroad. The precise application of this provision to digital copies delivered electronically to an overseas applicant should be confirmed with the Center before requesting cross-border delivery.
+
+For a foreign-based researcher, the current Ninh Binh procedure explicitly accepts a passport as an identity document and as an online-account identifier. Nevertheless, ask the Center whether any additional approval, institutional letter, Vietnamese-language form or procedure is required for a foreign researcher, and whether authenticated or unauthenticated digital copies can be delivered to an overseas email/account.
+
+Sources:
+- Current Ninh Binh archival-service procedure: https://luutru.ninhbinh.gov.vn/tthc/van-thu-va-luu-tru-nha-nuoc/su-dung-tai-lieu-luu-tru-tai-luu-tru-lich-su-cua-nha-nuoc-o-cap-tinh-tren-dia-ban-tinh-ninh-binh-3.html
+- Law No. 33/2024/QH15, Articles 23–26: https://english.luatvietnam.vn/hanh-chinh/law-on-archives-2024-no-33-2024-qh15-360813-d1.html
+- Decree No. 113/2025/ND-CP: https://vbpl.moj.gov.vn/bonoivu/Pages/vbpq-toanvan.aspx?ItemID=178296
+- Current 138-fonds inventory and three archive locations: https://luutru.gov.vn/gioi-thieu-danh-muc-cac-phong-va-suu-tap-luu-tru-bao-quan-tai-luu-tru-lich-su-tinh-ninh-binh.htm
+
+### 9.9 Updated request strategy
+
+Submit one preliminary online catalogue-search/access request to the Ninh Binh Historical Archives Center, explicitly asking staff to identify the fonds, series, file identifiers and current access status for:
+
+1. 3602/KHĐT (25 July 1995), Ninh Phuc Port Phase-I feasibility study (1995–2000), including the full project and port general layout.
+2. 1715/QĐ/TCCB-LĐ (9 July 1997), renaming Ninh Binh Port as the inland-waterway transport and handling company, including organizational and asset-transfer appendices.
+3. 152/TT-UB (25 December 1998) and 1024/KHĐT (15 December 1998), Ninh Phuc Port expansion and general-layout attachments.
+4. 3242/QĐ-BGTVT (28 October 2004) and 736/QĐ-BGTVT (22 March 2005), Ninh Phuc repair/newbuilding enterprise upgrade, feasibility report, slipway plan and equipment schedules.
+5. 770/QLDA (1 June 2006), the company's land request for the ship-repair/newbuilding upgrade.
+6. 328/QĐ-UBND (1 February 2007), land allocation for the repair/newbuilding enterprise.
+7. All Ninh Binh Port/TUCIW files from 1995–2008 containing vessel registers, newbuilding/repair lists, machinery, ship dimensions, vessel calls, loading conditions or shipyard capacity.
+
+Ask the Center to confirm whether the listed records are held under the former Ninh Binh Provincial People's Committee fonds (1992–2015), the Office of the Provincial People's Committee fonds (1992–2015), another fonds, or are only catalogued as copies of Ministry of Transport records. Request a referral to the National Archives Center or Ministry of Transport archive for central-ministry originals.
+
+**Parallel port-operator request:** ask Ninh Binh Port for the vessel-call register and ship particulars for the Cua Day–Ninh Binh sea-river corridor in 2000–2002. JICA's 2003 report states that the 1,000 DWT sea-cum-river class was introduced in 2000, regularly served Ninh Binh, and that Ninh Binh's three ports recorded 899 vessel/barge-train calls in 2001 with an average size of about 650 DWT. A 2001 call register may identify the specific 1,000 DWT vessel(s), which can then be traced by name and registry number through Vietnam Register.
+
+Source for operational context: https://openjicareport.jica.go.jp/pdf/11718400_12.pdf (Ninh Binh port calls) and https://openjicareport.jica.go.jp/pdf/11718418_02.pdf (Chapter 19, sea-river vessel class).
+
+**Research boundary:** the port/shipyard archive route is now much more specific, but it has not yet yielded an identified vessel, hydrostatic displacement, propulsion arrangement or maneuvering trial dataset. Do not create or execute a target-vessel MMG parameter set until those primary technical records are obtained.
