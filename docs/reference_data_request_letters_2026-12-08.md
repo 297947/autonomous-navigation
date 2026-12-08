@@ -22,7 +22,7 @@ Kính đề nghị Trung tâm hỗ trợ xác minh phông lưu trữ, mã hồ s
 2. **1715/QĐ/TCCB-LĐ ngày 09/07/1997** — Quyết định đổi tên Cảng Ninh Bình thành Công ty Vận tải và Xếp dỡ đường thủy nội địa, bao gồm các phụ lục về tổ chức, tài sản và bàn giao (nếu có).
 3. **152/TT-UB ngày 25/12/1998** và **1024/KHĐT ngày 15/12/1998** — Hồ sơ mở rộng Cảng Ninh Phúc, đặc biệt là bản tổng mặt bằng cảng, hồ sơ thuê đất và các phụ lục kỹ thuật.
 4. **3242/QĐ-BGTVT ngày 28/10/2004** và **736/QĐ-BGTVT ngày 22/03/2005** — Hồ sơ dự án nâng cấp Xí nghiệp sửa chữa và đóng mới phương tiện vận tải thủy Ninh Phúc, bao gồm báo cáo nghiên cứu khả thi, bản vẽ triền tàu, mặt bằng đầu tư giai đoạn I, danh mục thiết bị và các bản vẽ liên quan.
-5. **770/QLDA ngày 01/06/2006**, **53/TTr-TNMT ngày 22/01/2007** và **328/QĐ-UBND ngày 01/02/2007** — Hồ sơ xin thuê đất, trình duyệt và quyết định giao đất để nâng cấp xí nghiệp sửa chữa, đóng mới phương tiện vận tải thủy.
+5. **66/UB-VP4 ngày 28/01/2005**, **770/QLDA ngày 01/06/2006**, **53/TTr-TNMT ngày 22/01/2007** và **328/QĐ-UBND ngày 01/02/2007** — Hồ sơ bố trí đất, xin thuê đất, trình duyệt và quyết định giao đất để nâng cấp xí nghiệp sửa chữa, đóng mới phương tiện vận tải thủy.
 6. **327/QLDA ngày 21/07/2008** — Hồ sơ triển khai dự án đầu tư Cảng Ninh Phúc và các tài liệu kèm theo (nếu có).
 
 Ngoài ra, nếu Trung tâm hoặc cơ quan lưu trữ liên quan đang quản lý, tôi rất mong được tra cứu:
