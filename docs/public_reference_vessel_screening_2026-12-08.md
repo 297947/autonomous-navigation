@@ -250,3 +250,38 @@ Request, at minimum: (i) ship/model particulars and loading conditions; (ii) all
 5. **Do not assign the 1,800 t displacement from the 1997 standardized 1,000 DWT design to any other 1,000 DWT vessel.** Do not create a composite target by combining the 2003 ship's dimensions/power with the 1997 design's displacement or another ship's MMG coefficients.
 
 **Updated conclusion:** the 2003 JICA report gives a real operational sea-river vessel class and a concrete historical data owner (TUCIW/Ninh Binh Port), while the 1997 JICA design provides an explicit displacement benchmark. Neither supplies a complete target MMG dataset. The immediate bottleneck is now specific vessel identification and recovery of its approved technical file, not further generic DWT-to-displacement estimation.
+
+
+### 9.5 Ninh Binh Historical Archives Center: a concrete archival route to TUCIW and Ninh Phuc shipyard files
+
+The provincial historical-archive catalogue materially strengthens the provenance chain:
+
+- Record **1715/QĐ/TCCB-LĐ**, dated 9 July 1997, is described as the Ministry of Transport decision renaming Ninh Binh Port to the **Inland Waterway Transport and Handling Company** under the Vietnam River Administration.
+- JICA's 2003 Chapter 10 independently identifies **TUCIW** as the operator of Ninh Binh Port and Ninh Phuc Port, and says Ninh Binh Port's activities included coastal shipping, inland-waterway transport, shipbuilding and repair.
+- The archive catalogue lists the **3242/QĐ-BGTVT** decision of 28 October 2004 approving the upgrade of the Ninh Phuc water-transport vessel repair/newbuilding enterprise, and **736/QĐ-BGTVT** of 22 March 2005 approving an adjusted overall site plan.
+- The same catalogue lists a feasibility-study summary for the Ninh Phuc ship-repair/newbuilding enterprise and a **slipway investment layout plan**. Other catalogue entries include the 1995–2000 Ninh Phuc Port feasibility project, a general-layout drawing for port expansion, and 2006–2007 land/project files.
+
+Sources:
+- 1997 renaming and 2004–2007 shipyard records: https://luutru.ninhbinh.gov.vn/tllt/mlvb/bao-cao-tinh-hinh-su-dung-dat-va-cap-giay-chung-nhan-quyen-su-dung-dat-cho-cong-ty-van-tai-va-xep-do-duong-thuy-noi-dia-thuoc-phuong-bich-dao-phuong-thanh-binh-thi-xa-ninh-binh-nam-2006-84719.html
+- 2007 record catalogue, including 3242/QĐ-BGTVT, 736/QĐ-BGTVT, feasibility-study summary and slipway layout: https://luutru.ninhbinh.gov.vn/tllt/mlvb/ve-viec-de-nghi-bo-sung-chi-phi-hoat-dong-giai-phong-mat-bang-khu-cong-nghiep-ninh-phuc-huyen-yen-khanh-nam-2007-83712.html
+- 1999–2008 Ninh Phuc Port land/project records and port-layout drawing: https://luutru.ninhbinh.gov.vn/tllt/mlvb/cong-ty-co-phan-che-tao-cau-va-cac-thiet-bi-phi-tieu-chuan-bi-xin-thue-dat-lam-ben-cang-tai-phuong-bich-dao-thanh-pho-ninh-binh-nam-2008-84988.html
+- JICA 2003 Chapter 10 on VIWA, TUCIW and Ninh Binh Port: https://openjicareport.jica.go.jp/pdf/11718400_08.pdf
+
+**Archive contact (official):**
+- Ninh Binh Historical Archives Center: ltls.snv@ninhbinh.gov.vn; +84 229 628 2362; 385 Xuan Thanh Road, Hoa Lu Ward, Ninh Binh, Vietnam.
+- Reading-room contact: Le Thi Thu Ha, +84 229 628 2363 / +84 941 128 682; haltt.snv@ninhbinh.gov.vn.
+- Official contact directory: https://luutru.ninhbinh.gov.vn/pages/danh-ba-dien-thoai-1.html
+- Public-use procedure: https://luutru.ninhbinh.gov.vn/tthc/van-thu-va-luu-tru-nha-nuoc/su-dung-tai-lieu-luu-tru-tai-luu-tru-lich-su-cua-nha-nuoc-o-cap-tinh-tren-dia-ban-tinh-ninh-binh-3.html
+
+Recommended archival request:
+1. Full file and attachments for 1715/QĐ/TCCB-LĐ (9 July 1997), including the name-change decision and any attached organizational/asset-transfer schedules.
+2. Full technical file for 3242/QĐ-BGTVT (28 October 2004) and 736/QĐ-BGTVT (22 March 2005), including the feasibility-study summary, slipway layout, shipyard general arrangement, machinery/equipment lists and any design drawings.
+3. Original 1995–2000 Ninh Phuc Port feasibility project and all general-arrangement/site drawings.
+4. Records of ships built, repaired or docked at Ninh Phuc from 1997–2008, with vessel names, registry numbers, DWT/displacement, main engines, shafting, propellers and rudders where recorded.
+5. Any surviving vessel-specific design approval, as-built drawings, inclining/lightship survey, hydrostatic particulars, stability booklet or manoeuvring booklet.
+
+The archive's published procedure permits individual researchers to request reading or copies, subject to approval. It states ordinary reading requests are generally supplied within one working day and copy/authentication requests within two working days; conditional-access records may take up to seven working days and require additional approval. Technical drawings may therefore be available only after an access review.
+
+**Interpretation boundary:** these catalogue entries prove that relevant institutional and shipyard project records exist in the archive catalogue; they do not prove that the target sea-river ship's hull lines, propeller/rudder drawings or MMG coefficients are among those files. Request the index and attachments first, then decide whether an in-person archive visit is justified.
+
+This is a more specific lead than simply contacting a generic port office: the 1997 name-change record, the 2003 JICA identification of TUCIW, and the 2004–2005 Ninh Phuc shipyard upgrade files form a traceable archival chain. The current legal succession from that historical organization to any present-day company remains to be verified.
