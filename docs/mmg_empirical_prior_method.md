@@ -109,3 +109,25 @@ The transformed terms are:
 - retain the other effective coefficients.
 
 The conversion is implemented and unit-tested in `transform_yoshimura_effective_coefficients_to_project_enu`. Do not flip beta independently of yaw rate and the lateral-force/yaw-moment channels.
+
+
+## 8. Correct order for recovering raw derivatives and converting axes
+
+The combined table terms must be decomposed in the original Yoshimura basis first. With source-basis (m'_x,m'_y,x'_G):
+
+[
+X'_{eta r,s}=(X'_{eta r,s}-m'_y)+m'_y
+]
+[
+X'_{rr,s}=(X'_{rr,s}+x'_Gm'_y)-x'_Gm'_y
+]
+[
+Y'_{r,s}=(Y'_{r,s}-m'_x)+m'_x
+]
+
+Then convert raw derivatives from source starboard/clockwise axes to project port/counter-clockwise axes:
+- (X'_{eta r,p}=-X'_{eta r,s});
+- (X'_{rr,p}=X'_{rr,s});
+- (Y'_{r,p}=Y'_{r,s}).
+
+The combined (X'_{eta r}-m'_y) term itself changes sign under the coordinate conversion, but it must **not** be used with the source-basis reconstruction formula after that sign change. The combined target package therefore reconstructs in source basis first and transforms the recovered raw derivative second. A regression test checks this exact order.
