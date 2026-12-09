@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from scripts.build_target_mmg_prior_package import load_geometry
+import yaml
 from shipnav.ship_model.mmg_empirical_prior import (
     DEFAULT_DATASET,
     load_public_mmg_prior_dataset,
@@ -24,6 +24,48 @@ DEFAULT_JSON_OUT = Path(
 DEFAULT_CSV_OUT = Path(
     "results/target_cargo_1000t_mmg_prior_ensemble_samples.csv"
 )
+
+
+def load_geometry(
+    path: Path,
+    scenario_id: str | None = None,
+) -> dict[str, float]:
+    """Load one named geometry scenario without importing another CLI module."""
+    basis = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(basis, dict):
+        raise ValueError("design basis root must be a mapping")
+    selected_id = scenario_id or basis.get("working_geometry_candidate")
+    scenario = next(
+        (
+            item
+            for item in basis.get("scenarios", [])
+            if item.get("id") == selected_id
+        ),
+        None,
+    )
+    if scenario is None:
+        raise ValueError(f"design scenario not found: {selected_id}")
+    dimensions = scenario.get("reported_dimensions", {})
+    assumptions = scenario.get("assumptions", {})
+    if "lpp_m" in dimensions:
+        lpp_m = float(dimensions["lpp_m"])
+    else:
+        lpp_m = (
+            float(dimensions["length_m"])
+            * float(assumptions["lpp_to_reported_length_ratio"])
+        )
+    target = basis["target_requirements"]
+    breadth_m = float(dimensions["breadth_m"])
+    draft_m = float(dimensions["draft_m"])
+    displacement_mass_kg = float(target["displacement_mass_kg"])
+    density = float(target["water_density_kg_m3"]["value"])
+    return {
+        "lpp_m": lpp_m,
+        "breadth_m": breadth_m,
+        "draft_m": draft_m,
+        "displacement_mass_kg": displacement_mass_kg,
+        "water_density_kg_m3": density,
+    }
 
 
 def write_samples_csv(path: Path, samples: list[dict[str, Any]]) -> None:
@@ -123,7 +165,7 @@ def main() -> int:
             random_seed=args.seed,
             x_g_over_lpp_range=(args.xg_min, args.xg_max),
         )
-    except (OSError, KeyError, TypeError, ValueError) as exc:
+    except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as exc:
         parser.error(str(exc))
 
     samples = report.pop("samples")
