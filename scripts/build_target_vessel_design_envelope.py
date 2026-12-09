@@ -15,7 +15,6 @@ from typing import Any
 
 import yaml
 
-
 DEFAULT_BASIS = Path(
     "data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml"
 )
