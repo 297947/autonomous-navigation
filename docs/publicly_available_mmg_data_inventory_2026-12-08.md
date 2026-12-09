@@ -237,3 +237,24 @@ Detailed audit and transcribed ledger:
 - `data/reference_vessels/nelton_m1102_phd_2024/parameter_audit.yaml`
 
 **Acquisition decision:** no broad author request is needed to obtain the published M1102 parameter set or CP401 open-water coefficients. A narrow author query is only justified for the R0 sign convention, original Simulink source and raw free-running time histories.
+
+
+### 2.7 M1102 Table 35/36 reproduction result (2026-12-09)
+
+The independent M1102 reference implementation now reproduces the thesis's published manoeuvring indices closely under one explicit interpretation:
+- drift angle: Figure 13 coordinate-consistent branch;
+- resistance: physical negative zero-drift hull resistance;
+- rudder rate: 11.6 deg/s as stated in Section 6.3;
+- propeller rate: 9.3 rps;
+- RK4 timestep: 0.01 s.
+
+Across the 35-degree starboard/port turning indices, the maximum absolute relative error is 3.23%. Across the 10/10 and 20/20 zig-zag overshoot and timing indices, the maximum absolute relative error is 1.20%.
+
+The OSA calculation was corrected to use peak heading minus the commanded 10- or 20-degree zig-zag heading. The best branch is not a bit-for-bit Simulink replication: the thesis still contains an unresolved drift-angle sign inconsistency and a rudder-rate scale ambiguity (Table 1: 11.6 full-scale / 2.32 model-scale; Section 6.3 states 11.6).
+
+Durable branch comparison:
+- `results/nelton_m1102_table36_reproduction_summary.json`
+- `docs/nelton_m1102_phd_thesis_audit.md`
+- `scripts/run_nelton_m1102_reference_validation.py`
+
+The model remains a 1:25 deep-water reference benchmark and is not the approximately 1,000 t target vessel or an inland shallow-water validation model.
