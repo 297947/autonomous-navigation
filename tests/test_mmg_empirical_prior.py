@@ -143,6 +143,13 @@ def test_committed_target_empirical_prior_summary_matches_recomputed_estimate():
             report["source_effective_hull_coefficients"][name]["weighted_mean"],
             abs=1e-8,
         )
+    for name, value in summary["project_enu_effective_hull_coefficients"][
+        "values"
+    ].items():
+        assert value == pytest.approx(
+            report["project_enu_effective_hull_coefficients"][name]["weighted_mean"],
+            abs=1e-8,
+        )
 
 
 def test_yoshimura_source_coefficients_are_transformed_to_project_enu_signs():
