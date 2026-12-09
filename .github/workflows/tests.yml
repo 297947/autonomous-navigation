@@ -54,7 +54,9 @@ jobs:
             src/shipnav/ship_model/mmg_target_prior_package.py \
             scripts/build_target_mmg_prior_package.py \
             tests/test_mmg_added_mass_prior.py \
-            tests/test_mmg_target_prior_package.py
+            tests/test_mmg_target_prior_package.py \
+            src/shipnav/ship_model/propeller_open_water.py \
+            tests/test_propeller_open_water.py
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
