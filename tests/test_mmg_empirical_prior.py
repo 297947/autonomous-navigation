@@ -197,8 +197,6 @@ def test_prior_report_contains_source_and_project_enu_effective_coefficients():
 
 
 def test_project_enu_effective_hull_polynomial_evaluator():
-    from shipnav.ship_model.mmg_empirical_prior import EFFECTIVE_DERIVATIVE_COLUMNS
-
     coefficients = {name: 1.0 for name in PROJECT_ENU_EFFECTIVE_DERIVATIVE_COLUMNS}
     result = evaluate_project_enu_effective_hull_polynomial(
         beta_rad=0.1,
