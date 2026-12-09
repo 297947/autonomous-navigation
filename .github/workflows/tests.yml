@@ -24,8 +24,7 @@ jobs:
       - name: Diagnose generic MMG backend import formatting
         run: |
           ruff check --fix src/shipnav/ship_model/mmg_single_screw.py tests/test_mmg_single_screw.py
-          sed -n '1,42p' src/shipnav/ship_model/mmg_single_screw.py
-          sed -n '1,28p' tests/test_mmg_single_screw.py
+          git diff -- src/shipnav/ship_model/mmg_single_screw.py tests/test_mmg_single_screw.py
       - name: Lint target-vessel intake tooling
         run: |
           ruff check \
