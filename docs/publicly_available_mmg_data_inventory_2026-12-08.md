@@ -258,3 +258,20 @@ Durable branch comparison:
 - `scripts/run_nelton_m1102_reference_validation.py`
 
 The model remains a 1:25 deep-water reference benchmark and is not the approximately 1,000 t target vessel or an inland shallow-water validation model.
+
+
+### 2.8 Size-match decision for the approximately 1,000 t displacement target
+
+The M1102 benchmark has now been independently reproduced closely against its thesis Table 36, but it is a large container cargo ship: its 1:25 model displacement volume of 1.362 m³ corresponds to about 21,281 m³ full scale, or about 21,812 t at 1,025 kg/m³. It is therefore a solver/ cargo-hull benchmark, not a size match.
+
+**Nawigator XXI is the closest public full-scale reference by displacement and principal dimensions found so far**:
+- displacement volume 1,126 m³; derived mass about 1,154 t at the explicit 1,025 kg/m³ assumption;
+- Lpp conflict 54.13 / 56.85 m; B 10.50 m; draft about 3.14–3.20 m; Cb 0.623;
+- 16 full-scale sea-trial-estimated hull derivatives and published turning / modified zig-zag indices;
+- single CPP and Becker rudder.
+
+N7 is a research/training vessel, not an ordinary cargo ship, and its trials are deep-water Baltic trials. Its parameter ledger is intentionally non-executable while the Lpp, resistance sign, negative-branch wake coefficient, CPP operating point and stock-backend equation differences remain unresolved.
+
+A 2024 inland pusher-barge study supplies a separate shallow-water method benchmark with free-running tests at multiple depth ratios. The full pusher-barge train displacement volume is about 2,141 m³ and its propulsion/steering arrangement differs from a single-screw cargo vessel.
+
+**Recommended roles:** N7 for target size and full-scale manoeuvring reference; M1102 for the independently reproduced cargo-ship MMG solver benchmark; pusher-barge study for confined/shallow-water methodology only. Do not mix their hydrodynamic coefficients.
