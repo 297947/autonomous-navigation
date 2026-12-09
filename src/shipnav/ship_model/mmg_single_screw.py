@@ -72,7 +72,9 @@ class ResistanceCoefficientCurve:
 
     def validate(self) -> None:
         if len(self.speed_mps) < 2 or len(self.speed_mps) != len(self.r0_prime):
-            raise ValueError("resistance curve needs matching speed and R0 arrays of length >= 2")
+            raise ValueError(
+                "resistance curve needs matching speed and R0 arrays of length >= 2"
+            )
         speeds = tuple(_positive(value, "resistance speed") for value in self.speed_mps)
         values = tuple(_positive(value, "R0_prime") for value in self.r0_prime)
         if any(right <= left for left, right in zip(speeds, speeds[1:])):
