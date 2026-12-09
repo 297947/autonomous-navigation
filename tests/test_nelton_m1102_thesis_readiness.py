@@ -16,13 +16,14 @@ def load_ledger():
     return yaml.safe_load(LEDGER_PATH.read_text(encoding="utf-8"))
 
 
-def test_m1102_thesis_ledger_is_complete_but_resistance_sign_remains_blocked():
+def test_m1102_thesis_ledger_is_complete_but_source_confirmation_remains_pending():
     report = audit_m1102_thesis(load_ledger())
 
     assert report["ledger_valid"] is True
-    assert report["status"] == "conditional_reproduction_pending_resistance_sign_branch_test"
+    assert report["status"] == "close_reproduction_candidate_author_confirmation_pending"
     assert report["executable_configuration_generated"] is False
     assert report["thesis_target_vessel"] is False
+    assert report["best_candidate_branch"] == "figure13_consistent|physical_drag|rate_11p6"
     assert report["hull_derivative_coverage"] == {
         "present": 16,
         "required": 16,
