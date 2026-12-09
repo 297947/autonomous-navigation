@@ -7,7 +7,7 @@
 The project now has a reusable least-squares estimator for the 16 standard 3-DOF MMG hull derivatives plus the longitudinal resistance intercept. It supports two explicitly distinct polynomial bases:
 
 - `vprime`: (v'=v_m/U), matching the ShipMMG-style coefficient names in the target template;
-- `beta`: (eta=\sin^{-1}(v_m/U)), matching the M1102 thesis Table 35 basis.
+- `beta`: (\\betaeta=\sin^{-1}(v_m/U)), matching the M1102 thesis Table 35 basis.
 
 The bases are not interchangeable. The selected basis must match the source equation and the data preprocessing.
 
