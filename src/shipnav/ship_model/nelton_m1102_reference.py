@@ -236,8 +236,10 @@ class NeltonM1102ReferenceModel:
             1.0 if self.drift_angle_sign_mode == "printed_eq32" else -1.0
         )
         beta = beta_sign * asin(v_prime)
-        # Published hull derivatives are beta-basis coefficients. Convert the
-        # lateral-velocity ratio into the selected beta-basis variable.
+        # Published hull derivatives are beta-basis coefficients. Equation 32
+        # relates beta to midship sway v_m, so this branch derives beta from v_m.
+        # The symbol glossary also calls beta a CG drift angle; that origin
+        # ambiguity is retained in the source ledger rather than silently mixed.
         v_beta_prime = sin(beta)
         r_prime = r * p.lpp_m / speed
 
