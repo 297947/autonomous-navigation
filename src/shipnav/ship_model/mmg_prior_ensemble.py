@@ -262,7 +262,9 @@ def generate_target_mmg_prior_ensemble(
             "q95": float(np.quantile(values, 0.95)),
             "maximum": float(np.max(values)),
             "mean": float(np.mean(values)),
-            "standard_deviation": float(np.std(values, ddof=1)) if sample_count > 1 else 0.0,
+            "standard_deviation": (
+                float(np.std(values, ddof=1)) if sample_count > 1 else 0.0
+            ),
         }
 
     mass_summary = {}
@@ -301,11 +303,21 @@ def generate_target_mmg_prior_ensemble(
                 "draw one complete S1-S20 neighbour row with the inverse-distance "
                 "weights; this preserves observed within-row coefficient correlation"
             ),
-            "added_mass_chart_ratios": "independent uniform draws within Motora chart-reading brackets",
-            "k_zz_over_lpp": "independent uniform draw within separate N7/M1102 cross-reference bracket",
-            "x_G_over_lpp": "independent uniform draw within the declared engineering sensitivity range",
-            "D_p_over_d": "inherits the selected S1-S20 case; prior only, not a target propeller specification",
-            "A_R_over_Ld": "retained as a raw ratio only because its table scale interpretation is unresolved",
+            "added_mass_chart_ratios": (
+                "independent uniform draws within Motora chart-reading brackets"
+            ),
+            "k_zz_over_lpp": (
+                "independent uniform draw within separate N7/M1102 cross-reference bracket"
+            ),
+            "x_G_over_lpp": (
+                "independent uniform draw within the declared engineering sensitivity range"
+            ),
+            "D_p_over_d": (
+                "inherits the selected S1-S20 case; prior only, not a target propeller specification"
+            ),
+            "A_R_over_Ld": (
+                "retained as a raw ratio only because its table scale interpretation is unresolved"
+            ),
         },
         "raw_hull_derivative_summary_project_enu_beta_basis": summary,
         "dimensional_mass_property_summary": mass_summary,
@@ -319,7 +331,7 @@ def generate_target_mmg_prior_ensemble(
         "uncertainty_warning": (
             "This is a reproducible engineering sensitivity ensemble. Its sample "
             "quantiles are not Bayesian posterior intervals or calibrated confidence "
-            "intervals. Motora chart brackets, kNN case weights, and xG/kzz assumptions "
+            "intervals. Motora chart brackets, kNN case weights, and xG/kzz "
             "represent different uncertainty sources."
         ),
         "samples": samples,
