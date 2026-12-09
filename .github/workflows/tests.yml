@@ -31,7 +31,11 @@ jobs:
             scripts/validate_nawigator_n7_readiness.py \
             tests/test_nawigator_n7_readiness.py \
             scripts/validate_nelton_2024_readiness.py \
-            tests/test_nelton_2024_readiness.py \\\n            src/shipnav/ship_model/nelton_m1102_reference.py \\\n            scripts/validate_nelton_m1102_thesis_readiness.py \\\n            tests/test_nelton_m1102_reference.py \\\n            tests/test_nelton_m1102_thesis_readiness.py
+            tests/test_nelton_2024_readiness.py \
+            src/shipnav/ship_model/nelton_m1102_reference.py \
+            scripts/validate_nelton_m1102_thesis_readiness.py \
+            tests/test_nelton_m1102_reference.py \
+            tests/test_nelton_m1102_thesis_readiness.py
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
@@ -53,7 +57,8 @@ jobs:
           python scripts/validate_target_vessel_parameters.py --help
           python scripts/validate_mmg_trial_data.py --help
           python scripts/validate_nawigator_n7_readiness.py --help
-          python scripts/validate_nelton_2024_readiness.py --help\n          python scripts/validate_nelton_m1102_thesis_readiness.py --help
+          python scripts/validate_nelton_2024_readiness.py --help
+          python scripts/validate_nelton_m1102_thesis_readiness.py --help
       - name: Run N7 ShipMMG exact-reproduction readiness audit
         run: python scripts/validate_nawigator_n7_readiness.py --json-out results/nawigator_xxi_n7_readiness.json
       - name: Run Nelton 2024 exact-reproduction readiness audit
