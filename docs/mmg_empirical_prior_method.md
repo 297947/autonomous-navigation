@@ -92,3 +92,20 @@ python scripts/estimate_target_mmg_empirical_prior.py \
 ```
 
 The workflow tests CSV transcription, in-domain feature coverage, combined-term preservation, raw-term reconstruction when added masses are supplied, and explicit out-of-domain marking.
+
+
+## 7. Source-to-project ENU sign conversion
+
+The source MMG convention uses x-forward, y-starboard-positive and positive clockwise yaw. The project uses x-forward, y-port-positive and positive counter-clockwise yaw. Standard MMG drift angle \\(\\beta=-v_{starboard}/U\\) is unchanged by this conversion because it equals \\(v_{port}/U\\). Yaw rate, lateral force and yaw moment change sign together.
+
+The estimator therefore reports both:
+- `source_effective_hull_coefficients`: transcribed weighted means in the published table basis;
+- `project_enu_effective_hull_coefficients`: the same effective coefficients after the exact sign transformation.
+
+The transformed terms are:
+- negate `X_beta_r_minus_m_y` because r changes sign while surge force does not;
+- negate `Y_beta`, `Y_beta3`, and `Y_beta_r2` because lateral force changes sign and those terms have even powers of r;
+- negate `N_beta`, `N_beta3`, and `N_beta_r2` because yaw moment changes sign and those terms have even powers of r;
+- retain the other effective coefficients.
+
+The conversion is implemented and unit-tested in `transform_yoshimura_effective_coefficients_to_project_enu`. Do not flip beta independently of yaw rate and the lateral-force/yaw-moment channels.
