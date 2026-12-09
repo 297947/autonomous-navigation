@@ -206,7 +206,10 @@ def recover_hull_force_samples(
             },
             "limitations": [
                 "Appendage forces are inputs and must be independently measured or modelled.",
-                "Numerical differentiation amplifies sensor noise; filtering and uncertainty analysis are required.",
+                (
+                    "Numerical differentiation amplifies sensor noise; filtering "
+                    "and uncertainty analysis are required."
+                ),
                 "This is inverse-dynamics force separation, not an MMG coefficient fit.",
             ],
         },
