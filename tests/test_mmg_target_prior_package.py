@@ -33,6 +33,29 @@ def test_combined_target_prior_package_closes_hull_and_added_mass_prior_chain():
     assert set(raw) == {"X_beta_r", "X_rr", "Y_r"}
     for item in raw.values():
         assert item["minimum"] <= item["central"] <= item["maximum"]
+
+    source = report["hull_derivative_prior"]["source_basis"]
+    added = report["added_mass_prior"]["nondimensional_added_mass_coefficients"]
+    my_prime = added["m_y_prime"]["central"]
+    mx_prime = added["m_x_prime"]["central"]
+    xg_central = 0.5 * sum(
+        report["hull_derivative_prior"]["reconstruction_inputs"][
+            "x_G_over_Lpp_range"
+        ]
+    )
+    assert raw["X_beta_r"]["central"] == pytest.approx(
+        -(
+            source["X_beta_r_minus_m_y"]["weighted_mean"]
+            + my_prime
+        )
+    )
+    assert raw["X_rr"]["central"] == pytest.approx(
+        source["X_rr_plus_xG_m_y"]["weighted_mean"]
+        - xg_central * my_prime
+    )
+    assert raw["Y_r"]["central"] == pytest.approx(
+        source["Y_r_minus_m_x"]["weighted_mean"] + mx_prime
+    )
     assert report["applicability"]["propulsion_architecture_confirmed"] is False
     assert report["applicability"]["target_configuration_updated"] is False
 
