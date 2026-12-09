@@ -1,0 +1,94 @@
+# Geometry-conditioned empirical MMG prior for the 1,000 t cargo design
+
+**Status:** public-data prior pipeline implemented; target-specific coefficients remain unvalidated.
+
+## 1. Public source and usable data
+
+The data file `data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv` transcribes Table 1 (S1-S20) from Guzelbulut (2025), which explicitly identifies the table as adapted from Yoshimura, Nakamura, Taniguchi and Yasukawa's 2025 empirical MMG database work.
+
+The source article reports an underlying captive-test database of 32 hydrodynamic behaviours from 30 ship models. Its selected 20 cases exclude fishing vessels, ferries, trimmed conditions and twin-propeller vessels. These 20 anonymized cases are therefore not asserted to be 20 statistically independent ship identities.
+
+Sources:
+- Guzelbulut (2025), *JMSE* 13(3), 496, Table 1. https://doi.org/10.3390/jmse13030496
+- Yoshimura et al. (2025), *Ocean Engineering* 337, 121831. https://doi.org/10.1016/j.oceaneng.2025.121831
+- Yoshimura et al. (2025), *Practical Maneuvering Prediction Method from the principal particulars of ship*, J-JASNAOE 41, 21–33. https://doi.org/10.2534/jjasnaoe.41.21
+
+## 2. Target geometry features
+
+The prior uses three nondimensional hull-form features:
+- (L/B);
+- (B/d);
+- (C_B).
+
+For the provisional working geometry (Lpp=48.41 m, B=9.0 m, d=3.0 m, Cb=0.7464), the target feature vector is approximately:
+
+[
+[L/B, B/d, C_B]=[5.379, 3.000, 0.7464]
+]
+
+All three features lie inside the public S1-S20 feature bounds. The estimate is therefore an in-domain interpolation in this three-feature space, not a geometric extrapolation.
+
+## 3. Estimator
+
+The estimator uses range-normalized Euclidean distance across the three source features:
+
+[
+d_i=sqrt{rac{1}{3}sum_j
+left(rac{x_j-x_{ij}}{x_{j,max}-x_{j,min}}ight)^2}
+]
+
+It selects the neighbour count (k) by pooled leave-one-out normalized RMSE across the 16 published effective hull-force coefficients. The (k) nearest cases are combined using inverse-square distance weights:
+
+[
+w_i=rac{d_i^{-2}}{sum_{jin N_k}d_j^{-2}}
+]
+
+For each coefficient, the output contains a weighted mean, weighted sample spread, and neighbour minimum/maximum. These are empirical dispersion measures, not confidence intervals.
+
+## 4. Critical coefficient-basis warning
+
+The source table does not publish all coefficients as raw derivatives. It publishes three added-mass-combined quantities:
+
+| Published field | Meaning |
+|---|---|
+| `X_beta_r_minus_m_y` | (X'_{\beta r}-m'_y) |
+| `X_rr_plus_xG_m_y` | (X'_{rr}+x'_Gm'_y) |
+| `Y_r_minus_m_x` | (Y'_r-m'_x) |
+
+The prior preserves these exact combined names. It does not mislabel them as (X'_{\beta r}), (X'_{rr}), or (Y'_r).
+
+If the target's added-mass coefficients and (x_G/L) are independently established in the same nondimensionalization, the raw beta-basis coefficients can be reconstructed:
+
+[
+X'_{\beta r}=(X'_{\beta r}-m'_y)+m'_y
+]
+
+[
+X'_{rr}=(X'_{rr}+x'_Gm'_y)-x'_Gm'_y
+]
+
+[
+Y'_r=(Y'_r-m'_x)+m'_x
+]
+
+The conversion helper in `mmg_empirical_prior.py` implements these equations. Do not estimate (m'_x), (m'_y), or (x'_G) from the same combined coefficients without a separate model.
+
+## 5. Applicability limits
+
+The public cases support a deep-water, single-propeller/single-rudder empirical prior only. The prior does not:
+- establish the target vessel's propulsion architecture;
+- provide twin-screw or twin-rudder coefficients;
+- include shallow-water, bank, current or wind corrections;
+- provide absolute propeller/rudder dimensions or operating curves;
+- constitute PMM/CFD/sea-trial identification of the target.
+
+The output is stored separately from `configs/ship_parameters.example.yaml`. It must not be used as an executable target parameter file without mass-property closure, propulsion/rudder data and independent maneuvering validation.
+
+## 6. Run and test
+
+```bash
+python scripts/estimate_target_mmg_empirical_prior.py \
+  --json-out results/target_cargo_1000t_empirical_mmg_prior.json
+```
+
+The workflow tests CSV transcription, in-domain feature coverage, combined-term preservation, raw-term reconstruction when added masses are supplied, and explicit out-of-domain marking.
