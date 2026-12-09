@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+import yaml
 
 from scripts.estimate_target_mmg_empirical_prior import load_target_geometry_features
 from shipnav.ship_model.mmg_empirical_prior import (
@@ -120,4 +121,24 @@ def test_empirical_prior_rejects_missing_or_nonfinite_target_features():
         estimate_public_mmg_prior(
             dataset,
             {"L_over_B": 5.4, "B_over_d": 3.0, "C_B": float("nan")},
+        )
+
+
+def test_committed_target_empirical_prior_summary_matches_recomputed_estimate():
+    summary_path = Path(
+        "data/reference_vessels/target_cargo_1000t_design_basis/empirical_prior_summary.yaml"
+    )
+    summary = yaml.safe_load(summary_path.read_text(encoding="utf-8"))
+    dataset = load_public_mmg_prior_dataset()
+    report = estimate_public_mmg_prior(dataset, _target_features())
+
+    assert summary["status"] == "in_domain_empirical_prior_not_target_identification"
+    assert summary["cross_validation"]["selected_k"] == report["cross_validation"]["selected_k"]
+    assert summary["nearest_cases"][0]["case_id"] == (
+        report["neighbour_selection"]["cases"][0]["case_id"]
+    )
+    for name, values in summary["effective_hull_coefficients"]["values"].items():
+        assert values["mean"] == pytest.approx(
+            report["effective_hull_coefficients"][name]["weighted_mean"],
+            abs=1e-8,
         )
