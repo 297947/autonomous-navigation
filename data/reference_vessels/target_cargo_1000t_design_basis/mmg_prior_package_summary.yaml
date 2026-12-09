@@ -1,0 +1,94 @@
+schema_version: 1
+record_type: combined_public_empirical_mmg_and_added_mass_prior
+status: provisional_empirical_parameter_prior_not_target_identification
+generated_by: scripts/build_target_mmg_prior_package.py
+generated_from_ci_run: 48286006830
+target_geometry:
+  Lpp_m: 48.41
+  B_m: 9.0
+  draft_m: 3.0
+  displacement_mass_kg: 1000000.0
+  water_density_kg_m3: 1025.0
+  displacement_volume_m3: 975.6097560976
+  Cb: 0.7464097226
+  L_over_B: 5.3788888889
+  B_over_d: 3.0
+hull_derivative_prior:
+  source: Yoshimura_2025_S1_S20_public_subset
+  feature_domain_status: in_domain
+  cross_validation_selected_k: 8
+  nearest_cases: [S13, S14, S12, S10, S11, S17, S18, S9]
+  coefficient_basis: project_ENU_effective_beta_terms
+  source_to_project_sign_changes:
+    - X_beta_r_minus_m_y
+    - Y_beta
+    - Y_beta3
+    - Y_beta_r2
+    - N_beta
+    - N_beta3
+    - N_beta_r2
+  project_enu_effective_coefficients:
+    X_beta_beta: -0.0319455457
+    X_beta_r_plus_m_y: 0.2057014290
+    X_rr_plus_xG_m_y: 0.0242396798
+    X_beta4: 0.6005733261
+    Y_beta: -0.3066878866
+    Y_r_minus_m_x: 0.0503897279
+    Y_beta3: -1.1745788610
+    Y_beta2_r: 0.0531232674
+    Y_beta_r2: -0.2987319654
+    Y_r3: -0.0132363041
+    N_beta: -0.1307267706
+    N_r: -0.0505441945
+    N_beta3: 0.0003602242
+    N_beta2_r: -0.2596033980
+    N_beta_r2: 0.0220079492
+    N_r3: -0.0137965286
+  note: X_beta_r_plus_m_y is the ENU effective form after transforming the original source combined term X_beta_r_minus_m_y; do not reconstruct raw coefficients with the source-basis formula after this transform.
+added_mass_prior:
+  source: Motora_1959_1960_open_charts
+  chart_reading_brackets_not_statistical_confidence_intervals: true
+  nondimensional_mass_scale_m_prime: 0.2775330512
+  m_x_over_m: {central: 0.05, minimum: 0.04, maximum: 0.06}
+  m_y_over_m: {central: 0.80, minimum: 0.70, maximum: 0.90}
+  kappa_z1_over_L: {central: 0.185, minimum: 0.17, maximum: 0.20}
+  m_x_prime: {central: 0.0138766526, minimum: 0.0111013220, maximum: 0.0166519831}
+  m_y_prime: {central: 0.2220264409, minimum: 0.1942731358, maximum: 0.2497797460}
+  J_z_prime: {central: 0.0094985687, minimum: 0.0080207052, maximum: 0.0111013220}
+  k_zz_over_L_cross_reference:
+    central: 0.25
+    minimum: 0.24
+    maximum: 0.26
+    status: separate_N7_M1102_cross_reference_not_Motora_chart_output
+  I_zG_prime: {central: 0.0173458157, minimum: 0.0159859037, maximum: 0.0187612343}
+raw_beta_derivative_reconstruction:
+  method: reconstruct_in_original_Yoshimura_basis_then_transform_to_project_ENU
+  x_G_over_Lpp_sensitivity_range: [-0.01, 0.035]
+  X_beta_r_project_ENU: {central: -0.0163250120, minimum: -0.0440783171, maximum: 0.0114282931}
+  X_rr_project_ENU: {central: 0.0214643493, minimum: 0.0154973887, maximum: 0.0267374773}
+  Y_r_project_ENU: {central: 0.0642663805, minimum: 0.0614910500, maximum: 0.0670417110}
+  range_note: Ranges propagate Motora m_x/m_y chart brackets and x_G/L sensitivity only; they exclude empirical hull-prior dispersion.
+interaction_prior:
+  architecture: single_propeller_single_rudder
+  status: conditional_architecture_not_confirmed
+  one_minus_t_R: 0.8084838873
+  a_H: 0.3945834197
+  x_H_over_L: -0.4327264577
+  epsilon: 1.1611646477
+  k_x: 0.5317516962
+  gamma_R_plus: 0.5599105064
+  gamma_R_minus: 0.3423880937
+  l_R_over_L: -0.9005489209
+applicability:
+  deep_water_only: true
+  shallow_water_or_bank_coefficients_included: false
+  propulsion_architecture_confirmed: false
+  target_configuration_updated: false
+  target_physical_validation_claimed: false
+  not_yet_supplied:
+    - zero_drift_resistance_and_speed_dependence
+    - propeller_KT_KQ_curves_and_operating_map
+    - rudder_geometry_and_actuator_limits
+    - target_specific_hull_propeller_rudder_validation
+    - approved_loading_condition_mass_moments_and_hydrostatics
+    - shallow_water_and_bank_effect_coefficients
