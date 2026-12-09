@@ -144,3 +144,29 @@ The raw project coefficient is (X'_{\beta r,p}=-(E_s+m'_y)). The implementation 
 
 
 **Source sign caveat:** the Guzelbulut (2025) wrapper article's Equation (3) prints `beta=asin(v_G/U)`, whereas the cited Yasukawa–Yoshimura standard MMG method defines the source axes as x-forward/y-starboard/z-down and `beta=atan(-v_m/u)). The Table 1 data are adapted from the Yoshimura captive-test database, so the current transform follows that original standard basis. The wrapper article also uses (v_G) where the standard midship-based definition uses (v_m). This notation/sign discrepancy is retained as an author-confirmation item; the prior output marks the standard-basis transform as inferred rather than independently verified.
+
+
+## 8. Joint prior ensemble for robustness and parameter-sensitivity studies
+
+A reproducible scenario generator is now available in `src/shipnav/ship_model/mmg_prior_ensemble.py` and `scripts/build_target_mmg_prior_ensemble.py`.
+
+Rather than perturbing all hull derivatives independently, each draw first selects one complete S1-S20 neighbour row using the geometry-conditioned inverse-distance weights. This preserves the within-case correlation among hull derivatives and rudder/propeller interaction parameters. Each draw then samples:
+- (m_x/m), (m_y/m) and the added yaw radius from the Motora chart-reading brackets;
+- (k_{zz}/L) from the separate N7/M1102 cross-reference bracket;
+- (x_G/L) from the declared engineering sensitivity interval;
+- (D_p/d) from the selected empirical case, as a propeller-size prior only.
+
+The generator reconstructs the three added-mass-combined derivatives in the original source basis, then transforms raw derivatives into project ENU. It outputs dimensional (m_x), (m_y), (J_z), (I_{zG}), (x_G), and a conditional (D_p) prior.
+
+Run:
+
+```bash
+python scripts/build_target_mmg_prior_ensemble.py \
+  --sample-count 1000 --seed 20261209 \
+  --json-out results/target_cargo_1000t_mmg_prior_ensemble_summary.json \
+  --samples-csv-out results/target_cargo_1000t_mmg_prior_ensemble_samples.csv
+```
+
+The JSON contains source-neighbour weights and ensemble quantiles; the CSV contains each draw and nested coefficient groups. The ensemble is a reproducible engineering sensitivity design, not a Bayesian posterior or calibrated confidence interval. It is conditional on single-propeller/single-rudder deep-water data. The propeller diameter ratio is not a selected propeller specification, and rudder area remains unavailable because the table's (A_R/(Ld)) scale convention has not been confirmed.
+
+This ensemble provides the next input for target-model Monte Carlo robustness once a resistance law, propeller curve, rudder geometry and actuator limits have been selected or sourced.
