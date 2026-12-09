@@ -105,13 +105,18 @@ def load_public_mmg_prior_dataset(
         raise ValueError("case_id values must be unique")
 
     numeric_columns = required[1:]
-    values = {
-        column: np.asarray(
-            [_finite(row[column], f"{column} in {row['case_id']}") for row in rows],
-            dtype=float,
-        )
-        for column in numeric_columns
-    }
+    values = {}
+    for column in numeric_columns:
+        parsed = []
+        for row in rows:
+            try:
+                numeric_value = float(row[column])
+            except (TypeError, ValueError) as exc:
+                raise ValueError(
+                    f"{column} in {row['case_id']} must be numeric"
+                ) from exc
+            parsed.append(_finite(numeric_value, f"{column} in {row['case_id']}"))
+        values[column] = np.asarray(parsed, dtype=float)
     if any(array.size != len(rows) for array in values.values()):
         raise ValueError("all empirical-prior columns must have equal length")
     return PublicMMGPriorDataset(case_ids=case_ids, values=values)
