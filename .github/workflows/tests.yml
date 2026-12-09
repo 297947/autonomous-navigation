@@ -35,7 +35,8 @@ jobs:
             src/shipnav/ship_model/nelton_m1102_reference.py \
             scripts/validate_nelton_m1102_thesis_readiness.py \
             tests/test_nelton_m1102_reference.py \
-            tests/test_nelton_m1102_thesis_readiness.py
+            tests/test_nelton_m1102_thesis_readiness.py \\
+            scripts/run_nelton_m1102_reference_validation.py
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
@@ -59,6 +60,7 @@ jobs:
           python scripts/validate_nawigator_n7_readiness.py --help
           python scripts/validate_nelton_2024_readiness.py --help
           python scripts/validate_nelton_m1102_thesis_readiness.py --help
+          python scripts/run_nelton_m1102_reference_validation.py --help
       - name: Run N7 ShipMMG exact-reproduction readiness audit
         run: python scripts/validate_nawigator_n7_readiness.py --json-out results/nawigator_xxi_n7_readiness.json
       - name: Run Nelton 2024 exact-reproduction readiness audit
