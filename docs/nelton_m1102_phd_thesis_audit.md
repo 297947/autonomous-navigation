@@ -1,0 +1,233 @@
+# Nelton M1102 expanded public MMG dataset: PhD thesis audit
+
+**Audit date:** 2026-12-09  
+**Primary source:** Radosław Kołodziej, Gdańsk University of Technology, PhD thesis (2024).  
+**English title:** *Prediction of maneuvering performance of single propeller ships of any type of geometry at an early design stage with the use of numerical methods.*  
+**Status:** substantially complete public parameter set for a model-scale CFD-based MMG benchmark; one resistance-sign ambiguity remains.  
+**Research role:** independent cargo-ship reference benchmark, not the approximately 1,000 t displacement thesis target.
+
+## 1. Why this changes the data-acquisition decision
+
+The thesis is a companion primary source to Kołodziej & Hoffmann (2024), not merely another paper repeating the same tables. It identifies the cargo vessel as model **M1102** and contains:
+
+- model particulars, including underwater displacement volume;
+- the propeller model CP401 and its open-water (K_T(J)) and (K_Q(J)) polynomial coefficients;
+- propeller and rudder longitudinal positions;
+- PMM and numerical captive-test force tables;
+- hull derivatives;
+- model-test and CFD propeller/rudder interaction studies;
+- the final CFD-derived manoeuvring parameter set in Table 35;
+- 35-degree turning-circle and 10/10, 20/20 zig-zag comparisons against independent free-running model tests in Table 36.
+
+The author explicitly grants free use of the thesis for scientific or didactic purposes in the opening declaration. This is not a blanket CC BY licence for unrestricted republication of the thesis; cite the thesis and do not redistribute its complete PDF or figures as project-owned material.
+
+**Decision:** no application to obtain the published M1102 parameter tables or propeller curve is required. A narrow author query may still be needed for the resistance-sign convention, original Simulink source and raw free-running time histories.
+
+## 2. Identity and physical scale
+
+The thesis identifies M1102 as a Nelton-designed cargo ship. It is a single-screw vessel with:
+- one four-bladed, left-handed, controllable-pitch propeller;
+- CP401 propeller model, (P/D_{0.7}=0.960);
+- one conventional NACA 0020 rudder;
+- model scale 1:25;
+- full-scale design speed 16 kn;
+- approximate full-scale length 155 m.
+
+| Particular | Model scale |
+|---|---:|
+| Lpp | 6.217 m |
+| Waterline breadth | 1.064 m |
+| Fore/aft draft | 0.324 m |
+| Underwater displacement volume | 1.362 m³ |
+| Block coefficient | 0.636 |
+| xG from midship | -0.057 m |
+| kzz/Lpp | 0.25 |
+| Propeller diameter | 0.233 m |
+| Rudder projected area | 0.0414 m² |
+| Rudder height | 0.23 m |
+| xR/Lpp | -0.5 |
+| xP/Lpp | -0.491 |
+
+These are model-scale data. The thesis does not establish M1102 as a 1,000 t displacement vessel. Its role is method and model-validation reference only.
+
+## 3. Nondimensional rigid-body mass and inertia
+
+The thesis defines mass and yaw-inertia normalizations:
+
+`m' = m/(0.5 rho Lpp^2 T_M)`
+
+`I'_{zG} = I_{zG}/(0.5 rho Lpp^4 T_M)`
+
+Since the model mass is `m = rho * displacement_volume`, water density cancels:
+
+`m' = 2 * displacement_volume/(Lpp^2 * T_M)`
+
+With `displacement_volume = 1.362 m^3`, `Lpp = 6.217 m`, `T_M = 0.324 m`, and `kzz/Lpp = 0.25`:
+
+| Derived quantity | Value |
+|---|---:|
+| Nondimensional rigid-body mass m' | 0.2175205829 |
+| Nondimensional yaw inertia I'zG | 0.0135950364 |
+| Nondimensional xG/Lpp | -0.0091684092 |
+
+These are derived values, not directly measured mass/inertia. A fully nondimensional simulation does not need the tank-water density. Do not claim a dimensional model mass without a sourced water density.
+
+## 4. Propeller open-water characteristics are public
+
+Appendix 1, Figure 110, identifies:
+- test number 22048;
+- propeller model CP401;
+- diameter 0.2331 m;
+- four-bladed left-handed CPP;
+- pitch ratio (P/D_{0.7}=0.960);
+- open-water test rotation rate 12.00 rps.
+
+The figure includes a fourth-order polynomial coefficient table. With (J) as advance coefficient:
+
+`K_T(J) = sum_{i=0}^4 NKT_i * J^i`
+
+`K_Q(J) = sum_{i=0}^4 NKQ_i * J^i`
+
+| i | NKT_i | NKQ_i |
+|---:|---:|---:|
+| 0 | 0.40274 | 0.05797 |
+| 1 | -0.32945 | -0.04782 |
+| 2 | -0.18264 | -0.00262 |
+| 3 | 0.21775 | 0.00280 |
+| 4 | -0.10393 | -0.00424 |
+
+These coefficients are transcribed from the thesis's published Appendix 1 polynomial table. They are not guessed from a generic propeller or digitized from a curve. The operating propeller rate used for the M1102 manoeuvring model is 9.3 rps, not the 12 rps used for the open-water test.
+
+## 5. Published CFD-based manoeuvring parameter set
+
+Table 35 gives the parameter set used for the thesis's numerical manoeuvring prediction. Keep it separate from the PMM-derived parameter set in Table 23 and from the earlier journal article's Tables 3–4.
+
+### 5.1 Hull derivatives
+
+| Derivative | Table 35 |
+|---|---:|
+| X'ββ | -0.0053 |
+| X'ββββ | 0.7777 |
+| X'βr | -0.0820 |
+| X'rr | -0.0108 |
+| Y'β | 0.1804 |
+| Y'βββ | 0.7960 |
+| Y'ββr | -0.0504 |
+| Y'βrr | 0.2107 |
+| Y'r | 0.0517 |
+| Y'rrr | 0.0133 |
+| N'β | 0.0688 |
+| N'βββ | -0.2023 |
+| N'ββr | -0.1367 |
+| N'βrr | -0.0342 |
+| N'r | -0.0233 |
+| N'rrr | -0.0115 |
+
+Added-mass coefficients:
+- m'x = 0.0187;
+- m'y = 0.1443;
+- J'z = 0.0048.
+
+The derivatives are fitted in the thesis's `beta` / `r'` basis. Do not copy them blindly into a backend using a different lateral-velocity basis.
+
+### 5.2 Propeller, rudder and interaction parameters
+
+| Parameter | Table 35 / supporting tables |
+|---|---:|
+| xP/Lpp | -0.491 |
+| tP | 0.211 |
+| wP0 | 0.279 |
+| tR | 0.3340 |
+| aH | 0.2933 |
+| xH/Lpp | -0.4140 |
+| xR/Lpp | -0.5000 |
+| epsilon | 1.1510 |
+| kappa | 0.4778 |
+| gammaR+ (corrected) | 0.3160 |
+| gammaR- (corrected) | 0.4120 |
+| lR/Lpp | -0.5500 |
+| eta | approximately 1.0 |
+
+The rudder lift-gradient factor can be derived from the reported area and height using the thesis equation:
+
+`Lambda = hR^2/AR`
+
+`f_alpha = 6.13 Lambda/(2.25+Lambda) ≈ 2.220315`
+
+The manoeuvring operating condition is model-scale speed 1.646 m/s, propeller rate 9.3 rps and rudder rate 2.32 deg/s. The thesis uses a fixed-step fourth-order Runge–Kutta solver with dt = 0.01 s.
+
+## 6. PMM/CMT measurements and free-running validation
+
+The thesis provides more than a final coefficient table:
+- Table 17: PMM model tests with multiple rudder angles and measured forces/moments;
+- Table 18: corresponding numerical rudder-force tests;
+- Table 19: drift towing results comparing model tests and numerical results;
+- Table 20: numerical rotating-arm results;
+- Tables 21–23: propeller-load tests and interaction coefficients;
+- Table 34: corrected flow-straightening factors;
+- Table 35: final manoeuvring simulation parameter set.
+
+The free-running tests were performed on Lake Isąg. The thesis reports:
+- water depth about ten times model draft;
+- maximum wind speed 2 m/s;
+- 10 Hz data acquisition;
+- position accuracy ±0.2 m;
+- heading and yaw-rate measurement accuracy ±2.5%.
+
+Table 36 compares free-running model-test results with numerical predictions for:
+- 35-degree starboard and port turning circles;
+- 10/10 zig-zag;
+- 20/20 zig-zag.
+
+This is substantially stronger than the 2024 journal article alone. The thesis includes independent free-running model tests, whereas the journal paper's Table 5 indices are simulation predictions using different coefficient-acquisition sets.
+
+The thesis does not provide a separate downloadable raw CSV/NMEA package in the public PDF. It provides summary indices and plotted time histories.
+
+## 7. Important source-version differences
+
+Do not combine values from these distinct sources/sets:
+
+| Parameter | 2024 journal article Table 4 | PhD thesis Table 35 |
+|---|---:|---:|
+| tP | 0.255 | 0.211 |
+| wP0 | 0.367 | 0.279 |
+| xP/Lpp | not reported | -0.491 |
+| kappa / kx | kx=0.55 | kappa=0.4778 |
+| lR/Lpp | model-test set missing; numerical set -0.82 | CFD simulation set -0.55 |
+| gammaR+ | 2024 article model/numerical values | corrected 0.3160 |
+| gammaR- | 2024 article model/numerical values | corrected 0.4120 |
+
+The thesis Table 35 values are the parameter set to use when attempting to reproduce the thesis's Table 36 numerical results. They are not a silent update of the journal paper's model-test parameter set.
+
+## 8. Resistance sign convention remains an explicit blocker
+
+The thesis reports:
+- Table 1 physical model resistance: R0 = +40.7 N (positive resistance magnitude);
+- Table 35: R0' = -0.0149;
+- the printed hull-force equation uses a term `-R0'`.
+
+If Table 35's negative value is inserted literally into the equation with a leading minus, the zero-drift hull force becomes positive, contrary to the measured positive resistance magnitude. Two internally consistent representations are possible:
+
+1. use positive resistance magnitude (R0'=+0.0149) and the equation term (-R0');
+2. use signed force coefficient (R0'=-0.0149) and add it directly to the hull-force polynomial.
+
+Do not silently use the negative table value with the printed minus sign. The implementation should retain two explicit sign branches and compare each with the free-running Table 36 results. The branch that matches the physical drag sign and reproduces the published manoeuvring indices is the candidate implementation; author confirmation remains preferable before claiming exact source reproduction.
+
+## 9. Recommended implementation sequence
+
+1. Build a standalone M1102 dimensionless MMG implementation from the thesis equations, not by copying coefficients into the stock ShipMMG adapter.
+2. Implement the CP401 (K_T(J)) and (K_Q(J)) polynomials and the thesis-specific wake/rudder-inflow equations.
+3. Preserve the thesis's native North-East / starboard-positive / clockwise convention internally, then transform explicitly to the project's ENU / port-positive / counter-clockwise convention.
+4. Run both explicit R0 sign branches.
+5. Reproduce 35-degree turning-circle indices and 10/10 and 20/20 zig-zag indices; compare against Table 36.
+6. Perform timestep refinement around dt=0.01 s and report numerical sensitivity separately from model-to-experiment error.
+7. Only after this benchmark is stable should the implementation be considered for integration with route planning. It remains a deep-water cargo-ship model-scale reference, not the target-vessel model.
+
+## 10. Source and research boundary
+
+Primary source:
+https://cdn.files.pg.edu.pl/main/BIP/Doktoraty/Rady%20dyscyplin%20naukowych/In%C5%BCynieria%20mechaniczna/Rados%C5%82aw%20Ko%C5%82odziej/Rozprawa%20doktorska.pdf
+
+The thesis's scope is calm-water manoeuvring in deep/unrestricted water. It does not validate shallow-water inland operation, current, wind, bank effects, squat, dynamic under-keel clearance or the approximately 1,000 t displacement thesis target.
+
+**Conclusion:** the previously missing CP401 open-water curve, propeller position, displacement volume, full CFD interaction set and independent free-running model-test comparisons are now publicly available. A broad data request to the authors is no longer justified. The next technical task is a source-faithful M1102 reproduction with explicit resistance-sign handling.
