@@ -1,0 +1,370 @@
+schema_version: 1
+reference_vessel_id: nelton_m1102_phd_2024
+record_type: public_phd_thesis_parameter_ledger
+executable_shipmmg_configuration: false
+usage_status: independent_literature_benchmark_not_thesis_target
+reproduction_status: conditional_pending_resistance_sign_branch_test
+
+identity:
+  model_id: M1102
+  designer: Nelton Sp. z o.o.
+  author: Radoslaw Kolodziej
+  institution: Gdansk University of Technology
+  year: 2024
+  vessel_type: container_type_cargo_ship
+  full_scale_length_approx_m: 155.0
+  propeller_count: 1
+  propeller_blades: 4
+  propeller_rotation: left_handed
+  propeller_type: controllable_pitch
+  propeller_model: CP401
+  rudder_count: 1
+  rudder_profile: NACA_0020
+  model_scale_ratio: 25
+  reference_role: public_mmg_cargo_ship_cfd_parameter_and_free_running_model_validation_benchmark
+
+sources:
+  - id: kolodziej_phd_2024
+    title_en: Prediction of maneuvering performance of single propeller ships of any type of geometry at an early design stage with the use of numerical methods
+    title_pl: Prognozowanie właściwości manewrowych statków o napędzie jednośrubowym i dowolnym kształcie na wczesnym etapie projektu z wykorzystaniem metod numerycznych
+    author: Radoslaw Kolodziej
+    institution: Gdansk University of Technology
+    year: 2024
+    url: https://cdn.files.pg.edu.pl/main/BIP/Doktoraty/Rady%20dyscyplin%20naukowych/In%C5%BCynieria%20mechaniczna/Rados%C5%82aw%20Ko%C5%82odziej/Rozprawa%20doktorska.pdf
+    access: public_full_text_pdf
+    author_permission: free_use_for_scientific_or_didactic_purposes_stated_in_thesis
+    locators:
+      source_permission: printed_page_1
+      coordinate_conventions_and_nondimensionalization: printed_pages_7_to_9
+      model_particulars: Table_1_printed_page_21
+      motion_equations: Chapter_3_printed_pages_28_to_33
+      free_running_test_method: Section_6_2_printed_pages_52_to_54
+      numerical_integrator: Section_6_3_printed_page_54
+      hull_derivatives: Table_8_printed_page_56
+      captive_test_measurements: Tables_16_to_23_printed_pages_69_to_75
+      corrected_flow_straightening_factors: Table_34_printed_page_85
+      simulation_parameter_set: Table_35_printed_page_86
+      free_running_validation: Table_36_printed_page_93
+      propeller_open_water_curve: Appendix_1_Figure_110_printed_page_118
+      algorithm_flowcharts: Appendix_2_printed_pages_121_to_125
+
+model_particulars:
+  scale_ratio:
+    value: 25.0
+    status: reported
+    source_id: kolodziej_phd_2024
+    locator: Table_1
+  Lpp_m:
+    model_scale: 6.217
+    full_scale_approx: 155.425
+    status: reported_model_and_derived_full_scale
+    source_id: kolodziej_phd_2024
+    locator: Table_1
+  breadth_at_waterline_m:
+    model_scale: 1.064
+    full_scale_approx: 26.60
+    status: reported_model_and_derived_full_scale
+    source_id: kolodziej_phd_2024
+    locator: Table_1
+  draft_midship_m:
+    model_scale: 0.324
+    full_scale_approx: 8.10
+    status: reported_model_and_derived_full_scale
+    source_id: kolodziej_phd_2024
+    locator: Table_1
+  draft_fore_aft_m:
+    fore: 0.324
+    aft: 0.324
+    status: reported
+    source_id: kolodziej_phd_2024
+    locator: Table_1
+  displacement_volume_m3:
+    model_scale: 1.362
+    status: reported
+    source_id: kolodziej_phd_2024
+    locator: Table_1
+  block_coefficient:
+    value: 0.636
+    status: reported
+    source_id: kolodziej_phd_2024
+    locator: Table_1
+  x_G_m_from_midship:
+    model_scale: -0.057
+    status: reported
+    source_id: kolodziej_phd_2024
+    locator: Table_1
+  k_zz_over_Lpp:
+    value: 0.25
+    status: reported_dimensionless
+    source_id: kolodziej_phd_2024
+    locator: Table_1
+  displacement_mass_kg:
+    status: not_reported
+    note: Dimensional mass needs water density; the nondimensional rigid-body mass can be derived because density cancels.
+  water_density_kg_m3:
+    status: not_reported
+    note: Not required for the nondimensional rigid-body mass/inertia derivation or a fully nondimensional simulation.
+
+derived_nondimensional_rigid_body:
+  normalization:
+    mass_scale: 0.5*rho*Lpp^2*T_M
+    yaw_inertia_scale: 0.5*rho*Lpp^4*T_M
+    source_id: kolodziej_phd_2024
+    locator: nondimensionalization_definition
+  m_prime:
+    value: 0.2175205828588014
+    status: derived
+    formula: 2*displacement_volume/(Lpp^2*T_M)
+    inputs: [displacement_volume_m3, Lpp_m.model_scale, draft_midship_m.model_scale]
+  I_zG_prime:
+    value: 0.013595036428675088
+    status: derived
+    formula: m_prime*(k_zz_over_Lpp^2)
+    inputs: [m_prime, k_zz_over_Lpp]
+  x_G_prime:
+    value: -0.009168409200579057
+    status: derived
+    formula: x_G/Lpp
+    inputs: [model_particulars.x_G_m_from_midship, model_particulars.Lpp_m.model_scale]
+
+propulsion_and_rudder:
+  propeller:
+    count: 1
+    blades: 4
+    rotation: left_handed
+    type: controllable_pitch
+    model: CP401
+    diameter_m:
+      value: 0.233
+      status: reported
+      source_id: kolodziej_phd_2024
+      locator: Table_1_and_Appendix_1
+    pitch_diameter_ratio_at_0_7R:
+      value: 0.960
+      status: reported
+      source_id: kolodziej_phd_2024
+      locator: Table_1_and_Appendix_1
+    open_water_test:
+      test_number: 22048
+      model_rps: 12.0
+      diameter_m: 0.2331
+      polynomial_basis: KT_or_KQ_equals_sum_i_0_to_4_coefficient_i_times_J_power_i
+      KT_coefficients_NKT_i:
+        - 0.40274
+        - -0.32945
+        - -0.18264
+        - 0.21775
+        - -0.10393
+      KQ_coefficients_NKQ_i:
+        - 0.05797
+        - -0.04782
+        - -0.00262
+        - 0.00280
+        - -0.00424
+      status: transcribed_from_public_appendix_plot_table
+      source_id: kolodziej_phd_2024
+      locator: Appendix_1_Figure_110
+    longitudinal_position_x_P_prime:
+      value: -0.491
+      status: reported
+      source_id: kolodziej_phd_2024
+      locator: Table_1_and_Table_35
+    operating_rate_rps:
+      value: 9.3
+      status: reported
+      source_id: kolodziej_phd_2024
+      locator: Table_1
+    thrust_deduction_t_P:
+      value: 0.211
+      status: reported
+      source_id: kolodziej_phd_2024
+      locator: Table_1_and_Table_35
+    nominal_wake_fraction_w_P0:
+      value: 0.279
+      status: reported
+      source_id: kolodziej_phd_2024
+      locator: Table_1_and_Table_35
+  rudder:
+    count: 1
+    profile: NACA_0020
+    projected_area_m2:
+      value: 0.0414
+      status: reported
+      source_id: kolodziej_phd_2024
+      locator: Table_1
+    height_m:
+      value: 0.23
+      status: reported
+      source_id: kolodziej_phd_2024
+      locator: Table_1
+    longitudinal_position_x_R_prime:
+      value: -0.5
+      status: reported
+      source_id: kolodziej_phd_2024
+      locator: Table_1_and_Table_35
+    steering_rate_deg_s:
+      value: 2.32
+      status: reported_model_scale
+      source_id: kolodziej_phd_2024
+      locator: Table_1
+    f_alpha:
+      value: 2.2203149606299215
+      status: derived_from_reported_geometry
+      formula: 6.13*Lambda/(2.25+Lambda), Lambda=h_R^2/A_R
+      source_id: kolodziej_phd_2024
+      locator: rudder_lift_gradient_equation_and_Table_1
+    eta:
+      value: 1.0
+      status: reported_approximation
+      source_id: kolodziej_phd_2024
+      locator: model_M1102_rudder_propeller_diameter_ratio
+    interaction_set_table_35_cfd_prediction:
+      t_R: 0.3340
+      a_H: 0.2933
+      x_H_prime: -0.4140
+      epsilon: 1.1510
+      kappa: 0.4778
+      gamma_R_plus_corrected: 0.3160
+      gamma_R_minus_corrected: 0.4120
+      l_R_prime: -0.5500
+      source_id: kolodziej_phd_2024
+      locator: Table_34_and_Table_35
+
+hull_derivatives_table_35:
+  source_id: kolodziej_phd_2024
+  locator: Table_35
+  basis: beta_and_r_prime
+  values:
+    X_beta_beta: -0.0053
+    X_beta_beta_beta_beta: 0.7777
+    X_beta_r: -0.0820
+    X_r_r: -0.0108
+    Y_beta: 0.1804
+    Y_beta_beta_beta: 0.7960
+    Y_beta_beta_r: -0.0504
+    Y_beta_r_r: 0.2107
+    Y_r: 0.0517
+    Y_r_r_r: 0.0133
+    N_beta: 0.0688
+    N_beta_beta_beta: -0.2023
+    N_beta_beta_r: -0.1367
+    N_beta_r_r: -0.0342
+    N_r: -0.0233
+    N_r_r_r: -0.0115
+  added_mass_coefficients:
+    m_x_prime: 0.0187
+    m_y_prime: 0.1443
+    J_z_prime: 0.0048
+
+resistance_sign_audit:
+  physical_model_resistance_N:
+    value: 40.7
+    status: reported_positive_resistance_magnitude
+    source_id: kolodziej_phd_2024
+    locator: Table_1
+  R_0_prime_table_35:
+    value: -0.0149
+    status: reported_signed_value
+    source_id: kolodziej_phd_2024
+    locator: Table_35
+  equation_form:
+    value: X_H_prime = -R_0_prime + polynomial_terms
+    source_id: kolodziej_phd_2024
+    locator: hull_force_polynomial_equation
+  conflict:
+    status: unresolved_sign_convention
+    explanation: Table_35 gives R0_prime=-0.0149 while the printed equation subtracts R0_prime. Table_1 gives a positive physical resistance magnitude of 40.7 N. The two internally consistent implementations are (a) XH_prime=-0.0149 using positive resistance magnitude, or (b) XH_prime=R0_prime using the signed table coefficient. Do not silently combine the negative table value with the equation's minus sign.
+    required_action: run both explicit sign branches against Table_36 free-running validation indices and retain both results until the source convention is confirmed.
+
+simulation_conditions:
+  initial_speed_mps:
+    value: 1.646
+    status: reported_model_scale
+    source_id: kolodziej_phd_2024
+    locator: Table_1
+  propeller_rate_rps:
+    value: 9.3
+    status: reported_model_scale
+    source_id: kolodziej_phd_2024
+    locator: Table_1
+  rudder_rate_deg_s:
+    value: 2.32
+    status: reported_model_scale
+    source_id: kolodziej_phd_2024
+    locator: Table_1
+  maneuvers:
+    - turning_circle_rudder_deg: 35
+    - zigzag_rudder_deg: 10
+      zigzag_heading_deg: 10
+    - zigzag_rudder_deg: 20
+      zigzag_heading_deg: 20
+  integrator:
+    method: fixed_step_Runge_Kutta_4
+    dt_s: 0.01
+    source_id: kolodziej_phd_2024
+    locator: Section_6_3
+
+free_running_validation_table_36:
+  source_id: kolodziej_phd_2024
+  locator: Table_36
+  status: published_model_free_running_experiment_vs_numerical_prediction
+  starboard_turning_circle_35_deg:
+    advance_over_Lpp: {experiment: 2.71, numerical: 2.71}
+    tactical_diameter_over_Lpp: {experiment: 2.45, numerical: 2.61}
+    max_yaw_rate_deg_s: {experiment: 8.30, numerical: 9.20}
+    steady_yaw_rate_deg_s: {experiment: 5.10, numerical: 4.66}
+    steady_speed_over_initial: {experiment: 0.38, numerical: 0.31}
+    steady_diameter_over_Lpp: {experiment: 2.10, numerical: 2.06}
+  portside_turning_circle_35_deg:
+    advance_over_Lpp: {experiment: 2.88, numerical: 2.76}
+    tactical_diameter_over_Lpp: {experiment: 2.90, numerical: 2.69}
+    max_yaw_rate_deg_s: {experiment: 8.60, numerical: 8.95}
+    steady_yaw_rate_deg_s: {experiment: 5.08, numerical: 4.60}
+    steady_speed_over_initial: {experiment: 0.48, numerical: 0.32}
+    steady_diameter_over_Lpp: {experiment: 2.55, numerical: 2.14}
+  zigzag_10_10_first_starboard:
+    t_A_prime: {experiment: 1.62, numerical: 1.34}
+    first_overshoot_deg: {experiment: 12.9, numerical: 13.8}
+    second_overshoot_deg: {experiment: 20.1, numerical: 17.3}
+  zigzag_10_10_first_port:
+    t_A_prime: {experiment: 1.77, numerical: 1.37}
+    first_overshoot_deg: {experiment: 10.8, numerical: 11.7}
+    second_overshoot_deg: {experiment: 23.0, numerical: 20.7}
+  zigzag_20_20_first_starboard:
+    t_A_prime: {experiment: 2.10, numerical: 1.50}
+    first_overshoot_deg: {experiment: 20.9, numerical: 23.5}
+    second_overshoot_deg: {experiment: 17.5, numerical: 14.4}
+  zigzag_20_20_first_port:
+    t_A_prime: {experiment: 1.56, numerical: 1.53}
+    first_overshoot_deg: {experiment: 18.0, numerical: 21.6}
+    second_overshoot_deg: {experiment: 18.9, numerical: 15.7}
+
+free_running_test_metadata:
+  test_site: Lake_Isag
+  water_depth_over_model_draft_approx: 10
+  maximum_wind_speed_mps: 2.0
+  sampling_frequency_hz: 10
+  position_accuracy_m: 0.2
+  heading_and_yaw_rate_accuracy_percent: 2.5
+  raw_time_history_csv:
+    status: not_found_as_public_download
+  source_id: kolodziej_phd_2024
+  locator: Section_6_2
+
+parameter_set_separation:
+  note: Do not combine Table_35 thesis CFD-prediction values with the earlier 2024 journal article Table_3/Table_4 values or the thesis PMM Table_23 values.
+  earlier_2024_journal_article:
+    t_P: 0.255
+    w_P0: 0.367
+    status: separate_published_parameter_version
+  thesis_table_35:
+    t_P: 0.211
+    w_P0: 0.279
+    status: separate_cfd_prediction_parameter_set
+
+blocking_items:
+  - Table_35 R0_prime sign and the printed hull-force equation have an unresolved sign convention; both explicit branches must be evaluated against Table_36.
+  - The original Simulink source code is not included; Appendix_2 contains algorithm block diagrams only.
+  - The free-running experimental time histories are presented as plots and summary indices, but a raw CSV/NMEA package was not found as a public download.
+  - The model-test-derived PMM interaction set in Table_23 differs from the CFD-derived simulation set in Table_35; only the Table_35 set is the prescribed benchmark for reproducing Table_36 numerical predictions.
+  - The paper's dimensional water density is not reported; use a fully nondimensional formulation where density cancels, and do not invent a measured density.
