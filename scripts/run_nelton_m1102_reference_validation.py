@@ -23,7 +23,7 @@ from shipnav.ship_model.nelton_m1102_reference import (
 
 U0_MPS = 1.646
 N_P_RPS = 9.3
-RUDDER_MODES = ("ideal_step", "rate_limited")
+RUDDER_MODES = ("ideal_step", "rate_2p32", "rate_11p6")
 DRIFT_MODES = ("printed_eq32", "figure13_consistent")
 RESISTANCE_MODES = ("physical_drag", "literal_equation")
 
@@ -84,17 +84,22 @@ def _unwrap_heading(current: float, previous: float, unwrapped: float) -> float:
     return unwrapped + delta
 
 
+def _rudder_rate_for_mode(mode: str) -> float | None:
+    if mode == "ideal_step":
+        return None
+    if mode == "rate_2p32":
+        return 2.32
+    if mode == "rate_11p6":
+        return 11.6
+    raise ValueError(f"unknown rudder mode: {mode}")
+
+
 def _rudder_input(
     commanded_rad: float,
     dt_s: float,
-    mode: str,
-    actuator: M1102RudderActuator,
+    actuator: M1102RudderActuator | None,
 ) -> float:
-    if mode == "ideal_step":
-        return commanded_rad
-    if mode == "rate_limited":
-        return actuator.step(commanded_rad, dt_s)
-    raise ValueError(f"unknown rudder mode: {mode}")
+    return commanded_rad if actuator is None else actuator.step(commanded_rad, dt_s)
 
 
 def _valid_state(state: ShipState) -> bool:
@@ -123,7 +128,12 @@ def simulate_turning_circle(
         raise ValueError("direction must be 'starboard' or 'port'")
     sign = -1.0 if direction == "starboard" else 1.0
     state = initial_state()
-    actuator = M1102RudderActuator()
+    rudder_rate = _rudder_rate_for_mode(rudder_mode)
+    actuator = (
+        M1102RudderActuator(max_rate_deg_s=rudder_rate)
+        if rudder_rate is not None
+        else None
+    )
     commanded = sign * math.radians(35.0)
     previous_heading = state.heading_rad
     unwrapped_heading = 0.0
@@ -136,7 +146,7 @@ def simulate_turning_circle(
     steps = int(round(duration_s / dt_s))
 
     for index in range(steps):
-        actual_rudder = _rudder_input(commanded, dt_s, rudder_mode, actuator)
+        actual_rudder = _rudder_input(commanded, dt_s, actuator)
         try:
             state = model.step(state, actual_rudder, N_P_RPS, dt_s)
         except (ArithmeticError, FloatingPointError, OverflowError) as exc:
@@ -211,6 +221,7 @@ def simulate_turning_circle(
     return {
         "status": "completed",
         "rudder_mode": rudder_mode,
+        "rudder_rate_deg_s": rudder_rate,
         "direction": direction,
         "advance_over_Lpp": advance / model.lpp_m if advance is not None else None,
         "tactical_diameter_over_Lpp": (
@@ -241,7 +252,12 @@ def simulate_zigzag(
     direction = -1.0 if first_direction == "starboard" else 1.0
     rudder_limit = math.radians(rudder_deg)
     state = initial_state()
-    actuator = M1102RudderActuator()
+    rudder_rate = _rudder_rate_for_mode(rudder_mode)
+    actuator = (
+        M1102RudderActuator(max_rate_deg_s=rudder_rate)
+        if rudder_rate is not None
+        else None
+    )
     commanded = direction * rudder_limit
     previous_heading = state.heading_rad
     unwrapped_heading = 0.0
@@ -254,7 +270,7 @@ def simulate_zigzag(
     previous_directed_yaw = 0.0
 
     for index in range(int(round(duration_s / dt_s))):
-        actual_rudder = _rudder_input(commanded, dt_s, rudder_mode, actuator)
+        actual_rudder = _rudder_input(commanded, dt_s, actuator)
         try:
             state = model.step(state, actual_rudder, N_P_RPS, dt_s)
         except (ArithmeticError, FloatingPointError, OverflowError) as exc:
@@ -308,6 +324,7 @@ def simulate_zigzag(
                 return {
                     "status": "completed",
                     "rudder_mode": rudder_mode,
+                    "rudder_rate_deg_s": rudder_rate,
                     "rudder_deg": rudder_deg,
                     "first_direction": first_direction,
                     "t_A_prime": t_a_prime,
@@ -320,6 +337,7 @@ def simulate_zigzag(
     return {
         "status": "incomplete",
         "rudder_mode": rudder_mode,
+        "rudder_rate_deg_s": rudder_rate,
         "rudder_deg": rudder_deg,
         "first_direction": first_direction,
         "t_A_prime": t_a_prime,
