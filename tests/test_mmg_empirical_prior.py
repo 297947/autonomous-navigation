@@ -11,7 +11,6 @@ from shipnav.ship_model.mmg_empirical_prior import (
     estimate_public_mmg_prior,
     load_public_mmg_prior_dataset,
     reconstruct_raw_beta_derivatives,
-    transform_yoshimura_effective_coefficients_to_project_enu,
 )
 
 DESIGN_BASIS = Path(
