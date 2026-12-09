@@ -27,7 +27,6 @@ from shipnav.ship_model.frames import (
     wrap_angle_rad,
 )
 
-
 ResistanceSignMode = Literal["physical_drag", "literal_equation"]
 
 
