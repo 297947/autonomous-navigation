@@ -103,3 +103,14 @@ def test_m1102_ledger_keeps_both_drift_angle_sign_interpretations():
         "both published drift-angle sign interpretations" in error
         for error in report["errors"]
     )
+
+
+
+def test_m1102_ledger_records_simulation_rudder_rate_and_osa_definition():
+    ledger = load_ledger()
+    ledger["manoeuvring_prediction_rudder_rate"]["value"] = 2.32
+
+    report = audit_m1102_thesis(ledger)
+
+    assert report["ledger_valid"] is False
+    assert any("rudder rate 11.6 deg/s" in error for error in report["errors"])
