@@ -33,14 +33,14 @@ All three features lie inside the public S1-S20 feature bounds. The estimate is 
 The estimator uses range-normalized Euclidean distance across the three source features:
 
 [
-d_i=sqrt{rac{1}{3}sum_j
-left(rac{x_j-x_{ij}}{x_{j,max}-x_{j,min}}ight)^2}
+d_i=sqrt{\frac{1}{3}sum_j
+left(\frac{x_j-x_{ij}}{x_{j,max}-x_{j,min}}ight)^2}
 ]
 
 It selects the neighbour count (k) by pooled leave-one-out normalized RMSE across the 16 published effective hull-force coefficients. The (k) nearest cases are combined using inverse-square distance weights:
 
 [
-w_i=rac{d_i^{-2}}{sum_{jin N_k}d_j^{-2}}
+w_i=\frac{d_i^{-2}}{sum_{jin N_k}d_j^{-2}}
 ]
 
 For each coefficient, the output contains a weighted mean, weighted sample spread, and neighbour minimum/maximum. These are empirical dispersion measures, not confidence intervals.
@@ -116,7 +116,7 @@ The conversion is implemented and unit-tested in `transform_yoshimura_effective_
 The combined table terms must be decomposed in the original Yoshimura basis first. With source-basis (m'_x,m'_y,x'_G):
 
 [
-X'_{\betaeta r,s}=(X'_{\betaeta r,s}-m'_y)+m'_y
+X'_{\beta r,s}=(X'_{\beta r,s}-m'_y)+m'_y
 ]
 [
 X'_{rr,s}=(X'_{rr,s}+x'_Gm'_y)-x'_Gm'_y
@@ -126,18 +126,18 @@ Y'_{r,s}=(Y'_{r,s}-m'_x)+m'_x
 ]
 
 Then convert raw derivatives from source starboard/clockwise axes to project port/counter-clockwise axes:
-- (X'_{\betaeta r,p}=-X'_{\betaeta r,s});
+- (X'_{\beta r,p}=-X'_{\beta r,s});
 - (X'_{rr,p}=X'_{rr,s});
 - (Y'_{r,p}=Y'_{r,s}).
 
-The combined (X'_{\betaeta r}-m'_y) term itself changes sign under the coordinate conversion, but it must **not** be used with the source-basis reconstruction formula after that sign change. The combined target package therefore reconstructs in source basis first and transforms the recovered raw derivative second. A regression test checks this exact order.
+The combined (X'_{\beta r}-m'_y) term itself changes sign under the coordinate conversion, but it must **not** be used with the source-basis reconstruction formula after that sign change. The combined target package therefore reconstructs in source basis first and transforms the recovered raw derivative second. A regression test checks this exact order.
 
 
 The ENU report therefore renames the transformed combined surge coupling to `X_beta_r_plus_m_y`. It is not correct to keep the source label `X_beta_r_minus_m_y` after transforming its sign. Algebraically:
 
 [
-E_s=X'_{\betaeta r,s}-m'_y,qquad
-E_p=-E_s=X'_{\betaeta r,p}+m'_y
+E_s=X'_{\beta r,s}-m'_y,qquad
+E_p=-E_s=X'_{\beta r,p}+m'_y
 ]
 
-The raw project coefficient is (X'_{\betaeta r,p}=-(E_s+m'_y)). The implementation follows this sequence in the combined target package and preserves both source and project effective mappings with distinct names.
+The raw project coefficient is (X'_{\beta r,p}=-(E_s+m'_y)). The implementation follows this sequence in the combined target package and preserves both source and project effective mappings with distinct names.
