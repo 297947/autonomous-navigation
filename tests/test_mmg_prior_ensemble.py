@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from scripts.build_target_mmg_prior_ensemble import write_samples_csv
 from scripts.build_target_mmg_prior_package import load_geometry
 from shipnav.ship_model.mmg_empirical_prior import load_public_mmg_prior_dataset
 from shipnav.ship_model.mmg_prior_ensemble import generate_target_mmg_prior_ensemble
@@ -115,3 +116,18 @@ def test_prior_ensemble_rejects_out_of_domain_geometry_and_invalid_sample_count(
     geometry = load_geometry(DESIGN_BASIS)
     with pytest.raises(ValueError, match="sample_count must be positive"):
         generate_target_mmg_prior_ensemble(dataset, geometry, sample_count=0)
+
+
+def test_prior_ensemble_csv_writer_preserves_nested_parameter_groups(tmp_path):
+    report = _build(sample_count=2)
+    output = tmp_path / "prior_samples.csv"
+
+    write_samples_csv(output, report["samples"])
+
+    lines = output.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 3
+    assert "raw_hull_derivatives_project_enu_beta_basis_json" in lines[0]
+    assert "single_screw_single_rudder_interaction_json" in lines[0]
+    assert report["samples"][0]["source_case_id"] in lines[1] or (
+        report["samples"][0]["source_case_id"] in lines[2]
+    )
