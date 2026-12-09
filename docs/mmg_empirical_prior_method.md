@@ -141,3 +141,6 @@ E_p=-E_s=X'_{\beta r,p}+m'_y
 ]
 
 The raw project coefficient is (X'_{\beta r,p}=-(E_s+m'_y)). The implementation follows this sequence in the combined target package and preserves both source and project effective mappings with distinct names.
+
+
+**Source sign caveat:** the Guzelbulut (2025) wrapper article's Equation (3) prints `beta=asin(v_G/U)`, whereas the cited Yasukawa–Yoshimura standard MMG method defines the source axes as x-forward/y-starboard/z-down and `beta=atan(-v_m/u)). The Table 1 data are adapted from the Yoshimura captive-test database, so the current transform follows that original standard basis. The wrapper article also uses (v_G) where the standard midship-based definition uses (v_m). This notation/sign discrepancy is retained as an author-confirmation item; the prior output marks the standard-basis transform as inferred rather than independently verified.
