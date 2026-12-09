@@ -211,6 +211,13 @@ def _select_k_by_leave_one_out(
     }
 
 
+PROJECT_ENU_COEFFICIENT_RENAMES = {
+    "X_beta_r_minus_m_y": "X_beta_r_plus_m_y",
+}
+PROJECT_ENU_EFFECTIVE_DERIVATIVE_COLUMNS = tuple(
+    PROJECT_ENU_COEFFICIENT_RENAMES.get(name, name)
+    for name in EFFECTIVE_DERIVATIVE_COLUMNS
+)
 PROJECT_ENU_SIGN_FACTORS = {
     "X_beta_r_minus_m_y": -1.0,
     "Y_beta": -1.0,
@@ -240,7 +247,8 @@ def transform_yoshimura_effective_coefficients_to_project_enu(
     transformed = {}
     for name in EFFECTIVE_DERIVATIVE_COLUMNS:
         value = _finite(source_coefficients[name], name)
-        transformed[name] = value * PROJECT_ENU_SIGN_FACTORS.get(name, 1.0)
+        project_name = PROJECT_ENU_COEFFICIENT_RENAMES.get(name, name)
+        transformed[project_name] = value * PROJECT_ENU_SIGN_FACTORS.get(name, 1.0)
     return transformed
 
 
@@ -257,14 +265,16 @@ def evaluate_project_enu_effective_hull_polynomial(
     beta = _finite(beta_rad, "beta_rad")
     yaw = _finite(r_prime, "r_prime")
     missing = [
-        name for name in EFFECTIVE_DERIVATIVE_COLUMNS if name not in coefficients
+        name
+        for name in PROJECT_ENU_EFFECTIVE_DERIVATIVE_COLUMNS
+        if name not in coefficients
     ]
     if missing:
         raise ValueError(f"project ENU coefficient mapping is missing: {missing}")
 
     x_value = (
         _finite(coefficients["X_beta_beta"], "X_beta_beta") * beta**2
-        + _finite(coefficients["X_beta_r_minus_m_y"], "X_beta_r_minus_m_y")
+        + _finite(coefficients["X_beta_r_plus_m_y"], "X_beta_r_plus_m_y")
         * beta
         * yaw
         + _finite(coefficients["X_rr_plus_xG_m_y"], "X_rr_plus_xG_m_y")
@@ -416,8 +426,10 @@ def estimate_public_mmg_prior(
             name: estimates[name] for name in EFFECTIVE_DERIVATIVE_COLUMNS
         },
         "project_enu_effective_hull_coefficients": {
-            name: {
-                "weighted_mean": project_enu_coefficients[name],
+            PROJECT_ENU_COEFFICIENT_RENAMES.get(name, name): {
+                "weighted_mean": project_enu_coefficients[
+                    PROJECT_ENU_COEFFICIENT_RENAMES.get(name, name)
+                ],
                 "weighted_spread": estimates[name]["weighted_spread"],
                 "neighbor_min": min(
                     estimates[name]["neighbor_min"]
@@ -450,7 +462,10 @@ def estimate_public_mmg_prior(
             ),
         },
         "basis_notes": {
-            "X_beta_r_minus_m_y": "published combined term; not raw X_beta_r",
+            "X_beta_r_minus_m_y": (
+                "source-basis published term; in project ENU the transformed "
+                "effective term is X_beta_r_plus_m_y"
+            ),
             "X_rr_plus_xG_m_y": "published combined term; not raw X_rr",
             "Y_r_minus_m_x": "published combined term; not raw Y_r",
             "raw_reconstruction": (
