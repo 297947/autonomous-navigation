@@ -35,7 +35,7 @@ jobs:
             src/shipnav/ship_model/nelton_m1102_reference.py \
             scripts/validate_nelton_m1102_thesis_readiness.py \
             tests/test_nelton_m1102_reference.py \
-            tests/test_nelton_m1102_thesis_readiness.py \\
+            tests/test_nelton_m1102_thesis_readiness.py \
             scripts/run_nelton_m1102_reference_validation.py
       - name: Run demo smoke test
         run: python scripts/run_demo.py
