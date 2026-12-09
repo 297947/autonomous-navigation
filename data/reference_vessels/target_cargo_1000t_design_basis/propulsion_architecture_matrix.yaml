@@ -1,0 +1,64 @@
+schema_version: 1
+record_type: target_vessel_propulsion_architecture_hypotheses
+status: unresolved_no_architecture_selected
+body_axis_convention:
+  x: forward
+  y: port
+  yaw_positive: counter_clockwise_to_port
+  wrench_moment: N = x * Fy - y * Fx
+working_geometry_ref: design_envelope.yaml#viwa_650_dwt_shape
+hypotheses:
+  - id: single_screw_single_rudder
+    propeller_count: 1
+    rudder_count: 1
+    standard_mmg_compatibility: direct_architecture_match
+    empirical_formula_compatibility:
+      yoshimura_2025: within_declared_propulsion_architecture
+    implementation_path: standard_3dof_mmg
+    required_primary_data:
+      - propeller_diameter_and_x_position
+      - open_water_KT_and_KQ_curves
+      - propeller_rpm_and_pitch_operating_map
+      - rudder_profile_area_span_and_x_position
+      - rudder_rate_and_angle_limits
+      - hull_propeller_rudder_interaction_coefficients
+    status: candidate_not_confirmed
+  - id: single_screw_twin_rudder
+    propeller_count: 1
+    rudder_count: 2
+    standard_mmg_compatibility: requires_multi_rudder_force_aggregation
+    empirical_formula_compatibility:
+      yoshimura_2025: outside_single_rudder_database_architecture
+    implementation_path: extended_mmg_sum_each_rudder_wrench
+    required_primary_data:
+      - propeller_diameter_and_x_position
+      - open_water_KT_and_KQ_curves
+      - propeller_rpm_and_pitch_operating_map
+      - both_rudder_positions_and_geometry
+      - each_rudder_rate_and_angle_limits
+      - twin_rudder_inflow_and_hull_interaction
+    status: candidate_not_confirmed
+  - id: twin_screw_twin_rudder
+    propeller_count: 2
+    rudder_count: 2
+    standard_mmg_compatibility: requires_multi_propeller_and_multi_rudder_model
+    empirical_formula_compatibility:
+      yoshimura_2025: outside_single_propeller_single_rudder_database_architecture
+    implementation_path: extended_mmg_sum_propeller_and_rudder_wrenches_include_differential_thrust
+    required_primary_data:
+      - both_propeller_positions_diameters_rotation_and_pitch
+      - each_propeller_open_water_KT_and_KQ_curves
+      - independent_shaft_rpm_and_pitch_controls
+      - both_rudder_positions_and_geometry
+      - independent_rudder_actuator_limits
+      - propeller_propeller_and_propeller_rudder_interactions
+    status: candidate_not_confirmed
+selection_policy:
+  current_decision: unresolved
+  evidence_required:
+    - general_arrangement_or_propulsion_system_drawing
+    - shaft_line_and_propeller_arrangement
+    - rudder_arrangement_drawing
+    - manufacturer_or_shipyard_specification
+  important_note: JICA records that list 2 x 135 CV or 2 x 225 CV do not establish shaft count or propeller count.
+  implementation_note: Multi-actuator body-force aggregation is implemented in propulsion_layout.py; hydrodynamic thrust, inflow and interaction models remain to be added per confirmed architecture.
