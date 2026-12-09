@@ -13,7 +13,6 @@ import argparse
 import json
 import math
 from pathlib import Path
-from typing import Any
 
 from shipnav.schemas.navigation import ShipState
 from shipnav.ship_model.nelton_m1102_reference import (
@@ -118,7 +117,7 @@ def simulate_turning_circle(
     dt_s: float,
     duration_s: float,
     rudder_mode: str,
-) -> dict[str, Any]:
+) -> dict[str, object]:
     """Simulate one 35-degree turn; direction is 'starboard' or 'port'."""
     if direction not in ("starboard", "port"):
         raise ValueError("direction must be 'starboard' or 'port'")
@@ -330,7 +329,7 @@ def simulate_zigzag(
     }
 
 
-def _relative_error(actual: Any, target: float) -> float | None:
+def _relative_error(actual: object, target: float) -> float | None:
     if not isinstance(actual, (int, float)) or not math.isfinite(actual):
         return None
     return 100.0 * (actual - target) / target
