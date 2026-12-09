@@ -142,3 +142,33 @@ The next research action depends on obtaining the target vessel's exact identity
 Nawigator XXI N7 is a separate literature-reproduction reference only. Its parameter audit is in docs/nawigator_xxi_n7_reference_audit.md and data/reference_vessels/nawigator_xxi_n7/parameter_audit.yaml. It must not be copied into the thesis target-vessel parameter file. The N7 Lpp and P/D source conflicts and incomplete wake correction must be resolved before reproduction.
 
 The Rhine inland bulk carrier study provides an inland/shallow-water reference but uses an extended Abkowitz four-quadrant model and has a different displacement. The JICA 650 DWT sea-cum-river vessel provides dimensions only. None of these references establishes the target ship's propulsion arrangement or its MMG coefficients.
+
+
+## 9. Public reference-vessel roles after the M1102 reproduction
+
+The public-data audit now supports a three-reference strategy. These vessels/models must remain separate parameter configurations; their hydrodynamic derivatives must not be mixed.
+
+| Reference | Role | Why it is useful | Limitation |
+|---|---|---|---|
+| Nawigator XXI | Primary size/full-scale manoeuvring reference | Displacement volume 1,126 m³; about 1,154 t at the explicit 1,025 kg/m³ assumption; Lpp about 54–57 m; full-scale sea-trial-derived hull derivatives and manoeuvring indices | Research/training vessel, not cargo; Lpp and several MMG equation/propulsion items remain unresolved; deep-water trials only |
+| Nelton M1102 | Independent cargo-ship MMG solver benchmark | Public CP401 KT/KQ curve, complete Table 35 CFD-based parameter set and close independent reproduction of Table 36 turning/zig-zag indices | About 21,812 t derived full-scale displacement at 1,025 kg/m³; 1:25 model-scale reference; not a 1,000 t size match |
+| 2024 inland pusher-barge model | Confined/shallow-water method benchmark | Free-running tests at multiple depth ratios and published confined-water manoeuvring modelling | Pusher-barge train, about 2,141 m³ displacement volume; propulsion/steering differs from a single-screw cargo vessel |
+
+### 9.1 Target-vessel implication
+
+Nawigator XXI is currently the closest publicly documented reference by displacement and principal dimensions, while M1102 is the stronger independently reproduced cargo-ship MMG benchmark. The pusher-barge study should be used only to validate shallow-water modelling methods, not as a source of target-vessel hull or propeller coefficients.
+
+No exact public dataset has yet been verified for a single-screw ordinary general-cargo/multipurpose vessel of approximately 1,000 t displacement that includes all MMG inputs and downloadable free-running time histories.
+
+### 9.2 Data acquisition priority
+
+Do not request the M1102 published parameter set; it is publicly available and its Table 36 benchmark has a close independent reproduction. Do not request the pusher-barge published tables before extracting the public paper.
+
+The next highest-value external clarification is a narrow Nawigator XXI author query covering:
+1. the Lpp actually used with the published derivatives (54.13 m or 56.85 m);
+2. the sign convention for Table 4 R0=-0.0138;
+3. the missing negative-βP wake-law C2 parameter;
+4. the xP coordinate basis and CPP pitch/shaft operating point used in the manoeuvring trial;
+5. whether raw Navdec/NMEA or processed CSV time histories can be shared.
+
+Until those clarifications are received, keep the N7 ledger non-executable. The target-vessel configuration remains null-valued until a real target hull/loading condition and its own propulsion/rudder particulars are identified.
