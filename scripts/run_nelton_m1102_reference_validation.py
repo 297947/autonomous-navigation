@@ -225,7 +225,6 @@ def simulate_zigzag(
         else:
             break
 
-        previous_directed_heading = directed_heading
         previous_directed_yaw = directed_yaw
 
     return {
