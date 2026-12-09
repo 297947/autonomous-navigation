@@ -272,6 +272,6 @@ The M1102 benchmark has now been independently reproduced closely against its th
 
 N7 is a research/training vessel, not an ordinary cargo ship, and its trials are deep-water Baltic trials. Its parameter ledger is intentionally non-executable while the Lpp, resistance sign, negative-branch wake coefficient, CPP operating point and stock-backend equation differences remain unresolved.
 
-A 2024 inland pusher-barge study supplies a separate shallow-water method benchmark with free-running tests at multiple depth ratios. The full pusher-barge train displacement volume is about 2,141 m³ and its propulsion/steering arrangement differs from a single-screw cargo vessel.
+A 2024 inland pusher-barge study ([DOI 10.1080/17445302.2024.2358284](https://doi.org/10.1080/17445302.2024.2358284)) supplies a separate shallow-water method benchmark with free-running tests at multiple depth ratios. The full pusher-barge train displacement volume is about 2,141 m³ and its propulsion/steering arrangement differs from a single-screw cargo vessel.
 
 **Recommended roles:** N7 for target size and full-scale manoeuvring reference; M1102 for the independently reproduced cargo-ship MMG solver benchmark; pusher-barge study for confined/shallow-water methodology only. Do not mix their hydrodynamic coefficients.
