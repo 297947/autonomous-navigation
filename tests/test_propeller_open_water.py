@@ -2,13 +2,13 @@ import math
 
 import pytest
 
+from shipnav.ship_model.propulsion_layout import PropellerStation
 from shipnav.ship_model.propeller_open_water import (
     OpenWaterPolynomial,
     PropellerOperatingPoint,
     evaluate_propeller_load,
     evaluate_propulsion_loads,
 )
-from shipnav.ship_model.propulsion_layout import PropellerStation
 
 
 CP401_CURVE = OpenWaterPolynomial(
