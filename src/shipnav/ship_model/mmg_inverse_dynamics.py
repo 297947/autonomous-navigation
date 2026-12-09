@@ -35,6 +35,8 @@ class AppendageForceSamples:
     """Known propeller/rudder forces in the declared body-axis convention."""
 
     x_prop_n: np.ndarray
+    y_prop_n: np.ndarray
+    n_prop_nm: np.ndarray
     x_rudder_n: np.ndarray
     y_rudder_n: np.ndarray
     n_rudder_nm: np.ndarray
@@ -94,6 +96,8 @@ def recover_hull_force_samples(
     yaw_rate = _vector(yaw_rate_radps, "yaw_rate_radps")
     appendage = {
         "x_prop_n": _vector(appendage_forces.x_prop_n, "x_prop_n"),
+        "y_prop_n": _vector(appendage_forces.y_prop_n, "y_prop_n"),
+        "n_prop_nm": _vector(appendage_forces.n_prop_nm, "n_prop_nm"),
         "x_rudder_n": _vector(appendage_forces.x_rudder_n, "x_rudder_n"),
         "y_rudder_n": _vector(appendage_forces.y_rudder_n, "y_rudder_n"),
         "n_rudder_nm": _vector(appendage_forces.n_rudder_nm, "n_rudder_nm"),
@@ -162,8 +166,8 @@ def recover_hull_force_samples(
     )
 
     hull_x = total_x - appendage["x_prop_n"] - appendage["x_rudder_n"]
-    hull_y = total_y - appendage["y_rudder_n"]
-    hull_n = total_n - appendage["n_rudder_nm"]
+    hull_y = total_y - appendage["y_prop_n"] - appendage["y_rudder_n"]
+    hull_n = total_n - appendage["n_prop_nm"] - appendage["n_rudder_nm"]
 
     force_scale = 0.5 * density * length * draft * speed**2
     moment_scale = force_scale * length
