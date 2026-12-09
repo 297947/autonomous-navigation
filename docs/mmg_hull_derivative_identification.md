@@ -11,7 +11,7 @@ The project now has a reusable least-squares estimator for the 16 standard 3-DOF
 
 The bases are not interchangeable. The selected basis must match the source equation and the data preprocessing.
 
-**Coordinate convention:** the estimator's input vectors and force residuals use the project body axes (x) forward, (y) port-positive, and positive yaw to port. With this convention, (eta=\sin^{-1}(v_m/U)) is consistent with the standard MMG drift-angle definition when converted from the usual starboard-positive body axis. The yaw-rate sign and all three force signs must be transformed together before fitting; never flip sway alone.
+**Coordinate convention:** the estimator's input vectors and force residuals use the project body axes (x) forward, (y) port-positive, and positive yaw to port. With this convention, (\\betaeta=\sin^{-1}(v_m/U)) is consistent with the standard MMG drift-angle definition when converted from the usual starboard-positive body axis. The yaw-rate sign and all three force signs must be transformed together before fitting; never flip sway alone.
 
 
 ## 2. Input contract
