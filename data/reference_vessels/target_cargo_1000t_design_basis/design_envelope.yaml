@@ -1,0 +1,113 @@
+schema_version: 1
+record_type: provisional_target_cargo_design_geometry_envelope
+status: engineering_design_basis_not_an_identified_real_vessel
+target_requirements:
+  displacement_mass_kg: 1000000.0
+  displacement_definition: mass_not_deadweight
+  water_density_kg_m3:
+    value: 1025.0
+    status: provisional_seawater_assumption
+    uncertainty: not_assessed
+  displacement_volume_m3:
+    value: 975.6097560976
+    derivation: displacement_mass_kg / water_density_kg_m3
+  vessel_type: ordinary_general_cargo_or_multipurpose
+  operating_domain: inland_and_coastal
+  propulsion_architecture: unresolved
+  loading_condition: design_displacement_target
+screening_rules:
+  block_coefficient:
+    min: 0.45
+    max: 0.85
+    status: broad_engineering_screening_band_not_a_class_rule
+  lpp_to_loa_ratio:
+    min: 0.90
+    max: 0.97
+    status: engineering_assumption_for_sources_that_report_length_only
+  rules:
+    - derive_Cb_from_target_displacement_and_candidate_geometry
+    - never_convert_DWT_to_displacement_with_a_generic_ratio
+    - do_not_copy_hydrodynamic_derivatives_between_reference_vessels
+    - keep_propulsion_architecture_unresolved_until_a_drawing_or_registry_record_is_found
+working_geometry_candidate: viwa_650_dwt_shape
+scenarios:
+  - id: viwa_650_dwt_shape
+    role: recommended_working_geometry_candidate
+    source:
+      id: jica_viwa_650_dwt
+      title: JICA Future Vessel Size of the IWT Fleet, Chapter 19, Table 19.1.8
+      url: https://openjicareport.jica.go.jp/pdf/11718418_02.pdf
+      locator: Table_19.1.8_VIWA_standard_sea_river_vessels
+    reported_dimensions:
+      length_m: 51.50
+      length_definition: source_table_length_not_confirmed_as_Lpp
+      breadth_m: 9.0
+      draft_m: 3.0
+      dwt_t: 650
+    assumptions:
+      lpp_to_reported_length_ratio: 0.94
+      ratio_sensitivity: [0.92, 0.94, 0.96]
+      displacement_mass_kg: 1000000.0
+      water_density_kg_m3: 1025.0
+    reason: geometry scale is close to the target displacement when a plausible cargo block coefficient is derived; dimensions remain a class envelope, not a specific vessel.
+  - id: n7_size_shape_anchor
+    role: alternate_slender_hull_geometry
+    source:
+      id: nawigator_xxi_n7
+      title: Kulbiej 2021 N7 particulars, cross-checked with Maritime University of Szczecin
+      url: https://doi.org/10.35808/ersj/2731
+      locator: Table_1_Lpp_official_particulars_and_displacement_volume
+    reported_dimensions:
+      lpp_m: 54.13
+      breadth_m: 10.50
+      draft_m: 3.15
+      displacement_volume_m3_reference_vessel: 1126.0
+    assumptions:
+      displacement_mass_kg: 1000000.0
+      water_density_kg_m3: 1025.0
+    reason: useful lower-Cb size/shape sensitivity case only; N7 is a research vessel and its coefficients are not transferred.
+  - id: registry_1002_dwt_shape_anchor
+    role: alternate_registered_cargo_shape
+    source:
+      id: jica_vietnam_register_2000_2001
+      title: JICA Future Vessel Size of the IWT Fleet, Chapter 19, Table 19.1.7
+      url: https://openjicareport.jica.go.jp/pdf/11718418_02.pdf
+      locator: Table_19.1.7_MINH_TUAN_02
+    reported_dimensions:
+      length_m: 53.75
+      length_definition: registry_table_length_not_confirmed_as_Lpp
+      breadth_m: 8.59
+      draft_m: 3.80
+      dwt_t: 1002
+    assumptions:
+      lpp_to_reported_length_ratio: 0.93
+      ratio_sensitivity: [0.90, 0.93, 0.96]
+      displacement_mass_kg: 1000000.0
+      water_density_kg_m3: 1025.0
+    reason: real registered cargo-vessel proportions are useful for shape sensitivity; 1002 DWT is not 1000 t displacement.
+  - id: viwa_1000_dwt_long_shape
+    role: negative_control_dwt_displacement_mismatch
+    source:
+      id: jica_viwa_1000_dwt
+      title: JICA Future Vessel Size of the IWT Fleet, Chapter 19, Table 19.1.8
+      url: https://openjicareport.jica.go.jp/pdf/11718418_02.pdf
+      locator: Table_19.1.8_VIWA_1000_DWT_standard_vessel
+    reported_dimensions:
+      length_m: 80.75
+      length_definition: source_table_length_not_confirmed_as_Lpp
+      breadth_m: 10.50
+      draft_m: 3.10
+      dwt_t: 1000
+    assumptions:
+      lpp_to_reported_length_ratio: 0.94
+      ratio_sensitivity: [0.92, 0.94, 0.96]
+      displacement_mass_kg: 1000000.0
+      water_density_kg_m3: 1025.0
+    reason: deliberately demonstrates that a 1000 DWT standard vessel geometry is too long/slender to represent a 1000 t displacement hull without implausibly low derived Cb.
+parameterization_policy:
+  hull_derivatives: null
+  propeller_parameters: null
+  rudder_parameters: null
+  added_mass_and_inertia: null
+  environmental_coefficients: null
+  reason: geometry screening does not identify MMG coefficients or propulsion/rudder architecture
