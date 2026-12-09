@@ -9,7 +9,6 @@ from shipnav.ship_model.mmg_rudder import (
     RudderGeometry,
     RudderInteractionParameters,
 )
-from shipnav.ship_model.nelton_m1102_reference import NeltonM1102ReferenceModel
 from shipnav.ship_model.mmg_single_screw import (
     MMGBetaHullDerivatives,
     MMGSingleScrewSingleRudderModel,
@@ -18,6 +17,7 @@ from shipnav.ship_model.mmg_single_screw import (
     SingleRudderConfiguration,
     SingleScrewPropellerConfiguration,
 )
+from shipnav.ship_model.nelton_m1102_reference import NeltonM1102ReferenceModel
 from shipnav.ship_model.propeller_open_water import OpenWaterPolynomial
 from shipnav.ship_model.propulsion_layout import PropellerStation
 
