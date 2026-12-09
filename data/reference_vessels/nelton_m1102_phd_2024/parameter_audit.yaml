@@ -386,3 +386,15 @@ drift_angle_sign_audit:
       relation: v_m_prime=-sin(beta)
       status: coordinate_figure_interpretation
   required_action: compare both modes against Table_36 and request author confirmation before exact reproduction.
+
+  manoeuvring_prediction_rudder_rate:
+    value: 11.6
+    unit: deg_s
+    status: reported_in_section_6_3_scale_ambiguous
+    source_id: kolodziej_phd_2024
+    locator: Section_6_3_printed_page_54
+    note: The numerical prediction paragraph states 11.6 deg/s together with the model propeller rate 9.3 rps; Table 1 separately reports 11.6 deg/s full-scale and 2.32 deg/s model-scale. Branch testing shows 11.6 deg/s best matches Table 36, but author confirmation is still required for exact scale interpretation.
+  table_36_osa_definition:
+    status: standard_overshoot_beyond_commanded_heading
+    formula: OSA = absolute_peak_heading - commanded_zigzag_heading
+    note: The validation runner reports OSA rather than the absolute heading peak.
