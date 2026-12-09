@@ -32,7 +32,6 @@ from shipnav.ship_model.propulsion_layout import (
     aggregate_body_forces,
 )
 
-
 LateralBasis = Literal["beta", "sin_beta"]
 WakeLawKind = Literal["gaussian", "mmg_c1c2"]
 
