@@ -22,6 +22,8 @@ REQUIRED_COLUMNS = (
     "sway_mps",
     "yaw_rate_radps",
     "x_prop_n",
+    "y_prop_n",
+    "n_prop_nm",
     "x_rudder_n",
     "y_rudder_n",
     "n_rudder_nm",
@@ -82,6 +84,8 @@ def main() -> int:
             yaw_rate_radps=columns["yaw_rate_radps"],
             appendage_forces=AppendageForceSamples(
                 x_prop_n=columns["x_prop_n"],
+                y_prop_n=columns["y_prop_n"],
+                n_prop_nm=columns["n_prop_nm"],
                 x_rudder_n=columns["x_rudder_n"],
                 y_rudder_n=columns["y_rudder_n"],
                 n_rudder_nm=columns["n_rudder_nm"],
