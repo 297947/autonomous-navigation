@@ -81,4 +81,7 @@ def test_nelton_table5_is_not_misclassified_as_free_running_validation():
     report = audit_nelton_2024(ledger)
 
     assert report["ledger_valid"] is False
-    assert any(\n        "simulated predictions, not free-running trials" in error\n        for error in report["errors"]\n    )
+    assert any(
+        "simulated predictions, not free-running trials" in error
+        for error in report["errors"]
+    )
