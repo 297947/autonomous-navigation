@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import asin, cos, exp, hypot, isfinite, pi, sin
-from typing import Literal
+from typing import Any, Literal
 
 from shipnav.schemas.navigation import ShipState
 from shipnav.ship_model.mmg_inverse_dynamics import MMGMassProperties
@@ -256,6 +256,106 @@ class MMGSingleScrewSingleRudderModel:
         _finite(self.propeller.thrust_deduction, "thrust_deduction")
         if not 0.0 <= self.propeller.thrust_deduction < 1.0:
             raise ValueError("thrust_deduction must be in [0, 1)")
+
+    @classmethod
+    def from_prior_sample(
+        cls,
+        sample: dict[str, Any],
+        resistance_curve: ResistanceCoefficientCurve,
+        propeller: SingleScrewPropellerConfiguration,
+        rudder: SingleRudderConfiguration,
+        lateral_basis: LateralBasis = "beta",
+    ) -> MMGSingleScrewSingleRudderModel:
+        """Build a model from one joint prior draw plus explicit missing inputs.
+
+        The prior draw supplies geometry, mass/added-mass properties and raw
+        project-ENU beta derivatives. Resistance, propeller curve/wake/shaft
+        arrangement and rudder geometry remain explicit caller inputs.
+        """
+        if sample.get("status") != "prior_scenario_not_target_identification":
+            raise ValueError("sample is not a recognized target prior scenario")
+        geometry = sample.get("geometry", {})
+        mass = sample.get("mass_properties", {})
+        hull = sample.get("raw_hull_derivatives_project_enu_beta_basis", {})
+        required_hull = (
+            "X_beta_beta",
+            "X_beta_r",
+            "X_rr",
+            "X_beta4",
+            "Y_beta",
+            "Y_r",
+            "Y_beta3",
+            "Y_beta2_r",
+            "Y_beta_r2",
+            "Y_r3",
+            "N_beta",
+            "N_r",
+            "N_beta3",
+            "N_beta2_r",
+            "N_beta_r2",
+            "N_r3",
+        )
+        missing_hull = [name for name in required_hull if name not in hull]
+        if missing_hull:
+            raise ValueError(f"prior sample is missing hull derivatives: {missing_hull}")
+        required_mass = (
+            "m_kg",
+            "m_x_kg",
+            "m_y_kg",
+            "I_zG_kgm2",
+            "J_z_kgm2",
+            "x_G_m",
+        )
+        missing_mass = [name for name in required_mass if name not in mass]
+        if missing_mass:
+            raise ValueError(f"prior sample is missing mass properties: {missing_mass}")
+
+        return cls(
+            lpp_m=_positive(geometry.get("Lpp_m"), "geometry.Lpp_m"),
+            draft_m=_positive(geometry.get("draft_m"), "geometry.draft_m"),
+            water_density_kg_m3=_positive(
+                geometry.get("water_density_kg_m3"),
+                "geometry.water_density_kg_m3",
+            ),
+            mass_properties=MMGMassProperties(
+                mass_kg=_positive(mass["m_kg"], "mass_properties.m_kg"),
+                added_mass_x_kg=_finite(
+                    mass["m_x_kg"], "mass_properties.m_x_kg"
+                ),
+                added_mass_y_kg=_finite(
+                    mass["m_y_kg"], "mass_properties.m_y_kg"
+                ),
+                inertia_zg_kgm2=_positive(
+                    mass["I_zG_kgm2"], "mass_properties.I_zG_kgm2"
+                ),
+                added_inertia_z_kgm2=_finite(
+                    mass["J_z_kgm2"], "mass_properties.J_z_kgm2"
+                ),
+                x_g_m=_finite(mass["x_G_m"], "mass_properties.x_G_m"),
+            ),
+            hull_derivatives=MMGBetaHullDerivatives(
+                x_beta_beta=_finite(hull["X_beta_beta"], "X_beta_beta"),
+                x_beta_r=_finite(hull["X_beta_r"], "X_beta_r"),
+                x_rr=_finite(hull["X_rr"], "X_rr"),
+                x_beta4=_finite(hull["X_beta4"], "X_beta4"),
+                y_beta=_finite(hull["Y_beta"], "Y_beta"),
+                y_r=_finite(hull["Y_r"], "Y_r"),
+                y_beta3=_finite(hull["Y_beta3"], "Y_beta3"),
+                y_beta2_r=_finite(hull["Y_beta2_r"], "Y_beta2_r"),
+                y_beta_r2=_finite(hull["Y_beta_r2"], "Y_beta_r2"),
+                y_r3=_finite(hull["Y_r3"], "Y_r3"),
+                n_beta=_finite(hull["N_beta"], "N_beta"),
+                n_r=_finite(hull["N_r"], "N_r"),
+                n_beta3=_finite(hull["N_beta3"], "N_beta3"),
+                n_beta2_r=_finite(hull["N_beta2_r"], "N_beta2_r"),
+                n_beta_r2=_finite(hull["N_beta_r2"], "N_beta_r2"),
+                n_r3=_finite(hull["N_r3"], "N_r3"),
+            ),
+            resistance_curve=resistance_curve,
+            propeller=propeller,
+            rudder=rudder,
+            lateral_basis=lateral_basis,
+        )
 
     def force_breakdown(
         self,
