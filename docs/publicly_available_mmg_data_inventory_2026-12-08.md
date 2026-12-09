@@ -206,3 +206,34 @@ The public references can support:
 They do **not** yet support a physically validated MMG model of the thesis target vessel.
 
 Keep the target-vessel YAML null-valued until a specific vessel, loading condition, displacement, propulsion/rudder arrangement and independent manoeuvring evidence are source-backed. Do not transfer the 1,800 t displacement from the 1997 standardized 1,000 DWT design to the separate 2003 TUCIW sea-river vessel.
+
+
+### 2.6 Companion public PhD thesis for the Nelton M1102 model: expanded parameters and free-running validation
+
+A major companion source was identified on 2026-12-09:
+
+Radosław Kołodziej, Gdańsk University of Technology, 2024, *Prediction of maneuvering performance of single propeller ships of any type of geometry at an early design stage with the use of numerical methods.*
+
+Full PDF:
+https://cdn.files.pg.edu.pl/main/BIP/Doktoraty/Rady%20dyscyplin%20naukowych/In%C5%BCynieria%20mechaniczna/Rados%C5%82aw%20Ko%C5%82odziej/Rozprawa%20doktorska.pdf
+
+The thesis identifies the Nelton cargo vessel as model **M1102** and publishes data not included in the 2024 journal paper:
+- Table 1: Lpp 6.217 m, B 1.064 m, draft 0.324 m, displacement volume 1.362 m³, Cb 0.636, xG -0.057 m, kzz/Lpp 0.25, xP/Lpp -0.491, xR/Lpp -0.5, resistance 40.7 N, propeller rate 9.3 rps, tP 0.211, wP0 0.279, rudder rate 2.32 deg/s.
+- Appendix 1 Figure 110: CP401, four-bladed left-handed controllable-pitch propeller, D=0.2331 m, P/D0.7=0.960, open-water KT and KQ fourth-order polynomial coefficients.
+- Tables 17–23: PMM and numerical captive-test force data and hull/propeller/rudder interaction information.
+- Table 35: the final CFD-derived manoeuvring parameter set, including xP, xR, lR, kappa, corrected gammaR+/- and 16 hull derivatives.
+- Table 36: independent free-running model-test versus numerical prediction indices for 35-degree turning, 10/10 and 20/20 zig-zag.
+
+The thesis reports free-running tests on Lake Isag, with water depth approximately 10 times model draft, wind no greater than 2 m/s, 10 Hz acquisition, position accuracy ±0.2 m and heading/yaw-rate accuracy ±2.5%. It provides plots and summary indices, not a separate raw CSV/NMEA download.
+
+The author declaration on the opening page permits free use of the thesis for scientific or didactic purposes. This is not a blanket CC BY licence for unrestricted republication of the complete thesis.
+
+**Important parameter-version boundary:** the thesis Table 35 CFD prediction set differs from the 2024 journal paper's Table 3/Table 4 values. For example, tP/wP0 are 0.211/0.279 in the thesis Table 35 versus 0.255/0.367 in the journal article. Do not merge the parameter versions. Use the thesis Table 35 set to reproduce the thesis Table 36 numerical predictions.
+
+**Remaining issue:** the thesis Table 35 reports R0'=-0.0149, while its printed hull-force equation subtracts R0'. Table 1 reports a positive physical resistance magnitude of 40.7 N. Implement both explicitly consistent sign branches and compare against Table 36; do not silently apply the table sign and equation sign together.
+
+Detailed audit and transcribed ledger:
+- `docs/nelton_m1102_phd_thesis_audit.md`
+- `data/reference_vessels/nelton_m1102_phd_2024/parameter_audit.yaml`
+
+**Acquisition decision:** no broad author request is needed to obtain the published M1102 parameter set or CP401 open-water coefficients. A narrow author query is only justified for the R0 sign convention, original Simulink source and raw free-running time histories.
