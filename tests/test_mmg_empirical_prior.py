@@ -137,7 +137,7 @@ def test_committed_target_empirical_prior_summary_matches_recomputed_estimate():
     assert summary["nearest_cases"][0]["case_id"] == (
         report["neighbour_selection"]["cases"][0]["case_id"]
     )
-    for name, values in summary["effective_hull_coefficients"]["values"].items():
+    for name, values in summary["source_effective_hull_coefficients"]["values"].items():
         assert values["mean"] == pytest.approx(
             report["source_effective_hull_coefficients"][name]["weighted_mean"],
             abs=1e-8,
