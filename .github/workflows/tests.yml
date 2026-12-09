@@ -21,10 +21,6 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Run unit tests
         run: pytest -q
-      - name: Diagnose generic MMG backend import formatting
-        run: |
-          ruff check --fix src/shipnav/ship_model/mmg_single_screw.py tests/test_mmg_single_screw.py
-          git diff -- src/shipnav/ship_model/mmg_single_screw.py tests/test_mmg_single_screw.py
       - name: Lint target-vessel intake tooling
         run: |
           ruff check \
