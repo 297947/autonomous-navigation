@@ -9,7 +9,6 @@ from typing import Any
 
 import yaml
 
-from scripts.estimate_target_mmg_empirical_prior import load_target_geometry_features
 from shipnav.ship_model.mmg_added_mass_prior import DEFAULT_KZZ_OVER_LPP
 from shipnav.ship_model.mmg_empirical_prior import (
     DEFAULT_DATASET,
@@ -39,7 +38,6 @@ def load_geometry(path: Path, scenario_id: str | None = None) -> dict[str, float
         raise ValueError(f"design scenario not found: {selected_id}")
     dimensions = scenario.get("reported_dimensions", {})
     assumptions = scenario.get("assumptions", {})
-    features = load_target_geometry_features(path, scenario_id=selected_id)
     if "lpp_m" in dimensions:
         lpp_m = float(dimensions["lpp_m"])
     else:
@@ -48,13 +46,21 @@ def load_geometry(path: Path, scenario_id: str | None = None) -> dict[str, float
             * float(assumptions["lpp_to_reported_length_ratio"])
         )
     target = basis["target_requirements"]
+    breadth_m = float(dimensions["breadth_m"])
+    draft_m = float(dimensions["draft_m"])
+    displacement_mass_kg = float(target["displacement_mass_kg"])
+    density = float(target["water_density_kg_m3"]["value"])
+    volume = displacement_mass_kg / density
+    cb = volume / (lpp_m * breadth_m * draft_m)
     return {
         "lpp_m": lpp_m,
-        "breadth_m": float(dimensions["breadth_m"]),
-        "draft_m": float(dimensions["draft_m"]),
-        "displacement_mass_kg": float(target["displacement_mass_kg"]),
-        "water_density_kg_m3": float(target["water_density_kg_m3"]["value"]),
-        **features,
+        "breadth_m": breadth_m,
+        "draft_m": draft_m,
+        "displacement_mass_kg": displacement_mass_kg,
+        "water_density_kg_m3": density,
+        "L_over_B": lpp_m / breadth_m,
+        "B_over_d": breadth_m / draft_m,
+        "C_B": cb,
     }
 
 
