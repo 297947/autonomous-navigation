@@ -479,3 +479,18 @@ No single public reference ship found in this audit meets all target requirement
 - [ ] Add a propulsion/rudder sizing prior only after choosing or confirming an architecture.
 - [ ] Compare empirical-prior predictions with the N7 and M1102 independent references without coefficient splicing.
 - [ ] Calibrate using target-specific PMM/CMT/CFD or force-separated full-scale trials.
+
+
+## Combined target MMG prior package (2026-12-09)
+
+- [x] Add public Motora chart-based m_x/m, m_y/m and added yaw inertia priors with broad chart-reading brackets.
+- [x] Keep rigid-body yaw radius of gyration as a separate N7/M1102 cross-reference, not a Motora chart result.
+- [x] Combine the Yoshimura S1-S20 hull prior with Motora added-mass priors for the working 1,000 t geometry.
+- [x] Reconstruct X_beta_r, X_rr and Y_r using the original Yoshimura source-basis combined terms and independently supplied added-mass priors.
+- [x] Apply the raw-coefficient source-to-ENU transformation after reconstruction; use a distinct ENU name X_beta_r_plus_m_y for the transformed combined surge term.
+- [x] Add x_G/Lpp and added-mass corner sensitivity ranges.
+- [x] Add CLI, unit tests, CI execution and artifact upload for the combined package.
+- [ ] Replace manual Motora chart readings with traceable high-resolution digitization.
+- [ ] Verify added-mass priors against an independent strip-theory/CFD or captive-test calculation on the working geometry.
+- [ ] Obtain target-specific mass moments, resistance, propulsion and rudder particulars.
+- [ ] Calibrate and validate the resulting model against target-specific manoeuvring data.
