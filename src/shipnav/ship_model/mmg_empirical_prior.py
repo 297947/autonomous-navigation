@@ -300,10 +300,12 @@ def reconstruct_raw_beta_derivatives(
     added_mass_y_prime: float,
     x_G_over_L: float,
 ) -> dict[str, float]:
-    """Recover raw X_beta_r, X_rr and Y_r from Yoshimura's combined terms.
+    """Recover raw derivatives in the original Yoshimura source basis.
 
     The published table reports X_beta_r - m_y', X_rr + x_G' m_y', and
     Y_r - m_x'. The other 13 hull derivatives are already directly tabulated.
+    Apply the source-to-project ENU transformation only after this reconstruction;
+    in particular, raw X_beta_r changes sign while X_rr and Y_r do not.
     """
     mx = _finite(added_mass_x_prime, "added_mass_x_prime")
     my = _finite(added_mass_y_prime, "added_mass_y_prime")
