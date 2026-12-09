@@ -65,3 +65,5 @@ jobs:
         run: python scripts/validate_nawigator_n7_readiness.py --json-out results/nawigator_xxi_n7_readiness.json
       - name: Run Nelton 2024 exact-reproduction readiness audit
         run: python scripts/validate_nelton_2024_readiness.py --json-out results/nelton_2024_readiness.json
+      - name: Run M1102 PhD thesis readiness audit
+        run: python scripts/validate_nelton_m1102_thesis_readiness.py --json-out results/nelton_m1102_thesis_readiness.json
