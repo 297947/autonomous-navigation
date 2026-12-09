@@ -327,3 +327,23 @@ The target configuration remains null-valued. The parameter preflight never cert
 Nawigator XXI N7 is recorded as a literature-only full-scale deep-water MMG reference. It is not the target cargo vessel. Its N7 paper (Kulbiej 2021) reports 16 tuned hull derivatives and turning/modified-zig-zag comparisons, but the source audit identifies unresolved Lpp and P/D conflicts, a missing negative-branch C2 wake value, an xP value requiring derivation from an independent propeller arrangement source, and no downloadable full manoeuvring time-history file. The source ledger is not executable and is not copied into configs/ship_parameters.yaml.
 
 For inland/shallow-water context, the Rhine bulk carrier study is retained as a separate reference: 2,478.451 t, single-screw/twin-rudder ducted propeller, full-scale trials and RANS-based captive-model coefficients, but an extended Abkowitz four-quadrant model rather than standard MMG. The 650 DWT VIWA sea-cum-river entry is geometry-only and has no reported displacement volume or MMG trials. See docs/nawigator_xxi_n7_reference_audit.md.
+
+
+## 8. Provisional target geometry and MMG identification pipeline (2026-12-09)
+
+The project now has a reproducible 1,000 t displacement design-geometry envelope. The working geometry candidate uses the JICA/VIWA 650 DWT standard sea-river dimensions as a shape anchor (reported length 51.50 m, B=9.0 m, T=3.0 m), an explicitly assumed Lpp/length ratio of 0.94, and the project target displacement mass of 1,000 t. This yields Lpp=48.41 m, displacement volume 975.61 m³ at the provisional 1,025 kg/m³ density assumption, and derived Cb=0.7464. It is an engineering design scenario, not an identified vessel. The VIWA 1,000 DWT dimensions are retained as a negative control because they imply Cb≈0.395 if forced to represent only 1,000 t displacement.
+
+A three-branch propulsion/steering architecture matrix is now recorded: single-screw/single-rudder, single-screw/twin-rudder and twin-screw/twin-rudder. No architecture is selected. An architecture-neutral body-wrench aggregator supports actuator layouts and differential-thrust yaw moments; propeller/rudder inflow and interaction physics remain to be implemented per confirmed layout.
+
+A generic least-squares MMG hull-derivative identification core now supports separate v-prime and beta polynomial bases. It reports rank, condition number, residual error, standard errors and excitation coverage, and fails closed when excitation is insufficient. Deterministic synthetic tests recover known coefficients in both bases. The estimator requires force-separated nondimensional hull-force samples; it does not identify coefficients from raw GNSS/IMU time histories by itself.
+
+New implementation:
+- scripts/build_target_vessel_design_envelope.py
+- data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml
+- data/reference_vessels/target_cargo_1000t_design_basis/propulsion_architecture_matrix.yaml
+- src/shipnav/ship_model/propulsion_layout.py
+- src/shipnav/ship_model/mmg_hull_identification.py
+- scripts/identify_mmg_hull_derivatives.py
+- docs/mmg_hull_derivative_identification.md
+
+The target ShipMMG template remains null-valued. No N7 or M1102 hydrodynamic derivatives have been copied into the target configuration. The new design basis enables empirical-prior and sensitivity studies while keeping physical identification blocked on target-vessel force/trial data.
