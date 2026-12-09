@@ -363,7 +363,9 @@ parameter_set_separation:
     status: separate_cfd_prediction_parameter_set
 
 blocking_items:
-  - Table_35 R0_prime sign and the printed hull-force equation have an unresolved sign convention; both explicit branches must be evaluated against Table_36.
+  - Table_35 R0_prime sign and the printed hull-force equation have an unresolved source convention. Both branches have been evaluated; the physical-drag branch is the close Table_36 match, but the author's original sign convention still needs confirmation.
+  - Equation_32 and Figure_13 imply opposite drift-angle signs under the stated native axes. Both branches have been evaluated; the Figure_13-consistent branch is the close Table_36 match, but the source text needs author clarification.
+  - Section_6_3 reports a manoeuvring-prediction rudder rate of 11.6 deg/s, while Table_1 distinguishes 11.6 deg/s full-scale from 2.32 deg/s model-scale. The 11.6 deg/s branch is the close Table_36 match; exact scale interpretation needs author confirmation.
   - The original Simulink source code is not included; Appendix_2 contains algorithm block diagrams only.
   - The free-running experimental time histories are presented as plots and summary indices, but a raw CSV/NMEA package was not found as a public download.
   - The model-test-derived PMM interaction set in Table_23 differs from the CFD-derived simulation set in Table_35; only the Table_35 set is the prescribed benchmark for reproducing Table_36 numerical predictions.
