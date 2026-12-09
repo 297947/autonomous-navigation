@@ -1,0 +1,89 @@
+schema_version: 1
+record_type: geometry_conditioned_public_mmg_empirical_prior
+status: in_domain_empirical_prior_not_target_identification
+generated_by: scripts/estimate_target_mmg_empirical_prior.py
+source_dataset: data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv
+source_article:
+  title: Identification of Ship Maneuvering Behavior Using Singular Value Decomposition-Based Hydrodynamic Variations
+  author: Cem Guzelbulut
+  year: 2025
+  doi: 10.3390/jmse13030496
+  source_table: Table_1_S1_to_S20_adapted_from_Yoshimura_2025
+target_geometry_features:
+  L_over_B: 5.3788888889
+  B_over_d: 3.0
+  C_B: 0.7464097226
+source_feature_bounds:
+  L_over_B: [5.19, 7.14]
+  B_over_d: [2.38, 4.82]
+  C_B: [0.508, 0.846]
+cross_validation:
+  selected_k: 8
+  leave_one_out_normalized_rmse: 0.9345128203
+  method: pooled_LOOCV_over_16_effective_hull_coefficients
+  interpretation: neighbour-count selection metric_only_not_physical_validation
+nearest_cases:
+  - {case_id: S13, normalized_distance: 0.10376778, weight: 0.15313754}
+  - {case_id: S14, normalized_distance: 0.10690282, weight: 0.14428739}
+  - {case_id: S12, normalized_distance: 0.10847671, weight: 0.14013083}
+  - {case_id: S10, normalized_distance: 0.11178879, weight: 0.13195025}
+  - {case_id: S11, normalized_distance: 0.11178879, weight: 0.13195025}
+  - {case_id: S17, normalized_distance: 0.12654305, weight: 0.10297461}
+  - {case_id: S18, normalized_distance: 0.12654305, weight: 0.10297461}
+  - {case_id: S9, normalized_distance: 0.13344757, weight: 0.09259453}
+effective_hull_coefficients:
+  basis: Yoshimura_Table_1_beta_effective_terms
+  warning: three terms include added-mass combinations and are not raw MMG derivatives
+  values:
+    X_beta_beta: {mean: -0.03194555, weighted_spread: 0.01014538}
+    X_beta_r_minus_m_y: {mean: -0.20570143, weighted_spread: 0.01467521}
+    X_rr_plus_xG_m_y: {mean: 0.02423968, weighted_spread: 0.00707501}
+    X_beta4: {mean: 0.60057333, weighted_spread: 0.18618146}
+    Y_beta: {mean: 0.30668789, weighted_spread: 0.02958806}
+    Y_r_minus_m_x: {mean: 0.05038973, weighted_spread: 0.01307993}
+    Y_beta3: {mean: 1.17457886, weighted_spread: 0.28084576}
+    Y_beta2_r: {mean: 0.05312327, weighted_spread: 0.13046837}
+    Y_beta_r2: {mean: 0.29873197, weighted_spread: 0.06327431}
+    Y_r3: {mean: -0.01323630, weighted_spread: 0.03559816}
+    N_beta: {mean: 0.13072677, weighted_spread: 0.01176835}
+    N_r: {mean: -0.05054419, weighted_spread: 0.00486522}
+    N_beta3: {mean: -0.00036022, weighted_spread: 0.03533019}
+    N_beta2_r: {mean: -0.25960340, weighted_spread: 0.04273138}
+    N_beta_r2: {mean: -0.02200795, weighted_spread: 0.02114668}
+    N_r3: {mean: -0.01379653, weighted_spread: 0.00641995}
+single_screw_single_rudder_interaction_priors:
+  status: conditional_prior_architecture_not_confirmed
+  values:
+    one_minus_t_R: {mean: 0.80848389, weighted_spread: 0.07822464}
+    a_H: {mean: 0.39458342, weighted_spread: 0.05074138}
+    x_H_over_L: {mean: -0.43272646, weighted_spread: 0.02449790}
+    epsilon: {mean: 1.16116465, weighted_spread: 0.18266171}
+    k_x: {mean: 0.53175170, weighted_spread: 0.03641131}
+    gamma_R_plus: {mean: 0.55991051, weighted_spread: 0.08759391}
+    gamma_R_minus: {mean: 0.34238809, weighted_spread: 0.05633316}
+    l_R_over_L: {mean: -0.90054892, weighted_spread: 0.07947150}
+auxiliary_geometry_ratios:
+  status: prior_only_not_for_automatic_sizing
+  values:
+    x_G_over_L_pct: {mean: 3.44370120, weighted_spread: 1.01202999, sign_convention: unresolved_do_not_apply}
+    D_p_over_d: {mean: 0.48539355, weighted_spread: 0.03625467}
+    A_R_over_Ld: {mean: 1.46483609, weighted_spread: 0.19204949, scale_factor_in_source_table_requires_confirmation}
+    D_p_over_H: {mean: 0.71942440, weighted_spread: 0.05714993}
+basis_reconstruction:
+  required_independent_inputs:
+    - added_mass_x_prime
+    - added_mass_y_prime
+    - x_G_over_L
+  formulas:
+    X_beta_r: "(X_beta_r_minus_m_y) + m_y_prime"
+    X_rr: "(X_rr_plus_xG_m_y) - x_G_over_L * m_y_prime"
+    Y_r: "(Y_r_minus_m_x) + m_x_prime"
+applicability:
+  source_subset: single_propeller_single_rudder
+  water_domain: deep_water
+  target_geometry_in_domain: true
+  shallow_water_or_bank_effects_included: false
+  twin_propeller_or_twin_rudder_transfer_authorized: false
+  raw_derivatives_fully_reconstructed: false
+  target_configuration_authorized: false
+  physical_validation_claimed: false
