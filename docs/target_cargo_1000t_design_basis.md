@@ -75,3 +75,21 @@ The script calculates displacement volume and Cb for each geometry branch, repor
 3. Build three propulsion/rudder architecture branches and keep all three unselected until a target drawing or ship record is found.
 4. Add shallow-water correction as a separate environmental model layer, not as a change to deep-water hull derivatives.
 5. Replace provisional geometry values only when a named vessel's approved hydrostatics or design drawing is obtained.
+
+
+## 7. Propulsion/steering architecture work is now parallelized
+
+Three candidate layouts are retained without selecting one:
+
+1. **Single screw / single rudder** — direct standard-MMG architecture and the only one inside the documented Yoshimura et al. (2025) empirical database architecture.
+2. **Single screw / twin rudder** — extended MMG with two separate rudder wrenches and twin-rudder inflow/interference.
+3. **Twin screw / twin rudder** — extended MMG with two propeller thrust curves, independent shaft/pitch commands, differential thrust yaw moment and two rudder wrenches.
+
+The JICA two-engine power entries (2 × 135 CV / 2 × 225 CV) do not determine propeller count. The architecture remains unresolved until a shaft-line/general-arrangement drawing or registry technical record is found.
+
+Implementation progress:
+- data/reference_vessels/target_cargo_1000t_design_basis/propulsion_architecture_matrix.yaml records the three branches and the primary data needed for each.
+- src/shipnav/ship_model/propulsion_layout.py provides architecture-neutral actuator layouts and force/wrench aggregation in an explicit forward/port/positive-port-yaw convention.
+- tests/test_propulsion_layout.py covers single and multiple actuators, symmetric thrust cancellation, differential-thrust yaw and rudder moment arms.
+
+The new aggregation layer is not yet a complete twin-screw/twin-rudder MMG model. Propeller open-water curves, local inflow, rudder normal-force laws and hull/propeller/rudder interaction models remain architecture-specific and must be populated from the selected vessel's technical data or separately labelled empirical estimates.
