@@ -167,3 +167,23 @@ If exact replication remains a priority, one narrowly scoped email to the corres
 8. any original Simulink parameter file or processed manoeuvring time histories.
 
 Until those items are resolved, use the paper for published-parameter analysis and method comparison only. Keep the source ledger non-executable and keep Nelton separate from the thesis target vessel.
+
+
+## 9. Companion PhD thesis located on 2026-12-09: prior missing-data assessment superseded for the M1102 CFD set
+
+The public 2024 PhD thesis by the same author identifies the same Nelton cargo model as **M1102** and supplies an expanded primary dataset. See the detailed audit at `docs/nelton_m1102_phd_thesis_audit.md` and the separate ledger at `data/reference_vessels/nelton_m1102_phd_2024/parameter_audit.yaml`.
+
+The thesis publicly supplies:
+- model displacement volume 1.362 m³, Lpp 6.217 m, T_M 0.324 m, xG -0.057 m and kzz/Lpp 0.25;
+- CP401 four-bladed left-handed CPP, P/D0.7=0.960, and Appendix 1 fourth-order KT(J)/KQ(J) coefficients;
+- xP/Lpp=-0.491, xR/Lpp=-0.5, tP=0.211 and wP0=0.279;
+- Table 35 CFD-derived hull derivatives, added masses and full rudder/propeller interaction parameters, including lR/Lpp=-0.55;
+- Table 36 comparisons between numerical prediction and independent free-running model tests for 35-degree turning, 10/10 and 20/20 zig-zag.
+
+This means the journal paper's missing propeller curve, propeller position and model displacement volume are available in the companion thesis. The model-test lR gap in the **journal article's PMM interaction set** remains a gap, but the thesis Table 35 provides a separate CFD-based set with lR. Do not fill the PMM gap by copying the CFD value.
+
+**Critical version separation:** the thesis Table 35 set is not the same as the journal paper Tables 3–4. For example, journal tP/wP0 are 0.255/0.367; thesis Table 35 uses 0.211/0.279. Use the thesis Table 35 set to reproduce the thesis Table 36 numerical predictions. Do not mix these values.
+
+**Remaining source conflict:** thesis Table 35 reports R0'=-0.0149, but the printed hull-force equation subtracts R0'. Table 1 gives physical resistance +40.7 N. Preserve both explicit sign branches and compare with Table 36 before claiming reproduction.
+
+**Revised acquisition decision:** no broad request to obtain the M1102 published parameter set or CP401 open-water curve is required. A narrow author query is only justified if the R0 sign convention, original Simulink source or raw free-running CSV/NMEA time histories remain necessary after the two sign branches have been tested.
