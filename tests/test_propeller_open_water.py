@@ -10,7 +10,6 @@ from shipnav.ship_model.propeller_open_water import (
 )
 from shipnav.ship_model.propulsion_layout import PropellerStation
 
-
 CP401_CURVE = OpenWaterPolynomial(
     curve_id="Nelton_M1102_CP401",
     kt_coefficients=(0.40274, -0.32945, -0.18264, 0.21775, -0.10393),
