@@ -60,7 +60,7 @@ def test_motora_chart_prior_rejects_geometry_outside_original_chart_domain():
             lpp_m=120.0,
             breadth_m=9.0,
             draft_m=3.0,
-            block_coefficient=0.3,
+            block_coefficient=0.7464097226,
             displacement_mass_kg=1_000_000.0,
             water_density_kg_m3=1025.0,
         )
