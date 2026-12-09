@@ -230,3 +230,44 @@ def test_resistance_curve_rejects_extrapolation_and_invalid_wake_law():
 
     with pytest.raises(ValueError, match="w_p0 must be in"):
         PropellerWakeLaw(kind="gaussian", w_p0=1.0).validate()
+
+
+def test_target_prior_draw_can_construct_beta_basis_mmg_backend():
+    from scripts.build_target_mmg_prior_package import load_geometry
+    from shipnav.ship_model.mmg_empirical_prior import load_public_mmg_prior_dataset
+    from shipnav.ship_model.mmg_prior_ensemble import generate_target_mmg_prior_ensemble
+
+    geometry = load_geometry(
+        __import__("pathlib").Path(
+            "data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml"
+        )
+    )
+    prior = generate_target_mmg_prior_ensemble(
+        load_public_mmg_prior_dataset(),
+        geometry,
+        sample_count=1,
+        random_seed=7,
+    )
+    template, _ = _generic_model_from_m1102()
+    model = MMGSingleScrewSingleRudderModel.from_prior_sample(
+        prior["samples"][0],
+        resistance_curve=template.resistance_curve,
+        propeller=template.propeller,
+        rudder=template.rudder,
+        lateral_basis="beta",
+    )
+
+    assert model.lpp_m == pytest.approx(48.41)
+    assert model.mass_properties.mass_kg == pytest.approx(1_000_000.0)
+    state = ShipState(
+        x_m=0.0,
+        y_m=0.0,
+        heading_rad=0.0,
+        surge_mps=1.646,
+        sway_mps=0.0,
+        yaw_rate_radps=0.0,
+    )
+    forces = model.force_breakdown(state, 0.0, 9.3)
+    assert math.isfinite(forces.total_wrench.force_x_n)
+    assert math.isfinite(forces.total_wrench.force_y_n)
+    assert math.isfinite(forces.total_wrench.yaw_moment_nm)
