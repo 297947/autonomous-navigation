@@ -7,7 +7,6 @@ from scripts.validate_nelton_m1102_thesis_readiness import (
     audit_m1102_thesis,
 )
 
-
 LEDGER_PATH = Path(
     "data/reference_vessels/nelton_m1102_phd_2024/parameter_audit.yaml"
 )
