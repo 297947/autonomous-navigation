@@ -57,6 +57,10 @@ def test_1000t_working_geometry_is_inside_public_empirical_feature_domain():
         "single_propeller_single_rudder_only"
     )
     assert report["applicability"]["shallow_water_coefficients_included"] is False
+    assert "source_convention_status" in report["coordinate_transform"]
+    assert "requires_source_author_clarification" in report["coordinate_transform"][
+        "source_convention_status"
+    ]
 
 
 def test_empirical_prior_preserves_combined_terms_and_separate_interaction_priors():
