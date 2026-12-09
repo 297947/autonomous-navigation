@@ -1,0 +1,90 @@
+from pathlib import Path
+
+import pytest
+import yaml
+
+from scripts.build_target_mmg_prior_package import load_geometry
+from shipnav.ship_model.mmg_empirical_prior import load_public_mmg_prior_dataset
+from shipnav.ship_model.mmg_target_prior_package import build_target_mmg_prior_package
+
+DESIGN_BASIS = Path(
+    "data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml"
+)
+
+
+def test_combined_target_prior_package_closes_hull_and_added_mass_prior_chain():
+    geometry = load_geometry(DESIGN_BASIS)
+    dataset = load_public_mmg_prior_dataset()
+    report = build_target_mmg_prior_package(
+        dataset,
+        lpp_m=geometry["lpp_m"],
+        breadth_m=geometry["breadth_m"],
+        draft_m=geometry["draft_m"],
+        displacement_mass_kg=geometry["displacement_mass_kg"],
+        water_density_kg_m3=geometry["water_density_kg_m3"],
+    )
+
+    assert report["status"] == (
+        "provisional_empirical_parameter_prior_not_target_identification"
+    )
+    assert report["target_geometry"]["Cb"] == pytest.approx(0.7464097226)
+    assert report["hull_derivative_prior"]["project_enu_effective_basis"]
+    assert report["added_mass_prior"]["nondimensional_added_mass_coefficients"]
+    raw = report["hull_derivative_prior"]["raw_beta_derivative_reconstruction"]
+    assert set(raw) == {"X_beta_r", "X_rr", "Y_r"}
+    for item in raw.values():
+        assert item["minimum"] <= item["central"] <= item["maximum"]
+    assert report["applicability"]["propulsion_architecture_confirmed"] is False
+    assert report["applicability"]["target_configuration_updated"] is False
+
+
+def test_combined_target_prior_keeps_xg_and_added_mass_uncertainty_separate():
+    geometry = load_geometry(DESIGN_BASIS)
+    report = build_target_mmg_prior_package(
+        load_public_mmg_prior_dataset(),
+        lpp_m=geometry["lpp_m"],
+        breadth_m=geometry["breadth_m"],
+        draft_m=geometry["draft_m"],
+        displacement_mass_kg=geometry["displacement_mass_kg"],
+        water_density_kg_m3=geometry["water_density_kg_m3"],
+        x_g_over_lpp_range=(-0.02, 0.04),
+    )
+
+    reconstruction = report["hull_derivative_prior"]["reconstruction_inputs"]
+    assert reconstruction["x_G_over_Lpp_range"] == [-0.02, 0.04]
+    assert report["uncertainty_note"].startswith("Hull-prior weighted spread")
+
+
+def test_combined_target_prior_rejects_invalid_geometry_and_xg_range():
+    geometry = load_geometry(DESIGN_BASIS)
+    dataset = load_public_mmg_prior_dataset()
+
+    with pytest.raises(ValueError, match="finite ordered pair"):
+        build_target_mmg_prior_package(
+            dataset,
+            lpp_m=geometry["lpp_m"],
+            breadth_m=geometry["breadth_m"],
+            draft_m=geometry["draft_m"],
+            displacement_mass_kg=geometry["displacement_mass_kg"],
+            water_density_kg_m3=geometry["water_density_kg_m3"],
+            x_g_over_lpp_range=(0.04, -0.01),
+        )
+
+    with pytest.raises(ValueError, match="Motora chart domain"):
+        build_target_mmg_prior_package(
+            dataset,
+            lpp_m=geometry["lpp_m"],
+            breadth_m=geometry["breadth_m"],
+            draft_m=geometry["draft_m"],
+            displacement_mass_kg=geometry["displacement_mass_kg"],
+            water_density_kg_m3=geometry["water_density_kg_m3"],
+            x_g_over_lpp_range=(-0.01, 0.035),
+        ) if False else build_target_mmg_prior_package(
+            dataset,
+            lpp_m=geometry["lpp_m"],
+            breadth_m=geometry["breadth_m"],
+            draft_m=geometry["draft_m"],
+            displacement_mass_kg=geometry["displacement_mass_kg"],
+            water_density_kg_m3=geometry["water_density_kg_m3"],
+            x_g_over_lpp_range=(-0.01, 0.035),
+        )
