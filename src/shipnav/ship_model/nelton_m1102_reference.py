@@ -20,12 +20,6 @@ from math import asin, atan2, cos, exp, hypot, pi, sin, sqrt
 from typing import Literal
 
 from shipnav.schemas.navigation import ShipState
-from shipnav.ship_model.frames import (
-    enu_body_state_to_ne,
-    enu_heading_to_ne,
-    enu_rudder_to_ne,
-    wrap_angle_rad,
-)
 
 ResistanceSignMode = Literal["physical_drag", "literal_equation"]
 
@@ -402,13 +396,14 @@ class NeltonM1102ReferenceModel:
         _, _, heading_enu, u, sway_port_cg, yaw_ccw = vector
         p = self.parameters
 
-        psi_ne = enu_heading_to_ne(heading_enu)
-        surge_ne, sway_starboard_cg, yaw_cw = enu_body_state_to_ne(
-            u,
-            sway_port_cg,
-            yaw_ccw,
-        )
-        rudder_starboard = enu_rudder_to_ne(rudder_port_rad)
+        # Thesis native convention: North-East position, clockwise heading/yaw,
+        # and starboard-positive sway/rudder. Project convention is ENU, CCW,
+        # and port-positive, so the sign/heading transforms are explicit here.
+        psi_ne = pi / 2.0 - heading_enu
+        surge_ne = u
+        sway_starboard_cg = -sway_port_cg
+        yaw_cw = -yaw_ccw
+        rudder_starboard = -rudder_port_rad
         sway_midship = sway_starboard_cg - yaw_cw * p.x_g_m
 
         surge_accel, sway_midship_accel, yaw_accel = self._native_accelerations(
@@ -496,7 +491,7 @@ class NeltonM1102ReferenceModel:
         return ShipState(
             x_m=y1[0],
             y_m=y1[1],
-            heading_rad=wrap_angle_rad(y1[2]),
+            heading_rad=y1[2] % (2.0 * pi),
             surge_mps=y1[3],
             sway_mps=y1[4],
             yaw_rate_radps=y1[5],
