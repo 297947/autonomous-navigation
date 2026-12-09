@@ -20,7 +20,6 @@ from shipnav.ship_model.nelton_m1102_reference import (
     NeltonM1102ReferenceModel,
 )
 
-
 U0_MPS = 1.646
 N_P_RPS = 9.3
 RUDDER_MODES = ("ideal_step", "rate_2p32", "rate_11p6")
