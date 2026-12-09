@@ -49,7 +49,12 @@ jobs:
             tests/test_mmg_inverse_dynamics.py \
             src/shipnav/ship_model/mmg_empirical_prior.py \
             scripts/estimate_target_mmg_empirical_prior.py \
-            tests/test_mmg_empirical_prior.py
+            tests/test_mmg_empirical_prior.py \
+            src/shipnav/ship_model/mmg_added_mass_prior.py \
+            src/shipnav/ship_model/mmg_target_prior_package.py \
+            scripts/build_target_mmg_prior_package.py \
+            tests/test_mmg_added_mass_prior.py \
+            tests/test_mmg_target_prior_package.py
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
@@ -78,6 +83,7 @@ jobs:
           python scripts/identify_mmg_hull_derivatives.py --help
           python scripts/recover_mmg_hull_forces.py --help
           python scripts/estimate_target_mmg_empirical_prior.py --help
+          python scripts/build_target_mmg_prior_package.py --help
       - name: Run N7 ShipMMG exact-reproduction readiness audit
         run: python scripts/validate_nawigator_n7_readiness.py --json-out results/nawigator_xxi_n7_readiness.json
       - name: Run Nelton 2024 exact-reproduction readiness audit
@@ -88,6 +94,8 @@ jobs:
         run: python scripts/build_target_vessel_design_envelope.py --json-out results/target_vessel_design_envelope.json
       - name: Estimate public-data MMG empirical prior for working geometry
         run: python scripts/estimate_target_mmg_empirical_prior.py --json-out results/target_cargo_1000t_empirical_mmg_prior.json
+      - name: Build combined target MMG hull and added-mass prior package
+        run: python scripts/build_target_mmg_prior_package.py --json-out results/target_cargo_1000t_mmg_prior_package.json
       - name: Upload target-vessel design and empirical-prior reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -96,4 +104,5 @@ jobs:
           path: |
             results/target_vessel_design_envelope.json
             results/target_cargo_1000t_empirical_mmg_prior.json
+            results/target_cargo_1000t_mmg_prior_package.json
           if-no-files-found: ignore
