@@ -88,3 +88,12 @@ jobs:
         run: python scripts/build_target_vessel_design_envelope.py --json-out results/target_vessel_design_envelope.json
       - name: Estimate public-data MMG empirical prior for working geometry
         run: python scripts/estimate_target_mmg_empirical_prior.py --json-out results/target_cargo_1000t_empirical_mmg_prior.json
+      - name: Upload target-vessel design and empirical-prior reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: target-vessel-design-and-mmg-prior
+          path: |
+            results/target_vessel_design_envelope.json
+            results/target_cargo_1000t_empirical_mmg_prior.json
+          if-no-files-found: ignore
