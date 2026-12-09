@@ -7,7 +7,6 @@ from scripts.validate_nelton_2024_readiness import (
     audit_nelton_2024,
 )
 
-
 LEDGER_PATH = Path("data/reference_vessels/nelton_2024/parameter_audit.yaml")
 
 
@@ -82,4 +81,4 @@ def test_nelton_table5_is_not_misclassified_as_free_running_validation():
     report = audit_nelton_2024(ledger)
 
     assert report["ledger_valid"] is False
-    assert any("simulated predictions, not free-running trials" in error for error in report["errors"])
+    assert any(\n        "simulated predictions, not free-running trials" in error\n        for error in report["errors"]\n    )
