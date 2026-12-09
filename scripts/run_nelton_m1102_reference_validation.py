@@ -72,7 +72,6 @@ def simulate_turning_circle(
     tactical_diameter = None
     yaw_rates: list[float] = []
     speeds: list[float] = []
-    positions: list[tuple[float, float]] = []
 
     steps = int(round(duration_s / dt_s))
     for index in range(steps):
@@ -117,8 +116,6 @@ def simulate_turning_circle(
 
         yaw_rates.append(abs(math.degrees(state.yaw_rate_radps)))
         speeds.append(math.hypot(state.surge_mps, state.sway_mps))
-        positions.append(position)
-        previous_directed_heading = directed_heading
         previous_position = position
 
     tail_count = max(1, min(len(speeds), int(round(10.0 / dt_s))))
@@ -185,7 +182,6 @@ def simulate_zigzag(
     second_overshoot = None
     first_peak = 0.0
     second_peak = 0.0
-    previous_directed_heading = 0.0
     previous_directed_yaw = 0.0
     dt_steps = int(round(duration_s / dt_s))
 
@@ -243,7 +239,9 @@ def simulate_zigzag(
     }
 
 
-def run_validation(dt_s: float, turning_duration_s: float, zigzag_duration_s: float):
+def run_validation(
+    dt_s: float, turning_duration_s: float, zigzag_duration_s: float
+):
     reports = {}
     for sign_mode in ("physical_drag", "literal_equation"):
         model = NeltonM1102ReferenceModel(resistance_sign_mode=sign_mode)
@@ -288,7 +286,11 @@ def main() -> int:
     parser.add_argument("--json-out", type=Path)
     args = parser.parse_args()
 
-    if args.dt_s <= 0.0 or args.turning_duration_s <= 0.0 or args.zigzag_duration_s <= 0.0:
+    if (
+        args.dt_s <= 0.0
+        or args.turning_duration_s <= 0.0
+        or args.zigzag_duration_s <= 0.0
+    ):
         parser.error("time step and simulation durations must be positive")
 
     report = run_validation(
