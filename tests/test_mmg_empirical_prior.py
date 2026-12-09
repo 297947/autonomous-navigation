@@ -7,6 +7,7 @@ from scripts.estimate_target_mmg_empirical_prior import load_target_geometry_fea
 from shipnav.ship_model.mmg_empirical_prior import (
     DEFAULT_DATASET,
     EFFECTIVE_DERIVATIVE_COLUMNS,
+    PROJECT_ENU_EFFECTIVE_DERIVATIVE_COLUMNS,
     estimate_public_mmg_prior,
     evaluate_project_enu_effective_hull_polynomial,
     load_public_mmg_prior_dataset,
@@ -162,7 +163,7 @@ def test_yoshimura_source_coefficients_are_transformed_to_project_enu_signs():
     project = transform_yoshimura_effective_coefficients_to_project_enu(source)
 
     assert project["X_beta_beta"] == pytest.approx(0.1)
-    assert project["X_beta_r_minus_m_y"] == pytest.approx(-0.1)
+    assert project["X_beta_r_plus_m_y"] == pytest.approx(-0.1)
     assert project["X_rr_plus_xG_m_y"] == pytest.approx(0.1)
     assert project["Y_beta"] == pytest.approx(-0.1)
     assert project["Y_r_minus_m_x"] == pytest.approx(0.1)
@@ -181,7 +182,7 @@ def test_prior_report_contains_source_and_project_enu_effective_coefficients():
     source = report["source_effective_hull_coefficients"]
     project = report["project_enu_effective_hull_coefficients"]
 
-    assert project["X_beta_r_minus_m_y"]["weighted_mean"] == pytest.approx(
+    assert project["X_beta_r_plus_m_y"]["weighted_mean"] == pytest.approx(
         -source["X_beta_r_minus_m_y"]["weighted_mean"]
     )
     assert project["Y_beta"]["weighted_mean"] == pytest.approx(
@@ -198,7 +199,7 @@ def test_prior_report_contains_source_and_project_enu_effective_coefficients():
 def test_project_enu_effective_hull_polynomial_evaluator():
     from shipnav.ship_model.mmg_empirical_prior import EFFECTIVE_DERIVATIVE_COLUMNS
 
-    coefficients = {name: 1.0 for name in EFFECTIVE_DERIVATIVE_COLUMNS}
+    coefficients = {name: 1.0 for name in PROJECT_ENU_EFFECTIVE_DERIVATIVE_COLUMNS}
     result = evaluate_project_enu_effective_hull_polynomial(
         beta_rad=0.1,
         r_prime=0.2,
