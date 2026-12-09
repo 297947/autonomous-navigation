@@ -231,3 +231,36 @@ https://cdn.files.pg.edu.pl/main/BIP/Doktoraty/Rady%20dyscyplin%20naukowych/In%C
 The thesis's scope is calm-water manoeuvring in deep/unrestricted water. It does not validate shallow-water inland operation, current, wind, bank effects, squat, dynamic under-keel clearance or the approximately 1,000 t displacement thesis target.
 
 **Conclusion:** the previously missing CP401 open-water curve, propeller position, displacement volume, full CFD interaction set and independent free-running model-test comparisons are now publicly available. A broad data request to the authors is no longer justified. The next technical task is a source-faithful M1102 reproduction with explicit resistance-sign handling.
+
+
+## 11. Additional equation-sign ambiguity found during first numerical reproduction
+
+The first standalone 35-degree turning simulation using the literal `v_m' = sin(beta)` interpretation becomes dynamically unstable: lateral velocity and yaw rate grow until the integration diverges. This is not an ordinary solver-timestep issue.
+
+A source reinspection identifies an internal ambiguity:
+- Figure 13 depicts positive `beta` in the direction opposite to positive starboard sway in the thesis's local axes.
+- The text immediately following Equation 32 states `v_m' = sin(beta)`.
+- The hull derivatives in Table 35 are labelled by `beta`, while the equations of motion use the midship lateral velocity `v_m`.
+
+Under the stated starboard-positive native lateral axis, the figure implies `v_m' = -sin(beta)`, opposite to the text's literal relation. The code now retains both interpretations explicitly:
+- `printed_eq32`: `v_m' = sin(beta)`;
+- `figure13_consistent`: `v_m' = -sin(beta)`.
+
+The hull derivatives are evaluated in their beta basis; they are no longer copied directly as if they were backend v-prime derivatives. Neither branch is certified as the author's implementation until it is compared with Table 36 and, if needed, confirmed by the author.
+
+## 12. Rudder command schedule ambiguity
+
+Table 1 reports a model-scale rudder rate of 2.32 deg/s. Section 6.3 specifies the RK4 integrator and 0.01 s step but does not explicitly state whether the rudder command in the mathematical manoeuvring prediction is rate-limited. The published yaw-rate graph rises rapidly to its peak within roughly the first several seconds, which makes an ideal step input worth testing alongside a 2.32 deg/s rate-limited actuator.
+
+The benchmark runner therefore evaluates both:
+- `ideal_step`;
+- `rate_limited` using the reported 2.32 deg/s.
+
+This is a reproduction branch, not an assertion that the thesis used either one.
+
+The runner now evaluates the cross-product of:
+- two drift-angle interpretations;
+- two R0 sign interpretations;
+- two rudder-command modes.
+
+It reports turning-circle and zig-zag comparisons against the Table 36 numerical columns. A branch that completes integration is not automatically validated; its manoeuvring-index errors must also be reviewed.
