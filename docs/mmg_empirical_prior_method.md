@@ -103,7 +103,7 @@ The estimator therefore reports both:
 - `project_enu_effective_hull_coefficients`: the same effective coefficients after the exact sign transformation.
 
 The transformed terms are:
-- negate `X_beta_r_minus_m_y` because r changes sign while surge force does not;
+- negate the source value of `X_beta_r_minus_m_y` and rename the ENU effective term `X_beta_r_plus_m_y` because r changes sign while surge force does not;
 - negate `Y_beta`, `Y_beta3`, and `Y_beta_r2` because lateral force changes sign and those terms have even powers of r;
 - negate `N_beta`, `N_beta3`, and `N_beta_r2` because yaw moment changes sign and those terms have even powers of r;
 - retain the other effective coefficients.
@@ -116,7 +116,7 @@ The conversion is implemented and unit-tested in `transform_yoshimura_effective_
 The combined table terms must be decomposed in the original Yoshimura basis first. With source-basis (m'_x,m'_y,x'_G):
 
 [
-X'_{eta r,s}=(X'_{eta r,s}-m'_y)+m'_y
+X'_{\betaeta r,s}=(X'_{\betaeta r,s}-m'_y)+m'_y
 ]
 [
 X'_{rr,s}=(X'_{rr,s}+x'_Gm'_y)-x'_Gm'_y
@@ -126,18 +126,18 @@ Y'_{r,s}=(Y'_{r,s}-m'_x)+m'_x
 ]
 
 Then convert raw derivatives from source starboard/clockwise axes to project port/counter-clockwise axes:
-- (X'_{eta r,p}=-X'_{eta r,s});
+- (X'_{\betaeta r,p}=-X'_{\betaeta r,s});
 - (X'_{rr,p}=X'_{rr,s});
 - (Y'_{r,p}=Y'_{r,s}).
 
-The combined (X'_{eta r}-m'_y) term itself changes sign under the coordinate conversion, but it must **not** be used with the source-basis reconstruction formula after that sign change. The combined target package therefore reconstructs in source basis first and transforms the recovered raw derivative second. A regression test checks this exact order.
+The combined (X'_{\betaeta r}-m'_y) term itself changes sign under the coordinate conversion, but it must **not** be used with the source-basis reconstruction formula after that sign change. The combined target package therefore reconstructs in source basis first and transforms the recovered raw derivative second. A regression test checks this exact order.
 
 
-The ENU report therefore renames the transformed combined surge coupling to `X_beta_r_plus_m_y). It is not correct to keep the source label `X_beta_r_minus_m_y` after transforming its sign. Algebraically:
+The ENU report therefore renames the transformed combined surge coupling to `X_beta_r_plus_m_y`. It is not correct to keep the source label `X_beta_r_minus_m_y` after transforming its sign. Algebraically:
 
 [
-E_s=X'_{eta r,s}-m'_y,qquad
-E_p=-E_s=X'_{eta r,p}+m'_y
+E_s=X'_{\betaeta r,s}-m'_y,qquad
+E_p=-E_s=X'_{\betaeta r,p}+m'_y
 ]
 
-The raw project coefficient is (X'_{eta r,p}=-(E_s+m'_y)). The implementation follows this sequence in the combined target package and preserves both source and project effective mappings with distinct names.
+The raw project coefficient is (X'_{\betaeta r,p}=-(E_s+m'_y)). The implementation follows this sequence in the combined target package and preserves both source and project effective mappings with distinct names.
