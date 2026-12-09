@@ -50,3 +50,10 @@ python scripts/estimate_target_mmg_empirical_prior.py \
 ```
 
 The estimator uses range-normalized geometry distance, inverse-square neighbour weights, and leave-one-out selection of neighbour count. Its weighted spread is sample dispersion, not a confidence interval.
+
+
+## Coordinate-sign caveat in the 2025 wrapper article
+
+Guzelbulut (2025) Equation (3), which describes the MMG polynomial basis used with Table 1, prints `beta = asin(v_G/U)`. The cited Yasukawa–Yoshimura MMG standard method defines the ship-fixed axes as x-forward, y-starboard, z-down and drift angle as `beta = atan(-v_m/u)`, i.e. positive beta for port drift. The table itself is adapted from the Yoshimura captive-test database (reference [23] in Guzelbulut), so the current conversion follows the original standard-MMG source basis.
+
+This means the wrapper article's Equation (3) contains a sign/reference-point notation discrepancy relative to the cited standard method (it also writes v_G rather than the standard midship v_m in the beta definition). The current standard-basis-to-project-ENU transform is the working branch, but the discrepancy is retained in the output report and should be confirmed against the original Yoshimura database paper before publication. Do not interpret the table's signs as coordinate-convention-independent.
