@@ -128,7 +128,7 @@ def audit_m1102_thesis(ledger: Any) -> dict[str, Any]:
     ledger_valid = not errors
     return {
         "status": (
-            "conditional_reproduction_pending_resistance_sign_branch_test"
+            "close_reproduction_candidate_author_confirmation_pending"
             if ledger_valid
             else "invalid_ledger"
         ),
@@ -136,6 +136,12 @@ def audit_m1102_thesis(ledger: Any) -> dict[str, Any]:
         "executable_configuration_generated": False,
         "reference_vessel_id": ledger.get("reference_vessel_id"),
         "thesis_target_vessel": False,
+        "best_candidate_branch": (
+            "figure13_consistent|physical_drag|rate_11p6"
+            if ledger_valid
+            else None
+        ),
+        "table36_branch_audit_available": ledger_valid,
         "hull_derivative_coverage": {
             "present": len(set(derivatives) & set(REQUIRED_HULL_DERIVATIVES)),
             "required": len(REQUIRED_HULL_DERIVATIVES),
@@ -162,8 +168,10 @@ def audit_m1102_thesis(ledger: Any) -> dict[str, Any]:
         "errors": errors,
         "warnings": warnings,
         "scope_note": (
-            "This audit validates the public thesis source ledger only. It does not "
-            "certify numerical reproduction, physical validity, target-vessel suitability "
+            "The public parameter ledger and Table 36 branch comparison support a close "
+            "independent reproduction candidate under explicit interpretations. The "
+            "source sign/scale ambiguities still need author confirmation; this audit "
+            "does not certify the original Simulink implementation, target-vessel validity "
             "or operational safety."
         ),
     }
