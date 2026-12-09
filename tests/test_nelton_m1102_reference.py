@@ -158,3 +158,46 @@ def test_m1102_rk4_step_remains_finite_over_short_manoeuvring_interval():
             state.yaw_rate_radps,
         )
     )
+
+
+
+def test_m1102_drift_angle_sign_ambiguity_is_explicit():
+    printed = NeltonM1102ReferenceModel(
+        resistance_sign_mode="physical_drag",
+        drift_angle_sign_mode="printed_eq32",
+    )
+    figure = NeltonM1102ReferenceModel(
+        resistance_sign_mode="physical_drag",
+        drift_angle_sign_mode="figure13_consistent",
+    )
+
+    printed_forces = printed.force_breakdown_native(1.646, -0.1, 0.0, 0.0, 9.3)
+    figure_forces = figure.force_breakdown_native(1.646, -0.1, 0.0, 0.0, 9.3)
+
+    assert printed_forces.beta_rad < 0.0
+    assert figure_forces.beta_rad > 0.0
+    assert printed.drift_angle_sign_mode == "printed_eq32"
+    assert figure.drift_angle_sign_mode == "figure13_consistent"
+
+
+def test_m1102_figure_coordinate_drift_branch_remains_finite_for_initial_turn():
+    model = NeltonM1102ReferenceModel(
+        resistance_sign_mode="physical_drag",
+        drift_angle_sign_mode="figure13_consistent",
+    )
+    state = initial_state()
+
+    for _ in range(1000):
+        state = model.step(state, math.radians(-35.0), 9.3, 0.01)
+
+    assert all(
+        math.isfinite(value)
+        for value in (
+            state.x_m,
+            state.y_m,
+            state.heading_rad,
+            state.surge_mps,
+            state.sway_mps,
+            state.yaw_rate_radps,
+        )
+    )
