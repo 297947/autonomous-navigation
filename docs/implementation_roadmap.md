@@ -445,3 +445,21 @@ The N7 reference is a research vessel with about 1,150 t displacement and about 
 The 650 DWT VIWA sea-cum-river entry in the JICA report gives dimensions only (51.50 m × 9.0 m × 3.0 m); it does not report displacement volume or MMG data. The earlier generic DWT-to-displacement estimate must not be treated as measured displacement. The Rhine carrier is an inland environmental/actuator reference (2,478.451 t, single-screw/twin-rudder) using an extended Abkowitz four-quadrant model, not a standard MMG parameter set.
 
 No single public reference ship found in this audit meets all target requirements. Keep N7, Rhine carrier, VIWA geometry and Yoshimura empirical formulas as separate reference roles. Target propulsion architecture remains unresolved.
+
+
+## Target-vessel design and identification work package (2026-12-09)
+
+- [x] Create a 1,000 t displacement geometry envelope with explicit DWT/displacement separation and Lpp/length sensitivity.
+- [x] Select a provisional working geometry anchor: Lpp 48.41 m, B 9.0 m, T 3.0 m, Cb 0.7464 (derived from 1,000 t / 1,025 kg/m³ and VIWA 650 DWT dimensions with an assumed 0.94 Lpp/length ratio).
+- [x] Retain N7, registered MINH TUAN 02 and VIWA 1,000 DWT as separate geometry sensitivity/negative-control cases.
+- [x] Record single-screw/single-rudder, single-screw/twin-rudder and twin-screw/twin-rudder as unselected architecture hypotheses.
+- [x] Add architecture-neutral actuator force/wrench aggregation and differential-thrust yaw tests.
+- [x] Add an MMG hull-derivative least-squares identification core for v-prime and beta bases, with rank/conditioning/excitation diagnostics.
+- [x] Verify the estimator on deterministic synthetic coefficient recovery in both bases.
+- [ ] Extract and implement the published Yoshimura 2025 principal-particular empirical formulas or an auditable S1-S20 database prior; keep each source basis and applicability domain explicit.
+- [ ] Obtain a named target ship's approved hydrostatics and propulsion/rudder arrangement; replace the provisional geometry only when primary records are available.
+- [ ] Acquire force-separated PMM/CMT data or target trial time histories plus appendage-force data to identify target hull derivatives.
+- [ ] Calibrate and independently validate the selected target architecture in deep water before adding shallow-water/bank corrections.
+- [ ] Validate inland shallow-water and coastal/deep-water regimes as separate environmental conditions.
+
+**Current boundary:** geometry is a provisional design basis; the identification code is synthetically verified; no target-vessel MMG coefficients or physically validated target-vessel configuration have been created.
