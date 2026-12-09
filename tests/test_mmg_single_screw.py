@@ -1,4 +1,5 @@
 import math
+from pathlib import Path
 
 import pytest
 
@@ -238,7 +239,7 @@ def test_target_prior_draw_can_construct_beta_basis_mmg_backend():
     from shipnav.ship_model.mmg_prior_ensemble import generate_target_mmg_prior_ensemble
 
     geometry = load_geometry(
-        __import__("pathlib").Path(
+        Path(
             "data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml"
         )
     )
