@@ -93,3 +93,23 @@ Implementation progress:
 - tests/test_propulsion_layout.py covers single and multiple actuators, symmetric thrust cancellation, differential-thrust yaw and rudder moment arms.
 
 The new aggregation layer is not yet a complete twin-screw/twin-rudder MMG model. Propeller open-water curves, local inflow, rudder normal-force laws and hull/propeller/rudder interaction models remain architecture-specific and must be populated from the selected vessel's technical data or separately labelled empirical estimates.
+
+
+## 8. Public empirical MMG prior is now available
+
+The working geometry feature vector is inside the public S1-S20 merchant-ship database bounds:
+- L/B ≈ 5.379;
+- B/d = 3.000;
+- Cb ≈ 0.7464.
+
+The public subset is reproduced in `data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv`. The estimator in `src/shipnav/ship_model/mmg_empirical_prior.py` selects neighbour count using leave-one-out error and computes geometry-weighted priors for the 16 published effective hull-force coefficients. It also reports interaction and auxiliary geometry-ratio priors separately.
+
+Important: three published terms are combined with added mass (`X_beta_r_minus_m_y`, `X_rr_plus_xG_m_y`, `Y_r_minus_m_x`). They are not raw MMG derivatives. The code preserves those names and only reconstructs raw beta derivatives if independently supplied m'x, m'y and xG/L are provided.
+
+The data subset is restricted to single-propeller/single-rudder deep-water cases. It can support the corresponding provisional architecture branch only. It does not validate shallow-water or multi-actuator dynamics and does not select the target propulsion architecture.
+
+Run:
+```bash
+python scripts/estimate_target_mmg_empirical_prior.py \
+  --json-out results/target_cargo_1000t_empirical_mmg_prior.json
+```
