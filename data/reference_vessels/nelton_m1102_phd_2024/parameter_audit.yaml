@@ -364,7 +364,7 @@ parameter_set_separation:
 
 blocking_items:
   - Table_35 R0_prime sign and the printed hull-force equation have an unresolved source convention. Both branches have been evaluated; the physical-drag branch is the close Table_36 match, but the author's original sign convention still needs confirmation.
-  - Equation_32 and Figure_13 imply opposite drift-angle signs under the stated native axes. Both branches have been evaluated; the Figure_13-consistent branch is the close Table_36 match, but the source text needs author clarification.
+  - Equation_32 and Figure_13 imply opposite drift-angle signs under the stated native axes, and the glossary describes beta at the centre of gravity while Equation_32 relates it to midship sway. Both sign branches have been evaluated; the Figure_13-consistent midship branch is the close Table_36 match, but the exact beta reference point needs author clarification.
   - Section_6_3 reports a manoeuvring-prediction rudder rate of 11.6 deg/s, while Table_1 distinguishes 11.6 deg/s full-scale from 2.32 deg/s model-scale. The 11.6 deg/s branch is the close Table_36 match; exact scale interpretation needs author confirmation.
   - The original Simulink source code is not included; Appendix_2 contains algorithm block diagrams only.
   - The free-running experimental time histories are presented as plots and summary indices, but a raw CSV/NMEA package was not found as a public download.
@@ -379,7 +379,7 @@ drift_angle_sign_audit:
     lateral_velocity_relation: Equation_32_printed_page_30
     hull_derivative_polynomials: Equations_29_to_31_printed_page_30
     wake_and_rudder_drift_angles: Equations_35_and_57_printed_pages_31_and_34
-  issue: Figure_13 depicts positive beta in the direction opposite to positive starboard sway, while the accompanying text following Equation_32 states v_m_prime=sin(beta). Under the thesis native starboard-positive lateral axis, these statements imply opposite signs.
+  issue: Figure_13 depicts positive beta in the direction opposite to positive starboard sway, while the accompanying text following Equation_32 states v_m_prime=sin(beta). Under the thesis native starboard-positive lateral axis, these statements imply opposite signs. The symbol glossary also describes beta as the drift angle at the centre of gravity, while Equation_32 relates it to midship sway v_m; the precise beta reference point is therefore not fully consistent.
   implementations_retained:
     - mode: printed_eq32
       relation: v_m_prime=sin(beta)
