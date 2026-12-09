@@ -21,6 +21,10 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Run unit tests
         run: pytest -q
+      - name: Diagnose M1102 runner import formatting
+        run: |
+          ruff check --fix scripts/run_nelton_m1102_reference_validation.py
+          sed -n '1,26p' scripts/run_nelton_m1102_reference_validation.py
       - name: Lint target-vessel intake tooling
         run: |
           ruff check \
