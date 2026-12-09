@@ -463,3 +463,19 @@ No single public reference ship found in this audit meets all target requirement
 - [ ] Validate inland shallow-water and coastal/deep-water regimes as separate environmental conditions.
 
 **Current boundary:** geometry is a provisional design basis; the identification code is synthetically verified; no target-vessel MMG coefficients or physically validated target-vessel configuration have been created.
+
+
+## Public empirical MMG prior work package (2026-12-09)
+
+- [x] Transcribe the publicly reproduced Yoshimura S1-S20 subset (20 anonymized hydrodynamic cases) into a source-attributed CSV.
+- [x] Preserve the three added-mass-combined coefficient terms rather than mislabelling them as raw derivatives.
+- [x] Implement geometry-conditioned inverse-distance empirical priors over L/B, B/d and Cb.
+- [x] Select neighbour count using pooled leave-one-out normalized RMSE over the 16 effective hull coefficients.
+- [x] Report weighted spread and neighbour range separately from formal uncertainty.
+- [x] Add a conversion helper that reconstructs raw beta derivatives only when m'x, m'y and xG/L are independently supplied.
+- [x] Add a CLI that derives the feature vector from the provisional 1,000 t geometry.
+- [ ] Complete CI acceptance and review the generated neighbour/weight report.
+- [ ] Add a separate added-mass estimation prior with its own source equations and uncertainty.
+- [ ] Add a propulsion/rudder sizing prior only after choosing or confirming an architecture.
+- [ ] Compare empirical-prior predictions with the N7 and M1102 independent references without coefficient splicing.
+- [ ] Calibrate using target-specific PMM/CMT/CFD or force-separated full-scale trials.
