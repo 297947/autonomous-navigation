@@ -55,6 +55,9 @@ jobs:
             scripts/build_target_mmg_prior_package.py \
             tests/test_mmg_added_mass_prior.py \
             tests/test_mmg_target_prior_package.py \
+            src/shipnav/ship_model/mmg_prior_ensemble.py \
+            scripts/build_target_mmg_prior_ensemble.py \
+            tests/test_mmg_prior_ensemble.py \
             src/shipnav/ship_model/propeller_open_water.py \
             tests/test_propeller_open_water.py
       - name: Run demo smoke test
@@ -85,6 +88,7 @@ jobs:
           python scripts/identify_mmg_hull_derivatives.py --help
           python scripts/recover_mmg_hull_forces.py --help
           python scripts/estimate_target_mmg_empirical_prior.py --help
+          python scripts/build_target_mmg_prior_ensemble.py --help
           python scripts/build_target_mmg_prior_package.py --help
       - name: Run N7 ShipMMG exact-reproduction readiness audit
         run: python scripts/validate_nawigator_n7_readiness.py --json-out results/nawigator_xxi_n7_readiness.json
@@ -96,6 +100,13 @@ jobs:
         run: python scripts/build_target_vessel_design_envelope.py --json-out results/target_vessel_design_envelope.json
       - name: Estimate public-data MMG empirical prior for working geometry
         run: python scripts/estimate_target_mmg_empirical_prior.py --json-out results/target_cargo_1000t_empirical_mmg_prior.json
+      - name: Build joint target MMG prior sensitivity ensemble
+        run: |
+          python scripts/build_target_mmg_prior_ensemble.py \
+            --sample-count 1000 \
+            --seed 20261209 \
+            --json-out results/target_cargo_1000t_mmg_prior_ensemble_summary.json \
+            --samples-csv-out results/target_cargo_1000t_mmg_prior_ensemble_samples.csv
       - name: Build combined target MMG hull and added-mass prior package
         run: python scripts/build_target_mmg_prior_package.py --json-out results/target_cargo_1000t_mmg_prior_package.json
       - name: Upload target-vessel design and empirical-prior reports
@@ -107,4 +118,6 @@ jobs:
             results/target_vessel_design_envelope.json
             results/target_cargo_1000t_empirical_mmg_prior.json
             results/target_cargo_1000t_mmg_prior_package.json
+            results/target_cargo_1000t_mmg_prior_ensemble_summary.json
+            results/target_cargo_1000t_mmg_prior_ensemble_samples.csv
           if-no-files-found: ignore
