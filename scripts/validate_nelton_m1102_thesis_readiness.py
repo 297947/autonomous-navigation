@@ -9,7 +9,6 @@ from typing import Any
 
 import yaml
 
-
 REQUIRED_HULL_DERIVATIVES = (
     "X_beta_beta",
     "X_beta_beta_beta_beta",
@@ -82,7 +81,7 @@ def audit_m1102_thesis(ledger: Any) -> dict[str, Any]:
         errors.append("signed Table 35 R0' value must be preserved")
 
     validation = ledger.get("free_running_validation_table_36", {})
-    if validation.get("status") != "published_model_free_running_experiment_vs_numerical_prediction":
+    if validation.get("status") != (\n        "published_model_free_running_experiment_vs_numerical_prediction"\n    ):
         errors.append("Table 36 must be identified as free-running model experiment vs simulation")
     if not validation.get("starboard_turning_circle_35_deg"):
         errors.append("35-degree free-running turning validation data are required")
@@ -121,7 +120,7 @@ def audit_m1102_thesis(ledger: Any) -> dict[str, Any]:
         },
         "propeller_KT_polynomial_complete": len(open_water.get("KT_coefficients_NKT_i", [])) == 5,
         "propeller_KQ_polynomial_complete": len(open_water.get("KQ_coefficients_NKQ_i", [])) == 5,
-        "nondimensional_rigid_body_mass_derived": mass.get("m_prime", {}).get("status") == "derived",
+        "nondimensional_rigid_body_mass_derived": (\n            mass.get("m_prime", {}).get("status") == "derived"\n        ),
         "nondimensional_yaw_inertia_derived": mass.get("I_zG_prime", {}).get("status") == "derived",
         "resistance_sign_conflict_unresolved": (
             sign_audit.get("conflict", {}).get("status") == "unresolved_sign_convention"
