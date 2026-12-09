@@ -1,1 +1,1 @@
-time_s,surge_mps,sway_mps,yaw_rate_radps,x_prop_n,x_rudder_n,y_rudder_n,n_rudder_nm
+time_s,surge_mps,sway_mps,yaw_rate_radps,x_prop_n,y_prop_n,n_prop_nm,x_rudder_n,y_rudder_n,n_rudder_nm
