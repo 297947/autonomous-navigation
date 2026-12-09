@@ -112,7 +112,9 @@ def audit_nelton_2024(ledger: Any) -> dict[str, Any]:
 
     results = ledger.get("published_manoeuvring_indices", {})
     if results.get("not_free_running_measurements") is not True:
-        errors.append(\n            "Table 5 must be identified as simulated predictions, not free-running trials"\n        )
+        errors.append(
+            "Table 5 must be identified as simulated predictions, not free-running trials"
+        )
     if not str(results.get("data_type", "")).startswith("simulated_predictions"):
         errors.append("published manoeuvring data type must remain simulation predictions")
 
