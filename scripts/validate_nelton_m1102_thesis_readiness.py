@@ -103,6 +103,16 @@ def audit_m1102_thesis(ledger: Any) -> dict[str, Any]:
     if not validation.get("zigzag_20_20_first_starboard"):
         errors.append("20/20 zig-zag validation data are required")
 
+    prediction_rate = ledger.get("manoeuvring_prediction_rudder_rate", {})
+    if prediction_rate.get("value") != 11.6:
+        errors.append("Section 6.3 manoeuvring prediction rudder rate 11.6 deg/s must be retained")
+    if prediction_rate.get("status") != "reported_in_section_6_3_scale_ambiguous":
+        errors.append("manoeuvring prediction rudder-rate scale ambiguity must remain explicit")
+
+    osa_definition = ledger.get("table_36_osa_definition", {})
+    if osa_definition.get("status") != "standard_overshoot_beyond_commanded_heading":
+        errors.append("Table 36 OSA must be recorded as overshoot beyond the commanded heading")
+
     separation = ledger.get("parameter_set_separation", {})
     if separation.get("thesis_table_35", {}).get("t_P") != 0.211:
         errors.append("thesis Table 35 parameter version must be kept separate")
@@ -142,6 +152,10 @@ def audit_m1102_thesis(ledger: Any) -> dict[str, Any]:
         ),
         "drift_angle_sign_conflict_unresolved": (
             drift_audit.get("status") == "unresolved_internal_source_ambiguity"
+        ),
+        "manoeuvring_prediction_rudder_rate_deg_s": prediction_rate.get("value"),
+        "table36_osa_definition_recorded": (
+            osa_definition.get("status") == "standard_overshoot_beyond_commanded_heading"
         ),
         "free_running_validation_summary_present": bool(validation),
         "blockers": blockers,
