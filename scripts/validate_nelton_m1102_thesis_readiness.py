@@ -74,6 +74,17 @@ def audit_m1102_thesis(ledger: Any) -> dict[str, Any]:
     if mass.get("I_zG_prime", {}).get("status") != "derived":
         errors.append("nondimensional yaw inertia must be labelled derived")
 
+    drift_audit = ledger.get("drift_angle_sign_audit", {})
+    if drift_audit.get("status") != "unresolved_internal_source_ambiguity":
+        errors.append("drift-angle sign ambiguity must remain explicit")
+    drift_modes = {
+        item.get("mode")
+        for item in drift_audit.get("implementations_retained", [])
+        if isinstance(item, dict)
+    }
+    if drift_modes != {"printed_eq32", "figure13_consistent"}:
+        errors.append("both published drift-angle sign interpretations must be retained")
+
     sign_audit = ledger.get("resistance_sign_audit", {})
     if sign_audit.get("conflict", {}).get("status") != "unresolved_sign_convention":
         errors.append("R0 sign conflict must remain explicit until branch comparison")
@@ -128,6 +139,9 @@ def audit_m1102_thesis(ledger: Any) -> dict[str, Any]:
         "nondimensional_yaw_inertia_derived": mass.get("I_zG_prime", {}).get("status") == "derived",
         "resistance_sign_conflict_unresolved": (
             sign_audit.get("conflict", {}).get("status") == "unresolved_sign_convention"
+        ),
+        "drift_angle_sign_conflict_unresolved": (
+            drift_audit.get("status") == "unresolved_internal_source_ambiguity"
         ),
         "free_running_validation_summary_present": bool(validation),
         "blockers": blockers,
