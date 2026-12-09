@@ -467,7 +467,7 @@ Nawigator XXI is a research/training vessel rather than an ordinary cargo ship, 
 - `data/reference_vessels/nawigator_xxi_n7/parameter_audit.yaml`
 - `docs/nawigator_xxi_n7_shipmmg_mapping.md`
 
-A 2024 inland pusher-barge study provides a separate confined/shallow-water method reference with free-running tests at several depth ratios, but its pusher-barge train is about 2,141 m³ displacement volume and has different propulsion/steering architecture. Do not transplant its coefficients into a single-screw cargo vessel.
+A 2024 inland pusher-barge study ([DOI 10.1080/17445302.2024.2358284](https://doi.org/10.1080/17445302.2024.2358284)) provides a separate confined/shallow-water method reference with free-running tests at several depth ratios, but its pusher-barge train is about 2,141 m³ displacement volume and has different propulsion/steering architecture. Do not transplant its coefficients into a single-screw cargo vessel.
 
 ### Recommended reference architecture
 
