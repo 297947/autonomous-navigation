@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-import yaml
 
 from scripts.build_target_mmg_prior_package import load_geometry
 from shipnav.ship_model.mmg_empirical_prior import load_public_mmg_prior_dataset
@@ -73,21 +72,17 @@ def test_prior_ensemble_reconstructs_raw_project_enu_coupled_derivatives():
         raw = sample["raw_hull_derivatives_project_enu_beta_basis"]
         effective = sample["effective_hull_coefficients_project_enu"]
         mass = sample["mass_properties"]
+        m_prime = (
+            2.0
+            * report["target_geometry"]["displacement_volume_m3"]
+            / (
+                report["target_geometry"]["Lpp_m"] ** 2
+                * report["target_geometry"]["draft_m"]
+            )
+        )
+        my_prime = mass["m_y_over_m"] * m_prime
         assert raw["X_beta_r"] == pytest.approx(
-            -(
-                effective["X_beta_r_plus_m_y"]
-                * -1.0
-                + 2.0 * (
-                    mass["m_y_over_m"]
-                    * report["target_geometry"]["displacement_mass_kg"]
-                    / (
-                        0.5
-                        * report["target_geometry"]["water_density_kg_m3"]
-                        * report["target_geometry"]["Lpp_m"] ** 2
-                        * report["target_geometry"]["draft_m"]
-                    )
-                )
-            ),
+            effective["X_beta_r_plus_m_y"] - my_prime,
             rel=1e-7,
         )
         assert isinstance(source_case, str)
