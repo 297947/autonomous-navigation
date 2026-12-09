@@ -30,7 +30,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e .
-      - name: Validate both explicit resistance-sign branches against M1102 tests
+      - name: Audit drift-angle, resistance-sign and rudder-command branches against Table 36
         run: |
           python scripts/run_nelton_m1102_reference_validation.py \
             --dt-s 0.01 \
