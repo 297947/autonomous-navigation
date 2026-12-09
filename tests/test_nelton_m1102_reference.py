@@ -201,3 +201,43 @@ def test_m1102_figure_coordinate_drift_branch_remains_finite_for_initial_turn():
             state.yaw_rate_radps,
         )
     )
+
+
+
+def test_m1102_table36_acceptance_gate_requires_all_manoeuvres_and_tolerance():
+    from scripts.run_nelton_m1102_reference_validation import (
+        BEST_CANDIDATE_BRANCH,
+        TABLE36,
+        validate_close_reproduction,
+    )
+
+    comparison = {
+        manoeuvre: {
+            metric: {"relative_error_percent": 0.5}
+            for metric in metrics
+        }
+        for manoeuvre, metrics in TABLE36.items()
+    }
+    branch = {
+        "table36_comparison": comparison,
+        **{
+            manoeuvre: {"status": "completed"}
+            for manoeuvre in (
+                "turning_35_starboard",
+                "turning_35_port",
+                "zigzag_10_10_starboard",
+                "zigzag_10_10_port",
+                "zigzag_20_20_starboard",
+                "zigzag_20_20_port",
+            )
+        },
+    }
+    report = {"branches": {BEST_CANDIDATE_BRANCH: branch}}
+
+    assert validate_close_reproduction(report) == []
+
+    comparison["turning_35_starboard"]["advance_over_Lpp"][
+        "relative_error_percent"
+    ] = 3.6
+    errors = validate_close_reproduction(report)
+    assert any("exceeds 3.5%" in error for error in errors)
