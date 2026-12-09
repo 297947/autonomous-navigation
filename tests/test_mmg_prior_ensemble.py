@@ -98,9 +98,14 @@ def test_prior_ensemble_marks_unresolved_rudder_ratio_and_architecture_scope():
         "single_propeller_single_rudder"
     )
     assert report["applicability"]["target_vessel_physical_validation"] is False
-    assert report["sampling_assumptions"]["A_R_over_Ld"].startswith("retained as a raw ratio")
+    assert report["sampling_assumptions"]["A_R_over_Ld"].startswith(
+        "retained as a raw ratio"
+    )
     assert all(
-        sample["auxiliary_geometry_ratios"]["A_R_scale_interpretation_confirmed"] is False
+        sample["auxiliary_geometry_ratios"][
+            "A_R_scale_interpretation_confirmed"
+        ]
+        is False
         for sample in report["samples"]
     )
 
@@ -110,7 +115,10 @@ def test_prior_ensemble_rejects_out_of_domain_geometry_and_invalid_sample_count(
     dataset = load_public_mmg_prior_dataset()
     geometry["lpp_m"] = 100.0
 
-    with pytest.raises(ValueError, match="outside the public empirical-prior feature domain"):
+    with pytest.raises(
+        ValueError,
+        match="outside the public empirical-prior feature domain",
+    ):
         generate_target_mmg_prior_ensemble(dataset, geometry, sample_count=10)
 
     geometry = load_geometry(DESIGN_BASIS)
