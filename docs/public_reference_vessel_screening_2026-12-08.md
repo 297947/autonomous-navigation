@@ -438,3 +438,14 @@ Detailed records:
 The journal paper's PMM-derived set and the thesis's CFD-based Table 35 set are separate versions. Do not merge them. The thesis's Table 35 resistance sign still needs explicit branch testing against Table 36. The thesis includes free-running model-test summary indices and plotted histories, but no public raw CSV/NMEA file was identified.
 
 **Acquisition decision:** no broad author request is needed for the M1102 parameter tables or CP401 open-water curve. Prioritize reproducing the thesis Table 35/36 benchmark before sending any author query.
+
+
+## 13. M1102 Table 35/36 reproduction result
+
+The independent M1102 MMG model now has a close numerical reproduction candidate for the thesis's 35-degree turning circles and 10/10, 20/20 zig-zag tests. The best explicit branch uses the Figure 13 coordinate-consistent drift sign, physical drag sign, 11.6 deg/s rudder rate, 9.3 rps propeller rate and RK4 dt=0.01 s.
+
+The maximum absolute relative error is 3.23% across the 35-degree turning indices and 1.20% across the zig-zag timing/overshoot indices. OSA is calculated as the peak heading beyond the commanded zig-zag heading, not as the absolute peak heading.
+
+This is a close independent reproduction, not a bit-for-bit recreation of the unavailable original Simulink program. The source's drift-angle sign and rudder-rate scale ambiguities remain open for author confirmation. M1102 remains a model-scale deep-water reference, not the approximately 1,000 t inland/coastal thesis target.
+
+Result summary: `results/nelton_m1102_table36_reproduction_summary.json`.
