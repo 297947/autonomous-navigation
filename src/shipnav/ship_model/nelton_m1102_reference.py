@@ -23,11 +23,8 @@ from shipnav.schemas.navigation import ShipState
 from shipnav.ship_model.frames import (
     enu_body_state_to_ne,
     enu_heading_to_ne,
-    enu_position_to_ne,
     enu_rudder_to_ne,
-    ne_body_state_to_enu,
-    ne_heading_to_enu,
-    ne_position_to_enu,
+    wrap_angle_rad,
 )
 
 
@@ -403,10 +400,9 @@ class NeltonM1102ReferenceModel:
         rudder_port_rad: float,
         propeller_rps: float,
     ) -> tuple[float, float, float, float, float, float]:
-        x_e, y_n, heading_enu, u, sway_port_cg, yaw_ccw = vector
+        _, _, heading_enu, u, sway_port_cg, yaw_ccw = vector
         p = self.parameters
 
-        north, east = enu_position_to_ne(x_e, y_n)
         psi_ne = enu_heading_to_ne(heading_enu)
         surge_ne, sway_starboard_cg, yaw_cw = enu_body_state_to_ne(
             u,
@@ -433,7 +429,6 @@ class NeltonM1102ReferenceModel:
         )
 
         # Convert native North-East / clockwise / starboard-positive rates back to ENU.
-        _ = north, east
         return (
             east_dot,
             north_dot,
