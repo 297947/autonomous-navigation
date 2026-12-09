@@ -52,9 +52,9 @@ source_effective_hull_coefficients:
     N_beta_r2: {mean: -0.02200795, weighted_spread: 0.02114668}
     N_r3: {mean: -0.01379653, weighted_spread: 0.00641995}
 project_enu_effective_hull_coefficients:
-  basis: same_effective_terms_transformed_to_x_forward_y_port_positive_positive_port_yaw
+  basis: source_combined_term_transformed_to_x_forward_y_port_positive_positive_port_yaw_with_added_mass_sign_renamed
   sign_transform:
-    X_beta_r_minus_m_y: -1
+    X_beta_r_plus_m_y: -1
     Y_beta: -1
     Y_beta3: -1
     Y_beta_r2: -1
@@ -63,7 +63,7 @@ project_enu_effective_hull_coefficients:
     N_beta_r2: -1
   values:
     X_beta_beta: -0.03194555
-    X_beta_r_minus_m_y: 0.20570143
+    X_beta_r_plus_m_y: 0.20570143
     X_rr_plus_xG_m_y: 0.02423968
     X_beta4: 0.60057333
     Y_beta: -0.30668789
@@ -82,7 +82,7 @@ coordinate_transform:
   source_axes: x_forward_y_starboard_positive_positive_clockwise_yaw
   project_axes: x_forward_y_port_positive_positive_counter_clockwise_yaw
   beta: unchanged_standard_beta_positive_for_port_drift
-  transformed_terms: [X_beta_r_minus_m_y, Y_beta, Y_beta3, Y_beta_r2, N_beta, N_beta3, N_beta_r2]
+  transformed_terms: [X_beta_r_plus_m_y, Y_beta, Y_beta3, Y_beta_r2, N_beta, N_beta3, N_beta_r2]
 single_screw_single_rudder_interaction_priors:
   status: conditional_prior_architecture_not_confirmed
   values:
