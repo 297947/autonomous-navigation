@@ -422,3 +422,19 @@ A separate audit was added at `docs/publicly_available_mmg_data_inventory_2026-1
 - **Target-vessel records:** a specific ship identity, approved loading-condition hydrostatics, propulsion/rudder drawings and raw trials remain absent. These are the only high-priority target-specific applications.
 
 The public papers provide enough material to begin an independent cargo-MMG reproduction and a public derivative-prior analysis without waiting for external replies. They do not establish the target vessel's physical validity.
+
+
+## 12. Expanded Nelton M1102 public reference dataset (2026-12-09)
+
+The public 2024 PhD thesis by Radosław Kołodziej has now been located. It identifies the Nelton cargo model as M1102 and supplies the CP401 propeller open-water KT/KQ polynomial, model displacement volume, propeller/rudder positions, a complete CFD-derived Table 35 parameter set and independent free-running model-test comparisons in Table 36.
+
+This makes M1102 a stronger **public cargo-ship MMG reproduction benchmark** than the 2024 journal paper alone. It is not a target-vessel match: its full-scale Lpp is about 155 m, and the thesis does not establish its displacement as approximately 1,000 t.
+
+Detailed records:
+- `docs/nelton_m1102_phd_thesis_audit.md`
+- `data/reference_vessels/nelton_m1102_phd_2024/parameter_audit.yaml`
+- `src/shipnav/ship_model/nelton_m1102_reference.py`
+
+The journal paper's PMM-derived set and the thesis's CFD-based Table 35 set are separate versions. Do not merge them. The thesis's Table 35 resistance sign still needs explicit branch testing against Table 36. The thesis includes free-running model-test summary indices and plotted histories, but no public raw CSV/NMEA file was identified.
+
+**Acquisition decision:** no broad author request is needed for the M1102 parameter tables or CP401 open-water curve. Prioritize reproducing the thesis Table 35/36 benchmark before sending any author query.
