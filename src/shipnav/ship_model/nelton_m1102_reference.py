@@ -502,7 +502,7 @@ class NeltonM1102ReferenceModel:
         return ShipState(
             x_m=y1[0],
             y_m=y1[1],
-            heading_rad=ne_heading_to_enu(enu_heading_to_ne(y1[2])),
+            heading_rad=wrap_angle_rad(y1[2]),
             surge_mps=y1[3],
             sway_mps=y1[4],
             yaw_rate_radps=y1[5],
