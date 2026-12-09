@@ -92,3 +92,12 @@ applicability:
     - target_specific_hull_propeller_rudder_validation
     - approved_loading_condition_mass_moments_and_hydrostatics
     - shallow_water_and_bank_effect_coefficients
+
+coordinate_convention_audit:
+  working_basis: Yasukawa_Yoshimura_2015_standard_MMG
+  source_axes: x_forward_y_starboard_z_down_positive_clockwise_yaw
+  project_axes: x_forward_y_port_z_up_positive_counter_clockwise_yaw
+  beta: unchanged_positive_for_port_drift
+  status: inferred_from_cited_standard_method_not_fully_confirmed_against_wrapper_article
+  discrepancy: Guzelbulut_2025_Equation_3_prints_beta_as_asin_vG_over_U_and_uses_vG_where_standard_method_uses_midship_vm
+  action: confirm_original_Yoshimura_database_basis_before_publication
