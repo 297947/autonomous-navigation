@@ -449,3 +449,34 @@ The maximum absolute relative error is 3.23% across the 35-degree turning indice
 This is a close independent reproduction, not a bit-for-bit recreation of the unavailable original Simulink program. The source's drift-angle sign and rudder-rate scale ambiguities remain open for author confirmation. M1102 remains a model-scale deep-water reference, not the approximately 1,000 t inland/coastal thesis target.
 
 Result summary: `results/nelton_m1102_table36_reproduction_summary.json`.
+
+
+## 14. Reference-vessel decision for the approximately 1,000 t displacement target
+
+The M1102 Table 35/36 reproduction is now close enough to serve as a validated solver benchmark. It should not be mistaken for the target vessel: scaling its published 1.362 m³ model displacement by 25³ gives about 21,281 m³ full-scale displacement, or approximately 21,812 t at 1,025 kg/m³. Its Lpp is about 155.4 m.
+
+For the target's approximately 1,000 t **displacement** (not deadweight), the best size-matched public full-scale reference identified so far is **Nawigator XXI**:
+- displacement volume: 1,126 m³;
+- derived mass at an explicitly assumed 1,025 kg/m³: about 1,154 t, 15.4% above the target;
+- Lpp: unresolved 54.13 m versus 56.85 m source conflict;
+- B: 10.50 m; draft about 3.14–3.20 m; Cb 0.623;
+- single controllable-pitch propeller and Becker rudder;
+- full-scale turning and modified zig-zag trial indices, plus 16 hull derivatives estimated from sea-trial data.
+
+Nawigator XXI is a research/training vessel rather than an ordinary cargo ship, and its trial data are deep-water Baltic data. It is nevertheless much closer to the target in displacement and principal dimensions than M1102. Its public source ledger and unresolved items remain at:
+- `data/reference_vessels/nawigator_xxi_n7/parameter_audit.yaml`
+- `docs/nawigator_xxi_n7_shipmmg_mapping.md`
+
+A 2024 inland pusher-barge study provides a separate confined/shallow-water method reference with free-running tests at several depth ratios, but its pusher-barge train is about 2,141 m³ displacement volume and has different propulsion/steering architecture. Do not transplant its coefficients into a single-screw cargo vessel.
+
+### Recommended reference architecture
+
+| Role | Reference | Why |
+|---|---|---|
+| Primary size / full-scale manoeuvring reference | Nawigator XXI | About 1,154 t derived displacement, Lpp about 54–57 m, published full-scale sea-trial-derived derivatives |
+| Independent cargo-ship MMG solver benchmark | Nelton M1102 | Public CP401 open-water curve, full Table 35 parameter set and close Table 36 reproduction |
+| Inland shallow-water method reference | 2024 pusher-barge study | Free-running tests at multiple depth ratios; not a single cargo vessel |
+
+**Selection decision:** use N7 as the closest public size-scale reference for the approximately 1,000 t target, and retain M1102 as the independently reproduced cargo-ship MMG benchmark. Keep both parameter sets separate. There is still no verified public, exact 1,000 t general-cargo vessel dataset with complete raw MMG inputs and downloadable free-running time histories.
+
+Before constructing an executable N7 configuration, resolve the Lpp conflict, R0 sign, missing negative-branch wake coefficient, propeller position/CPP operating point and the mismatch between the N7 wake law and stock ShipMMG. Do not substitute stock ShipMMG wake equations and call the result an exact N7 reproduction.
