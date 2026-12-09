@@ -417,8 +417,18 @@ def estimate_public_mmg_prior(
             name: {
                 "weighted_mean": project_enu_coefficients[name],
                 "weighted_spread": estimates[name]["weighted_spread"],
-                "neighbor_min": estimates[name]["neighbor_min"],
-                "neighbor_max": estimates[name]["neighbor_max"],
+                "neighbor_min": min(
+                    estimates[name]["neighbor_min"]
+                    * PROJECT_ENU_SIGN_FACTORS.get(name, 1.0),
+                    estimates[name]["neighbor_max"]
+                    * PROJECT_ENU_SIGN_FACTORS.get(name, 1.0),
+                ),
+                "neighbor_max": max(
+                    estimates[name]["neighbor_min"]
+                    * PROJECT_ENU_SIGN_FACTORS.get(name, 1.0),
+                    estimates[name]["neighbor_max"]
+                    * PROJECT_ENU_SIGN_FACTORS.get(name, 1.0),
+                ),
             }
             for name in EFFECTIVE_DERIVATIVE_COLUMNS
         },
