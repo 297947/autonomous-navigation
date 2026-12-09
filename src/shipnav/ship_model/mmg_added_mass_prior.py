@@ -228,7 +228,10 @@ def estimate_motora_added_mass_prior(
         ),
         "limitations": [
             "Motora chart readings are approximate digitizations of published graphs.",
-            "The charts describe conventional ship forms; unusual hulls require captive tests or CFD.",
+            (
+                "The charts describe conventional ship forms; unusual hulls "
+                "require captive tests or CFD."
+            ),
             "Added mass is not the same as hull hydrodynamic derivatives.",
             "These priors do not establish target-vessel mass properties or physical validation.",
         ],
