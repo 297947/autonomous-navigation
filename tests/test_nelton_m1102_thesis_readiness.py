@@ -84,3 +84,22 @@ def test_m1102_ledger_must_not_be_marked_as_the_thesis_target():
 
     assert report["ledger_valid"] is False
     assert any("separate from the thesis target" in error for error in report["errors"])
+
+
+
+def test_m1102_ledger_keeps_both_drift_angle_sign_interpretations():
+    ledger = load_ledger()
+    ledger["drift_angle_sign_audit"]["implementations_retained"] = [
+        {
+            "mode": "printed_eq32",
+            "relation": "v_m_prime=sin(beta)",
+        }
+    ]
+
+    report = audit_m1102_thesis(ledger)
+
+    assert report["ledger_valid"] is False
+    assert any(
+        "both published drift-angle sign interpretations" in error
+        for error in report["errors"]
+    )
