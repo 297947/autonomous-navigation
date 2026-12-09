@@ -70,10 +70,10 @@ def build_target_mmg_prior_package(
         x_g_over_lpp_range=(xg_min, xg_max),
     )
 
-    effective = {
+    source_effective = {
         name: values["weighted_mean"]
         for name, values in hull_prior[
-            "project_enu_effective_hull_coefficients"
+            "source_effective_hull_coefficients"
         ].items()
     }
     added = added_mass_prior["nondimensional_added_mass_coefficients"]
@@ -83,25 +83,35 @@ def build_target_mmg_prior_package(
     my_central = float(my_values["central"])
     xg_central = 0.5 * (xg_min + xg_max)
 
-    central_raw = reconstruct_raw_beta_derivatives(
-        effective,
+    central_source_raw = reconstruct_raw_beta_derivatives(
+        source_effective,
         added_mass_x_prime=mx_central,
         added_mass_y_prime=my_central,
         x_G_over_L=xg_central,
     )
+    central_raw = {
+        "X_beta_r": -central_source_raw["X_beta_r"],
+        "X_rr": central_source_raw["X_rr"],
+        "Y_r": central_source_raw["Y_r"],
+    }
     corner_values = []
     for mx, my, xg in product(
         (mx_values["minimum"], mx_values["maximum"]),
         (my_values["minimum"], my_values["maximum"]),
         (xg_min, xg_max),
     ):
+        source_raw = reconstruct_raw_beta_derivatives(
+            source_effective,
+            added_mass_x_prime=float(mx),
+            added_mass_y_prime=float(my),
+            x_G_over_L=float(xg),
+        )
         corner_values.append(
-            reconstruct_raw_beta_derivatives(
-                effective,
-                added_mass_x_prime=float(mx),
-                added_mass_y_prime=float(my),
-                x_G_over_L=float(xg),
-            )
+            {
+                "X_beta_r": -source_raw["X_beta_r"],
+                "X_rr": source_raw["X_rr"],
+                "Y_r": source_raw["Y_r"],
+            }
         )
 
     reconstructable = ("X_beta_r", "X_rr", "Y_r")
@@ -143,6 +153,11 @@ def build_target_mmg_prior_package(
                 "m_y_prime": my_values,
                 "x_G_over_Lpp_range": [xg_min, xg_max],
             },
+            "coordinate_conversion": (
+                "The source effective terms are first decomposed using source-basis "
+                "added masses; the reconstructed raw X_beta_r is then sign-reversed "
+                "for project ENU, while X_rr and Y_r retain their signs."
+            ),
             "other_beta_derivatives_remain_effective_or_empirical": (
                 "Only X_beta_r, X_rr and Y_r are reconstructed from the combined "
                 "published terms. Other terms retain the transformed empirical prior."
