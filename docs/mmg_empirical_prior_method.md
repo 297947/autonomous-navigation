@@ -96,7 +96,7 @@ The workflow tests CSV transcription, in-domain feature coverage, combined-term 
 
 ## 7. Source-to-project ENU sign conversion
 
-The source MMG convention uses x-forward, y-starboard-positive and positive clockwise yaw. The project uses x-forward, y-port-positive and positive counter-clockwise yaw. Standard MMG drift angle \\(\\beta=-v_{starboard}/U\\) is unchanged by this conversion because it equals \\(v_{port}/U\\). Yaw rate, lateral force and yaw moment change sign together.
+The source MMG convention uses x-forward, y-starboard-positive and positive clockwise yaw. The project uses x-forward, y-port-positive and positive counter-clockwise yaw. Standard MMG drift angle \(\beta=-v_{starboard}/U\) is unchanged by this conversion because it equals \(v_{port}/U\). Yaw rate, lateral force and yaw moment change sign together.
 
 The estimator therefore reports both:
 - `source_effective_hull_coefficients`: transcribed weighted means in the published table basis;
