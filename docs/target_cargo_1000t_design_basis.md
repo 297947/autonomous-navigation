@@ -1,0 +1,77 @@
+# Provisional 1,000 t displacement cargo-vessel design basis
+
+**Status:** working geometry candidate established for engineering studies; not an identified real vessel and not a physically validated target-vessel model.
+
+## 1. Decision
+
+Use the **VIWA 650 DWT standard sea-river vessel dimensions as a geometry anchor**, not as a displacement conversion:
+
+- source length: 51.50 m (the source does not explicitly identify this as Lpp);
+- breadth: 9.0 m;
+- draft: 3.0 m;
+- assumed Lpp/source-length ratio: 0.94;
+- provisional Lpp: 48.41 m;
+- target displacement mass: 1,000,000 kg, supplied as the project requirement;
+- provisional seawater density: 1,025 kg/m³;
+- derived displacement volume: 975.61 m³;
+- derived block coefficient: Cb = 0.7464.
+
+The Lpp ratio is an engineering assumption, not a sourced vessel value. Its 0.92–0.96 sensitivity interval gives Cb = 0.763–0.731. The central geometry is a useful starting point for a full-bodied ordinary cargo/multipurpose hull and lies within the broad screening band 0.45–0.85.
+
+**Do not call this the VIWA 650 DWT vessel.** It is a 1,000 t displacement design scenario using the VIWA class dimensions as a geometric anchor. The 650 t DWT class label is retained only to identify the source of the dimensions.
+
+## 2. Geometry alternatives screened
+
+All Cb values below are recalculated from the same 1,000 t displacement-mass requirement and 1,025 kg/m³ assumed density. None are measured values for the source vessels.
+
+| Geometry anchor | Lpp basis | B | Draft | Derived Cb | Screening result |
+|---|---:|---:|---:|---:|---|
+| VIWA 650 DWT standard sea-river dimensions | 48.41 m (51.50 × 0.94 assumed) | 9.00 m | 3.00 m | 0.746 | Working candidate |
+| Nawigator XXI official particulars | 54.13 m (reported official value) | 10.50 m | 3.15 m | 0.545 | Slender-hull sensitivity |
+| MINH TUAN 02 registered 1,002 DWT shape | 49.99 m (53.75 × 0.93 assumed) | 8.59 m | 3.80 m | 0.598 | Registered cargo-shape sensitivity |
+| VIWA 1,000 DWT standard sea-river dimensions | 75.91 m (80.75 × 0.94 assumed) | 10.50 m | 3.10 m | 0.395 | Rejected for 1,000 t displacement geometry |
+
+The last row is an important control: a 1,000 DWT class vessel is not a 1,000 t displacement vessel. Its published length/breadth/draft combination produces an implausibly low Cb if forced to represent only 1,000 t displacement. We therefore do not use the VIWA 1,000 DWT dimensions as the working target geometry.
+
+## 3. Sources and interpretation
+
+1. JICA, *Future Vessel Size of the IWT Fleet*, Chapter 19, Table 19.1.8: VIWA standard 200/400/650/1,000 DWT sea-river dimensions. [Original report](https://openjicareport.jica.go.jp/pdf/11718418_02.pdf).
+2. JICA, Chapter 19, Table 19.1.7: Vietnam Register 2000–2001 entries, including MINH TUAN 02 at 1,002 DWT, length 53.75 m, breadth 8.59 m and draft 3.80 m. This is a real cargo-vessel shape reference, but the table does not report its displacement mass or Lpp.
+3. Nawigator XXI official particulars and Kulbiej (2021) N7 paper: used only for a slender-hull sensitivity geometry. The N7 Lpp source conflict is recorded separately in `data/reference_vessels/nawigator_xxi_n7/parameter_audit.yaml`.
+
+## 4. What this enables now
+
+The geometry candidate can be used immediately to:
+- calculate nondimensional hull-form ratios and Cb;
+- set a provisional principal-particular input for empirical MMG-prior studies;
+- run geometry sensitivity over Lpp/length, breadth, draft and displacement;
+- define separate single-screw/single-rudder, single-screw/twin-rudder and twin-screw/twin-rudder architecture branches without selecting one prematurely;
+- plan the minimum additional data needed for PMM/CFD/system-identification calibration.
+
+It does **not** supply:
+- measured Lpp, LCB, LCG, displacement hydrostatics or mass moments for a real target ship;
+- propeller count, diameter, pitch curve, shaft position or operating point;
+- rudder number, type, area, profile, position or actuator limits;
+- MMG hull derivatives, added masses or interaction coefficients;
+- shallow-water/bank-effect coefficients or validation trials.
+
+The target-vessel template `configs/ship_parameters.example.yaml` remains null-valued. Do not populate it with this design scenario or with N7/M1102 coefficients.
+
+## 5. Reproducible calculation
+
+Run:
+
+```bash
+python scripts/build_target_vessel_design_envelope.py \
+  --json-out results/target_vessel_design_envelope.json
+```
+
+The script calculates displacement volume and Cb for each geometry branch, reports the Lpp/length sensitivity and flags the VIWA 1,000 DWT negative-control geometry. Regression tests cover the displacement/DWT distinction and the expected derived Cb values.
+
+## 6. Next execution sequence
+
+1. Use the VIWA 650 DWT shape anchor (Lpp 48.41 m, B 9.0 m, T 3.0 m, Cb 0.7464) as the provisional geometry input for the empirical-prior study.
+2. Keep N7 and M1102 hull derivatives as separate comparison priors; do not average or splice their coefficients.
+3. Build three propulsion/rudder architecture branches and keep all three unselected until a target drawing or ship record is found.
+4. Add shallow-water correction as a separate environmental model layer, not as a change to deep-water hull derivatives.
+5. Replace provisional geometry values only when a named vessel's approved hydrostatics or design drawing is obtained.
