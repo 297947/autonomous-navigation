@@ -7,9 +7,11 @@ from scripts.estimate_target_mmg_empirical_prior import load_target_geometry_fea
 from shipnav.ship_model.mmg_empirical_prior import (
     DEFAULT_DATASET,
     EFFECTIVE_DERIVATIVE_COLUMNS,
+    evaluate_project_enu_effective_hull_polynomial,
     estimate_public_mmg_prior,
     load_public_mmg_prior_dataset,
     reconstruct_raw_beta_derivatives,
+    transform_yoshimura_effective_coefficients_to_project_enu,
 )
 
 DESIGN_BASIS = Path(
