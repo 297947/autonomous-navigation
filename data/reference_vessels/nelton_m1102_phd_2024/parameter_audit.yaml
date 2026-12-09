@@ -368,3 +368,21 @@ blocking_items:
   - The free-running experimental time histories are presented as plots and summary indices, but a raw CSV/NMEA package was not found as a public download.
   - The model-test-derived PMM interaction set in Table_23 differs from the CFD-derived simulation set in Table_35; only the Table_35 set is the prescribed benchmark for reproducing Table_36 numerical predictions.
   - The paper's dimensional water density is not reported; use a fully nondimensional formulation where density cancels, and do not invent a measured density.
+
+drift_angle_sign_audit:
+  status: unresolved_internal_source_ambiguity
+  source_id: kolodziej_phd_2024
+  locators:
+    coordinate_definition: Figure_13_printed_page_28
+    lateral_velocity_relation: Equation_32_printed_page_30
+    hull_derivative_polynomials: Equations_29_to_31_printed_page_30
+    wake_and_rudder_drift_angles: Equations_35_and_57_printed_pages_31_and_34
+  issue: Figure_13 depicts positive beta in the direction opposite to positive starboard sway, while the accompanying text following Equation_32 states v_m_prime=sin(beta). Under the thesis native starboard-positive lateral axis, these statements imply opposite signs.
+  implementations_retained:
+    - mode: printed_eq32
+      relation: v_m_prime=sin(beta)
+      status: literal_text_interpretation
+    - mode: figure13_consistent
+      relation: v_m_prime=-sin(beta)
+      status: coordinate_figure_interpretation
+  required_action: compare both modes against Table_36 and request author confirmation before exact reproduction.
