@@ -163,6 +163,7 @@ def test_yoshimura_source_coefficients_are_transformed_to_project_enu_signs():
     project = transform_yoshimura_effective_coefficients_to_project_enu(source)
 
     assert project["X_beta_beta"] == pytest.approx(0.1)
+    assert "X_beta_r_minus_m_y" not in project
     assert project["X_beta_r_plus_m_y"] == pytest.approx(-0.1)
     assert project["X_rr_plus_xG_m_y"] == pytest.approx(0.1)
     assert project["Y_beta"] == pytest.approx(-0.1)
@@ -182,6 +183,7 @@ def test_prior_report_contains_source_and_project_enu_effective_coefficients():
     source = report["source_effective_hull_coefficients"]
     project = report["project_enu_effective_hull_coefficients"]
 
+    assert "X_beta_r_minus_m_y" not in project
     assert project["X_beta_r_plus_m_y"]["weighted_mean"] == pytest.approx(
         -source["X_beta_r_minus_m_y"]["weighted_mean"]
     )
