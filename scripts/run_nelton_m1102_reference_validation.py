@@ -369,6 +369,62 @@ def _compare_with_table36(report: dict[str, object]) -> dict[str, object]:
     return comparisons
 
 
+BEST_CANDIDATE_BRANCH = (
+    "drift=figure13_consistent|R0=physical_drag|rudder=rate_11p6"
+)
+CLOSE_REPRODUCTION_MAX_ERROR_PERCENT = 3.5
+
+
+def validate_close_reproduction(report: dict[str, object]) -> list[str]:
+    """Fail closed unless the source-supported candidate reproduces Table 36."""
+    errors = []
+    branches = report.get("branches", {})
+    if not isinstance(branches, dict):
+        return ["branch result mapping is missing"]
+    branch = branches.get(BEST_CANDIDATE_BRANCH)
+    if not isinstance(branch, dict):
+        return [f"best candidate branch is missing: {BEST_CANDIDATE_BRANCH}"]
+
+    required_manoeuvres = (
+        "turning_35_starboard",
+        "turning_35_port",
+        "zigzag_10_10_starboard",
+        "zigzag_10_10_port",
+        "zigzag_20_20_starboard",
+        "zigzag_20_20_port",
+    )
+    for manoeuvre in required_manoeuvres:
+        result = branch.get(manoeuvre, {})
+        if not isinstance(result, dict) or result.get("status") != "completed":
+            errors.append(f"{manoeuvre} did not complete")
+
+    comparison = branch.get("table36_comparison", {})
+    if not isinstance(comparison, dict):
+        return errors + ["Table 36 comparison mapping is missing"]
+
+    observed_errors = []
+    for manoeuvre, metrics in comparison.items():
+        if not isinstance(metrics, dict):
+            errors.append(f"{manoeuvre} comparison is invalid")
+            continue
+        for metric, item in metrics.items():
+            value = item.get("relative_error_percent") if isinstance(item, dict) else None
+            if not isinstance(value, (int, float)) or not math.isfinite(value):
+                errors.append(f"{manoeuvre}.{metric} has no finite comparison error")
+                continue
+            observed_errors.append(abs(float(value)))
+
+    if not observed_errors:
+        errors.append("no finite Table 36 comparison errors were produced")
+    elif max(observed_errors) > CLOSE_REPRODUCTION_MAX_ERROR_PERCENT:
+        errors.append(
+            "maximum Table 36 relative error "
+            f"{max(observed_errors):.3f}% exceeds "
+            f"{CLOSE_REPRODUCTION_MAX_ERROR_PERCENT:.1f}%"
+        )
+    return errors
+
+
 def run_validation(dt_s: float, turning_duration_s: float, zigzag_duration_s: float):
     branches = {}
     for drift_mode in DRIFT_MODES:
@@ -439,6 +495,11 @@ def main() -> int:
     parser.add_argument("--turning-duration-s", type=float, default=100.0)
     parser.add_argument("--zigzag-duration-s", type=float, default=80.0)
     parser.add_argument("--json-out", type=Path)
+    parser.add_argument(
+        "--require-close-reproduction",
+        action="store_true",
+        help="Fail unless the Figure 13 / physical-drag / 11.6 deg/s branch matches Table 36",
+    )
     args = parser.parse_args()
 
     if (
@@ -453,11 +514,19 @@ def main() -> int:
         args.turning_duration_s,
         args.zigzag_duration_s,
     )
+    acceptance_errors = validate_close_reproduction(report)
+    report["close_reproduction_acceptance"] = {
+        "passed": not acceptance_errors,
+        "maximum_allowed_relative_error_percent": CLOSE_REPRODUCTION_MAX_ERROR_PERCENT,
+        "errors": acceptance_errors,
+    }
     rendered = json.dumps(report, ensure_ascii=False, indent=2)
     print(rendered)
     if args.json_out is not None:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
         args.json_out.write_text(rendered + "\n", encoding="utf-8")
+    if args.require_close_reproduction and acceptance_errors:
+        return 2
     return 0
 
 
