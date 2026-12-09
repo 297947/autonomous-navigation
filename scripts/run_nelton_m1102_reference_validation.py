@@ -1,4 +1,11 @@
-"""Run the M1102 model-scale manoeuvring benchmark against thesis Table 36."""
+"""Run explicit M1102 MMG convention branches against thesis Table 36.
+
+The thesis contains a drift-angle sign ambiguity between Eq. (32) and Fig. 13,
+and an R0 sign ambiguity between Table 35 and Eq. (29). The rudder-rate value is
+reported in Table 1, but the manoeuvring-prediction section does not explicitly
+state whether the numerical rudder command is rate-limited. This runner evaluates
+both ideal-step and rate-limited inputs instead of silently choosing one.
+"""
 
 from __future__ import annotations
 
@@ -15,12 +22,59 @@ from shipnav.ship_model.nelton_m1102_reference import (
 )
 
 
+U0_MPS = 1.646
+N_P_RPS = 9.3
+RUDDER_MODES = ("ideal_step", "rate_limited")
+DRIFT_MODES = ("printed_eq32", "figure13_consistent")
+RESISTANCE_MODES = ("physical_drag", "literal_equation")
+
+TABLE36 = {
+    "turning_35_starboard": {
+        "advance_over_Lpp": 2.71,
+        "tactical_diameter_over_Lpp": 2.61,
+        "max_yaw_rate_deg_s": 9.20,
+        "steady_yaw_rate_deg_s": 4.66,
+        "steady_speed_over_initial": 0.31,
+        "steady_diameter_over_Lpp": 2.06,
+    },
+    "turning_35_port": {
+        "advance_over_Lpp": 2.76,
+        "tactical_diameter_over_Lpp": 2.69,
+        "max_yaw_rate_deg_s": 8.95,
+        "steady_yaw_rate_deg_s": 4.60,
+        "steady_speed_over_initial": 0.32,
+        "steady_diameter_over_Lpp": 2.14,
+    },
+    "zigzag_10_10_starboard": {
+        "t_A_prime": 1.34,
+        "first_overshoot_deg": 13.8,
+        "second_overshoot_deg": 17.3,
+    },
+    "zigzag_10_10_port": {
+        "t_A_prime": 1.37,
+        "first_overshoot_deg": 11.7,
+        "second_overshoot_deg": 20.7,
+    },
+    "zigzag_20_20_starboard": {
+        "t_A_prime": 1.50,
+        "first_overshoot_deg": 23.5,
+        "second_overshoot_deg": 14.4,
+    },
+    "zigzag_20_20_port": {
+        "t_A_prime": 1.53,
+        "first_overshoot_deg": 21.6,
+        "second_overshoot_deg": 15.7,
+    },
+}
+
+
 def initial_state() -> ShipState:
+    """Start on the ENU +East axis; manoeuvre metrics are relative to this course."""
     return ShipState(
         x_m=0.0,
         y_m=0.0,
         heading_rad=0.0,
-        surge_mps=1.646,
+        surge_mps=U0_MPS,
         sway_mps=0.0,
         yaw_rate_radps=0.0,
     )
@@ -31,24 +85,31 @@ def _unwrap_heading(current: float, previous: float, unwrapped: float) -> float:
     return unwrapped + delta
 
 
-def _interpolate_crossing(
-    previous_value: float,
-    current_value: float,
-    target_value: float,
-    previous_position: tuple[float, float],
-    current_position: tuple[float, float],
-) -> tuple[float, float]:
-    denominator = current_value - previous_value
-    fraction = 1.0 if abs(denominator) < 1e-12 else (
-        (target_value - previous_value) / denominator
+def _rudder_input(
+    commanded_rad: float,
+    dt_s: float,
+    mode: str,
+    actuator: M1102RudderActuator,
+) -> float:
+    if mode == "ideal_step":
+        return commanded_rad
+    if mode == "rate_limited":
+        return actuator.step(commanded_rad, dt_s)
+    raise ValueError(f"unknown rudder mode: {mode}")
+
+
+def _valid_state(state: ShipState) -> bool:
+    values = (
+        state.x_m,
+        state.y_m,
+        state.heading_rad,
+        state.surge_mps,
+        state.sway_mps,
+        state.yaw_rate_radps,
     )
-    fraction = max(0.0, min(1.0, fraction))
-    return (
-        previous_position[0]
-        + fraction * (current_position[0] - previous_position[0]),
-        previous_position[1]
-        + fraction * (current_position[1] - previous_position[1]),
-    )
+    return all(math.isfinite(value) for value in values) and max(
+        abs(value) for value in values
+    ) < 1.0e4
 
 
 def simulate_turning_circle(
@@ -56,6 +117,7 @@ def simulate_turning_circle(
     direction: str,
     dt_s: float,
     duration_s: float,
+    rudder_mode: str,
 ) -> dict[str, Any]:
     """Simulate one 35-degree turn; direction is 'starboard' or 'port'."""
     if direction not in ("starboard", "port"):
@@ -72,11 +134,27 @@ def simulate_turning_circle(
     tactical_diameter = None
     yaw_rates: list[float] = []
     speeds: list[float] = []
-
     steps = int(round(duration_s / dt_s))
+
     for index in range(steps):
-        actual_rudder = actuator.step(commanded, dt_s)
-        state = model.step(state, actual_rudder, 9.3, dt_s)
+        actual_rudder = _rudder_input(commanded, dt_s, rudder_mode, actuator)
+        try:
+            state = model.step(state, actual_rudder, N_P_RPS, dt_s)
+        except (ArithmeticError, FloatingPointError, OverflowError) as exc:
+            return {
+                "status": "diverged",
+                "time_s": (index + 1) * dt_s,
+                "reason": str(exc),
+                "last_state": state.model_dump(),
+            }
+        if not _valid_state(state):
+            return {
+                "status": "diverged",
+                "time_s": (index + 1) * dt_s,
+                "reason": "non-finite or unbounded state",
+                "last_state": state.model_dump(),
+            }
+
         unwrapped_heading = _unwrap_heading(
             state.heading_rad,
             previous_heading,
@@ -91,31 +169,31 @@ def simulate_turning_circle(
             and previous_directed_heading < math.pi / 2.0
             and directed_heading >= math.pi / 2.0
         ):
-            crossing = _interpolate_crossing(
-                previous_directed_heading,
-                directed_heading,
-                math.pi / 2.0,
-                previous_position,
-                position,
+            fraction = (
+                (math.pi / 2.0 - previous_directed_heading)
+                / (directed_heading - previous_directed_heading)
             )
-            advance = crossing[0]
+            advance = previous_position[0] + fraction * (
+                position[0] - previous_position[0]
+            )
 
         if (
             tactical_diameter is None
             and previous_directed_heading < math.pi
             and directed_heading >= math.pi
         ):
-            crossing = _interpolate_crossing(
-                previous_directed_heading,
-                directed_heading,
-                math.pi,
-                previous_position,
-                position,
+            fraction = (
+                (math.pi - previous_directed_heading)
+                / (directed_heading - previous_directed_heading)
             )
-            tactical_diameter = abs(crossing[1])
+            tactical_diameter = abs(
+                previous_position[1]
+                + fraction * (position[1] - previous_position[1])
+            )
 
         yaw_rates.append(abs(math.degrees(state.yaw_rate_radps)))
         speeds.append(math.hypot(state.surge_mps, state.sway_mps))
+        previous_directed_heading = directed_heading
         previous_position = position
 
     tail_count = max(1, min(len(speeds), int(round(10.0 / dt_s))))
@@ -123,10 +201,7 @@ def simulate_turning_circle(
     steady_yaw_rate = sum(yaw_rates[-tail_count:]) / tail_count
     steady_diameter_values = [
         2.0 * speed / math.radians(yaw_rate)
-        for speed, yaw_rate in zip(
-            speeds[-tail_count:],
-            yaw_rates[-tail_count:],
-        )
+        for speed, yaw_rate in zip(speeds[-tail_count:], yaw_rates[-tail_count:])
         if yaw_rate > 1e-6
     ]
     steady_diameter = (
@@ -134,25 +209,19 @@ def simulate_turning_circle(
         if steady_diameter_values
         else None
     )
-
     return {
+        "status": "completed",
+        "rudder_mode": rudder_mode,
         "direction": direction,
-        "rudder_deg": 35.0,
-        "advance_over_Lpp": (
-            advance / model.lpp_m if advance is not None else None
-        ),
+        "advance_over_Lpp": advance / model.lpp_m if advance is not None else None,
         "tactical_diameter_over_Lpp": (
-            tactical_diameter / model.lpp_m
-            if tactical_diameter is not None
-            else None
+            tactical_diameter / model.lpp_m if tactical_diameter is not None else None
         ),
         "max_yaw_rate_deg_s": max(yaw_rates, default=0.0),
         "steady_yaw_rate_deg_s": steady_yaw_rate,
-        "steady_speed_over_initial": steady_speed / 1.646,
+        "steady_speed_over_initial": steady_speed / U0_MPS,
         "steady_diameter_over_Lpp": (
-            steady_diameter / model.lpp_m
-            if steady_diameter is not None
-            else None
+            steady_diameter / model.lpp_m if steady_diameter is not None else None
         ),
         "final_heading_unwrapped_deg": math.degrees(unwrapped_heading),
         "final_speed_mps": speeds[-1] if speeds else None,
@@ -165,6 +234,7 @@ def simulate_zigzag(
     first_direction: str,
     dt_s: float,
     duration_s: float,
+    rudder_mode: str,
 ) -> dict[str, Any]:
     """Simulate a standard +/- rudder, +/- heading zig-zag manoeuvre."""
     if first_direction not in ("starboard", "port"):
@@ -183,11 +253,26 @@ def simulate_zigzag(
     first_peak = 0.0
     second_peak = 0.0
     previous_directed_yaw = 0.0
-    dt_steps = int(round(duration_s / dt_s))
 
-    for index in range(dt_steps):
-        actual_rudder = actuator.step(commanded, dt_s)
-        state = model.step(state, actual_rudder, 9.3, dt_s)
+    for index in range(int(round(duration_s / dt_s))):
+        actual_rudder = _rudder_input(commanded, dt_s, rudder_mode, actuator)
+        try:
+            state = model.step(state, actual_rudder, N_P_RPS, dt_s)
+        except (ArithmeticError, FloatingPointError, OverflowError) as exc:
+            return {
+                "status": "diverged",
+                "time_s": (index + 1) * dt_s,
+                "reason": str(exc),
+                "last_state": state.model_dump(),
+            }
+        if not _valid_state(state):
+            return {
+                "status": "diverged",
+                "time_s": (index + 1) * dt_s,
+                "reason": "non-finite or unbounded state",
+                "last_state": state.model_dump(),
+            }
+
         unwrapped_heading = _unwrap_heading(
             state.heading_rad,
             previous_heading,
@@ -199,7 +284,7 @@ def simulate_zigzag(
         directed_yaw = direction * state.yaw_rate_radps
 
         if reversal_count == 0 and directed_heading >= rudder_limit:
-            t_a_prime = time_s * 1.646 / model.lpp_m
+            t_a_prime = time_s * U0_MPS / model.lpp_m
             commanded = -direction * rudder_limit
             reversal_count = 1
         elif reversal_count == 1:
@@ -221,15 +306,22 @@ def simulate_zigzag(
                 and second_peak > rudder_limit
             ):
                 second_overshoot = math.degrees(second_peak)
-                break
-        else:
-            break
-
+                return {
+                    "status": "completed",
+                    "rudder_mode": rudder_mode,
+                    "rudder_deg": rudder_deg,
+                    "first_direction": first_direction,
+                    "t_A_prime": t_a_prime,
+                    "first_overshoot_deg": first_overshoot,
+                    "second_overshoot_deg": second_overshoot,
+                    "completed_reversals": reversal_count,
+                }
         previous_directed_yaw = directed_yaw
 
     return {
+        "status": "incomplete",
+        "rudder_mode": rudder_mode,
         "rudder_deg": rudder_deg,
-        "heading_deg": rudder_deg,
         "first_direction": first_direction,
         "t_A_prime": t_a_prime,
         "first_overshoot_deg": first_overshoot,
@@ -238,41 +330,83 @@ def simulate_zigzag(
     }
 
 
-def run_validation(
-    dt_s: float, turning_duration_s: float, zigzag_duration_s: float
-):
-    reports = {}
-    for sign_mode in ("physical_drag", "literal_equation"):
-        model = NeltonM1102ReferenceModel(resistance_sign_mode=sign_mode)
-        reports[sign_mode] = {
-            "turning_35_starboard": simulate_turning_circle(
-                model, "starboard", dt_s, turning_duration_s
-            ),
-            "turning_35_port": simulate_turning_circle(
-                model, "port", dt_s, turning_duration_s
-            ),
-            "zigzag_10_10_first_starboard": simulate_zigzag(
-                model, 10.0, "starboard", dt_s, zigzag_duration_s
-            ),
-            "zigzag_10_10_first_port": simulate_zigzag(
-                model, 10.0, "port", dt_s, zigzag_duration_s
-            ),
-            "zigzag_20_20_first_starboard": simulate_zigzag(
-                model, 20.0, "starboard", dt_s, zigzag_duration_s
-            ),
-            "zigzag_20_20_first_port": simulate_zigzag(
-                model, 20.0, "port", dt_s, zigzag_duration_s
-            ),
+def _relative_error(actual: Any, target: float) -> float | None:
+    if not isinstance(actual, (int, float)) or not math.isfinite(actual):
+        return None
+    return 100.0 * (actual - target) / target
+
+
+def _compare_with_table36(report: dict[str, Any]) -> dict[str, Any]:
+    comparisons = {}
+    for maneuver, target_metrics in TABLE36.items():
+        actual = report.get(maneuver, {})
+        comparisons[maneuver] = {
+            metric: {
+                "actual": actual.get(metric),
+                "table36": target,
+                "relative_error_percent": _relative_error(actual.get(metric), target),
+            }
+            for metric, target in target_metrics.items()
         }
+    return comparisons
+
+
+def run_validation(dt_s: float, turning_duration_s: float, zigzag_duration_s: float):
+    branches = {}
+    for drift_mode in DRIFT_MODES:
+        for resistance_mode in RESISTANCE_MODES:
+            for rudder_mode in RUDDER_MODES:
+                model = NeltonM1102ReferenceModel(
+                    resistance_sign_mode=resistance_mode,
+                    drift_angle_sign_mode=drift_mode,
+                )
+                key = (
+                    f"drift={drift_mode}|R0={resistance_mode}|rudder={rudder_mode}"
+                )
+                report = {
+                    "drift_angle_sign_mode": drift_mode,
+                    "resistance_sign_mode": resistance_mode,
+                    "rudder_mode": rudder_mode,
+                    "turning_35_starboard": simulate_turning_circle(
+                        model, "starboard", dt_s, turning_duration_s, rudder_mode
+                    ),
+                    "turning_35_port": simulate_turning_circle(
+                        model, "port", dt_s, turning_duration_s, rudder_mode
+                    ),
+                    "zigzag_10_10_starboard": simulate_zigzag(
+                        model, 10.0, "starboard", dt_s, zigzag_duration_s, rudder_mode
+                    ),
+                    "zigzag_10_10_port": simulate_zigzag(
+                        model, 10.0, "port", dt_s, zigzag_duration_s, rudder_mode
+                    ),
+                    "zigzag_20_20_starboard": simulate_zigzag(
+                        model, 20.0, "starboard", dt_s, zigzag_duration_s, rudder_mode
+                    ),
+                    "zigzag_20_20_port": simulate_zigzag(
+                        model, 20.0, "port", dt_s, zigzag_duration_s, rudder_mode
+                    ),
+                }
+                comparisons = {
+                    "turning_35_starboard": report["turning_35_starboard"],
+                    "turning_35_port": report["turning_35_port"],
+                    "zigzag_10_10_starboard": report["zigzag_10_10_starboard"],
+                    "zigzag_10_10_port": report["zigzag_10_10_port"],
+                    "zigzag_20_20_starboard": report["zigzag_20_20_starboard"],
+                    "zigzag_20_20_port": report["zigzag_20_20_port"],
+                }
+                report["table36_comparison"] = _compare_with_table36(comparisons)
+                branches[key] = report
     return {
         "reference": "Kołodziej 2024 PhD thesis, M1102, Tables 35-36",
         "dt_s": dt_s,
         "turning_duration_s": turning_duration_s,
         "zigzag_duration_s": zigzag_duration_s,
-        "resistance_sign_branches": reports,
+        "table36_targets": TABLE36,
+        "branches": branches,
         "interpretation": (
-            "Compare both sign branches against thesis Table 36. The report is a "
-            "model-scale literature reproduction experiment, not target-vessel validation."
+            "This is a source-ambiguity audit. No branch is certified as exact until "
+            "its equation conventions and manoeuvring indices are reconciled with "
+            "the thesis and, if necessary, the author."
         ),
     }
 
