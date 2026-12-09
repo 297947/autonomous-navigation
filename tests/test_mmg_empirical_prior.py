@@ -7,8 +7,8 @@ from scripts.estimate_target_mmg_empirical_prior import load_target_geometry_fea
 from shipnav.ship_model.mmg_empirical_prior import (
     DEFAULT_DATASET,
     EFFECTIVE_DERIVATIVE_COLUMNS,
-    evaluate_project_enu_effective_hull_polynomial,
     estimate_public_mmg_prior,
+    evaluate_project_enu_effective_hull_polynomial,
     load_public_mmg_prior_dataset,
     reconstruct_raw_beta_derivatives,
 )
@@ -155,7 +155,6 @@ def test_committed_target_empirical_prior_summary_matches_recomputed_estimate():
 def test_yoshimura_source_coefficients_are_transformed_to_project_enu_signs():
     from shipnav.ship_model.mmg_empirical_prior import (
         EFFECTIVE_DERIVATIVE_COLUMNS,
-        evaluate_project_enu_effective_hull_polynomial,
         transform_yoshimura_effective_coefficients_to_project_enu,
     )
 
