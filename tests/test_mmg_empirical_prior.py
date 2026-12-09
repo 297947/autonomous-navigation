@@ -48,7 +48,7 @@ def test_1000t_working_geometry_is_inside_public_empirical_feature_domain():
     assert len(report["neighbour_selection"]["cases"]) == (
         report["cross_validation"]["selected_k"]
     )
-    assert set(report["effective_hull_coefficients"]) == set(
+    assert set(report["source_effective_hull_coefficients"]) == set(
         EFFECTIVE_DERIVATIVE_COLUMNS
     )
     assert report["applicability"]["propulsion_architecture"] == (
@@ -61,7 +61,7 @@ def test_empirical_prior_preserves_combined_terms_and_separate_interaction_prior
     dataset = load_public_mmg_prior_dataset()
     report = estimate_public_mmg_prior(dataset, _target_features(), top_k=5)
 
-    coefficients = report["effective_hull_coefficients"]
+    coefficients = report["source_effective_hull_coefficients"]
     assert "X_beta_r_minus_m_y" in coefficients
     assert "X_rr_plus_xG_m_y" in coefficients
     assert "Y_r_minus_m_x" in coefficients
@@ -139,6 +139,49 @@ def test_committed_target_empirical_prior_summary_matches_recomputed_estimate():
     )
     for name, values in summary["effective_hull_coefficients"]["values"].items():
         assert values["mean"] == pytest.approx(
-            report["effective_hull_coefficients"][name]["weighted_mean"],
+            report["source_effective_hull_coefficients"][name]["weighted_mean"],
             abs=1e-8,
         )
+
+
+def test_yoshimura_source_coefficients_are_transformed_to_project_enu_signs():
+    from shipnav.ship_model.mmg_empirical_prior import (
+        EFFECTIVE_DERIVATIVE_COLUMNS,
+        transform_yoshimura_effective_coefficients_to_project_enu,
+    )
+
+    source = {name: 0.1 for name in EFFECTIVE_DERIVATIVE_COLUMNS}
+    project = transform_yoshimura_effective_coefficients_to_project_enu(source)
+
+    assert project["X_beta_beta"] == pytest.approx(0.1)
+    assert project["X_beta_r_minus_m_y"] == pytest.approx(-0.1)
+    assert project["X_rr_plus_xG_m_y"] == pytest.approx(0.1)
+    assert project["Y_beta"] == pytest.approx(-0.1)
+    assert project["Y_r_minus_m_x"] == pytest.approx(0.1)
+    assert project["Y_beta2_r"] == pytest.approx(0.1)
+    assert project["Y_beta_r2"] == pytest.approx(-0.1)
+    assert project["N_beta"] == pytest.approx(-0.1)
+    assert project["N_r"] == pytest.approx(0.1)
+    assert project["N_beta2_r"] == pytest.approx(0.1)
+    assert project["N_beta_r2"] == pytest.approx(-0.1)
+
+
+def test_prior_report_contains_source_and_project_enu_effective_coefficients():
+    dataset = load_public_mmg_prior_dataset()
+    report = estimate_public_mmg_prior(dataset, _target_features(), top_k=5)
+
+    source = report["source_effective_hull_coefficients"]
+    project = report["project_enu_effective_hull_coefficients"]
+
+    assert project["X_beta_r_minus_m_y"]["weighted_mean"] == pytest.approx(
+        -source["X_beta_r_minus_m_y"]["weighted_mean"]
+    )
+    assert project["Y_beta"]["weighted_mean"] == pytest.approx(
+        -source["Y_beta"]["weighted_mean"]
+    )
+    assert project["Y_beta2_r"]["weighted_mean"] == pytest.approx(
+        source["Y_beta2_r"]["weighted_mean"]
+    )
+    assert project["N_beta_r2"]["neighbor_min"] <= (
+        project["N_beta_r2"]["neighbor_max"]
+    )
