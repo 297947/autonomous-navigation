@@ -131,3 +131,13 @@ Then convert raw derivatives from source starboard/clockwise axes to project por
 - (Y'_{r,p}=Y'_{r,s}).
 
 The combined (X'_{eta r}-m'_y) term itself changes sign under the coordinate conversion, but it must **not** be used with the source-basis reconstruction formula after that sign change. The combined target package therefore reconstructs in source basis first and transforms the recovered raw derivative second. A regression test checks this exact order.
+
+
+The ENU report therefore renames the transformed combined surge coupling to `X_beta_r_plus_m_y). It is not correct to keep the source label `X_beta_r_minus_m_y` after transforming its sign. Algebraically:
+
+[
+E_s=X'_{eta r,s}-m'_y,qquad
+E_p=-E_s=X'_{eta r,p}+m'_y
+]
+
+The raw project coefficient is (X'_{eta r,p}=-(E_s+m'_y)). The implementation follows this sequence in the combined target package and preserves both source and project effective mappings with distinct names.
