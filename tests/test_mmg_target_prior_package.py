@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-import yaml
 
 from scripts.build_target_mmg_prior_package import load_geometry
 from shipnav.ship_model.mmg_empirical_prior import load_public_mmg_prior_dataset
@@ -70,21 +69,15 @@ def test_combined_target_prior_rejects_invalid_geometry_and_xg_range():
             x_g_over_lpp_range=(0.04, -0.01),
         )
 
-    with pytest.raises(ValueError, match="Motora chart domain"):
+    with pytest.raises(ValueError, match="L/B is outside"):
+        block_coefficient = 0.7464
         build_target_mmg_prior_package(
             dataset,
-            lpp_m=geometry["lpp_m"],
-            breadth_m=geometry["breadth_m"],
-            draft_m=geometry["draft_m"],
-            displacement_mass_kg=geometry["displacement_mass_kg"],
-            water_density_kg_m3=geometry["water_density_kg_m3"],
-            x_g_over_lpp_range=(-0.01, 0.035),
-        ) if False else build_target_mmg_prior_package(
-            dataset,
-            lpp_m=geometry["lpp_m"],
-            breadth_m=geometry["breadth_m"],
-            draft_m=geometry["draft_m"],
-            displacement_mass_kg=geometry["displacement_mass_kg"],
-            water_density_kg_m3=geometry["water_density_kg_m3"],
-            x_g_over_lpp_range=(-0.01, 0.035),
+            lpp_m=120.0,
+            breadth_m=9.0,
+            draft_m=3.0,
+            displacement_mass_kg=(
+                block_coefficient * 120.0 * 9.0 * 3.0 * 1025.0
+            ),
+            water_density_kg_m3=1025.0,
         )
