@@ -235,9 +235,14 @@ def transform_yoshimura_effective_coefficients_to_project_enu(
     """Transform source MMG table signs to x-forward/y-port/yaw-port-positive.
 
     The Yoshimura source convention uses y-starboard and positive clockwise yaw.
-    Standard MMG beta is positive for port drift, so beta itself is unchanged
-    when converted to project ENU; r, lateral force and yaw moment change sign.
-    The returned mapping renames the transformed X coupling to reflect its ENU added-mass sign.
+    The cited Yoshimura standard method uses y-starboard-positive, z-down axes
+    and beta=-atan(v_m/u), so beta is positive for port drift. Beta is unchanged
+    in project ENU; r, lateral force and yaw moment change sign. The 2025
+    Guzelbulut wrapper article prints beta=asin(v_G/U) in Eq. 3, which is not
+    consistent with the cited standard-method definition; the database transform
+    follows the original Yoshimura standard basis and records that source caveat.
+    The returned mapping renames the transformed X coupling to reflect its ENU
+    added-mass sign.
     """
     missing = [
         name for name in EFFECTIVE_DERIVATIVE_COLUMNS if name not in source_coefficients
