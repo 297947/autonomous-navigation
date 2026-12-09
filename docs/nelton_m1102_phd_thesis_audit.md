@@ -341,3 +341,6 @@ The report evaluates all 12 convention/rudder branches and retains the losing br
 
 
 The dedicated GitHub Actions workflow now enforces this result rather than merely generating a report: the six manoeuvres in the best candidate branch must complete and every compared Table 36 metric must remain within 3.5% relative error. The recorded best branch has a maximum absolute error of 3.234%. The full 12-branch comparison summary is committed at `results/nelton_m1102_table36_reproduction_summary.json`.
+
+
+A second detail should remain visible in the source ledger: the thesis symbol glossary describes `beta` as the drift angle at the centre of gravity, whereas Equation 32 relates it to the midship lateral velocity `v_m`. The current best branch uses the midship relation implied by Equation 32 and the sign implied by Figure 13. The small non-zero xG makes the difference modest for M1102, but the precise beta reference point should be confirmed before claiming an exact equation transcription.
