@@ -38,7 +38,7 @@ REQUIRED_BLOCKER_FRAGMENTS = (
     "model displacement mass",
     "xP_prime",
     "lR_prime",
-    "kx",
+    "k_x",
     "simulation scale",
     "beta/r-prime",
     "free-running",
