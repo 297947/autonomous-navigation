@@ -125,7 +125,7 @@ def evaluate_propeller_load(
     diameter = _positive(station.diameter_m, "propeller diameter")
     shaft_rate = _positive(operating_point.shaft_rps, "shaft_rps")
     density = _positive(water_density_kg_m3, "water_density_kg_m3")
-    length = _positive(lpp_m, "lpp_m")
+    _positive(lpp_m, "lpp_m")
     surge = _finite(operating_point.ship_surge_mps, "ship_surge_mps")
     wake = _finite(operating_point.wake_fraction, "wake_fraction")
     deduction = _finite(operating_point.thrust_deduction, "thrust_deduction")
