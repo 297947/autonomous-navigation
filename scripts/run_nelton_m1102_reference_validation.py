@@ -4,7 +4,7 @@ The thesis contains a drift-angle sign ambiguity between Eq. (32) and Fig. 13,
 and an R0 sign ambiguity between Table 35 and Eq. (29). The rudder-rate value is
 reported in Table 1, but the manoeuvring-prediction section does not explicitly
 state whether the numerical rudder command is rate-limited. This runner evaluates
-both ideal-step and rate-limited inputs instead of silently choosing one.
+ideal-step, 2.32 deg/s and 11.6 deg/s inputs instead of silently choosing one.
 """
 
 from __future__ import annotations
@@ -309,7 +309,7 @@ def simulate_zigzag(
                 and directed_yaw <= 0.0
                 and first_peak > rudder_limit
             ):
-                first_overshoot = math.degrees(first_peak)
+                first_overshoot = math.degrees(first_peak - rudder_limit)
             if directed_heading <= -rudder_limit:
                 commanded = direction * rudder_limit
                 reversal_count = 2
@@ -320,7 +320,7 @@ def simulate_zigzag(
                 and directed_yaw >= 0.0
                 and second_peak > rudder_limit
             ):
-                second_overshoot = math.degrees(second_peak)
+                second_overshoot = math.degrees(second_peak - rudder_limit)
                 return {
                     "status": "completed",
                     "rudder_mode": rudder_mode,
@@ -330,6 +330,8 @@ def simulate_zigzag(
                     "t_A_prime": t_a_prime,
                     "first_overshoot_deg": first_overshoot,
                     "second_overshoot_deg": second_overshoot,
+                    "first_heading_peak_deg": math.degrees(first_peak),
+                    "second_heading_peak_deg": math.degrees(second_peak),
                     "completed_reversals": reversal_count,
                 }
         previous_directed_yaw = directed_yaw
@@ -419,6 +421,10 @@ def run_validation(dt_s: float, turning_duration_s: float, zigzag_duration_s: fl
         "turning_duration_s": turning_duration_s,
         "zigzag_duration_s": zigzag_duration_s,
         "table36_targets": TABLE36,
+        "zigzag_overshoot_definition": (
+            "OSA is the peak heading beyond the commanded zig-zag heading: "
+            "absolute peak heading minus the commanded 10 or 20 degree heading."
+        ),
         "branches": branches,
         "interpretation": (
             "This is a source-ambiguity audit. No branch is certified as exact until "
