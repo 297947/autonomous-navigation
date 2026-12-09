@@ -39,8 +39,8 @@ REQUIRED_BLOCKER_FRAGMENTS = (
     "xP_prime",
     "lR_prime",
     "k_x",
-    "simulation scale",
-    "beta/r-prime",
+    "real or model scale",
+    "beta and r_prime",
     "free-running",
 )
 
