@@ -345,9 +345,19 @@ def estimate_public_mmg_prior(
             "they are not confidence intervals or measurement uncertainty"
         ),
         "limitations": [
-            "The public table contains 20 selected anonymized hydrodynamic cases, not 20 guaranteed independent ship models.",
-            "The underlying database is reported as 32 conditions from 30 ships; the selected subset excludes fishing vessels, ferries, trimmed cases and twin-propeller ships.",
-            "The published added-mass-combined coefficients must not be renamed as raw derivatives.",
+            (
+                "The public table contains 20 selected anonymized hydrodynamic cases, "
+                "not 20 guaranteed independent ship models."
+            ),
+            (
+                "The underlying database is reported as 32 conditions from 30 ships; "
+                "the selected subset excludes fishing vessels, ferries, trimmed cases "
+                "and twin-propeller ships."
+            ),
+            (
+                "The published added-mass-combined coefficients must not be renamed "
+                "as raw derivatives."
+            ),
             "No target-specific PMM, CFD or free-running validation is implied.",
             "The table does not identify the target ship's propulsion/rudder architecture.",
         ],
