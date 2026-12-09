@@ -234,7 +234,7 @@ def simulate_zigzag(
     dt_s: float,
     duration_s: float,
     rudder_mode: str,
-) -> dict[str, Any]:
+) -> dict[str, object]:
     """Simulate a standard +/- rudder, +/- heading zig-zag manoeuvre."""
     if first_direction not in ("starboard", "port"):
         raise ValueError("first_direction must be 'starboard' or 'port'")
@@ -335,7 +335,7 @@ def _relative_error(actual: object, target: float) -> float | None:
     return 100.0 * (actual - target) / target
 
 
-def _compare_with_table36(report: dict[str, Any]) -> dict[str, Any]:
+def _compare_with_table36(report: dict[str, object]) -> dict[str, object]:
     comparisons = {}
     for maneuver, target_metrics in TABLE36.items():
         actual = report.get(maneuver, {})
