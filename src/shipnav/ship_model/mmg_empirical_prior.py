@@ -237,7 +237,7 @@ def transform_yoshimura_effective_coefficients_to_project_enu(
     The Yoshimura source convention uses y-starboard and positive clockwise yaw.
     Standard MMG beta is positive for port drift, so beta itself is unchanged
     when converted to project ENU; r, lateral force and yaw moment change sign.
-    The returned mapping keeps the published combined-term names.
+    The returned mapping renames the transformed X coupling to reflect its ENU added-mass sign.
     """
     missing = [
         name for name in EFFECTIVE_DERIVATIVE_COLUMNS if name not in source_coefficients
