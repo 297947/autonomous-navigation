@@ -507,3 +507,18 @@ No single public reference ship found in this audit meets all target requirement
 - [ ] Add propeller-propeller and twin-rudder interference terms for multi-actuator architectures.
 - [ ] Obtain the target ship's actual propeller series/CPP map and shaft arrangement.
 - [ ] Add shallow-water wake and propeller-inflow correction as a separate validated environment layer.
+
+
+## Target MMG prior ensemble work package (2026-12-09)
+
+- [x] Preserve complete S1-S20 source-case vectors and geometry-conditioned neighbour weights.
+- [x] Build a deterministic joint ensemble that samples whole source cases rather than perturbing each hull coefficient independently.
+- [x] Sample Motora added-mass chart brackets, separate yaw-gyration cross-reference and xG/L sensitivity.
+- [x] Reconstruct combined derivatives in the source basis and transform raw coefficients into project ENU.
+- [x] Produce dimensional added masses/inertias and conditional propeller-diameter ratio per scenario.
+- [x] Export JSON summary and row-wise CSV for future Monte Carlo robustness runs.
+- [ ] Complete latest CI run and review ensemble output distributions.
+- [ ] Add a source-based calm-water resistance curve.
+- [ ] Select/source propeller open-water KT/KQ curve and rudder geometry/actuator limits for the confirmed architecture.
+- [ ] Integrate a beta-basis target MMG backend and validate it against N7/M1102 reference cases before using target priors.
+- [ ] Run uncertainty propagation on turning, zig-zag and COLAV safety metrics after the target MMG backend is complete.
