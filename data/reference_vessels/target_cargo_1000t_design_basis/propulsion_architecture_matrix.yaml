@@ -61,4 +61,4 @@ selection_policy:
     - rudder_arrangement_drawing
     - manufacturer_or_shipyard_specification
   important_note: JICA records that list 2 x 135 CV or 2 x 225 CV do not establish shaft count or propeller count.
-  implementation_note: Multi-actuator body-force aggregation is implemented in propulsion_layout.py; hydrodynamic thrust, inflow and interaction models remain to be added per confirmed architecture.
+  implementation_note: Multi-actuator body-force aggregation is implemented in propulsion_layout.py. A data-driven KT/KQ open-water polynomial evaluator and independent-shaft differential-thrust aggregation are implemented in propeller_open_water.py. Target-specific propeller curves, local wake/inflow, propeller-propeller interaction and rudder-force models remain to be supplied per confirmed architecture.
