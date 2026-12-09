@@ -46,7 +46,10 @@ jobs:
             tests/test_mmg_hull_identification.py \
             src/shipnav/ship_model/mmg_inverse_dynamics.py \
             scripts/recover_mmg_hull_forces.py \
-            tests/test_mmg_inverse_dynamics.py
+            tests/test_mmg_inverse_dynamics.py \
+            src/shipnav/ship_model/mmg_empirical_prior.py \
+            scripts/estimate_target_mmg_empirical_prior.py \
+            tests/test_mmg_empirical_prior.py
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
@@ -74,6 +77,7 @@ jobs:
           python scripts/build_target_vessel_design_envelope.py --help
           python scripts/identify_mmg_hull_derivatives.py --help
           python scripts/recover_mmg_hull_forces.py --help
+          python scripts/estimate_target_mmg_empirical_prior.py --help
       - name: Run N7 ShipMMG exact-reproduction readiness audit
         run: python scripts/validate_nawigator_n7_readiness.py --json-out results/nawigator_xxi_n7_readiness.json
       - name: Run Nelton 2024 exact-reproduction readiness audit
@@ -82,3 +86,5 @@ jobs:
         run: python scripts/validate_nelton_m1102_thesis_readiness.py --json-out results/nelton_m1102_thesis_readiness.json
       - name: Build provisional 1,000 t cargo geometry envelope
         run: python scripts/build_target_vessel_design_envelope.py --json-out results/target_vessel_design_envelope.json
+      - name: Estimate public-data MMG empirical prior for working geometry
+        run: python scripts/estimate_target_mmg_empirical_prior.py --json-out results/target_cargo_1000t_empirical_mmg_prior.json
