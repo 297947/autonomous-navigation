@@ -494,3 +494,16 @@ No single public reference ship found in this audit meets all target requirement
 - [ ] Verify added-mass priors against an independent strip-theory/CFD or captive-test calculation on the working geometry.
 - [ ] Obtain target-specific mass moments, resistance, propulsion and rudder particulars.
 - [ ] Calibrate and validate the resulting model against target-specific manoeuvring data.
+
+
+## Propulsion force-layer work package (2026-12-09)
+
+- [x] Add a data-driven (K_T(J))/(K_Q(J)) polynomial evaluator with explicit advance-ratio bounds.
+- [x] Compute propeller thrust, torque, shaft power and thrust deduction.
+- [x] Aggregate multiple off-centre propeller thrust forces into a body wrench.
+- [x] Verify symmetric twin-screw thrust cancellation and differential-thrust yaw.
+- [x] Validate the evaluator against the public M1102 CP401 Appendix 1 curve (test fixture only).
+- [ ] Add a generic MMG rudder inflow/normal-force model with explicit hull/propeller interaction parameters.
+- [ ] Add propeller-propeller and twin-rudder interference terms for multi-actuator architectures.
+- [ ] Obtain the target ship's actual propeller series/CPP map and shaft arrangement.
+- [ ] Add shallow-water wake and propeller-inflow correction as a separate validated environment layer.
