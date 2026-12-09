@@ -172,3 +172,20 @@ The next highest-value external clarification is a narrow Nawigator XXI author q
 5. whether raw Navdec/NMEA or processed CSV time histories can be shared.
 
 Until those clarifications are received, keep the N7 ledger non-executable. The target-vessel configuration remains null-valued until a real target hull/loading condition and its own propulsion/rudder particulars are identified.
+
+
+## 10. Working geometry and identification pipeline (2026-12-09)
+
+To avoid waiting for a specific vessel identity before progressing the software and design studies, a provisional 1,000 t displacement geometry envelope is now available at:
+- `data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml`
+- `docs/target_cargo_1000t_design_basis.md`
+
+The working geometry is Lpp=48.41 m, B=9.0 m, draft=3.0 m, derived Cb=0.7464. The 48.41 m Lpp uses an explicitly assumed 0.94 ratio applied to the JICA/VIWA 650 DWT reported length of 51.50 m. The 1,000 t displacement mass is the project requirement; 1,025 kg/m³ is a provisional density assumption. The VIWA 1,000 DWT dimensions are retained as a negative-control shape, not mistaken for 1,000 t displacement.
+
+Propulsion remains unresolved. Three architectures are kept as independent hypotheses in `data/reference_vessels/target_cargo_1000t_design_basis/propulsion_architecture_matrix.yaml`. A generic component-wrench aggregator is implemented, but it does not yet provide propeller open-water, rudder inflow or interaction physics for multi-actuator layouts.
+
+The target hull-derivative identification core is implemented in `src/shipnav/ship_model/mmg_hull_identification.py`, with a CSV interface in `scripts/identify_mmg_hull_derivatives.py`. It supports separate v-prime and beta bases and reports regression rank, condition number, residual RMSE, coefficient standard errors and excitation coverage. Synthetic recovery tests pass for both bases.
+
+The identification input is not raw GPS/IMU data: it requires hull-force samples after propeller/rudder force separation and MMG nondimensionalization. The target's actual coefficients remain unidentified until such force-separated data or sufficient trial/appendage information exists. The existing null-valued target template remains unchanged.
+
+Immediate next work is to implement an auditable empirical-prior estimator from Yoshimura et al. (2025) and/or the public S1-S20 dataset, then compare independent prior branches against the selected design geometry without averaging N7 and M1102 coefficients.
