@@ -22,6 +22,7 @@ from typing import Literal
 from shipnav.schemas.navigation import ShipState
 
 ResistanceSignMode = Literal["physical_drag", "literal_equation"]
+DriftAngleSignMode = Literal["printed_eq32", "figure13_consistent"]
 
 
 @dataclass(frozen=True)
@@ -162,6 +163,9 @@ class NeltonM1102ReferenceModel:
             "physical_drag" produces a negative zero-drift hull surge force.
             "literal_equation" applies the printed -R0' to the signed Table 35
             value and is retained only as a diagnostic branch.
+        drift_angle_sign_mode: The thesis has an internal sign ambiguity: Eq. (32)
+            states v_m' = sin(beta), while Fig. 13 depicts positive beta opposite
+            to positive starboard sway. Both interpretations are retained explicitly.
         density_kg_m3: Arbitrary positive density used for dimensional forces.
             It cancels from the acceleration equations because model mass is
             rho*displacement volume and all added masses use the same rho.
@@ -170,15 +174,19 @@ class NeltonM1102ReferenceModel:
     def __init__(
         self,
         resistance_sign_mode: ResistanceSignMode = "physical_drag",
+        drift_angle_sign_mode: DriftAngleSignMode = "printed_eq32",
         density_kg_m3: float = 1.0,
         parameters: M1102Parameters | None = None,
     ) -> None:
         if resistance_sign_mode not in ("physical_drag", "literal_equation"):
             raise ValueError("unknown resistance_sign_mode")
+        if drift_angle_sign_mode not in ("printed_eq32", "figure13_consistent"):
+            raise ValueError("unknown drift_angle_sign_mode")
         if density_kg_m3 <= 0.0:
             raise ValueError("density_kg_m3 must be positive")
         self.parameters = parameters or M1102Parameters()
         self.resistance_sign_mode = resistance_sign_mode
+        self.drift_angle_sign_mode = drift_angle_sign_mode
         self.density_kg_m3 = float(density_kg_m3)
 
     @property
@@ -224,30 +232,36 @@ class NeltonM1102ReferenceModel:
         if speed < 1e-8:
             speed = 1e-8
         v_prime = max(-1.0, min(1.0, v_m / speed))
-        beta = asin(v_prime)
+        beta_sign = (
+            1.0 if self.drift_angle_sign_mode == "printed_eq32" else -1.0
+        )
+        beta = beta_sign * asin(v_prime)
+        # Published hull derivatives are beta-basis coefficients. Convert the
+        # lateral-velocity ratio into the selected beta-basis variable.
+        v_beta_prime = sin(beta)
         r_prime = r * p.lpp_m / speed
 
         x_h_prime = (
             self._r0_term()
-            + p.x_vv * v_prime**2
-            + p.x_vr * v_prime * r_prime
+            + p.x_vv * v_beta_prime**2
+            + p.x_vr * v_beta_prime * r_prime
             + p.x_rr * r_prime**2
-            + p.x_vvvv * v_prime**4
+            + p.x_vvvv * v_beta_prime**4
         )
         y_h_prime = (
-            p.y_v * v_prime
+            p.y_v * v_beta_prime
             + p.y_r * r_prime
-            + p.y_vvv * v_prime**3
-            + p.y_vvr * v_prime**2 * r_prime
-            + p.y_vrr * v_prime * r_prime**2
+            + p.y_vvv * v_beta_prime**3
+            + p.y_vvr * v_beta_prime**2 * r_prime
+            + p.y_vrr * v_beta_prime * r_prime**2
             + p.y_rrr * r_prime**3
         )
         n_h_prime = (
-            p.n_v * v_prime
+            p.n_v * v_beta_prime
             + p.n_r * r_prime
-            + p.n_vvv * v_prime**3
-            + p.n_vvr * v_prime**2 * r_prime
-            + p.n_vrr * v_prime * r_prime**2
+            + p.n_vvv * v_beta_prime**3
+            + p.n_vvr * v_beta_prime**2 * r_prime
+            + p.n_vrr * v_beta_prime * r_prime**2
             + p.n_rrr * r_prime**3
         )
 
