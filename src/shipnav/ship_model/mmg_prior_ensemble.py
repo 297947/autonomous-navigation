@@ -13,10 +13,7 @@ from typing import Any
 
 import numpy as np
 
-from shipnav.ship_model.mmg_added_mass_prior import (
-    DEFAULT_KZZ_OVER_LPP,
-    estimate_motora_added_mass_prior,
-)
+from shipnav.ship_model.mmg_added_mass_prior import estimate_motora_added_mass_prior
 from shipnav.ship_model.mmg_empirical_prior import (
     AUXILIARY_GEOMETRY_COLUMNS,
     EFFECTIVE_DERIVATIVE_COLUMNS,
