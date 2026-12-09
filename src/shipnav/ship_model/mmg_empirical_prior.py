@@ -458,9 +458,14 @@ def estimate_public_mmg_prior(
             name: estimates[name] for name in AUXILIARY_GEOMETRY_COLUMNS
         },
         "coordinate_transform": {
-            "source_body_axes": "x_forward_y_starboard_positive_positive_clockwise_yaw",
-            "project_body_axes": "x_forward_y_port_positive_positive_counter_clockwise_yaw",
-            "beta_transform": "unchanged_standard_MMG_beta_is_positive_for_port_drift",
+            "source_body_axes": "x_forward_y_starboard_positive_z_down_positive_clockwise_yaw",
+            "project_body_axes": "x_forward_y_port_positive_z_up_positive_counter_clockwise_yaw",
+            "beta_transform": "unchanged_standard_beta_positive_for_port_drift",
+            "source_convention_status": (
+                "inferred_from_Yasukawa_Yoshimura_2015_standard_method; "
+                "Guzelbulut_2025_Equation_3_prints_beta_as_asin_vG_over_U_and "
+                "requires_source_author_clarification"
+            ),
             "r_yaw_force_transform": (
                 "r, lateral force and yaw moment signs are transformed together; "
                 "the listed project_enu_effective_hull_coefficients apply those signs"
