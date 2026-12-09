@@ -72,7 +72,7 @@ def test_nelton_readiness_keeps_propeller_and_mass_gaps_explicit():
     assert report["propeller_longitudinal_position_reported"] is False
     assert report["manoeuvring_scale_consistency_resolved"] is False
     assert any("five propeller open-water" in blocker for blocker in report["blockers"])
-    assert any("model displacement mass" in blocker for blocker in report["blockers"])
+    assert any("model displacement mass" in blocker.lower() for blocker in report["blockers"])
 
 
 def test_nelton_table5_is_not_misclassified_as_free_running_validation():
