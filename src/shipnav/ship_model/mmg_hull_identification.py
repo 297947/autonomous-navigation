@@ -8,7 +8,7 @@ does not infer appendage forces or certify a target-vessel model.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import asin, degrees, hypot, isfinite
+from math import isfinite
 from typing import Any, Literal
 
 import numpy as np
