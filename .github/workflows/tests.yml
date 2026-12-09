@@ -58,6 +58,8 @@ jobs:
             src/shipnav/ship_model/mmg_prior_ensemble.py \
             scripts/build_target_mmg_prior_ensemble.py \
             tests/test_mmg_prior_ensemble.py \
+            src/shipnav/ship_model/mmg_single_screw.py \
+            tests/test_mmg_single_screw.py \
             src/shipnav/ship_model/propeller_open_water.py \
             tests/test_propeller_open_water.py
       - name: Run demo smoke test
