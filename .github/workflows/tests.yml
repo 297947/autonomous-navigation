@@ -38,7 +38,9 @@ jobs:
             tests/test_nelton_m1102_thesis_readiness.py \
             scripts/run_nelton_m1102_reference_validation.py \
             scripts/build_target_vessel_design_envelope.py \
-            tests/test_target_vessel_design_envelope.py
+            tests/test_target_vessel_design_envelope.py \\
+            src/shipnav/ship_model/propulsion_layout.py \\
+            tests/test_propulsion_layout.py
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
