@@ -36,6 +36,7 @@ jobs:
             --dt-s 0.01 \
             --turning-duration-s 100 \
             --zigzag-duration-s 80 \
+            --require-close-reproduction \
             --json-out results/nelton_m1102_reference_validation.json
       - name: Upload M1102 validation report
         if: always()
