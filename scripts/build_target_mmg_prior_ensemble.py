@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+
 from shipnav.ship_model.mmg_empirical_prior import (
     DEFAULT_DATASET,
     load_public_mmg_prior_dataset,
