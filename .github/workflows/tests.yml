@@ -36,7 +36,9 @@ jobs:
             scripts/validate_nelton_m1102_thesis_readiness.py \
             tests/test_nelton_m1102_reference.py \
             tests/test_nelton_m1102_thesis_readiness.py \
-            scripts/run_nelton_m1102_reference_validation.py
+            scripts/run_nelton_m1102_reference_validation.py \\
+            scripts/build_target_vessel_design_envelope.py \\
+            tests/test_target_vessel_design_envelope.py
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
@@ -61,9 +63,12 @@ jobs:
           python scripts/validate_nelton_2024_readiness.py --help
           python scripts/validate_nelton_m1102_thesis_readiness.py --help
           python scripts/run_nelton_m1102_reference_validation.py --help
+          python scripts/build_target_vessel_design_envelope.py --help
       - name: Run N7 ShipMMG exact-reproduction readiness audit
         run: python scripts/validate_nawigator_n7_readiness.py --json-out results/nawigator_xxi_n7_readiness.json
       - name: Run Nelton 2024 exact-reproduction readiness audit
         run: python scripts/validate_nelton_2024_readiness.py --json-out results/nelton_2024_readiness.json
       - name: Run M1102 PhD thesis readiness audit
         run: python scripts/validate_nelton_m1102_thesis_readiness.py --json-out results/nelton_m1102_thesis_readiness.json
+      - name: Build provisional 1,000 t cargo geometry envelope
+        run: python scripts/build_target_vessel_design_envelope.py --json-out results/target_vessel_design_envelope.json
