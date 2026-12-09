@@ -35,8 +35,13 @@ def _finite_positive(value: Any, label: str) -> float:
 def _lpp_from_scenario(scenario: dict[str, Any]) -> tuple[float, str]:
     dimensions = scenario.get("reported_dimensions", {})
     if "lpp_m" in dimensions:
-        return _finite_positive(dimensions["lpp_m"], "reported_dimensions.lpp_m"), "reported"
-    length = _finite_positive(dimensions.get("length_m"), "reported_dimensions.length_m")
+        value = _finite_positive(
+            dimensions["lpp_m"], "reported_dimensions.lpp_m"
+        )
+        return value, "reported"
+    length = _finite_positive(
+        dimensions.get("length_m"), "reported_dimensions.length_m"
+    )
     assumptions = scenario.get("assumptions", {})
     ratio = _finite_positive(
         assumptions.get("lpp_to_reported_length_ratio"),
@@ -44,7 +49,8 @@ def _lpp_from_scenario(scenario: dict[str, Any]) -> tuple[float, str]:
     )
     if not 0.90 <= ratio <= 0.97:
         raise ValueError(
-            f"{scenario.get('id')}: Lpp/length ratio {ratio} is outside the declared 0.90-0.97 range"
+            f"{scenario.get('id')}: Lpp/length ratio {ratio} is outside "
+            "the declared 0.90-0.97 range"
         )
     return length * ratio, "derived_from_reported_length_and_assumed_ratio"
 
@@ -68,18 +74,24 @@ def evaluate_scenario(
     dimensions = scenario.get("reported_dimensions", {})
     assumptions = scenario.get("assumptions", {})
     lpp_m, lpp_method = _lpp_from_scenario(scenario)
-    breadth_m = _finite_positive(dimensions.get("breadth_m"), "reported_dimensions.breadth_m")
+    breadth_m = _finite_positive(
+        dimensions.get("breadth_m"), "reported_dimensions.breadth_m"
+    )
     draft_m = _finite_positive(dimensions.get("draft_m"), "reported_dimensions.draft_m")
     cb = _cb_for_dimensions(displacement_volume_m3, lpp_m, breadth_m, draft_m)
 
     ratio_sensitivity = assumptions.get("ratio_sensitivity", [])
     cb_sensitivity = []
     if "lpp_m" not in dimensions and ratio_sensitivity:
-        length = _finite_positive(dimensions.get("length_m"), "reported_dimensions.length_m")
+        length = _finite_positive(
+            dimensions.get("length_m"), "reported_dimensions.length_m"
+        )
         for ratio in ratio_sensitivity:
             ratio = _finite_positive(ratio, "ratio_sensitivity item")
             if not 0.90 <= ratio <= 0.97:
-                raise ValueError(f"{scenario.get('id')}: sensitivity ratio outside 0.90-0.97")
+                raise ValueError(
+                    f"{scenario.get('id')}: sensitivity ratio outside 0.90-0.97"
+                )
             candidate_lpp = length * ratio
             cb_sensitivity.append(
                 {
@@ -140,8 +152,12 @@ def build_report(basis: dict[str, Any]) -> dict[str, Any]:
     displacement_volume_m3 = displacement_mass_kg / density
 
     screening = basis.get("screening_rules", {}).get("block_coefficient", {})
-    cb_min = _finite_positive(screening.get("min"), "screening_rules.block_coefficient.min")
-    cb_max = _finite_positive(screening.get("max"), "screening_rules.block_coefficient.max")
+    cb_min = _finite_positive(
+        screening.get("min"), "screening_rules.block_coefficient.min"
+    )
+    cb_max = _finite_positive(
+        screening.get("max"), "screening_rules.block_coefficient.max"
+    )
     if cb_min >= cb_max:
         raise ValueError("block coefficient screening min must be below max")
 
