@@ -211,6 +211,89 @@ def _select_k_by_leave_one_out(
     }
 
 
+PROJECT_ENU_SIGN_FACTORS = {
+    "X_beta_r_minus_m_y": -1.0,
+    "Y_beta": -1.0,
+    "Y_beta3": -1.0,
+    "Y_beta_r2": -1.0,
+    "N_beta": -1.0,
+    "N_beta3": -1.0,
+    "N_beta_r2": -1.0,
+}
+
+
+def transform_yoshimura_effective_coefficients_to_project_enu(
+    source_coefficients: dict[str, float],
+) -> dict[str, float]:
+    """Transform source MMG table signs to x-forward/y-port/yaw-port-positive.
+
+    The Yoshimura source convention uses y-starboard and positive clockwise yaw.
+    Standard MMG beta is positive for port drift, so beta itself is unchanged
+    when converted to project ENU; r, lateral force and yaw moment change sign.
+    The returned mapping keeps the published combined-term names.
+    """
+    missing = [
+        name for name in EFFECTIVE_DERIVATIVE_COLUMNS if name not in source_coefficients
+    ]
+    if missing:
+        raise ValueError(f"source coefficient mapping is missing: {missing}")
+    transformed = {}
+    for name in EFFECTIVE_DERIVATIVE_COLUMNS:
+        value = _finite(source_coefficients[name], name)
+        transformed[name] = value * PROJECT_ENU_SIGN_FACTORS.get(name, 1.0)
+    return transformed
+
+
+def evaluate_project_enu_effective_hull_polynomial(
+    beta_rad: float,
+    r_prime: float,
+    coefficients: dict[str, float],
+) -> dict[str, float]:
+    """Evaluate the source-table effective hull polynomial after ENU sign conversion.
+
+    Returns nondimensional polynomial terms only; straight resistance and the
+    separate added-mass couplings in the equations of motion are not included.
+    """
+    beta = _finite(beta_rad, "beta_rad")
+    yaw = _finite(r_prime, "r_prime")
+    missing = [
+        name for name in EFFECTIVE_DERIVATIVE_COLUMNS if name not in coefficients
+    ]
+    if missing:
+        raise ValueError(f"project ENU coefficient mapping is missing: {missing}")
+
+    x_value = (
+        _finite(coefficients["X_beta_beta"], "X_beta_beta") * beta**2
+        + _finite(coefficients["X_beta_r_minus_m_y"], "X_beta_r_minus_m_y")
+        * beta
+        * yaw
+        + _finite(coefficients["X_rr_plus_xG_m_y"], "X_rr_plus_xG_m_y")
+        * yaw**2
+        + _finite(coefficients["X_beta4"], "X_beta4") * beta**4
+    )
+    y_value = (
+        _finite(coefficients["Y_beta"], "Y_beta") * beta
+        + _finite(coefficients["Y_r_minus_m_x"], "Y_r_minus_m_x") * yaw
+        + _finite(coefficients["Y_beta3"], "Y_beta3") * beta**3
+        + _finite(coefficients["Y_beta2_r"], "Y_beta2_r") * beta**2 * yaw
+        + _finite(coefficients["Y_beta_r2"], "Y_beta_r2") * beta * yaw**2
+        + _finite(coefficients["Y_r3"], "Y_r3") * yaw**3
+    )
+    n_value = (
+        _finite(coefficients["N_beta"], "N_beta") * beta
+        + _finite(coefficients["N_r"], "N_r") * yaw
+        + _finite(coefficients["N_beta3"], "N_beta3") * beta**3
+        + _finite(coefficients["N_beta2_r"], "N_beta2_r") * beta**2 * yaw
+        + _finite(coefficients["N_beta_r2"], "N_beta_r2") * beta * yaw**2
+        + _finite(coefficients["N_r3"], "N_r3") * yaw**3
+    )
+    return {
+        "x_effective_polynomial_prime": x_value,
+        "y_effective_polynomial_prime": y_value,
+        "n_effective_polynomial_prime": n_value,
+    }
+
+
 def reconstruct_raw_beta_derivatives(
     effective_coefficients: dict[str, float],
     added_mass_x_prime: float,
@@ -275,7 +358,11 @@ def estimate_public_mmg_prior(
     nearest = np.argsort(distances)[:selected_k]
     weights = _inverse_distance_weights(distances, nearest)
     estimates = {}
-    for name in (*EFFECTIVE_DERIVATIVE_COLUMNS, *INTERACTION_COLUMNS, *AUXILIARY_GEOMETRY_COLUMNS):
+    for name in (
+        *EFFECTIVE_DERIVATIVE_COLUMNS,
+        *INTERACTION_COLUMNS,
+        *AUXILIARY_GEOMETRY_COLUMNS,
+    ):
         values = dataset.values[name][nearest]
         mean = float(np.sum(values * weights))
         spread = float(np.sqrt(np.sum(weights * (values - mean) ** 2)))
@@ -285,6 +372,16 @@ def estimate_public_mmg_prior(
             "neighbor_min": float(np.min(values)),
             "neighbor_max": float(np.max(values)),
         }
+
+    source_effective_coefficients = {
+        name: estimates[name]["weighted_mean"]
+        for name in EFFECTIVE_DERIVATIVE_COLUMNS
+    }
+    project_enu_coefficients = (
+        transform_yoshimura_effective_coefficients_to_project_enu(
+            source_effective_coefficients
+        )
+    )
 
     nearest_cases = [
         {
@@ -313,14 +410,32 @@ def estimate_public_mmg_prior(
             "top_k": selected_k,
             "cases": nearest_cases,
         },
-        "effective_hull_coefficients": {
+        "source_effective_hull_coefficients": {
             name: estimates[name] for name in EFFECTIVE_DERIVATIVE_COLUMNS
+        },
+        "project_enu_effective_hull_coefficients": {
+            name: {
+                "weighted_mean": project_enu_coefficients[name],
+                "weighted_spread": estimates[name]["weighted_spread"],
+                "neighbor_min": estimates[name]["neighbor_min"],
+                "neighbor_max": estimates[name]["neighbor_max"],
+            }
+            for name in EFFECTIVE_DERIVATIVE_COLUMNS
         },
         "single_screw_single_rudder_interaction_priors": {
             name: estimates[name] for name in INTERACTION_COLUMNS
         },
         "auxiliary_geometry_ratio_priors_not_for_automatic_geometry_design": {
             name: estimates[name] for name in AUXILIARY_GEOMETRY_COLUMNS
+        },
+        "coordinate_transform": {
+            "source_body_axes": "x_forward_y_starboard_positive_positive_clockwise_yaw",
+            "project_body_axes": "x_forward_y_port_positive_positive_counter_clockwise_yaw",
+            "beta_transform": "unchanged_standard_MMG_beta_is_positive_for_port_drift",
+            "r_yaw_force_transform": (
+                "r, lateral force and yaw moment signs are transformed together; "
+                "the listed project_enu_effective_hull_coefficients apply those signs"
+            ),
         },
         "basis_notes": {
             "X_beta_r_minus_m_y": "published combined term; not raw X_beta_r",
