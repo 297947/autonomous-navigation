@@ -22,6 +22,8 @@ def _synthetic_history():
         x_g_m=1.4,
     )
     x_prop = np.full(time.size, 120_000.0)
+    y_prop = 2_000.0 * np.sin(0.13 * time)
+    n_prop = 40_000.0 * np.cos(0.16 * time)
     x_rudder = 4_000.0 * np.sin(0.2 * time)
     y_rudder = 18_000.0 * np.sin(0.19 * time)
     n_rudder = 70_000.0 * np.cos(0.21 * time)
@@ -50,8 +52,8 @@ def _synthetic_history():
     )
     expected_hull = (
         total_x - x_prop - x_rudder,
-        total_y - y_rudder,
-        total_n - n_rudder,
+        total_y - y_prop - y_rudder,
+        total_n - n_prop - n_rudder,
     )
     return (
         time,
@@ -59,7 +61,9 @@ def _synthetic_history():
         sway_midship,
         yaw_rate,
         mass,
-        AppendageForceSamples(x_prop, x_rudder, y_rudder, n_rudder),
+        AppendageForceSamples(
+            x_prop, y_prop, n_prop, x_rudder, y_rudder, n_rudder
+        ),
         expected_hull,
     )
 
