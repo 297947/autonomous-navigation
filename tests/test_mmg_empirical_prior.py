@@ -147,6 +147,7 @@ def test_committed_target_empirical_prior_summary_matches_recomputed_estimate():
 def test_yoshimura_source_coefficients_are_transformed_to_project_enu_signs():
     from shipnav.ship_model.mmg_empirical_prior import (
         EFFECTIVE_DERIVATIVE_COLUMNS,
+        evaluate_project_enu_effective_hull_polynomial,
         transform_yoshimura_effective_coefficients_to_project_enu,
     )
 
@@ -184,4 +185,25 @@ def test_prior_report_contains_source_and_project_enu_effective_coefficients():
     )
     assert project["N_beta_r2"]["neighbor_min"] <= (
         project["N_beta_r2"]["neighbor_max"]
+    )
+
+
+def test_project_enu_effective_hull_polynomial_evaluator():
+    from shipnav.ship_model.mmg_empirical_prior import EFFECTIVE_DERIVATIVE_COLUMNS
+
+    coefficients = {name: 1.0 for name in EFFECTIVE_DERIVATIVE_COLUMNS}
+    result = evaluate_project_enu_effective_hull_polynomial(
+        beta_rad=0.1,
+        r_prime=0.2,
+        coefficients=coefficients,
+    )
+
+    assert result["x_effective_polynomial_prime"] == pytest.approx(
+        0.1**2 + 0.1 * 0.2 + 0.2**2 + 0.1**4
+    )
+    assert result["y_effective_polynomial_prime"] == pytest.approx(
+        0.1 + 0.2 + 0.1**3 + 0.1**2 * 0.2 + 0.1 * 0.2**2 + 0.2**3
+    )
+    assert result["n_effective_polynomial_prime"] == pytest.approx(
+        0.1 + 0.2 + 0.1**3 + 0.1**2 * 0.2 + 0.1 * 0.2**2 + 0.2**3
     )
