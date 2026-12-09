@@ -347,3 +347,20 @@ New implementation:
 - docs/mmg_hull_derivative_identification.md
 
 The target ShipMMG template remains null-valued. No N7 or M1102 hydrodynamic derivatives have been copied into the target configuration. The new design basis enables empirical-prior and sensitivity studies while keeping physical identification blocked on target-vessel force/trial data.
+
+
+## 9. Public empirical MMG prior (2026-12-09)
+
+A 20-case public S1-S20 subset has been transcribed from Table 1 in Guzelbulut (2025), adapted from the Yoshimura et al. empirical MMG database work. The underlying source is described as 32 hydrodynamic behaviours from 30 ships; the selected subset excludes fishing vessels, ferries, trimmed cases and twin-propeller ships.
+
+The target working geometry feature vector (L/B≈5.379, B/d=3.0, Cb≈0.7464) lies within the public sample bounds. A geometry-weighted empirical-prior estimator has been implemented with leave-one-out neighbour-count selection and weighted coefficient dispersion.
+
+The table's three added-mass-combined coefficients are preserved explicitly and are not treated as raw derivatives. The prior applies only to the single-propeller/single-rudder deep-water branch. It does not resolve propulsion architecture or shallow-water hydrodynamics.
+
+See:
+- data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv
+- docs/mmg_empirical_prior_method.md
+- src/shipnav/ship_model/mmg_empirical_prior.py
+- scripts/estimate_target_mmg_empirical_prior.py
+
+Target parameter configuration remains null-valued; empirical priors are not target physical identification.
