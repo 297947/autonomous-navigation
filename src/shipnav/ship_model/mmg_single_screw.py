@@ -29,6 +29,7 @@ from shipnav.ship_model.propeller_open_water import (
 from shipnav.ship_model.propulsion_layout import (
     BodyWrench,
     PropellerStation,
+    aggregate_body_forces,
 )
 
 
@@ -174,6 +175,7 @@ class MMGForceBreakdown:
     wake_fraction: float
     hull_wrench: BodyWrench
     propeller_load: PropellerLoad
+    propeller_wrench: BodyWrench
     rudder_load: RudderLoad
     total_wrench: BodyWrench
 
@@ -330,6 +332,10 @@ class MMGSingleScrewSingleRudderModel:
             water_density_kg_m3=self.water_density_kg_m3,
             lpp_m=self.lpp_m,
         )
+        propeller_wrench = aggregate_body_forces(
+            (propeller_load.body_force,),
+            lpp_m=self.lpp_m,
+        )
         rudder_load = evaluate_mmg_rudder_load(
             self.rudder.geometry,
             self.rudder.interaction,
@@ -348,17 +354,17 @@ class MMGSingleScrewSingleRudderModel:
         total = BodyWrench(
             force_x_n=(
                 hull_wrench.force_x_n
-                + propeller_load.body_force.force_x_n
+                + propeller_wrench.force_x_n
                 + rudder_load.body_wrench.force_x_n
             ),
             force_y_n=(
                 hull_wrench.force_y_n
-                + propeller_load.body_force.force_y_n
+                + propeller_wrench.force_y_n
                 + rudder_load.body_wrench.force_y_n
             ),
             yaw_moment_nm=(
                 hull_wrench.yaw_moment_nm
-                + propeller_load.body_force.yaw_moment_nm
+                + propeller_wrench.yaw_moment_nm
                 + rudder_load.body_wrench.yaw_moment_nm
             ),
         )
@@ -370,6 +376,7 @@ class MMGSingleScrewSingleRudderModel:
             wake_fraction=wake,
             hull_wrench=hull_wrench,
             propeller_load=propeller_load,
+            propeller_wrench=propeller_wrench,
             rudder_load=rudder_load,
             total_wrench=total,
         )
