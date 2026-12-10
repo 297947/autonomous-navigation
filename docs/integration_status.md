@@ -420,3 +420,23 @@ New files:
 - data/reference_vessels/target_cargo_1000t_design_basis/published_formula_crosscheck.yaml
 
 The target configuration remains unpopulated. The next physical data bottleneck is now concentrated in the target propeller curve/operating point, thrust deduction, rudder geometry/actuator and wake-drift coefficients, plus calm-water resistance.
+
+
+## 10. Target propeller open-water envelope (2026-12-10)
+
+The target propulsion workstream now has a public Wageningen B-series open-water model:
+- 39-term K_T and 47-term K_Q polynomials transcribed from the public MSS `WageningData.txt`, based on Oosterveld & van Oossanen (1975), Re=2×10^6.
+- exact cubic-in-J coefficients are generated for fixed Z, EAR and P/D; no curve fitting is used.
+- ITTC-1978 section-drag full-scale correction is implemented and checked against the Holtrop–Mennen worked example.
+- the Dp/d prior from the eight nearest S1-S20 cases gives a central diameter of about 1.456 m and a neighbour range of about 1.236–1.581 m for the 3.0 m draft working geometry.
+- a 45-case sensitivity grid spans Z=4/5/6, EAR=0.55/0.70/0.85 and P/D=0.7/0.9/1.0/1.1/1.3.
+
+The correction is not assumed to increase K_T and decrease K_Q for every candidate: at the small central diameter and 30 μm roughness assumption, some candidates have a negative correction. The implementation preserves the sign from the published formula rather than forcing a desired sign.
+
+New implementation:
+- data/empirical_priors/wageningen_b_series_re2e6.csv
+- src/shipnav/ship_model/wageningen_b_series.py
+- scripts/build_target_propeller_open_water_envelope.py
+- docs/target_propeller_open_water_design_envelope.md
+
+The B-series grid is a fixed-pitch preliminary design family. It does not confirm the target shaft arrangement, CPP operation, engine map, RPM, aperture clearance, cavitation margin or propeller-hull interaction. No curve has been inserted into the target ShipMMG configuration. The target propulsion architecture remains unresolved.
