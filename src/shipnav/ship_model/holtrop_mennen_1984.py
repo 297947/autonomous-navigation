@@ -310,7 +310,7 @@ def estimate_holtrop_mennen_1984(
         * 9.81
         * exp(
             m3 * froude**-0.9
-            + m4 * __import__("math").cos(wave_lambda / froude**2)
+            + m4 * cos(wave_lambda / froude**2)
         )
     )
     if froude <= 0.4:
@@ -421,7 +421,9 @@ def build_mmg_resistance_curve(
     if len(speeds) < 2 or any(
         right <= left for left, right in zip(speeds, speeds[1:])
     ):
-        raise ValueError("speeds_mps must be strictly increasing with at least two points")
+        raise ValueError(
+            "speeds_mps must be strictly increasing with at least two points"
+        )
     results = [
         estimate_holtrop_mennen_1984(speed, parameters)
         for speed in speeds
@@ -553,10 +555,25 @@ def build_holtrop_mennen_resistance_envelope(
         "summary_by_speed": summary,
         "scenarios": scenario_results,
         "limitations": [
-            "Empirical calm-water deep-water method; not validated for shallow inland water or bank effects.",
-            "The output depends on assumed Cp, Cm, Cwp, LCB, stern shape and bulb geometry.",
-            "No appendage resistance is included unless appendage area is explicitly supplied.",
-            "No target-specific towing-tank, CFD or sea-trial resistance data are available.",
-            "The resulting resistance curve is a prior scenario, not a measured target resistance curve.",
+            (
+                "Empirical calm-water deep-water method; not validated for shallow "
+                "inland water or bank effects."
+            ),
+            (
+                "The output depends on assumed Cp, Cm, Cwp, LCB, stern shape and "
+                "bulb geometry."
+            ),
+            (
+                "No appendage resistance is included unless appendage area is "
+                "explicitly supplied."
+            ),
+            (
+                "No target-specific towing-tank, CFD or sea-trial resistance data "
+                "are available."
+            ),
+            (
+                "The resulting resistance curve is a prior scenario, not a measured "
+                "target resistance curve."
+            ),
         ],
     }
