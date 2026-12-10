@@ -35,6 +35,7 @@ from shipnav.ship_model.mmg_shallow_water import (
     VALIDATED_H_OVER_T_RANGE,
     build_mmg_shallow_water_resistance_curve,
     estimate_shallow_water_resistance,
+    millward_additional_form_factor,
 )
 from shipnav.ship_model.mmg_single_screw import (
     MMGSingleScrewSingleRudderModel,
@@ -855,6 +856,11 @@ def run_sensitivity(
                 h_over_t * basis_geometry["draft_m"]
                 if h_over_t is not None
                 else None
+            ),
+            "millward_Dk": (
+                millward_additional_form_factor(h_over_t)
+                if h_over_t is not None
+                else 0.0
             ),
             "method": (
                 "Millward_1989_resistance_only_increment"
