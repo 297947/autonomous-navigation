@@ -126,6 +126,8 @@ def compare_deep_and_shallow_reports(
             raise ValueError("water domain differs between paired reports")
         if report.get("hull_model_form") != deep_report.get("hull_model_form"):
             raise ValueError("hull model form differs between paired reports")
+        if report.get("operating_mode") != deep_report.get("operating_mode"):
+            raise ValueError("operating mode differs between paired reports")
 
     baseline_identity = _paired_sample_identity(deep_report)
     comparisons = []
@@ -200,6 +202,7 @@ def compare_deep_and_shallow_reports(
         "target_geometry": deep_report.get("target_geometry"),
         "water_domain": deep_report.get("water_domain"),
         "architecture": deep_report.get("architecture"),
+        "operating_mode": deep_report.get("operating_mode"),
         "hull_model_form": deep_report.get("hull_model_form"),
         "sample_count_requested": deep_report.get("sample_count_requested"),
         "paired_sample_identity": [
@@ -267,6 +270,7 @@ def run_sweep(
     h_over_t_values: tuple[float, ...],
     water_domain: str,
     y_beta_source: str,
+    operating_mode: str = "constant_speed",
 ) -> dict[str, Any]:
     lower, upper = VALIDATED_H_OVER_T_RANGE
     if not h_over_t_values:
@@ -289,6 +293,7 @@ def run_sweep(
         y_beta_source=y_beta_source,
         water_domain=water_domain,
         h_over_t=None,
+        operating_mode=operating_mode,
     )
     shallow = [
         run_sensitivity(
@@ -301,6 +306,7 @@ def run_sweep(
             y_beta_source=y_beta_source,
             water_domain=water_domain,
             h_over_t=ratio,
+            operating_mode=operating_mode,
         )
         for ratio in h_over_t_values
     ]
@@ -311,6 +317,7 @@ def run_sweep(
         "time_step_s": dt_s,
         "duration_s": duration_s,
         "h_over_t_values": list(h_over_t_values),
+        "operating_mode": operating_mode,
     }
     return report
 
@@ -328,6 +335,11 @@ def main() -> int:
         type=float,
         nargs="+",
         default=list(DEFAULT_H_OVER_T_VALUES),
+    )
+    parser.add_argument(
+        "--operating-mode",
+        choices=("constant_speed", "fixed_deep_water_rpm"),
+        default="constant_speed",
     )
     parser.add_argument(
         "--water-domain",
@@ -356,6 +368,7 @@ def main() -> int:
             tuple(args.h_over_t),
             args.water_domain,
             args.y_beta_source,
+            operating_mode=args.operating_mode,
         )
     except (OSError, KeyError, TypeError, ValueError) as exc:
         parser.error(str(exc))
