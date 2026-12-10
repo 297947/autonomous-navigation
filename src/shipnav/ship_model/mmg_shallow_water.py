@@ -18,7 +18,6 @@ from shipnav.ship_model.holtrop_mennen_1984 import (
     estimate_holtrop_mennen_1984,
 )
 
-
 VALIDATED_H_OVER_T_RANGE = (1.2, 19.3)
 
 
