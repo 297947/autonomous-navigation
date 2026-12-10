@@ -31,6 +31,11 @@ from shipnav.ship_model.mmg_rudder import (
     RudderGeometry,
     RudderInteractionParameters,
 )
+from shipnav.ship_model.mmg_shallow_water import (
+    VALIDATED_H_OVER_T_RANGE,
+    build_mmg_shallow_water_resistance_curve,
+    estimate_shallow_water_resistance,
+)
 from shipnav.ship_model.mmg_single_screw import (
     MMGSingleScrewSingleRudderModel,
     PropellerWakeLaw,
@@ -180,6 +185,7 @@ def build_conditional_model(
     coefficient_set: Any,
     y_beta_source: YBetaSource = "knn_s1_s20",
     hardware_reference_geometry: dict[str, float] | None = None,
+    h_over_t: float | None = None,
 ) -> tuple[MMGSingleScrewSingleRudderModel, dict[str, Any]]:
     """Build one single-screw/FPP candidate with an explicit Y_beta model form."""
     hardware_geometry = hardware_reference_geometry or geometry
@@ -208,10 +214,24 @@ def build_conditional_model(
     )
     selected_t_p = float(median(thrust_deduction_scenarios.values()))
 
-    nominal_resistance = estimate_holtrop_mennen_1984(
+    deep_water_point = estimate_holtrop_mennen_1984(
         NOMINAL_SPEED_MPS,
         resistance_parameters,
-    ).resistance_total_n
+    )
+    shallow_water_point = (
+        estimate_shallow_water_resistance(
+            NOMINAL_SPEED_MPS,
+            resistance_parameters,
+            h_over_t,
+        )
+        if h_over_t is not None
+        else None
+    )
+    nominal_resistance = (
+        shallow_water_point.shallow_water_resistance_n
+        if shallow_water_point is not None
+        else deep_water_point.resistance_total_n
+    )
     powering = solve_single_screw_propeller_operating_point(
         ship_speed_mps=NOMINAL_SPEED_MPS,
         resistance_total_n=nominal_resistance,
@@ -360,6 +380,34 @@ def build_conditional_model(
         },
         "resistance_scenario_id": "median_Holtrop_Mennen_108_case",
         "resistance_midship_coefficient": resistance_parameters.midship_coefficient,
+        "resistance_model": (
+            "Holtrop_Mennen_1984_plus_Millward_viscous_increment"
+            if shallow_water_point is not None
+            else "Holtrop_Mennen_1984_deep_water"
+        ),
+        "h_over_t": h_over_t,
+        "water_depth_m": (
+            shallow_water_point.water_depth_m
+            if shallow_water_point is not None
+            else None
+        ),
+        "deep_water_resistance_n": deep_water_point.resistance_total_n,
+        "operating_resistance_n": nominal_resistance,
+        "additional_shallow_resistance_n": (
+            shallow_water_point.additional_shallow_resistance_n
+            if shallow_water_point is not None
+            else 0.0
+        ),
+        "millward_dk": (
+            shallow_water_point.millward_dk
+            if shallow_water_point is not None
+            else 0.0
+        ),
+        "nominal_speed_power_balance_mode": (
+            "shaft_rate_resolved_to_hold_nominal_speed"
+            if shallow_water_point is not None
+            else "deep_water_nominal_speed_power_balance"
+        ),
     }
     return model, metadata
 
@@ -666,6 +714,7 @@ def run_sensitivity(
     duration_s: float,
     y_beta_source: YBetaSource = "knn_s1_s20",
     water_domain: Literal["seawater", "freshwater"] = "seawater",
+    h_over_t: float | None = None,
 ) -> dict[str, Any]:
     reference_geometry = load_target_geometry(design_basis)
     if water_domain == "freshwater":
@@ -677,6 +726,12 @@ def run_sensitivity(
         basis_geometry = reference_geometry
     else:
         raise ValueError("water_domain must be 'seawater' or 'freshwater'")
+    if h_over_t is not None:
+        lower, upper = VALIDATED_H_OVER_T_RANGE
+        if not lower <= h_over_t <= upper:
+            raise ValueError(
+                f"h_over_t must be within the published range [{lower}, {upper}]"
+            )
     geometry = {
         "lpp_m": basis_geometry["Lpp_m"],
         "breadth_m": basis_geometry["B_m"],
@@ -695,9 +750,17 @@ def run_sensitivity(
     _, selected_resistance = _median_resistance_parameters(basis_geometry)
     resistance_index = int(selected_resistance["scenario_id"].rsplit("_", 1)[1])
     resistance_parameters = hull_scenarios[resistance_index]
-    resistance_curve = build_mmg_resistance_curve(
-        RESISTANCE_SPEED_GRID_MPS,
-        resistance_parameters,
+    resistance_curve = (
+        build_mmg_shallow_water_resistance_curve(
+            RESISTANCE_SPEED_GRID_MPS,
+            resistance_parameters,
+            h_over_t,
+        )
+        if h_over_t is not None
+        else build_mmg_resistance_curve(
+            RESISTANCE_SPEED_GRID_MPS,
+            resistance_parameters,
+        )
     )
     coefficient_set = load_wageningen_b_series_coefficients()
 
@@ -712,6 +775,7 @@ def run_sensitivity(
                 coefficient_set,
                 y_beta_source=y_beta_source,
                 hardware_reference_geometry=reference_geometry,
+                h_over_t=h_over_t,
             )
             shaft_rps = float(metadata["propeller"]["nominal_shaft_rate_rps"])
             turning_starboard = simulate_turning_circle(
@@ -784,6 +848,26 @@ def run_sensitivity(
         "status": "conditional_single_screw_single_rudder_sensitivity_not_target_validation",
         "target_geometry": basis_geometry,
         "water_domain": water_domain,
+        "shallow_water_condition": {
+            "enabled": h_over_t is not None,
+            "h_over_t": h_over_t,
+            "water_depth_m": (
+                h_over_t * basis_geometry["draft_m"]
+                if h_over_t is not None
+                else None
+            ),
+            "method": (
+                "Millward_1989_resistance_only_increment"
+                if h_over_t is not None
+                else "deep_water_resistance"
+            ),
+            "validated_h_over_t_range": list(VALIDATED_H_OVER_T_RANGE),
+            "operating_point_policy": (
+                "recalculate_propeller_shaft_rate_to_hold_nominal_speed"
+                if h_over_t is not None
+                else "deep_water_nominal_operating_point"
+            ),
+        },
         "hydrostatic_loading_condition": {
             "reference_seawater_draft_m": reference_geometry["draft_m"],
             "operating_draft_m": basis_geometry["draft_m"],
@@ -825,11 +909,30 @@ def run_sensitivity(
             "rudder_rate_deg_s": RUDDER_RATE_DEG_S_REFERENCE,
         },
         "resistance": {
-            "method": "Holtrop_Mennen_1984",
+            "method": (
+                "Holtrop_Mennen_1984_plus_Millward_1989_resistance_increment"
+                if h_over_t is not None
+                else "Holtrop_Mennen_1984_deep_water"
+            ),
+            "h_over_t": h_over_t,
+            "water_depth_m": (
+                h_over_t * basis_geometry["draft_m"]
+                if h_over_t is not None
+                else None
+            ),
             "scenario_id": selected_resistance["scenario_id"],
             "scenario_parameters": selected_resistance["parameters"],
             "speed_domain_mps": list(RESISTANCE_SPEED_GRID_MPS),
-            "status": "median_deep_water_prior_not_measured_resistance",
+            "status": (
+                "conditional_shallow_water_resistance_prior_not_measured"
+                if h_over_t is not None
+                else "median_deep_water_prior_not_measured_resistance"
+            ),
+            "operating_point_policy": (
+                "propeller_shaft_rate_recomputed_to_hold_4p5_mps"
+                if h_over_t is not None
+                else "deep_water_nominal_operating_point"
+            ),
         },
         "propeller_candidate": {
             "series": "Wageningen_B_series",
@@ -877,8 +980,17 @@ def run_sensitivity(
                 "hardware geometry; squat and trim are not modelled."
             ),
             (
-                "Holtrop-Mennen is a calm-water deep-water resistance prior; no "
-                "shallow-water, bank, current or wind effects are included."
+                "The Millward correction, when enabled, modifies only the "
+                "frictional-resistance term; hull derivatives, added masses, "
+                "wake, thrust deduction and rudder interaction remain deep-water priors."
+            ),
+            (
+                "The shallow-water source validation is based on a TPTR pusher-barge, "
+                "not this provisional single-screw cargo design."
+            ),
+            (
+                "No squat, trim, under-keel-clearance feedback, bank forces, current "
+                "or wind effects are included."
             ),
             (
                 "No independent target-vessel turning or zig-zag trials are "
@@ -904,6 +1016,14 @@ def main() -> int:
         default="seawater",
     )
     parser.add_argument(
+        "--h-over-t",
+        type=float,
+        help=(
+            "Optional water-depth/draft ratio. Applies the published Millward "
+            "viscous-resistance increment only; valid range 1.2-19.3."
+        ),
+    )
+    parser.add_argument(
         "--y-beta-source",
         choices=("knn_s1_s20", "yoshimura_2025_formula"),
         default="knn_s1_s20",
@@ -923,6 +1043,7 @@ def main() -> int:
             args.duration_s,
             y_beta_source=args.y_beta_source,
             water_domain=args.water_domain,
+            h_over_t=args.h_over_t,
         )
     except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as exc:
         parser.error(str(exc))
