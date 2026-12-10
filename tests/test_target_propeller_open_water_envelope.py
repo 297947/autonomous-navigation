@@ -3,6 +3,10 @@ from pathlib import Path
 import pytest
 
 from scripts.build_target_propeller_open_water_envelope import build_report, load_target_geometry
+from shipnav.ship_model.wageningen_b_series import (
+    WageningenBSeriesGeometry,
+    evaluate_ittc_1978_propeller_correction,
+)
 from shipnav.ship_model.mmg_empirical_prior import (
     DEFAULT_DATASET,
     load_public_mmg_prior_dataset,
@@ -69,9 +73,24 @@ def test_all_scenarios_keep_the_exact_cubic_open_water_coefficients():
         assert len(model_curve["kq_coefficients_ascending_J_power"]) == 4
         assert len(full_curve["kt_coefficients_ascending_J_power"]) == 4
         assert len(full_curve["kq_coefficients_ascending_J_power"]) == 4
-        assert full_curve["kt_coefficients_ascending_J_power"][0] > (
-            model_curve["kt_coefficients_ascending_J_power"][0]
+        geometry = WageningenBSeriesGeometry(
+            blade_count=scenario["propeller_geometry"]["blade_count"],
+            pitch_diameter_ratio=scenario["propeller_geometry"][
+                "pitch_diameter_ratio"
+            ],
+            expanded_area_ratio=scenario["propeller_geometry"][
+                "expanded_area_ratio"
+            ],
         )
-        assert full_curve["kq_coefficients_ascending_J_power"][0] < (
+        correction = evaluate_ittc_1978_propeller_correction(
+            geometry,
+            diameter_m=scenario["diameter_prior_m"]["central"],
+        )
+        assert full_curve["kt_coefficients_ascending_J_power"][0] == pytest.approx(
+            model_curve["kt_coefficients_ascending_J_power"][0]
+            + correction.delta_kt
+        )
+        assert full_curve["kq_coefficients_ascending_J_power"][0] == pytest.approx(
             model_curve["kq_coefficients_ascending_J_power"][0]
+            + correction.delta_kq
         )
