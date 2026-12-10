@@ -75,11 +75,11 @@ The 30 μm roughness is a standard preliminary assumption, not a measured target
 
 ## 4. Candidate grid
 
-The generated envelope includes 36 combinations:
+The generated envelope includes 45 combinations:
 
 - (Z\in\{4,5,6\});
 - (A_E/A_0\in\{0.55,0.70,0.85\});
-- (P/D\in\{0.7,0.9,1.1,1.3\}).
+- (P/D\in\{0.7,0.9,1.0,1.1,1.3\}).
 
 These are sensitivity candidates inside the B-series regression domain. They are not claims about the target vessel's actual propeller.
 
