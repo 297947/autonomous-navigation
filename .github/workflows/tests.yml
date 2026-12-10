@@ -142,7 +142,7 @@ jobs:
       - name: Build conditional single-screw propeller powering envelope
         run: python scripts/build_target_propeller_powering_envelope.py --json-out results/target_cargo_1000t_propeller_powering_envelope.json
       - name: Run conditional target single-screw MMG sensitivity ensemble
-        run: python scripts/run_target_conditional_mmg_sensitivity.py --sample-count 12 --seed 20261210 --dt-s 0.05 --duration-s 120 --json-out results/target_cargo_1000t_conditional_mmg_sensitivity.json
+        run: python scripts/run_target_conditional_mmg_sensitivity.py --sample-count 12 --seed 20261210 --dt-s 0.05 --duration-s 240 --json-out results/target_cargo_1000t_conditional_mmg_sensitivity.json
       - name: Upload target-vessel design and empirical-prior reports
         if: always()
         uses: actions/upload-artifact@v4
