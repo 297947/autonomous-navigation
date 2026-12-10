@@ -261,6 +261,19 @@ def build_conditional_model(
         rudder=rudder,
         lateral_basis="beta",
     )
+    initial_state = ShipState(
+        x_m=0.0,
+        y_m=0.0,
+        heading_rad=0.0,
+        surge_mps=NOMINAL_SPEED_MPS,
+        sway_mps=0.0,
+        yaw_rate_radps=0.0,
+    )
+    initial_forces = model.force_breakdown(
+        initial_state,
+        rudder_angle_port_rad=0.0,
+        propeller_rps=powering.shaft_rate_rps,
+    )
     metadata = {
         "sample_id": sample["sample_id"],
         "source_case_id": sample["source_case_id"],
@@ -289,6 +302,17 @@ def build_conditional_model(
             "rate_deg_s": RUDDER_RATE_DEG_S_REFERENCE,
             "max_angle_deg": RUDDER_MAX_DEG,
             "eta_Dp_over_H": propeller_diameter / rudder_height,
+        },
+        "nominal_straight_ahead_force_balance": {
+            "hull_force_x_n": initial_forces.hull_wrench.force_x_n,
+            "propeller_force_x_n": initial_forces.propeller_wrench.force_x_n,
+            "rudder_force_x_n": initial_forces.rudder_load.body_wrench.force_x_n,
+            "total_force_x_n": initial_forces.total_wrench.force_x_n,
+            "hull_force_y_n": initial_forces.hull_wrench.force_y_n,
+            "propeller_force_y_n": initial_forces.propeller_wrench.force_y_n,
+            "rudder_force_y_n": initial_forces.rudder_load.body_wrench.force_y_n,
+            "total_force_y_n": initial_forces.total_wrench.force_y_n,
+            "total_yaw_moment_nm": initial_forces.total_wrench.yaw_moment_nm,
         },
         "resistance_scenario_id": "median_Holtrop_Mennen_108_case",
         "resistance_midship_coefficient": resistance_parameters.midship_coefficient,
@@ -378,11 +402,21 @@ def simulate_turning_circle(
         previous_position = position
 
     tail_count = max(1, min(len(speeds), int(round(10.0 / dt_s))))
-    steady_yaw = float(np.mean(yaw_rates[-tail_count:]))
-    steady_speed = float(np.mean(speeds[-tail_count:]))
-    steady_diameter = (
-        2.0 * steady_speed / math.radians(steady_yaw)
-        if steady_yaw > 1.0e-6
+    previous_start = max(0, len(speeds) - 2 * tail_count)
+    previous_speed = float(np.mean(speeds[previous_start : -tail_count]))
+    previous_yaw = float(np.mean(yaw_rates[previous_start : -tail_count]))
+    tail_mean_yaw = float(np.mean(yaw_rates[-tail_count:]))
+    tail_mean_speed = float(np.mean(speeds[-tail_count:]))
+    speed_change = abs(tail_mean_speed - previous_speed) / max(
+        abs(previous_speed), 1.0e-6
+    )
+    yaw_change = abs(tail_mean_yaw - previous_yaw) / max(
+        abs(previous_yaw), 1.0e-6
+    )
+    tail_converged = speed_change <= 0.05 and yaw_change <= 0.05
+    tail_diameter = (
+        2.0 * tail_mean_speed / math.radians(tail_mean_yaw)
+        if tail_mean_yaw > 1.0e-6
         else None
     )
     return {
@@ -398,11 +432,17 @@ def simulate_turning_circle(
             else None
         ),
         "max_yaw_rate_deg_s": max(yaw_rates, default=0.0),
-        "steady_yaw_rate_deg_s": steady_yaw,
-        "steady_speed_mps": steady_speed,
-        "steady_diameter_over_Lpp": (
-            steady_diameter / model.lpp_m if steady_diameter is not None else None
+        "tail_mean_yaw_rate_deg_s": tail_mean_yaw,
+        "tail_mean_speed_mps": tail_mean_speed,
+        "tail_kinematic_diameter_over_Lpp": (
+            tail_diameter / model.lpp_m if tail_diameter is not None else None
         ),
+        "tail_window_s": 10.0,
+        "tail_convergence": {
+            "speed_relative_change": speed_change,
+            "yaw_rate_relative_change": yaw_change,
+            "converged_within_5_percent": tail_converged,
+        },
         "final_speed_mps": speeds[-1] if speeds else None,
         "final_heading_unwrapped_deg": math.degrees(unwrapped_heading),
     }
@@ -628,9 +668,9 @@ def run_sensitivity(
             "advance_over_Lpp",
             "tactical_diameter_over_Lpp",
             "max_yaw_rate_deg_s",
-            "steady_yaw_rate_deg_s",
-            "steady_speed_mps",
-            "steady_diameter_over_Lpp",
+            "tail_mean_yaw_rate_deg_s",
+            "tail_mean_speed_mps",
+            "tail_kinematic_diameter_over_Lpp",
         ),
         "turning_35_port": (
             "advance_over_Lpp",
