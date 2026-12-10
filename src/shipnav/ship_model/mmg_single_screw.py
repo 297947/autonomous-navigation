@@ -135,7 +135,7 @@ class PropellerWakeLaw:
                 _positive(value, name)
 
     @classmethod
-    def from_prior_sample(cls, sample: dict[str, Any]) -> "PropellerWakeLaw":
+    def from_prior_sample(cls, sample: dict[str, Any]) -> PropellerWakeLaw:
         """Build a constant-wake law from the Yoshimura-derived prior sample.
 
         The published Yoshimura method treats propeller effective wake as
