@@ -601,3 +601,14 @@ No single public reference ship found in this audit meets all target requirement
 - [ ] Add low/central/high propeller diameter sensitivity to the powering solver.
 - [ ] Add engine/gearbox RPM and torque constraints only when a target or reference engine map is available.
 - [ ] Run a conditional single-screw MMG simulation using a clearly labelled median powering point, retaining the full scenario ensemble.
+
+
+## Paired target MMG Y-beta model-form sensitivity (2026-12-10)
+
+- [x] Add a separate conditional MMG branch that replaces only the kNN Y-beta sample with the published Yoshimura 2025 merchant even-keel formula.
+- [x] Run paired 12-sample ensembles with the same seed and identical non-Y-beta inputs.
+- [x] Verify propeller diameter, wake, thrust deduction, nominal shaft rate/power and rudder geometry are unchanged between branches.
+- [x] Compare per-sample 35-degree turning, 10/10 and 20/20 zig-zag manoeuvring indices.
+- [x] Commit the paired comparison summary and retain both coefficient branches without averaging.
+- [ ] Expand paired sensitivity to additional formula-versus-kNN interaction terms only where the published formula definitions and coefficient bases can be mapped without ambiguity.
+- [ ] Use target-specific zig-zag and turning data to discriminate the Y-beta model forms.
