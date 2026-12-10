@@ -85,7 +85,10 @@ def build_target_report(
             "parameters": selected_parameters.__dict__,
         },
         "source_method": {
-            "paper": "Zhang et al. (2025), Towards autonomous inland shipping: a manoeuvring model in confined waterways",
+            "paper": (
+                "Zhang et al. (2025), Towards autonomous inland shipping: "
+                "a manoeuvring model in confined waterways"
+            ),
             "doi": "10.1080/17445302.2024.2358284",
             "equation": "Eq. (6): Dk = 0.644 * (H/T)^(-1.72)",
             "underlying_reference": "Millward (1989)",
