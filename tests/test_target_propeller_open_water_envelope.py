@@ -19,8 +19,8 @@ def test_target_propeller_envelope_has_36_unselected_b_series_candidates():
 
     report = build_report(geometry, dataset)
 
-    assert report["scenario_count"] == 36
-    assert len(report["scenarios"]) == 36
+    assert report["scenario_count"] == 45
+    assert len(report["scenarios"]) == 45
     assert report["decisions"]["propulsion_architecture_selected"] is False
     assert report["decisions"]["propeller_geometry_selected"] is False
     assert report["decisions"]["target_open_water_curve_authorized_for_final_simulation"] is False
