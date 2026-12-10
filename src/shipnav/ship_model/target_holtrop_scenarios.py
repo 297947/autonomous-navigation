@@ -67,17 +67,6 @@ def derive_density_loading_condition(
             "displacement_volume_m3": volume,
         }
     )
-    result["hydrostatic_density_adjustment"] = {
-        "reference_density_kg_m3": float(geometry["water_density_kg_m3"]),
-        "reference_draft_m": float(geometry["draft_m"]),
-        "reference_displacement_volume_m3": float(
-            geometry["displacement_volume_m3"]
-        ),
-        "adjustment_method": (
-            "fixed_displacement_mass_and_hull_form_constant_Cb; "
-            "recalculate volume=mass/rho and draft=volume/(Lpp*B*Cb)"
-        ),
-    }
     return result
 
 
