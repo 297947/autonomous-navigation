@@ -480,3 +480,22 @@ A 2024 inland pusher-barge study ([DOI 10.1080/17445302.2024.2358284](https://do
 **Selection decision:** use N7 as the closest public size-scale reference for the approximately 1,000 t target, and retain M1102 as the independently reproduced cargo-ship MMG benchmark. Keep both parameter sets separate. There is still no verified public, exact 1,000 t general-cargo vessel dataset with complete raw MMG inputs and downloadable free-running time histories.
 
 Before constructing an executable N7 configuration, resolve the Lpp conflict, R0 sign, missing negative-branch wake coefficient, propeller position/CPP operating point and the mismatch between the N7 wake law and stock ShipMMG. Do not substitute stock ShipMMG wake equations and call the result an exact N7 reproduction.
+
+
+## 15. JICA near-1,000 DWT cargo operating references (2026-12-10)
+
+A deeper extraction of the original JICA Chapter 19 tables identified speed and installed-power values in addition to the previously recorded dimensions.
+
+- **MINH TUAN 02**, JICA Table 19.1.7 row 20: 1,002 DWT, 53.75 × 8.59 m, draft 3.80 m, 9.2 kn, 408 CV (about 300.08 kW), built 1998. A public identity record links the former name MINH TUAN 02 to **TRUNG NGHIA 02**, IMO 8954178, a Vietnamese general cargo ship. [Identity cross-reference](https://www.aisfriends.com/vessels/TRUNG-NGHIA-02/8954178/1).
+- **Ninh Binh Port sea-cum-river 1,000 DWT example**, JICA Table 19.1.6: 73.7 × 10.8 m, draft 3.0 m, 16.7 km/h (about 9.02 kn), two engines of 225 CV each (about 330.97 kW total).
+- **QUOC VIET 09**, JICA Table 19.1.7 row 16: 993 DWT, 8.8 kn, 428 CV (about 314.79 kW).
+- **QUANG VINH 07**, JICA Table 19.1.7 row 21: 1,046 DWT, 10.0 kn, 408 CV (about 300.08 kW).
+
+The selected public examples define a contextual operating reference span of 8.8–10.0 kn and about 300–331 kW. They are DWT-scale reference ships, not the 1,000 t displacement target. MINH TUAN 02's 1,002 DWT makes it physically impossible for that same vessel to have a 1,000 t displacement mass. JICA's two-engine notation does not establish shaft or propeller count.
+
+The machine-readable records and DWT feasibility gate are stored in:
+- `data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml`
+- `scripts/build_target_vessel_design_envelope.py`
+- `docs/target_cargo_1000t_design_basis.md`
+
+The observed speed points and second near-1,000 DWT engine-power band are now incorporated into the conditional Holtrop/B-series single-screw powering envelope. They remain contextual comparisons, not target requirements.
