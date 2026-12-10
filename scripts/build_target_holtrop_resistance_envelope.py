@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import yaml
 
 from shipnav.ship_model.holtrop_mennen_1984 import (
     build_holtrop_mennen_resistance_envelope,
@@ -23,6 +24,7 @@ from shipnav.ship_model.target_holtrop_scenarios import (
     build_target_scenarios,
     load_target_geometry,
 )
+
 
 def build_report(geometry: dict[str, float]) -> dict[str, Any]:
     scenarios = build_target_scenarios(geometry)
