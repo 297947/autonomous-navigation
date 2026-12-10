@@ -575,3 +575,17 @@ No single public reference ship found in this audit meets all target requirement
 - [x] Preserve 8.8–10.0 kn and 300–331 kW as an observed comparison envelope, not a target requirement.
 - [ ] Use the observed speed/power envelope to define conditional propeller operating-point sweeps over diameter, wake fraction, shaft rate and B-series geometry.
 - [ ] Do not choose single/twin shaft or rudder architecture until a technical drawing or registry record confirms it.
+
+
+## Conditional propeller powering work package (2026-12-10)
+
+- [x] Implement a bisection solver for J from the required thrust, wake, thrust deduction and Wageningen K_T(J).
+- [x] Calculate shaft RPM, torque, open-water power, delivered power and shaft power from K_Q(J).
+- [x] Verify effective-thrust closure and power-balance identity with synthetic open-water curves.
+- [x] Couple 3 Holtrop resistance scenarios, 45 propeller geometries, 3 wake priors and 3 thrust-deduction priors.
+- [x] Compare candidate shaft power with the contextual JICA/VIWA engine-power bracket without treating it as target installed power.
+- [ ] Inspect the generated 10,935-case powering report and narrow the candidate speed/propeller region.
+- [ ] Add propeller diameter low/central/high sensitivity to the powering solver.
+- [ ] Add engine/gearbox RPM and torque constraints when a target engine specification is available.
+- [ ] Run a conditional single-screw MMG simulation using the median powering point, while preserving the full scenario ensemble.
+- [ ] Confirm propulsion architecture and validate against a named vessel's trial/powering data.
