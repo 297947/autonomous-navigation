@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import csv
 from dataclasses import dataclass
-from math import isfinite, pi
+from math import isfinite, log10, pi
 from pathlib import Path
 from typing import Any
 
@@ -23,7 +23,7 @@ DEFAULT_COEFFICIENT_FILE = Path(
     "data/empirical_priors/wageningen_b_series_re2e6.csv"
 )
 DEFAULT_REYNOLDS_NUMBER = 2.0e6
-DEFAULT_J_DOMAIN = (0.1, 1.5)
+DEFAULT_J_DOMAIN = (0.0, 1.5)
 
 
 @dataclass(frozen=True)
@@ -280,7 +280,7 @@ def evaluate_ittc_1978_propeller_correction(
     log_argument = chord / roughness
     if log_argument <= 0.0:
         raise ValueError("chord/roughness ratio must be positive")
-    drag_base = 1.89 + 1.62 * __import__("math").log10(log_argument)
+    drag_base = 1.89 + 1.62 * log10(log_argument)
     if drag_base <= 0.0:
         raise ValueError("ITTC-1978 drag correction logarithm is outside its domain")
     delta_cd = (2.0 + 4.0 * thickness_ratio) * (
