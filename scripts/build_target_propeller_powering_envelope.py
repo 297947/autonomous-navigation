@@ -427,12 +427,27 @@ def build_report(
             "Target shaft count and CPP/fixed-pitch architecture are not confirmed.",
             "The central propeller diameter is a geometry-conditioned empirical prior.",
             "Holtrop-Mennen resistance is a deep-water calm-water prior, not measured target resistance.",
-            "Wake is an empirical Yoshimura prior; propeller t_P is a separate three-formula empirical scenario, not a target measurement.",
-            "Yoshimura one_minus_t_R is a rudder interaction term and is not used as propeller t_P.",
+            (
+                "Wake is an empirical Yoshimura prior; propeller t_P is a separate "
+                "three-formula empirical scenario, not a target measurement."
+            ),
+            (
+                "Yoshimura one_minus_t_R is a rudder interaction term and is not "
+                "used as propeller t_P."
+            ),
             "The B-series full-scale correction assumes 30 micrometre blade roughness.",
-            "No engine/gearbox map, shaft RPM limit, cavitation check or blade strength check is included.",
-            "The VIWA class and near-1,000 DWT power brackets are contextual references, not target installed power.",
-            "The added 8.8-10.0 kn speed points are JICA operating references for nearby DWT vessels, not target speed requirements.",
+            (
+                "No engine/gearbox map, shaft RPM limit, cavitation check or blade "
+                "strength check is included."
+            ),
+            (
+                "The VIWA class and near-1,000 DWT power brackets are contextual "
+                "references, not target installed power."
+            ),
+            (
+                "The added 8.8-10.0 kn speed points are JICA operating references "
+                "for nearby DWT vessels, not target speed requirements."
+            ),
         ],
         "decisions": {
             "target_propeller_selected": False,
