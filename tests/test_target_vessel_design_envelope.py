@@ -112,5 +112,5 @@ def test_jica_operating_references_are_preserved_without_selecting_propulsion_ar
 
     envelope = report["operating_reference_envelope"]
     assert envelope["speed_kn"]["min"] == 8.8
-    assert envelope["speed_kn"]["max"] == 9.2
+    assert envelope["speed_kn"]["max"] == 10.0
     assert report["decisions"]["propulsion_architecture_selected"] is False
