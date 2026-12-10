@@ -440,3 +440,23 @@ New implementation:
 - docs/target_propeller_open_water_design_envelope.md
 
 The B-series grid is a fixed-pitch preliminary design family. It does not confirm the target shaft arrangement, CPP operation, engine map, RPM, aperture clearance, cavitation margin or propeller-hull interaction. No curve has been inserted into the target ShipMMG configuration. The target propulsion architecture remains unresolved.
+
+
+## 11. Target deep-water resistance envelope (2026-12-10)
+
+The first target resistance model is now implemented using Holtrop–Mennen 1984. The provisional 1,000 t displacement geometry (Lpp=48.41 m, B=9.0 m, T=3.0 m, Cb=0.7464) lies inside the typical empirical domain for all 108 hull-form scenarios.
+
+The scenario grid varies C_M (0.96/0.98/0.99), C_WP (0.85/0.90/0.95), LCB (-2/0/+2% LWL), stern shape (normal/U-shaped) and bulb area (0/4 m²). It produces dimensional resistance components, total resistance, effective power and MMG R0-prime curves over 2–6 m/s.
+
+The R0-prime conversion is:
+R0' = RT / (0.5 * rho * Lpp * draft * U^2).
+
+The 1984 form factor is cross-checked against the published Holtrop worked example (1+k1≈1.185; LR≈81.385 m). Tests also verify friction/appendage components and fail-closed Cp domain checks.
+
+New implementation:
+- src/shipnav/ship_model/holtrop_mennen_1984.py
+- scripts/build_target_holtrop_resistance_envelope.py
+- tests/test_holtrop_mennen_1984.py
+- docs/target_resistance_envelope_method.md
+
+This remains a preliminary calm-water deep-water resistance prior. Appendage and transom drag are excluded because target drawings are unavailable; bulb area and hull-form coefficients are sensitivity assumptions. No shallow-water/bank correction or target-specific towing/CFD/sea-trial validation is included.
