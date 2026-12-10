@@ -5,6 +5,7 @@ import pytest
 
 from scripts.run_target_conditional_mmg_sensitivity import (
     NOMINAL_SPEED_MPS,
+    run_sensitivity,
     RESISTANCE_SPEED_GRID_MPS,
     build_conditional_model,
     simulate_turning_circle,
@@ -13,6 +14,9 @@ from scripts.run_target_conditional_mmg_sensitivity import (
 from shipnav.schemas.navigation import ShipState
 from shipnav.ship_model.holtrop_mennen_1984 import build_mmg_resistance_curve
 from shipnav.ship_model.mmg_empirical_prior import load_public_mmg_prior_dataset
+from shipnav.ship_model.mmg_shallow_water import (
+    build_mmg_shallow_water_resistance_curve,
+)
 from shipnav.ship_model.mmg_prior_ensemble import generate_target_mmg_prior_ensemble
 from shipnav.ship_model.target_holtrop_scenarios import (
     DEFAULT_DESIGN_BASIS,
@@ -26,7 +30,11 @@ DESIGN_BASIS = Path(DEFAULT_DESIGN_BASIS)
 DATASET_PATH = Path("data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv")
 
 
-def _conditional_model(y_beta_source="knn_s1_s20", water_domain="seawater"):
+def _conditional_model(
+    y_beta_source="knn_s1_s20",
+    water_domain="seawater",
+    h_over_t=None,
+):
     reference_geometry = load_target_geometry(DESIGN_BASIS)
     geometry = (
         derive_density_loading_condition(reference_geometry, 1000.0)
@@ -48,9 +56,17 @@ def _conditional_model(y_beta_source="knn_s1_s20", water_domain="seawater"):
         random_seed=20261210,
     )
     parameters = build_target_scenarios(geometry)[53]
-    resistance_curve = build_mmg_resistance_curve(
-        RESISTANCE_SPEED_GRID_MPS,
-        parameters,
+    resistance_curve = (
+        build_mmg_shallow_water_resistance_curve(
+            RESISTANCE_SPEED_GRID_MPS,
+            parameters,
+            h_over_t,
+        )
+        if h_over_t is not None
+        else build_mmg_resistance_curve(
+            RESISTANCE_SPEED_GRID_MPS,
+            parameters,
+        )
     )
     model, metadata = build_conditional_model(
         ensemble["samples"][0],
@@ -60,6 +76,7 @@ def _conditional_model(y_beta_source="knn_s1_s20", water_domain="seawater"):
         load_wageningen_b_series_coefficients(),
         y_beta_source=y_beta_source,
         hardware_reference_geometry=reference_geometry,
+        h_over_t=h_over_t,
     )
     return model, metadata
 
@@ -224,3 +241,48 @@ def test_freshwater_conditional_mmg_adjusts_draft_but_keeps_propeller_and_rudder
     assert freshwater_metadata["rudder"]["area_m2"] == pytest.approx(
         seawater_metadata["rudder"]["area_m2"]
     )
+
+
+def test_shallow_water_resistance_is_coupled_into_conditional_mmg_and_power_balance():
+    deep_model, deep_metadata = _conditional_model()
+    shallow_model, shallow_metadata = _conditional_model(h_over_t=1.5)
+
+    assert shallow_metadata["resistance_model"] == (
+        "Holtrop_Mennen_1984_plus_Millward_viscous_increment"
+    )
+    assert shallow_metadata["h_over_t"] == pytest.approx(1.5)
+    assert shallow_metadata["water_depth_m"] == pytest.approx(4.5)
+    assert shallow_metadata["additional_shallow_resistance_n"] > 0.0
+    assert shallow_metadata["operating_resistance_n"] > (
+        shallow_metadata["deep_water_resistance_n"]
+    )
+    assert shallow_metadata["propeller"]["nominal_shaft_power_w"] > (
+        deep_metadata["propeller"]["nominal_shaft_power_w"]
+    )
+    assert shallow_model.resistance_curve.evaluate(NOMINAL_SPEED_MPS) > (
+        deep_model.resistance_curve.evaluate(NOMINAL_SPEED_MPS)
+    )
+
+
+def test_shallow_water_mmg_uses_constant_speed_powering_policy_and_records_scope():
+    report = run_sensitivity(
+        DESIGN_BASIS,
+        DATASET_PATH,
+        sample_count=1,
+        random_seed=20261210,
+        dt_s=0.05,
+        duration_s=15.0,
+        h_over_t=3.0,
+    )
+
+    assert report["shallow_water_condition"]["enabled"] is True
+    assert report["shallow_water_condition"]["h_over_t"] == pytest.approx(3.0)
+    assert report["shallow_water_condition"]["water_depth_m"] == pytest.approx(9.0)
+    assert report["shallow_water_condition"]["operating_point_policy"] == (
+        "recalculate_propeller_shaft_rate_to_hold_nominal_speed"
+    )
+    assert report["resistance"]["method"] == (
+        "Holtrop_Mennen_1984_plus_Millward_1989_resistance_increment"
+    )
+    assert "No squat, trim" in " ".join(report["limitations"])
+    assert report["target_vessel_physical_validation_claimed"] is False
