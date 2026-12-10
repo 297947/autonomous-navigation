@@ -288,3 +288,14 @@ The current 1,215-case-per-speed powering sweep supports a provisional operating
 These are conditional single-screw/fixed-pitch model outputs, not measured target performance. The 300–331 kW JICA band is installed engine power on nearby 993–1,046 DWT vessels, not the target shaft-power requirement. The 4.5 m/s case remains the simulation baseline; no engine rating or final operational speed is selected.
 
 Machine-readable decision: `data/reference_vessels/target_cargo_1000t_design_basis/speed_power_design_envelope.yaml`.
+
+
+## 14. Paired deep-water MMG sensitivity across inland/coastal loading conditions
+
+The conditional single-screw/single-rudder MMG runner now supports both:
+- seawater reference loading: 1,025 kg/m³, T=3.000 m;
+- freshwater inland loading: 1,000 kg/m³, T=3.075 m at the same 1,000 t displacement mass and constant Cb.
+
+For this environmental comparison, the empirical hull/added-mass prior is regenerated against each loading-condition feature vector. Physical propeller diameter and rudder area are held fixed at their seawater reference hardware dimensions; they are not enlarged merely because the ship floats 2.5% deeper in freshwater. Resistance, nominal propeller operating point, water density and model draft are recalculated for the selected domain.
+
+The CI workflow now generates a separate freshwater conditional MMG sensitivity report alongside the seawater baseline. This adds an inland/coastal loading-condition comparison without claiming shallow-water manoeuvring validation. The current freshwater MMG branch still uses deep-water resistance and does not include squat, bank interaction, current or wind.
