@@ -137,7 +137,9 @@ def estimate_yoshimura_2025_published_regression(
         "source": {
             "authors": "Yoshimura, Nakamura, Yasukawa and Taniguchi",
             "year": 2025,
-            "title": (\n                "Practical Maneuvering Prediction Method from the principal particulars of ship"\n            ),
+            "title": (
+                "Practical Maneuvering Prediction Method from the principal particulars of ship"
+            ),
             "doi": "10.2534/jjasnaoe.41.21",
             "locators": {
                 "linear_hull_derivatives": "Equation_3.2",
@@ -189,11 +191,22 @@ def estimate_yoshimura_2025_published_regression(
             "target_vessel_physical_validation": False,
         },
         "limitations": [
-            (\n                "These are published regression point estimates, not target-vessel measurements."\n            ),
-            (\n                "The formula set does not provide the full 16-term hull derivative set "\n                "in this function."\n            ),
+            (
+                "These are published regression point estimates, not target-vessel measurements."
+            ),
+            (
+                "The formula set does not provide the full 16-term hull derivative set "
+                "in this function."
+            ),
             "The target propulsion architecture remains unconfirmed.",
-            (\n                "Epsilon and one_minus_w_R are returned only when one_minus_w_P " \n                "is independently supplied."\n            ),
-            (\n                "The even-keel implementation rejects non-zero trim rather than " \n                "guessing the Eq. (3.4) transcription."\n            ),
+            (
+                "Epsilon and one_minus_w_R are returned only when one_minus_w_P " 
+                "is independently supplied."
+            ),
+            (
+                "The even-keel implementation rejects non-zero trim rather than " 
+                "guessing the Eq. (3.4) transcription."
+            ),
         ],
     }
 
