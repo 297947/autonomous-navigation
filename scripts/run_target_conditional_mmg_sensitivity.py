@@ -496,6 +496,7 @@ def simulate_turning_circle(
     direction: str,
     dt_s: float,
     duration_s: float,
+    initial_speed_mps: float = NOMINAL_SPEED_MPS,
 ) -> dict[str, Any]:
     if direction not in ("starboard", "port"):
         raise ValueError("direction must be starboard or port")
@@ -504,7 +505,7 @@ def simulate_turning_circle(
         x_m=0.0,
         y_m=0.0,
         heading_rad=0.0,
-        surge_mps=NOMINAL_SPEED_MPS,
+        surge_mps=initial_speed_mps,
         sway_mps=0.0,
         yaw_rate_radps=0.0,
     )
@@ -629,6 +630,7 @@ def simulate_zigzag(
     rudder_deg: float,
     dt_s: float,
     duration_s: float,
+    initial_speed_mps: float = NOMINAL_SPEED_MPS,
 ) -> dict[str, Any]:
     rudder_limit = math.radians(rudder_deg)
     direction = -1.0
@@ -636,7 +638,7 @@ def simulate_zigzag(
         x_m=0.0,
         y_m=0.0,
         heading_rad=0.0,
-        surge_mps=NOMINAL_SPEED_MPS,
+        surge_mps=initial_speed_mps,
         sway_mps=0.0,
         yaw_rate_radps=0.0,
     )
@@ -680,7 +682,7 @@ def simulate_zigzag(
         directed_yaw = direction * state.yaw_rate_radps
 
         if reversal_count == 0 and directed_heading >= rudder_limit:
-            t_a_prime = time_s * NOMINAL_SPEED_MPS / model.lpp_m
+            t_a_prime = time_s * initial_speed_mps / model.lpp_m
             command = -direction * rudder_limit
             reversal_count = 1
         elif reversal_count == 1:
