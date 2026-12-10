@@ -276,6 +276,7 @@ def build_operating_map(
                                     "torque_kNm": load.torque_nm / 1000.0,
                                     "shaft_power_kW": shaft_power_kw,
                                     "loaded_ahead_condition": loaded,
+                                    "thrust_deduction_applied": False,
                                     "comparison_to_observed_installed_power_band": power_band,
                                 }
                                 rows.append(row)
