@@ -188,12 +188,35 @@ source_vessel_operating_references:
       propeller_count: null
       rudder_arrangement: null
       note: JICA does not report the propulsion arrangement in this table.
+  - id: quang_vinh_07_1046_dwt
+    role: registered_sea_cargo_speed_power_reference
+    source:
+      title: JICA Future Vessel Size of the IWT Fleet, Chapter 19, Table 19.1.7
+      url: https://openjicareport.jica.go.jp/pdf/11718418_02.pdf
+      locator: Table_19.1.7_row_21
+    reported_particulars:
+      dwt_t: 1046
+      length_m: 58.10
+      breadth_m: 9.30
+      draft_m: 3.60
+      speed_kn: 10.0
+      power_cv: 408
+      year_built: 2001
+    derived:
+      total_reported_power_kW: 300.08349
+      speed_mps: 5.14444
+    propulsion_uncertainty:
+      engine_count: null
+      shaft_count: null
+      propeller_count: null
+      rudder_arrangement: null
+      note: JICA does not report the propulsion arrangement in this table.
 operating_reference_envelope:
   status: observed_near_1000_DWT_reference_points_not_target_vessel_requirements
   speed_kn:
     min: 8.8
-    max: 9.2
-    nominal_reference: 9.0
+    max: 10.0
+    nominal_reference: 9.2
   total_installed_power_kW:
     min: 300.08349
     max: 330.9744375
