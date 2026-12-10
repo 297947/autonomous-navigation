@@ -71,7 +71,11 @@ def main() -> int:
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     parser.add_argument("--design-basis", type=Path, default=DEFAULT_DESIGN_BASIS)
     parser.add_argument("--scenario-id")
-    parser.add_argument(\n        "--vessel-category",\n        choices=("merchant", "fishing"),\n        default="merchant",\n    )
+    parser.add_argument(
+        "--vessel-category",
+        choices=("merchant", "fishing"),
+        default="merchant",
+    )
     parser.add_argument("--one-minus-w-p", type=float)
     parser.add_argument("--json-out", type=Path)
     args = parser.parse_args()
