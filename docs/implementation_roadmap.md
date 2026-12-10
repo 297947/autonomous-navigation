@@ -522,3 +522,19 @@ No single public reference ship found in this audit meets all target requirement
 - [ ] Select/source propeller open-water KT/KQ curve and rudder geometry/actuator limits for the confirmed architecture.
 - [ ] Integrate a beta-basis target MMG backend and validate it against N7/M1102 reference cases before using target priors.
 - [ ] Run uncertainty propagation on turning, zig-zag and COLAV safety metrics after the target MMG backend is complete.
+
+
+## Published regression cross-check and wake-prior work package (2026-12-10)
+
+- [x] Implement Yoshimura 2025 even-keel linear derivative formulas and merchant-ship interaction formulas.
+- [x] Implement source-to-project ENU sign conversion for the published linear coefficients.
+- [x] Retain the 2011 Yoshimura-Masumoto interaction formulas as a separate historical comparison, not blended into the 2025 estimates.
+- [x] Compare formula outputs with the S1-S20 kNN prior and record parameter-level differences.
+- [x] Identify (Y'_{\beta}) as the main formula-vs-kNN discrepancy (~22.3%) and preserve both branches.
+- [x] Invert the 2025 epsilon formula to derive a conditional (w_{P0}) prior from the kNN epsilon distribution.
+- [x] Propagate (w_{P0}), (1-w_P), and (1-w_R) through the 1,000-draw joint empirical sensitivity ensemble.
+- [ ] Obtain target propeller open-water (K_T/K_Q) curve, pitch and operating point.
+- [ ] Obtain or identify target thrust deduction (t_P), shaft/rpm and propeller position.
+- [ ] Obtain rudder geometry, actuator limits and C1/C2 wake-drift coefficients.
+- [ ] Build a complete calm-water target single-screw/single-rudder model only after the architecture is confirmed; retain other architecture branches.
+- [ ] Add shallow-water/bank corrections as a separate environmental model layer and validate against appropriate inland trials.
