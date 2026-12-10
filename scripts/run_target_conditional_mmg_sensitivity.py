@@ -11,7 +11,7 @@ import json
 import math
 from pathlib import Path
 from statistics import median
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import yaml
@@ -27,6 +27,9 @@ from shipnav.ship_model.mmg_empirical_prior import (
     load_public_mmg_prior_dataset,
 )
 from shipnav.ship_model.mmg_prior_ensemble import generate_target_mmg_prior_ensemble
+from shipnav.ship_model.mmg_yoshimura_regression import (
+    estimate_yoshimura_2025_published_regression,
+)
 from shipnav.ship_model.mmg_rudder import (
     RudderGeometry,
     RudderInteractionParameters,
@@ -77,6 +80,7 @@ RUDDER_AREA_REFERENCE_RATIO = 5.0 / (56.85 * 3.14)
 RUDDER_ASPECT_RATIO_ASSUMPTION = 1.5
 RUDDER_RATE_DEG_S_REFERENCE = 2.5
 RUDDER_MAX_DEG = 35.0
+YBetaSource = Literal["knn_s1_s20", "yoshimura_2025_formula"]
 BLADE_COUNT = 4
 EXPANDED_AREA_RATIO = 0.673
 PITCH_DIAMETER_RATIO = 0.942
@@ -173,8 +177,9 @@ def build_conditional_model(
     resistance_curve: ResistanceCoefficientCurve,
     resistance_parameters: Any,
     coefficient_set: Any,
+    y_beta_source: YBetaSource = "knn_s1_s20",
 ) -> tuple[MMGSingleScrewSingleRudderModel, dict[str, Any]]:
-    """Build one explicit single-screw/FPP candidate from a joint prior draw."""
+    """Build one single-screw/FPP candidate with an explicit Y_beta model form."""
     propeller_diameter = float(sample["auxiliary_geometry_ratios"]["D_p_m_prior_only"])
     propeller_geometry = WageningenBSeriesGeometry(
         blade_count=BLADE_COUNT,
@@ -254,8 +259,28 @@ def build_conditional_model(
             eta=propeller_diameter / rudder_height,
         ),
     )
+    if y_beta_source not in ("knn_s1_s20", "yoshimura_2025_formula"):
+        raise ValueError("unsupported Y_beta model-form source")
+    model_sample = sample
+    formula_y_beta = None
+    if y_beta_source == "yoshimura_2025_formula":
+        formula_prior = estimate_yoshimura_2025_published_regression(
+            lpp_m=geometry["Lpp_m"],
+            breadth_m=geometry["B_m"],
+            draft_m=geometry["draft_m"],
+            block_coefficient=geometry["Cb"],
+            vessel_category="merchant",
+            trim_over_mean_draft=0.0,
+            one_minus_w_p=1.0 - wake.w_p0,
+        )
+        formula_y_beta = float(formula_prior["project_enu_linear_coefficients"]["Y_beta"])
+        model_sample = dict(sample)
+        model_sample["raw_hull_derivatives_project_enu_beta_basis"] = dict(
+            sample["raw_hull_derivatives_project_enu_beta_basis"]
+        )
+        model_sample["raw_hull_derivatives_project_enu_beta_basis"]["Y_beta"] = formula_y_beta
     model = MMGSingleScrewSingleRudderModel.from_prior_sample(
-        sample,
+        model_sample,
         resistance_curve=resistance_curve,
         propeller=propeller,
         rudder=rudder,
@@ -277,6 +302,13 @@ def build_conditional_model(
     metadata = {
         "sample_id": sample["sample_id"],
         "source_case_id": sample["source_case_id"],
+        "hull_model_form": {
+            "Y_beta_source": y_beta_source,
+            "Y_beta_used_project_enu": model.hull_derivatives.y_beta,
+            "Y_beta_knn_sample": sample["raw_hull_derivatives_project_enu_beta_basis"]["Y_beta"],
+            "Y_beta_2025_formula": formula_y_beta,
+            "scope": "Y_beta_only_model_form_branch; all other sample parameters held fixed",
+        },
         "source_case_weight": sample["source_case_weight"],
         "propeller": {
             "diameter_m": propeller_diameter,
@@ -620,6 +652,7 @@ def run_sensitivity(
     random_seed: int,
     dt_s: float,
     duration_s: float,
+    y_beta_source: YBetaSource = "knn_s1_s20",
 ) -> dict[str, Any]:
     basis_geometry = load_target_geometry(design_basis)
     geometry = {
@@ -655,6 +688,7 @@ def run_sensitivity(
                 resistance_curve,
                 resistance_parameters,
                 coefficient_set,
+                y_beta_source=y_beta_source,
             )
             shaft_rps = float(metadata["propeller"]["nominal_shaft_rate_rps"])
             turning_starboard = simulate_turning_circle(
@@ -727,6 +761,11 @@ def run_sensitivity(
         "status": "conditional_single_screw_single_rudder_sensitivity_not_target_validation",
         "target_geometry": basis_geometry,
         "architecture": "single_propeller_single_rudder_fixed_pitch_candidate",
+        "hull_model_form": {
+            "Y_beta_source": y_beta_source,
+            "scope": "Y_beta_only_model_form_branch; all other sample parameters held fixed",
+            "formula_source": "Yoshimura_2025_Eq_3_2_merchant_even_keel",
+        },
         "sample_count_requested": sample_count,
         "sample_count_completed": len(successful),
         "sample_count_failed": sample_count - len(successful),
@@ -808,6 +847,11 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=20261210)
     parser.add_argument("--dt-s", type=float, default=0.05)
     parser.add_argument("--duration-s", type=float, default=120.0)
+    parser.add_argument(
+        "--y-beta-source",
+        choices=("knn_s1_s20", "yoshimura_2025_formula"),
+        default="knn_s1_s20",
+    )
     parser.add_argument("--json-out", type=Path)
     args = parser.parse_args()
 
@@ -821,6 +865,7 @@ def main() -> int:
             args.seed,
             args.dt_s,
             args.duration_s,
+            y_beta_source=args.y_beta_source,
         )
     except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as exc:
         parser.error(str(exc))
