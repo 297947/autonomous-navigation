@@ -495,7 +495,7 @@ The target powering envelope combines:
 - 3 thrust-deduction scenarios (0.112/0.192/0.270);
 - 9 speeds (2–6 m/s).
 
-This produces 1,215 candidate operating points per speed and 10,935 over the complete speed grid. Shaft power is compared with the JICA/VIWA 2×135–2×225 CV class reference only; this is not a confirmed target engine rating.
+The original 9-point speed grid has been extended with four JICA-observed near-1,000 DWT speeds (8.8, 9.02, 9.2 and 10.0 kn), giving 13 speeds, 1,215 candidate points per speed and 15,795 total conditional operating cases. Shaft power is compared with both the VIWA 2×135–2×225 CV class bracket and the selected 408–450 CV near-1,000 DWT operating-reference band. Neither is a confirmed target engine rating.
 
 New implementation:
 - src/shipnav/ship_model/propeller_powering.py
