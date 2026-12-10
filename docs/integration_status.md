@@ -393,3 +393,30 @@ New files:
 - docs/propeller_open_water_model.md
 
 Target propeller count, series, diameter and CPP/FPP operating map remain unresolved. Propeller-propeller interaction, target wake, shallow-water inflow and the rudder-force layer are still required before an executable target propulsion model can be claimed.
+
+
+## 10. Published MMG regression cross-check and implied propeller wake (2026-12-10)
+
+A direct Yoshimura 2025 formula implementation is now available alongside the S1-S20 geometry-weighted prior. It calculates the even-keel linear hull derivatives and merchant-ship interaction terms, applies the source-to-project ENU sign conversion, and compares the outputs without blending them. The older 2011 Yoshimura-Masumoto interaction regressions are retained as a separate historical reference.
+
+The main 2025 formula-vs-kNN differences are:
+- (Y'_{\beta}): about 22.3%;
+- (Y'_r-m'_x): about 4.65%;
+- (N'_{\beta}): about 0.45%;
+- (N'_r): about 6.93%;
+- (1-t_R): about 4.66%;
+- (a_H): about 9.02%;
+- (x'_H): about 3.87%;
+- (k_x): about 4.37%.
+
+The formula and S1-S20 prior are related to the same Yoshimura captive-test database; this is a consistency check, not independent validation. The (Y'_{\beta}) difference is retained as a model-form sensitivity branch.
+
+The 2025 epsilon relation is also inverted to derive an implied propeller nominal wake prior. The weighted-mean epsilon gives (w_{P0}\approx0.4425). The joint 1,000-draw ensemble now includes a distribution for (w_{P0}), (1-w_P) and (1-w_R). These are prior scenarios, not target-vessel measurements. The wake drift coefficients C1/C2 remain unknown.
+
+New files:
+- src/shipnav/ship_model/mmg_yoshimura_regression.py
+- scripts/compare_yoshimura_formula_vs_knn.py
+- docs/mmg_published_formula_crosscheck.md
+- data/reference_vessels/target_cargo_1000t_design_basis/published_formula_crosscheck.yaml
+
+The target configuration remains unpopulated. The next physical data bottleneck is now concentrated in the target propeller curve/operating point, thrust deduction, rudder geometry/actuator and wake-drift coefficients, plus calm-water resistance.
