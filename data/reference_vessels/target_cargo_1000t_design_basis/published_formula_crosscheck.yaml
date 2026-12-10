@@ -1,0 +1,73 @@
+schema_version: 1
+record_type: yoshimura_published_formula_vs_knn_consistency_check
+status: formula_vs_knn_consistency_check_not_external_validation
+target_geometry:
+  Lpp_m: 48.41
+  B_m: 9.0
+  draft_m: 3.0
+  Cb: 0.7464097226
+  L_over_B: 5.3788888889
+  B_over_d: 3.0
+  k_2d_over_L: 0.1239413344
+  CbB_over_L: 0.1387665256
+primary_formula_source:
+  authors: Yoshimura_et_al
+  year: 2025
+  title: Practical Maneuvering Prediction Method from the principal particulars of ship
+  doi: 10.2534/jjasnaoe.41.21
+  equations: [3.2, 3.8, 3.9, 3.10, 3.11]
+historical_formula_source:
+  authors: Yoshimura_and_Masumoto
+  year: 2011
+  title: Hydrodynamic Force Database with Medium High Speed Merchant Ships Including Fishing Vessels and Investigation into a Maneuvering Prediction Method
+  doi: 10.2534/jjasnaoe.14.63
+  equations: [3.2, 4.1, 4.3, 4.4, 4.5, 4.6, 4.7]
+knn_source:
+  dataset: data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv
+  selected_k: 8
+  nearest_cases: [S13, S14, S12, S10, S11, S17, S18, S9]
+  relationship_note: The S1-S20 subset and published formulas are related to the Yoshimura captive-test database; this is not independent external validation.
+linear_hull_crosscheck_project_enu:
+  Y_beta: {formula: -0.3750830761, knn_mean: -0.3066878866, relative_difference_percent: -22.3012}
+  Y_r_minus_m_x: {formula: 0.0527312797, knn_mean: 0.0503897279, relative_difference_percent: 4.6469}
+  N_beta: {formula: -0.1301384012, knn_mean: -0.1307267706, relative_difference_percent: 0.4501}
+  N_r: {formula: -0.0540456929, knn_mean: -0.0505441945, relative_difference_percent: -6.9276}
+interaction_crosscheck_2025:
+  one_minus_t_R: {formula: 0.7708193944, knn_mean: 0.8084838873, relative_difference_percent: -4.6587}
+  a_H: {formula: 0.4301762293, knn_mean: 0.3945834197, relative_difference_percent: 9.0204}
+  x_H_over_Lpp: {formula: -0.416, knn_mean: -0.4327264577, relative_difference_percent: 3.8654}
+  k_x: {formula: 0.555, knn_mean: 0.5317516962, relative_difference_percent: 4.3720}
+interaction_crosscheck_2011_legacy:
+  one_minus_t_R: {formula: 0.61, knn_mean: 0.8084838873, relative_difference_percent: -24.5501}
+  a_H: {formula: 0.2914097037, knn_mean: 0.3945834197, relative_difference_percent: -26.1475}
+  x_H_over_Lpp: {formula: -0.4, knn_mean: -0.4327264577, relative_difference_percent: 7.5629}
+  k_x: {formula: 0.55, knn_mean: 0.5317516962, relative_difference_percent: 3.4317}
+  gamma_R: {formula: 0.4258590427, knn_mean_mean_of_plus_minus: 0.4511493000, relative_difference_percent: -5.6057}
+  l_R_over_Lpp: {formula: -0.9, knn_mean: -0.9005489209, relative_difference_percent: 0.0610}
+main_disagreement:
+  parameter: Y_beta
+  relative_difference_percent: -22.3012
+  action: preserve_formula_and_knn_as_separate_branches_and_include_Y_beta_in_sensitivity_analysis
+implied_propeller_wake_from_knn_epsilon:
+  source_formula: epsilon = 0.426/(1-w_P) + 0.397
+  knn_epsilon_weighted_mean: 1.1611646477
+  implied_one_minus_w_P: 0.5574714838
+  implied_w_P0: 0.4425285162
+  implied_one_minus_w_R: 0.6473161790
+  status: implied_empirical_wake_prior_not_measured
+joint_ensemble_propeller_wake_distribution:
+  sample_count: 1000
+  seed: 20261209
+  unique_source_cases: 8
+  w_P0: {minimum: 0.1728155340, q05: 0.1728155340, median: 0.4614412137, q95: 0.5984919887, maximum: 0.5984919887, mean: 0.4083604906}
+  one_minus_w_P: {minimum: 0.4015080113, q05: 0.4015080113, median: 0.5385587863, q95: 0.8271844660, maximum: 0.8271844660, mean: 0.5916395094}
+  one_minus_w_R: {minimum: 0.5853986805, q05: 0.5853986805, median: 0.6398078382, q95: 0.7543922330, maximum: 0.7543922330, mean: 0.6608808853}
+  uncertainty_note: Empirical scenario quantiles from eight weighted source cases, not calibrated confidence intervals.
+limitations:
+  - Formula and kNN estimates are related to the same Yoshimura captive-test database; no independent external validation is implied.
+  - Y_beta disagreement remains material and must be propagated as a separate model-form branch.
+  - Wake fractions are inferred by inversion of epsilon, not measured on the target vessel.
+  - The wake law drift coefficients C1/C2 remain unknown.
+  - Propeller KT/KQ curve, pitch, shaft rpm, thrust deduction and rudder geometry remain unavailable for the target.
+  - The target propulsion architecture remains unconfirmed.
+  - No shallow-water or bank-effect corrections are included.
