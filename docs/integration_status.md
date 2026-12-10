@@ -460,3 +460,23 @@ New implementation:
 - docs/target_resistance_envelope_method.md
 
 This remains a preliminary calm-water deep-water resistance prior. Appendage and transom drag are excluded because target drawings are unavailable; bulb area and hull-form coefficients are sensitivity assumptions. No shallow-water/bank correction or target-specific towing/CFD/sea-trial validation is included.
+
+
+## 10. JICA operating references and DWT-feasibility gate (2026-12-10)
+
+A deeper extraction of JICA Chapter 19 Tables 19.1.6 and 19.1.7 has added speed and installed-power data for near-1,000 DWT sea/sea-river vessels.
+
+Key references:
+- MINH TUAN 02, later publicly identified as TRUNG NGHIA 02 (IMO 8954178), general cargo ship built 1998: 1,002 DWT, 53.75 × 8.59 m, draft 3.80 m, 9.2 kn, 408 CV (about 300.08 kW).
+- Ninh Binh Port sea-river 1,000 DWT example: 73.7 × 10.8 m, draft 3.0 m, 16.7 km/h (about 9.02 kn), two engines at 225 CV each (about 330.97 kW total).
+- QUOC VIET 09, 993 DWT: 8.8 kn, 428 CV (about 314.79 kW).
+- QUANG VINH 07, 1,046 DWT: 10.0 kn, 408 CV (about 300.08 kW).
+
+The selected operating-reference points suggest a preliminary comparison span of 8.8–10.0 kn and about 300–331 kW installed power. This is not a target-vessel speed/power requirement and does not identify propeller count: JICA's 2 × 225 CV entry establishes two engines only, not two shafts or two propellers.
+
+A DWT feasibility check has also been added to the geometry-envelope builder. It explicitly flags any source vessel with DWT at or above the 1,000 t target displacement as physically incompatible with being the same 1,000 t displacement vessel. Consequently:
+- VIWA 650 DWT geometry remains a physically possible working shape anchor for a 1,000 t displacement design (not a confirmed real vessel/loading condition);
+- MINH TUAN 02 / TRUNG NGHIA 02 remains a named geometry and operating reference, but cannot be the 1,000 t displacement target because its DWT is 1,002 t;
+- the VIWA 1,000 DWT standard dimensions remain a negative control.
+
+The 45-candidate B-series propeller envelope count is also corrected in its documentation. No propeller, shaft count or steering arrangement is selected.
