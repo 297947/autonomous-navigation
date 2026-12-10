@@ -89,3 +89,25 @@ The source Zhang et al. model is based on a twin-propeller/twin-rudder pusher-ba
 4. Add squat/sinkage/trim as a coupled speed- and depth-dependent state correction, not as a static resistance coefficient.
 5. Add bank effects only after channel geometry and a source-compatible bank-force model are available.
 6. Validate against a target-like single-screw cargo model or independent trials before claiming inland-waterway physical validity.
+
+
+## 6.1 Hydrostatic density correction for inland versus coastal loading
+
+A consistency issue was identified and corrected in the density comparison. The target is specified by a fixed displacement **mass** of 1,000 t. Holding both the 3.0 m seawater draft and 975.61 m³ displacement volume unchanged while changing density to 1,000 kg/m³ would no longer represent the same 1,000 t vessel.
+
+The revised builder therefore holds the hull form and displacement mass constant and recalculates displacement volume and equilibrium draft for each density:
+
+[
+
+abla=\frac{m}{\rho},\qquad
+T=\frac{\nabla}{L_{pp}B C_B}
+]
+
+For the current design point:
+- coastal seawater (1,025 kg/m³): displacement volume 975.61 m³, draft 3.000 m;
+- inland freshwater (1,000 kg/m³): displacement volume 1,000.00 m³, draft 3.075 m;
+- (L_{pp}), (B), and (C_B) are held constant.
+
+The freshwater draft is 2.5% greater. The builder now reselects the median Holtrop resistance scenario separately for each density-adjusted loading condition and calculates water depth from the actual domain draft. At H/T=1.2, this gives H=3.69 m in freshwater and H=3.60 m in seawater. Under-keel clearance is 0.615 m and 0.600 m respectively.
+
+This is a hydrostatic first-order adjustment under constant hull-form coefficients. It does not model dynamic sinkage, trim, squat or density stratification.
