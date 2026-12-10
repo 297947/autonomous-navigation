@@ -628,3 +628,14 @@ No single public reference ship found in this audit meets all target requirement
 - [ ] Validate the complete shallow-water model on a target-like single-screw cargo vessel.
 
 **Boundary:** the current implementation is a first-order resistance sensitivity only. It does not constitute a full shallow-water manoeuvring model.
+
+
+## Target speed/power envelope (2026-12-10)
+
+- [x] Couple 108-case Holtrop resistance, 45 Wageningen B-series propeller geometries, three wake fractions and three thrust-deduction correlations.
+- [x] Solve 1,215 conditional propeller operating points at each speed with thrust balance and shaft power/RPM.
+- [x] Add JICA near-1,000 DWT operating-speed points (8.8–10 kn) as comparison cases, not target requirements.
+- [x] Establish 4.5 m/s (8.75 kn) as the current conditional nominal MMG speed; retain 9.2 kn reference and 10 kn stress cases.
+- [x] Correct inland freshwater hydrostatic loading: same 1,000 t mass and hull form require T≈3.075 m at 1,000 kg/m³ versus 3.0 m at 1,025 kg/m³.
+- [ ] Confirm target engine/gearbox map, propeller geometry and propulsion architecture from a real ship technical record.
+- [ ] Re-run powering and MMG sensitivity with target-specific shaft/propeller/engine data.
