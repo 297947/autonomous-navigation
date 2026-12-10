@@ -104,7 +104,7 @@ def test_published_formula_comparison_does_not_blend_the_two_priors():
     comparison = compare_yoshimura_formula_with_empirical_prior(formula, prior)
 
     assert comparison["status"] == (
-        "independent_prior_cross_check_not_parameter_blending"
+        "formula_vs_knn_consistency_check_not_external_validation"
     )
     assert (
         comparison["coefficient_comparisons"]["Y_beta"][
@@ -116,3 +116,44 @@ def test_published_formula_comparison_does_not_blend_the_two_priors():
         comparison["coefficient_comparisons"]["N_beta"]["absolute_difference"]
         < 0.001
     )
+
+
+def test_legacy_2011_interaction_reference_is_kept_separate_from_2025_formula():
+    report = _estimate()
+    legacy = report["legacy_2011_interaction_reference_not_primary"]["values"]
+
+    assert legacy["one_minus_t_R"] == pytest.approx(0.61)
+    assert legacy["a_H"] == pytest.approx(2.10 * 0.7464097225837646 * 9.0 / 48.41)
+    assert legacy["x_H_over_Lpp"] == pytest.approx(-0.4)
+    assert legacy["k_x"] == pytest.approx(0.55)
+    assert legacy["gamma_R"] == pytest.approx(0.4258590427)
+    assert legacy["l_R_over_Lpp"] == pytest.approx(-0.9)
+
+
+def test_formula_vs_knn_cross_check_records_shared_database_relationship():
+    formula = _estimate()
+    prior = {
+        "project_enu_effective_hull_coefficients": {
+            "Y_beta": {"weighted_mean": -0.3067, "weighted_spread": 0.03},
+            "Y_r_minus_m_x": {"weighted_mean": 0.0504, "weighted_spread": 0.013},
+            "N_beta": {"weighted_mean": -0.1307, "weighted_spread": 0.012},
+            "N_r": {"weighted_mean": -0.0505, "weighted_spread": 0.005},
+        },
+        "single_screw_single_rudder_interaction_priors": {
+            "one_minus_t_R": {"weighted_mean": 0.8085, "weighted_spread": 0.078},
+            "a_H": {"weighted_mean": 0.3946, "weighted_spread": 0.051},
+            "x_H_over_L": {"weighted_mean": -0.4327, "weighted_spread": 0.024},
+            "k_x": {"weighted_mean": 0.5318, "weighted_spread": 0.036},
+            "gamma_R_plus": {"weighted_mean": 0.5599, "weighted_spread": 0.0876},
+            "gamma_R_minus": {"weighted_mean": 0.3424, "weighted_spread": 0.0563},
+            "l_R_over_L": {"weighted_mean": -0.9005, "weighted_spread": 0.0795},
+        },
+    }
+
+    comparison = compare_yoshimura_formula_with_empirical_prior(formula, prior)
+
+    assert comparison["evidence_relationship"].startswith(
+        "The published formulas and the S1-S20 subset are related"
+    )
+    assert "legacy_2011_gamma_R" in comparison["coefficient_comparisons"]
+    assert "legacy_2011_l_R_over_Lpp" in comparison["coefficient_comparisons"]
