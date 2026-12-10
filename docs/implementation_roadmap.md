@@ -564,3 +564,14 @@ No single public reference ship found in this audit meets all target requirement
 - [ ] Replace assumed C_M, C_WP, LCB, stern and bulb scenarios with approved target hydrostatics/drawings.
 - [ ] Add separate shallow-water and bank-effect resistance/propulsion corrections.
 - [ ] Validate resistance/powering against a named vessel's trial or towing-tank data.
+
+
+## Near-1,000 DWT operating reference work package (2026-12-10)
+
+- [x] Extract JICA Table 19.1.6 sea-river 1,000 DWT particulars, speed and two-engine power.
+- [x] Extract JICA Table 19.1.7 registered 900–1,100 DWT vessel speed/power points.
+- [x] Cross-identify MINH TUAN 02 with TRUNG NGHIA 02, IMO 8954178, as a general cargo ship built in 1998.
+- [x] Add a DWT-versus-target-displacement feasibility gate to the design-envelope builder.
+- [x] Preserve 8.8–10.0 kn and 300–331 kW as an observed comparison envelope, not a target requirement.
+- [ ] Use the observed speed/power envelope to define conditional propeller operating-point sweeps over diameter, wake fraction, shaft rate and B-series geometry.
+- [ ] Do not choose single/twin shaft or rudder architecture until a technical drawing or registry record confirms it.
