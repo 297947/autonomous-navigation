@@ -130,7 +130,7 @@ def estimate_yoshimura_2025_published_regression(
         # Eq. (3.10): epsilon=(1-w_R)/(1-w_P).
         epsilon = epsilon_numerator / wake + epsilon_intercept
         # Eq. (3.11): direct regression for the rudder effective wake.
-        one_minus_w_r = epsilon_intercept + epsilon_numerator * wake
+        one_minus_w_r = epsilon_numerator + epsilon_intercept * wake
 
     # 2011 formula set is retained as a historical interaction cross-check,
     # not substituted for the updated 2025 merchant-ship regressions.
