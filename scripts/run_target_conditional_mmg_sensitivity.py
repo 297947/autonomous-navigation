@@ -38,8 +38,9 @@ from shipnav.ship_model.mmg_single_screw import (
     SingleRudderConfiguration,
     SingleScrewPropellerConfiguration,
 )
-from shipnav.ship_model.propeller_open_water import OpenWaterPolynomial
-from shipnav.ship_model.propeller_powering import solve_single_screw_propeller_operating_point
+from shipnav.ship_model.propeller_powering import (
+    solve_single_screw_propeller_operating_point,
+)
 from shipnav.ship_model.propulsion_layout import PropellerStation
 from shipnav.ship_model.target_holtrop_scenarios import (
     DEFAULT_DESIGN_BASIS,
@@ -700,13 +701,34 @@ def run_sensitivity(
         "manoeuvring_summaries": summaries,
         "scenario_records": records,
         "limitations": [
-            "This branch assumes one fixed-pitch propeller and one conventional rudder; target architecture is unconfirmed.",
-            "Hull derivatives and interaction coefficients are public single-propeller/single-rudder empirical priors, not target measurements.",
-            "Added-mass ratios are approximate Motora chart readings; xG and yaw inertia are cross-reference/sensitivity assumptions.",
-            "The propeller diameter is an empirical Dp/d prior and the B-series geometry is a candidate, not a measured target propeller.",
-            "The rudder area ratio is scaled from N7, while rudder aspect ratio and actuator limits are assumptions/cross-references.",
-            "Holtrop-Mennen is a calm-water deep-water resistance prior; no shallow-water, bank, current or wind effects are included.",
-            "No independent target-vessel turning or zig-zag trials are available; this is not physical validation.",
+            (
+                "This branch assumes one fixed-pitch propeller and one conventional "
+                "rudder; target architecture is unconfirmed."
+            ),
+            (
+                "Hull derivatives and interaction coefficients are public "
+                "single-propeller/single-rudder empirical priors, not target measurements."
+            ),
+            (
+                "Added-mass ratios are approximate Motora chart readings; xG and yaw "
+                "inertia are cross-reference/sensitivity assumptions."
+            ),
+            (
+                "The propeller diameter is an empirical Dp/d prior and the B-series "
+                "geometry is a candidate, not a measured target propeller."
+            ),
+            (
+                "The rudder area ratio is scaled from N7, while rudder aspect ratio "
+                "and actuator limits are assumptions/cross-references."
+            ),
+            (
+                "Holtrop-Mennen is a calm-water deep-water resistance prior; no "
+                "shallow-water, bank, current or wind effects are included."
+            ),
+            (
+                "No independent target-vessel turning or zig-zag trials are "
+                "available; this is not physical validation."
+            ),
         ],
         "target_vessel_parameter_file_updated": False,
         "target_vessel_physical_validation_claimed": False,
