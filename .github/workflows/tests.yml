@@ -21,11 +21,6 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Run unit tests
         run: pytest -q
-      - name: Diagnose and normalize shallow-water imports
-        run: |
-          ruff check --diff src/shipnav/ship_model/mmg_shallow_water.py || true
-          ruff check --fix src/shipnav/ship_model/mmg_shallow_water.py
-          sed -n '1,25p' src/shipnav/ship_model/mmg_shallow_water.py
       - name: Lint target-vessel intake tooling
         run: |
           ruff check \
