@@ -11,7 +11,7 @@ from typing import Any
 
 import yaml
 
-from scripts.build_target_holtrop_resistance_envelope import (
+from shipnav.ship_model.target_holtrop_scenarios import (
     SPEED_GRID_MPS,
     build_target_scenarios,
     load_target_geometry,
