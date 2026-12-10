@@ -1,0 +1,101 @@
+# Conditional 1,000 t target-cargo MMG sensitivity study
+
+**Status:** conditional single-propeller/single-rudder model implemented and integrated into CI. This is an empirical engineering sensitivity study, not target-vessel identification or physical validation.
+
+## 1. Purpose
+
+The provisional target geometry, public MMG prior, Motora added-mass prior, Holtrop resistance envelope and Wageningen B-series propeller model are now coupled into a complete 3-DOF single-screw/single-rudder MMG simulation path.
+
+This removes the software dependency on receiving a complete target-ship parameter file before the manoeuvring simulator can be exercised. It does **not** remove the physical-data gap.
+
+## 2. Working geometry
+
+- displacement mass: 1,000 t (project requirement);
+- density assumption: 1,025 kg/m³;
+- displacement volume: 975.61 m³;
+- Lpp: 48.41 m (VIWA 650 DWT reported length × assumed 0.94);
+- B: 9.0 m;
+- draft: 3.0 m;
+- Cb: 0.7464 (derived).
+
+## 3. Conditional single-screw/single-rudder assumptions
+
+| Input | Current scenario | Evidence/status |
+|---|---:|---|
+| Propeller architecture | one fixed-pitch propeller | conditional branch only; target architecture unresolved |
+| Propeller series | Wageningen B-series | public open-water regression |
+| Blade count | 4 | N7 cross-reference |
+| Expanded area ratio | 0.673 | N7 Table 1 cross-reference |
+| Pitch/diameter | 0.942 | N7 secondary/ITTC cross-reference; not target measurement |
+| Diameter | sampled Dp/d prior × target draft | Yoshimura S1-S20 empirical prior |
+| Propeller x/Lpp | -0.47 | N7/M1102 position cross-reference |
+| Propeller wake | sample-specific constant wP0 | derived from Yoshimura empirical interaction prior |
+| Propeller thrust deduction tP | median of Heckscher, Danckwardt and Holtrop-Mennen correlations | empirical formula scenario, not measurement |
+| Rudder area | 5/(56.85×3.14) × Lpp × draft | N7 rudder-area ratio scaled to target geometry |
+| Rudder aspect ratio | 1.5 | explicit engineering assumption |
+| Rudder x/Lpp | -0.50 | N7/M1102 cross-reference |
+| Rudder rate | 2.5 deg/s | N7 actuator cross-reference |
+| Rudder interaction | sample-specific one-tR, aH, xH/L, epsilon, kx, gammaR±, lR/L | Yoshimura S1-S20 single-rudder prior |
+| Rudder slipstream area ratio eta | Dp/rudder height | standard MMG geometric relation |
+
+The source Yoshimura parameter (k_x) is mapped to the backend's (kappa) slipstream velocity correction factor. The rudder area and aspect ratio remain design assumptions; the backend does not represent a Becker flap rudder.
+
+## 4. Resistance and nominal propulsion point
+
+A median case is selected from the 108-case Holtrop-Mennen hull-form scenario grid. A speed-dependent positive resistance coefficient (R'_0(U)) is built over 0.5–7.0 m/s so the manoeuvring simulation remains inside the resistance curve domain as the ship slows in a turn.
+
+For each joint MMG prior sample, the nominal shaft rate is solved at 4.5 m/s (about 8.75 kn) using:
+- the median Holtrop-Mennen resistance at that speed;
+- the sample-specific propeller diameter and wake;
+- the sample-specific thrust deduction;
+- the Wageningen B-series (K_T(J)), (K_Q(J)) curve;
+- relative rotative and shaft efficiencies of 0.99 as explicit assumptions.
+
+The initial straight-ahead force balance is recorded in the output and tested. The simulation then holds shaft rate constant and applies a rate-limited rudder command. There is no engine governor, CPP pitch controller, gearbox map or autopilot controller in this scenario.
+
+## 5. Ensemble and manoeuvres
+
+The CI run uses a reproducible 12-sample subset of the 1,000-draw joint prior ensemble:
+- seed: 20261210;
+- RK4 timestep: 0.05 s;
+- nominal speed: 4.5 m/s;
+- simulation duration: 120 s;
+- 35° starboard and port turning circles;
+- 10°/10° starboard-first zig-zag;
+- 20°/20° starboard-first zig-zag.
+
+The report provides per-sample source-case identity, propeller diameter, wake, thrust deduction, nominal shaft rate/power, rudder geometry, manoeuvring indices and 5th/50th/95th percentile summaries.
+
+Tail-10-second means are reported as tail statistics. A separate 5% change check between adjacent 10-second windows indicates whether the final speed and yaw-rate are sufficiently stationary to be treated as pseudo-steady. Do not call a tail statistic a steady-state result when this convergence check fails.
+
+## 6. Interpretation boundary
+
+The output status is `conditional_single_screw_single_rudder_sensitivity_not_target_validation`.
+
+It is suitable for:
+- testing the end-to-end MMG code path with a traceable set of public priors;
+- identifying which uncertain coefficients dominate simulated manoeuvring response;
+- checking numerical stability and sensitivity to hull/added-mass/interaction samples;
+- defining the target-specific data needed to narrow the prior.
+
+It is not suitable for:
+- claiming that the target ship is single-screw/single-rudder;
+- declaring the target rudder or propeller dimensions;
+- predicting operational turning-circle compliance;
+- using the simulated manoeuvre indices as measured target data;
+- claiming shallow-water, bank, wind or current validity.
+
+The target ShipMMG configuration remains null-valued. Do not copy this conditional scenario into the executable target parameter file.
+
+## 7. Reproduction
+
+```bash
+python scripts/run_target_conditional_mmg_sensitivity.py \
+  --sample-count 12 \
+  --seed 20261210 \
+  --dt-s 0.05 \
+  --duration-s 120 \
+  --json-out results/target_cargo_1000t_conditional_mmg_sensitivity.json
+```
+
+The run is part of the GitHub Actions target-vessel report artifact. Unit tests verify model construction from a joint prior sample, one-step finite integration, and nominal straight-ahead propeller/resistance force balance.
