@@ -42,9 +42,23 @@ THRUST_DEDUCTION_SCENARIOS = (0.112, 0.192, 0.270)
 RELATIVE_ROTATIVE_EFFICIENCY_DEFAULT = 0.99
 SHAFT_EFFICIENCY_DEFAULT = 0.99
 CV_TO_W = 735.49875
+KNOT_TO_MPS = 0.514444
 JICA_ENGINE_POWER_REFERENCE_W = (
     2.0 * 135.0 * CV_TO_W,
     2.0 * 225.0 * CV_TO_W,
+)
+JICA_NEAR_1000_DWT_ENGINE_POWER_REFERENCE_W = (
+    408.0 * CV_TO_W,
+    450.0 * CV_TO_W,
+)
+JICA_NEAR_1000_DWT_SPEEDS_MPS = (
+    8.8 * KNOT_TO_MPS,
+    (16.7 / 3.6),
+    9.2 * KNOT_TO_MPS,
+    10.0 * KNOT_TO_MPS,
+)
+TARGET_POWERING_SPEED_GRID_MPS = tuple(
+    sorted(set(SPEED_GRID_MPS + JICA_NEAR_1000_DWT_SPEEDS_MPS))
 )
 
 
@@ -87,7 +101,7 @@ def _select_resistance_scenarios(
 def build_report(
     geometry: dict[str, float],
     dataset: Any,
-    speeds_mps: tuple[float, ...] = SPEED_GRID_MPS,
+    speeds_mps: tuple[float, ...] = TARGET_POWERING_SPEED_GRID_MPS,
 ) -> dict[str, Any]:
     features = _target_features(geometry)
     empirical_prior = estimate_public_mmg_prior(dataset, features)
@@ -198,6 +212,9 @@ def build_report(
         rpm_values = [item["shaft_rpm"] for item in solved]
         eta_values = [item["eta0"] for item in solved]
         low_power, high_power = JICA_ENGINE_POWER_REFERENCE_W
+        near_1000_low, near_1000_high = (
+            JICA_NEAR_1000_DWT_ENGINE_POWER_REFERENCE_W
+        )
         speed_summaries.append(
             {
                 "speed_mps": speed,
@@ -220,6 +237,25 @@ def build_report(
                     "note": (
                         "2x135 CV to 2x225 CV is a JICA VIWA class engine-power "
                         "reference only, not confirmed target installed power."
+                    ),
+                },
+                "power_vs_near_1000_dwt_operating_reference_band": {
+                    "reference_low_w": near_1000_low,
+                    "reference_high_w": near_1000_high,
+                    "below_low_count": sum(
+                        value < near_1000_low for value in power_values
+                    ),
+                    "within_bracket_count": sum(
+                        near_1000_low <= value <= near_1000_high
+                        for value in power_values
+                    ),
+                    "above_high_count": sum(
+                        value > near_1000_high for value in power_values
+                    ),
+                    "note": (
+                        "408 CV to 450 CV is the reported total power span for "
+                        "selected 993-1046 DWT sea/sea-river examples; it is not "
+                        "the target engine specification."
                     ),
                 },
                 "maximum_power_balance_relative_error": (
@@ -276,10 +312,21 @@ def build_report(
             "source": "Yoshimura_2025_S1_S20_wake_and_thrust_deduction_prior",
         },
         "engine_power_reference_w": {
-            "low": JICA_ENGINE_POWER_REFERENCE_W[0],
-            "high": JICA_ENGINE_POWER_REFERENCE_W[1],
-            "status": "external_VIWA_class_reference_not_target_engine_specification",
+            "viwa_class_reference": {
+                "low": JICA_ENGINE_POWER_REFERENCE_W[0],
+                "high": JICA_ENGINE_POWER_REFERENCE_W[1],
+                "status": "external_VIWA_class_reference_not_target_engine_specification",
+            },
+            "near_1000_dwt_operating_reference": {
+                "low": JICA_NEAR_1000_DWT_ENGINE_POWER_REFERENCE_W[0],
+                "high": JICA_NEAR_1000_DWT_ENGINE_POWER_REFERENCE_W[1],
+                "status": "selected_JICA_operating_points_not_target_engine_specification",
+            },
         },
+        "speed_grid_mps": list(speeds_mps),
+        "near_1000_dwt_reference_speeds_mps": list(
+            JICA_NEAR_1000_DWT_SPEEDS_MPS
+        ),
         "candidate_operating_points_per_speed": total_per_speed,
         "speed_summaries": speed_summaries,
         "limitations": [
@@ -290,7 +337,8 @@ def build_report(
             "Wake and thrust-deduction values are empirical prior scenarios, not target measurements.",
             "The B-series full-scale correction assumes 30 micrometre blade roughness.",
             "No engine/gearbox map, shaft RPM limit, cavitation check or blade strength check is included.",
-            "The power bracket is from VIWA standard-vessel records and is not target installed power.",
+            "The VIWA class and near-1,000 DWT power brackets are contextual references, not target installed power.",
+            "The added 8.8-10.0 kn speed points are JICA operating references for nearby DWT vessels, not target speed requirements.",
         ],
         "decisions": {
             "target_propeller_selected": False,
