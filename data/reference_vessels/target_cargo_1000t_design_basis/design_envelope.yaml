@@ -67,7 +67,7 @@ scenarios:
       water_density_kg_m3: 1025.0
     reason: useful lower-Cb size/shape sensitivity case only; N7 is a research vessel and its coefficients are not transferred.
   - id: registry_1002_dwt_shape_anchor
-    role: alternate_registered_cargo_shape
+    role: registered_cargo_operating_reference_not_1000t_displacement_candidate
     source:
       id: jica_vietnam_register_2000_2001
       title: JICA Future Vessel Size of the IWT Fleet, Chapter 19, Table 19.1.7
@@ -84,7 +84,7 @@ scenarios:
       ratio_sensitivity: [0.90, 0.93, 0.96]
       displacement_mass_kg: 1000000.0
       water_density_kg_m3: 1025.0
-    reason: real registered cargo-vessel proportions are useful for shape sensitivity; 1002 DWT is not 1000 t displacement.
+    reason: real registered cargo-vessel proportions and operating data are useful references, but this actual 1002 DWT vessel cannot be the 1000 t displacement target because displacement must exceed DWT; its dimensions are retained only as a geometric comparison.
   - id: viwa_1000_dwt_long_shape
     role: negative_control_dwt_displacement_mismatch
     source:
@@ -104,6 +104,103 @@ scenarios:
       displacement_mass_kg: 1000000.0
       water_density_kg_m3: 1025.0
     reason: deliberately demonstrates that a 1000 DWT standard vessel geometry is too long/slender to represent a 1000 t displacement hull without implausibly low derived Cb.
+
+source_vessel_operating_references:
+  - id: minh_tuan_02_trung_nghia_02_imo_8954178
+    role: named_real_general_cargo_operating_reference_not_target_hull_identification
+    identity:
+      JICA_registry_name: MINH TUAN 02
+      current_public_AIS_name: TRUNG NGHIA 02
+      IMO: 8954178
+      vessel_type: general_cargo_ship
+      year_built: 1998
+      identity_source_url: https://www.aisfriends.com/vessels/TRUNG-NGHIA-02/8954178/1
+    source:
+      title: JICA Future Vessel Size of the IWT Fleet, Chapter 19, Table 19.1.7
+      url: https://openjicareport.jica.go.jp/pdf/11718418_02.pdf
+      locator: Table_19.1.7_row_20
+    reported_particulars:
+      dwt_t: 1002
+      length_m: 53.75
+      breadth_m: 8.59
+      draft_m: 3.80
+      speed_kn: 9.2
+      power_cv: 408
+      year_built: 1998
+    derived:
+      total_reported_power_kW: 300.08349
+      speed_mps: 4.731
+    propulsion_uncertainty:
+      engine_count: null
+      shaft_count: null
+      propeller_count: null
+      rudder_arrangement: null
+      note: JICA reports total power only; the current AIS identity source does not expose a verified shaft-line or propulsion drawing.
+    displacement_compatibility:
+      target_displacement_mass_kg: 1000000
+      source_DWT_mass_kg: 1002000
+      same_vessel_can_have_target_displacement: false
+      reason: A vessel's displacement mass must exceed its deadweight mass because lightship mass is positive.
+  - id: ninh_binh_port_sea_river_1000_dwt
+    role: anonymous_sea_river_speed_power_reference
+    source:
+      title: JICA Future Vessel Size of the IWT Fleet, Chapter 19, Table 19.1.6
+      url: https://openjicareport.jica.go.jp/pdf/11718418_02.pdf
+      locator: Table_19.1.6_row_1000_DWT
+    reported_particulars:
+      dwt_t: 1000
+      length_m: 73.7
+      breadth_m: 10.8
+      draft_m: 3.0
+      speed_km_h: 16.7
+      engines: 2
+      power_per_engine_cv: 225
+    derived:
+      speed_kn: 9.0172786177
+      speed_mps: 4.6388888889
+      total_reported_power_cv: 450
+      total_reported_power_kW: 330.9744375
+    propulsion_uncertainty:
+      shaft_count: null
+      propeller_count: null
+      rudder_arrangement: null
+      note: The source states two engines but does not establish shaft or propeller count.
+  - id: quoc_viet_09_993_dwt
+    role: registered_sea_cargo_speed_power_reference
+    source:
+      title: JICA Future Vessel Size of the IWT Fleet, Chapter 19, Table 19.1.7
+      url: https://openjicareport.jica.go.jp/pdf/11718418_02.pdf
+      locator: Table_19.1.7_row_16
+    reported_particulars:
+      dwt_t: 993
+      length_m: 54.0
+      breadth_m: 8.62
+      draft_m: 3.85
+      speed_kn: 8.8
+      power_cv: 428
+      year_built: 1995
+    derived:
+      total_reported_power_kW: 314.793465
+      speed_mps: 4.526
+    propulsion_uncertainty:
+      engine_count: null
+      shaft_count: null
+      propeller_count: null
+      rudder_arrangement: null
+      note: JICA does not report the propulsion arrangement in this table.
+operating_reference_envelope:
+  status: observed_near_1000_DWT_reference_points_not_target_vessel_requirements
+  speed_kn:
+    min: 8.8
+    max: 9.2
+    nominal_reference: 9.0
+  total_installed_power_kW:
+    min: 300.08349
+    max: 330.9744375
+    nominal_reference: 315.0
+  interpretation: These are reported operating points for nearby 993-1002 DWT sea/sea-river cargo references. They are useful to define an initial speed/power comparison envelope, but must not be copied as the 1000 t displacement target's required speed or installed power.
+  propulsion_architecture: unresolved
+
 parameterization_policy:
   hull_derivatives: null
   propeller_parameters: null
