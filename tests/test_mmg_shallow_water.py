@@ -94,7 +94,15 @@ def test_shallow_water_envelope_keeps_each_depth_as_a_separate_scenario():
     assert "Squat, trim" in " ".join(report["limitations"])
 
 
-@pytest.mark.parametrize("ratio", [1.19, 20.0, 0.0, -1.0])
-def test_millward_correction_rejects_out_of_domain_depth_ratio(ratio):
-    with pytest.raises(ValueError, match="published validation range"):
+@pytest.mark.parametrize(
+    ("ratio", "message"),
+    [
+        (1.19, "published validation range"),
+        (20.0, "published validation range"),
+        (0.0, "must be finite and positive"),
+        (-1.0, "must be finite and positive"),
+    ],
+)
+def test_millward_correction_rejects_out_of_domain_depth_ratio(ratio, message):
+    with pytest.raises(ValueError, match=message):
         millward_additional_form_factor(ratio)
