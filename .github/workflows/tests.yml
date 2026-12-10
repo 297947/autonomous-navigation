@@ -78,7 +78,9 @@ jobs:
             scripts/run_target_conditional_mmg_sensitivity.py \
             tests/test_target_conditional_mmg_sensitivity.py \
             tests/test_propeller_powering.py \
-            tests/test_target_propeller_powering_envelope.py
+            tests/test_target_propeller_powering_envelope.py \
+            scripts/compare_target_mmg_ybeta_branches.py \
+            tests/test_compare_target_mmg_ybeta_branches.py
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
@@ -107,6 +109,7 @@ jobs:
           python scripts/identify_mmg_hull_derivatives.py --help
           python scripts/recover_mmg_hull_forces.py --help
           python scripts/estimate_target_mmg_empirical_prior.py --help
+          python scripts/compare_target_mmg_ybeta_branches.py --help
           python scripts/build_target_mmg_prior_ensemble.py --help
           python scripts/build_target_mmg_prior_package.py --help
           python scripts/build_target_propeller_open_water_envelope.py --help
@@ -145,6 +148,8 @@ jobs:
         run: python scripts/run_target_conditional_mmg_sensitivity.py --sample-count 12 --seed 20261210 --dt-s 0.05 --duration-s 240 --json-out results/target_cargo_1000t_conditional_mmg_sensitivity.json
       - name: Run conditional MMG sensitivity with published Yoshimura Y-beta formula
         run: python scripts/run_target_conditional_mmg_sensitivity.py --sample-count 12 --seed 20261210 --dt-s 0.05 --duration-s 240 --y-beta-source yoshimura_2025_formula --json-out results/target_cargo_1000t_conditional_mmg_sensitivity_formula_ybeta.json
+      - name: Compare paired Y-beta model-form sensitivity
+        run: python scripts/compare_target_mmg_ybeta_branches.py --knn-report results/target_cargo_1000t_conditional_mmg_sensitivity.json --formula-report results/target_cargo_1000t_conditional_mmg_sensitivity_formula_ybeta.json --require-invariants --json-out results/target_cargo_1000t_ybeta_model_form_comparison.json
       - name: Upload target-vessel design and empirical-prior reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -162,4 +167,5 @@ jobs:
             results/target_cargo_1000t_mmg_prior_ensemble_samples.csv
             results/target_cargo_1000t_conditional_mmg_sensitivity.json
             results/target_cargo_1000t_conditional_mmg_sensitivity_formula_ybeta.json
+            results/target_cargo_1000t_ybeta_model_form_comparison.json
           if-no-files-found: ignore
