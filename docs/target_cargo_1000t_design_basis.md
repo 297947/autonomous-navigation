@@ -275,3 +275,16 @@ The shallow-water report now calculates the inland and coastal loading condition
 - coastal seawater: H=3.600 m, UKC=0.600 m.
 
 Do not use the coastal 3.0 m draft to calculate inland H/T or under-keel clearance for the same displacement mass. This is a static hydrostatic density correction only; squat, dynamic sinkage, trim and density stratification remain unmodelled.
+
+
+## 13. Conditional speed/power operating cases
+
+The current 1,215-case-per-speed powering sweep supports a provisional operating-speed plan:
+- **4.0 m/s (7.78 kn):** economical low-speed sensitivity case; median shaft power about 136 kW.
+- **4.5 m/s (8.75 kn):** current conditional nominal MMG case; median shaft power about 220 kW, with the candidate envelope spanning about 157–331 kW.
+- **9.2 kn:** comparison against a JICA near-1,000 DWT operating reference; median conditional shaft power about 275 kW.
+- **10 kn:** upper speed/power stress case; median conditional shaft power about 411 kW and candidate maximum about 718 kW.
+
+These are conditional single-screw/fixed-pitch model outputs, not measured target performance. The 300–331 kW JICA band is installed engine power on nearby 993–1,046 DWT vessels, not the target shaft-power requirement. The 4.5 m/s case remains the simulation baseline; no engine rating or final operational speed is selected.
+
+Machine-readable decision: `data/reference_vessels/target_cargo_1000t_design_basis/speed_power_design_envelope.yaml`.
