@@ -60,6 +60,9 @@ jobs:
             tests/test_mmg_prior_ensemble.py \
             src/shipnav/ship_model/mmg_single_screw.py \
             tests/test_mmg_single_screw.py \
+            src/shipnav/ship_model/mmg_yoshimura_regression.py \
+            scripts/compare_yoshimura_formula_vs_knn.py \
+            tests/test_mmg_yoshimura_regression.py \
             src/shipnav/ship_model/propeller_open_water.py \
             tests/test_propeller_open_water.py
       - name: Run demo smoke test
@@ -92,6 +95,7 @@ jobs:
           python scripts/estimate_target_mmg_empirical_prior.py --help
           python scripts/build_target_mmg_prior_ensemble.py --help
           python scripts/build_target_mmg_prior_package.py --help
+          python scripts/compare_yoshimura_formula_vs_knn.py --help
       - name: Run N7 ShipMMG exact-reproduction readiness audit
         run: python scripts/validate_nawigator_n7_readiness.py --json-out results/nawigator_xxi_n7_readiness.json
       - name: Run Nelton 2024 exact-reproduction readiness audit
@@ -102,6 +106,8 @@ jobs:
         run: python scripts/build_target_vessel_design_envelope.py --json-out results/target_vessel_design_envelope.json
       - name: Estimate public-data MMG empirical prior for working geometry
         run: python scripts/estimate_target_mmg_empirical_prior.py --json-out results/target_cargo_1000t_empirical_mmg_prior.json
+      - name: Compare published Yoshimura formulas with public kNN prior
+        run: python scripts/compare_yoshimura_formula_vs_knn.py --json-out results/target_cargo_1000t_yoshimura_formula_comparison.json
       - name: Build joint target MMG prior sensitivity ensemble
         run: |
           python scripts/build_target_mmg_prior_ensemble.py \
@@ -119,6 +125,7 @@ jobs:
           path: |
             results/target_vessel_design_envelope.json
             results/target_cargo_1000t_empirical_mmg_prior.json
+            results/target_cargo_1000t_yoshimura_formula_comparison.json
             results/target_cargo_1000t_mmg_prior_package.json
             results/target_cargo_1000t_mmg_prior_ensemble_summary.json
             results/target_cargo_1000t_mmg_prior_ensemble_samples.csv
