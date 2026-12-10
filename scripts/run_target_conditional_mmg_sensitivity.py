@@ -49,6 +49,7 @@ from shipnav.ship_model.target_holtrop_scenarios import (
     DEFAULT_DESIGN_BASIS,
     SPEED_GRID_MPS,
     build_target_scenarios,
+    derive_density_loading_condition,
     load_target_geometry,
 )
 from shipnav.ship_model.wageningen_b_series import (
@@ -178,9 +179,14 @@ def build_conditional_model(
     resistance_parameters: Any,
     coefficient_set: Any,
     y_beta_source: YBetaSource = "knn_s1_s20",
+    hardware_reference_geometry: dict[str, float] | None = None,
 ) -> tuple[MMGSingleScrewSingleRudderModel, dict[str, Any]]:
     """Build one single-screw/FPP candidate with an explicit Y_beta model form."""
-    propeller_diameter = float(sample["auxiliary_geometry_ratios"]["D_p_m_prior_only"])
+    hardware_geometry = hardware_reference_geometry or geometry
+    propeller_diameter = (
+        float(sample["auxiliary_geometry_ratios"]["D_p_over_d"])
+        * float(hardware_geometry["draft_m"])
+    )
     propeller_geometry = WageningenBSeriesGeometry(
         blade_count=BLADE_COUNT,
         pitch_diameter_ratio=PITCH_DIAMETER_RATIO,
@@ -225,7 +231,7 @@ def build_conditional_model(
     rudder_area = (
         RUDDER_AREA_REFERENCE_RATIO
         * geometry["Lpp_m"]
-        * geometry["draft_m"]
+        * hardware_geometry["draft_m"]
     )
     rudder_height = math.sqrt(RUDDER_ASPECT_RATIO_ASSUMPTION * rudder_area)
     propeller_station = PropellerStation(
@@ -659,8 +665,18 @@ def run_sensitivity(
     dt_s: float,
     duration_s: float,
     y_beta_source: YBetaSource = "knn_s1_s20",
+    water_domain: Literal["seawater", "freshwater"] = "seawater",
 ) -> dict[str, Any]:
-    basis_geometry = load_target_geometry(design_basis)
+    reference_geometry = load_target_geometry(design_basis)
+    if water_domain == "freshwater":
+        basis_geometry = derive_density_loading_condition(
+            reference_geometry,
+            1000.0,
+        )
+    elif water_domain == "seawater":
+        basis_geometry = reference_geometry
+    else:
+        raise ValueError("water_domain must be 'seawater' or 'freshwater'")
     geometry = {
         "lpp_m": basis_geometry["Lpp_m"],
         "breadth_m": basis_geometry["B_m"],
@@ -695,6 +711,7 @@ def run_sensitivity(
                 resistance_parameters,
                 coefficient_set,
                 y_beta_source=y_beta_source,
+                hardware_reference_geometry=reference_geometry,
             )
             shaft_rps = float(metadata["propeller"]["nominal_shaft_rate_rps"])
             turning_starboard = simulate_turning_circle(
@@ -766,6 +783,29 @@ def run_sensitivity(
         "schema_version": 1,
         "status": "conditional_single_screw_single_rudder_sensitivity_not_target_validation",
         "target_geometry": basis_geometry,
+        "water_domain": water_domain,
+        "hydrostatic_loading_condition": {
+            "reference_seawater_draft_m": reference_geometry["draft_m"],
+            "operating_draft_m": basis_geometry["draft_m"],
+            "water_density_kg_m3": basis_geometry["water_density_kg_m3"],
+            "displacement_volume_m3": basis_geometry["displacement_volume_m3"],
+            "Cb": basis_geometry["Cb"],
+            "method": (
+                "fixed displacement mass and hull-form Cb; adjust volume and "
+                "draft for water density"
+            ),
+        },
+        "hardware_reference_geometry": {
+            "draft_reference_m": reference_geometry["draft_m"],
+            "propeller_diameter_policy": (
+                "fixed from the seawater design reference; not rescaled with "
+                "freshwater equilibrium draft"
+            ),
+            "rudder_area_policy": (
+                "fixed from the seawater design reference; not rescaled with "
+                "freshwater equilibrium draft"
+            ),
+        },
         "architecture": "single_propeller_single_rudder_fixed_pitch_candidate",
         "hull_model_form": {
             "Y_beta_source": y_beta_source,
@@ -832,6 +872,11 @@ def run_sensitivity(
                 "and actuator limits are assumptions/cross-references."
             ),
             (
+                "Freshwater uses a static density-adjusted draft while physical "
+                "propeller diameter and rudder area remain fixed at the reference "
+                "hardware geometry; squat and trim are not modelled."
+            ),
+            (
                 "Holtrop-Mennen is a calm-water deep-water resistance prior; no "
                 "shallow-water, bank, current or wind effects are included."
             ),
@@ -854,6 +899,11 @@ def main() -> int:
     parser.add_argument("--dt-s", type=float, default=0.05)
     parser.add_argument("--duration-s", type=float, default=120.0)
     parser.add_argument(
+        "--water-domain",
+        choices=("seawater", "freshwater"),
+        default="seawater",
+    )
+    parser.add_argument(
         "--y-beta-source",
         choices=("knn_s1_s20", "yoshimura_2025_formula"),
         default="knn_s1_s20",
@@ -872,6 +922,7 @@ def main() -> int:
             args.dt_s,
             args.duration_s,
             y_beta_source=args.y_beta_source,
+            water_domain=args.water_domain,
         )
     except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as exc:
         parser.error(str(exc))
