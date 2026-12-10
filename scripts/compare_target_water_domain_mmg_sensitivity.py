@@ -184,9 +184,15 @@ def compare_reports(
             "physical validation."
         ),
         "limitations": [
-            "Deep-water resistance is used; the separate Millward resistance-only correction is not coupled into this MMG run.",
+            (
+                "Deep-water resistance is used; the separate Millward resistance-only "
+                "correction is not coupled into this MMG run."
+            ),
             "Squat, trim, bank interaction, current and wind are not modelled.",
-            "Propulsion remains a conditional single-fixed-pitch-propeller/single-rudder architecture.",
+            (
+                "Propulsion remains a conditional single-fixed-pitch-propeller/"
+                "single-rudder architecture."
+            ),
             "Engine/gearbox dynamics and measured appendage geometry are unavailable.",
         ],
         "target_vessel_parameter_file_updated": False,
