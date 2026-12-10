@@ -20,12 +20,12 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
-from scripts.run_target_conditional_mmg_sensitivity import (
+from scripts.run_target_conditional_mmg_sensitivity import (  # noqa: E402
     DEFAULT_DATASET,
     DEFAULT_DESIGN_BASIS,
     run_sensitivity,
 )
-from shipnav.ship_model.mmg_shallow_water import VALIDATED_H_OVER_T_RANGE
+from shipnav.ship_model.mmg_shallow_water import VALIDATED_H_OVER_T_RANGE  # noqa: E402
 
 DEFAULT_H_OVER_T_VALUES = (19.3, 4.0, 3.0, 2.0, 1.5, 1.2)
 
