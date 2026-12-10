@@ -69,6 +69,7 @@ def evaluate_scenario(
     cb_min: float,
     cb_max: float,
     working_id: str,
+    displacement_mass_kg: float,
 ) -> dict[str, Any]:
     dimensions = scenario.get("reported_dimensions", {})
     assumptions = scenario.get("assumptions", {})
@@ -78,6 +79,32 @@ def evaluate_scenario(
     )
     draft_m = _finite_positive(dimensions.get("draft_m"), "reported_dimensions.draft_m")
     cb = _cb_for_dimensions(displacement_volume_m3, lpp_m, breadth_m, draft_m)
+    source_dwt_t = dimensions.get("dwt_t")
+    if source_dwt_t is None:
+        dwt_compatibility = {
+            "status": "not_assessable_source_DWT_not_reported",
+            "reported_DWT_t": None,
+            "minimum_displacement_mass_kg_from_DWT": None,
+            "target_displacement_mass_exceeds_DWT": None,
+            "same_source_vessel_can_have_target_displacement": None,
+        }
+    else:
+        source_dwt_kg = _finite_positive(source_dwt_t, "reported_dimensions.dwt_t") * 1000.0
+        target_mass_exceeds_dwt = displacement_mass_kg > source_dwt_kg
+        dwt_compatibility = {
+            "status": (
+                "DWT_below_target_displacement_possible_but_unconfirmed"
+                if target_mass_exceeds_dwt
+                else "source_vessel_physically_incompatible_with_target_displacement"
+            ),
+            "reported_DWT_t": float(source_dwt_t),
+            "minimum_displacement_mass_kg_from_DWT": source_dwt_kg,
+            "target_displacement_mass_exceeds_DWT": target_mass_exceeds_dwt,
+            "same_source_vessel_can_have_target_displacement": target_mass_exceeds_dwt,
+            "reason": (
+                "Displacement must exceed DWT because lightship mass is positive."
+            ),
+        }
 
     ratio_sensitivity = assumptions.get("ratio_sensitivity", [])
     cb_sensitivity = []
@@ -117,6 +144,7 @@ def evaluate_scenario(
         "selected_working_geometry": scenario.get("id") == working_id,
         "source": scenario.get("source"),
         "reported_dimensions": dimensions,
+        "source_vessel_DWT_compatibility": dwt_compatibility,
         "derived": {
             "Lpp_m": lpp_m,
             "Lpp_method": lpp_method,
@@ -175,6 +203,7 @@ def build_report(basis: dict[str, Any]) -> dict[str, Any]:
             cb_min,
             cb_max,
             working_id,
+            displacement_mass_kg,
         )
         for scenario in scenarios
     ]
@@ -189,8 +218,18 @@ def build_report(basis: dict[str, Any]) -> dict[str, Any]:
         "working_geometry_candidate": working_id,
         "working_geometry_candidate_result": working,
         "scenarios": evaluated,
+        "source_vessel_operating_references": basis.get(
+            "source_vessel_operating_references", []
+        ),
+        "operating_reference_envelope": basis.get(
+            "operating_reference_envelope"
+        ),
         "decisions": {
             "DWT_used_as_displacement": False,
+            "source_registered_vessels_with_DWT_at_or_above_target_displacement_are_not_target_mass_candidates": True,
+            "source_vessel_operating_references_available": bool(
+                basis.get("source_vessel_operating_references")
+            ),
             "hydrodynamic_derivatives_transferred": False,
             "propulsion_architecture_selected": False,
             "executable_target_MMG_configuration_created": False,
