@@ -402,18 +402,23 @@ def simulate_turning_circle(
         previous_position = position
 
     tail_count = max(1, min(len(speeds), int(round(10.0 / dt_s))))
-    previous_start = max(0, len(speeds) - 2 * tail_count)
-    previous_speed = float(np.mean(speeds[previous_start : -tail_count]))
-    previous_yaw = float(np.mean(yaw_rates[previous_start : -tail_count]))
     tail_mean_yaw = float(np.mean(yaw_rates[-tail_count:]))
     tail_mean_speed = float(np.mean(speeds[-tail_count:]))
-    speed_change = abs(tail_mean_speed - previous_speed) / max(
-        abs(previous_speed), 1.0e-6
-    )
-    yaw_change = abs(tail_mean_yaw - previous_yaw) / max(
-        abs(previous_yaw), 1.0e-6
-    )
-    tail_converged = speed_change <= 0.05 and yaw_change <= 0.05
+    if len(speeds) >= 2 * tail_count:
+        previous_start = len(speeds) - 2 * tail_count
+        previous_speed = float(np.mean(speeds[previous_start:-tail_count]))
+        previous_yaw = float(np.mean(yaw_rates[previous_start:-tail_count]))
+        speed_change = abs(tail_mean_speed - previous_speed) / max(
+            abs(previous_speed), 1.0e-6
+        )
+        yaw_change = abs(tail_mean_yaw - previous_yaw) / max(
+            abs(previous_yaw), 1.0e-6
+        )
+        tail_converged = speed_change <= 0.05 and yaw_change <= 0.05
+    else:
+        speed_change = None
+        yaw_change = None
+        tail_converged = False
     tail_diameter = (
         2.0 * tail_mean_speed / math.radians(tail_mean_yaw)
         if tail_mean_yaw > 1.0e-6
