@@ -170,7 +170,7 @@ def test_holtrop_rejects_invalid_cp_outside_empirical_domain():
     invalid = HoltropMennen1984Parameters(
         **{
             **parameters.__dict__,
-            "midship_coefficient": 0.90,
+            "midship_coefficient": 0.87,
         }
     )
 
