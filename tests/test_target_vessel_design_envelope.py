@@ -32,6 +32,12 @@ def test_viwa_650_shape_is_a_plausible_provisional_working_geometry():
     assert abs(working["derived"]["block_coefficient_Cb"] - 0.7464097226) < 1e-9
     assert working["derived"]["Cb_screen_status"] == "within_band"
     assert working["derived"]["all_sensitivity_cases_within_band"] is True
+    assert working["source_vessel_DWT_compatibility"]["status"] == (
+        "DWT_below_target_displacement_possible_but_unconfirmed"
+    )
+    assert working["source_vessel_DWT_compatibility"][
+        "same_source_vessel_can_have_target_displacement"
+    ] is True
     assert working["MMG_coefficients_generated"] is False
 
 
@@ -43,6 +49,9 @@ def test_viwa_1000_dwt_long_shape_is_flagged_for_1000t_displacement():
 
     assert scenario["derived"]["Cb_screen_status"] == "outside_band"
     assert scenario["derived"]["block_coefficient_Cb"] < 0.45
+    assert scenario["source_vessel_DWT_compatibility"][
+        "same_source_vessel_can_have_target_displacement"
+    ] is False
     assert scenario["parameter_transfer_allowed"] is False
 
 
@@ -56,6 +65,12 @@ def test_registered_1002_dwt_entry_is_only_a_shape_anchor():
 
     assert scenario["reported_dimensions"]["dwt_t"] == 1002
     assert 0.45 <= scenario["derived"]["block_coefficient_Cb"] <= 0.85
+    assert scenario["source_vessel_DWT_compatibility"]["status"] == (
+        "source_vessel_physically_incompatible_with_target_displacement"
+    )
+    assert scenario["source_vessel_DWT_compatibility"][
+        "same_source_vessel_can_have_target_displacement"
+    ] is False
     assert scenario["parameter_transfer_allowed"] is False
 
 
@@ -69,3 +84,33 @@ def test_invalid_lpp_ratio_is_rejected():
         assert "outside the declared 0.90-0.97 range" in str(exc)
     else:
         raise AssertionError("out-of-range Lpp/length ratio must be rejected")
+
+
+def test_jica_operating_references_are_preserved_without_selecting_propulsion_architecture():
+    report = build_report(load_basis())
+    references = report["source_vessel_operating_references"]
+    named = next(
+        item
+        for item in references
+        if item["id"] == "minh_tuan_02_trung_nghia_02_imo_8954178"
+    )
+    ninh_binh = next(
+        item
+        for item in references
+        if item["id"] == "ninh_binh_port_sea_river_1000_dwt"
+    )
+
+    assert named["identity"]["IMO"] == 8954178
+    assert named["reported_particulars"]["dwt_t"] == 1002
+    assert named["reported_particulars"]["speed_kn"] == 9.2
+    assert named["derived"]["total_reported_power_kW"] == 300.08349
+    assert named["propulsion_uncertainty"]["propeller_count"] is None
+
+    assert ninh_binh["reported_particulars"]["engines"] == 2
+    assert ninh_binh["derived"]["total_reported_power_kW"] == 330.9744375
+    assert ninh_binh["propulsion_uncertainty"]["propeller_count"] is None
+
+    envelope = report["operating_reference_envelope"]
+    assert envelope["speed_kn"]["min"] == 8.8
+    assert envelope["speed_kn"]["max"] == 9.2
+    assert report["decisions"]["propulsion_architecture_selected"] is False
