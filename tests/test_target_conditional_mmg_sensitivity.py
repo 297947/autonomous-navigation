@@ -17,6 +17,7 @@ from shipnav.ship_model.mmg_prior_ensemble import generate_target_mmg_prior_ense
 from shipnav.ship_model.target_holtrop_scenarios import (
     DEFAULT_DESIGN_BASIS,
     build_target_scenarios,
+    derive_density_loading_condition,
     load_target_geometry,
 )
 from shipnav.ship_model.wageningen_b_series import load_wageningen_b_series_coefficients
@@ -25,8 +26,13 @@ DESIGN_BASIS = Path(DEFAULT_DESIGN_BASIS)
 DATASET_PATH = Path("data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv")
 
 
-def _conditional_model(y_beta_source="knn_s1_s20"):
-    geometry = load_target_geometry(DESIGN_BASIS)
+def _conditional_model(y_beta_source="knn_s1_s20", water_domain="seawater"):
+    reference_geometry = load_target_geometry(DESIGN_BASIS)
+    geometry = (
+        derive_density_loading_condition(reference_geometry, 1000.0)
+        if water_domain == "freshwater"
+        else reference_geometry
+    )
     target_geometry = {
         "lpp_m": geometry["Lpp_m"],
         "breadth_m": geometry["B_m"],
@@ -53,6 +59,7 @@ def _conditional_model(y_beta_source="knn_s1_s20"):
         parameters,
         load_wageningen_b_series_coefficients(),
         y_beta_source=y_beta_source,
+        hardware_reference_geometry=reference_geometry,
     )
     return model, metadata
 
@@ -196,3 +203,24 @@ def test_y_beta_formula_and_knn_are_kept_as_separate_paired_model_forms():
         knn_model.hull_derivatives.y_beta
     )
     assert formula_metadata["hull_model_form"]["scope"].startswith("Y_beta_only")
+
+
+def test_freshwater_conditional_mmg_adjusts_draft_but_keeps_propeller_and_rudder_hardware_fixed():
+    seawater_model, seawater_metadata = _conditional_model(water_domain="seawater")
+    freshwater_model, freshwater_metadata = _conditional_model(
+        water_domain="freshwater"
+    )
+
+    assert seawater_model.draft_m == pytest.approx(3.0)
+    assert seawater_model.water_density_kg_m3 == pytest.approx(1025.0)
+    assert freshwater_model.draft_m == pytest.approx(3.075)
+    assert freshwater_model.water_density_kg_m3 == pytest.approx(1000.0)
+    assert freshwater_model.mass_properties.mass_kg == pytest.approx(
+        seawater_model.mass_properties.mass_kg
+    )
+    assert freshwater_metadata["propeller"]["diameter_m"] == pytest.approx(
+        seawater_metadata["propeller"]["diameter_m"]
+    )
+    assert freshwater_metadata["rudder"]["area_m2"] == pytest.approx(
+        seawater_metadata["rudder"]["area_m2"]
+    )
