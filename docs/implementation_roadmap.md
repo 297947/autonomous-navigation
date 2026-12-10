@@ -551,3 +551,16 @@ No single public reference ship found in this audit meets all target requirement
 - [ ] Obtain engine/gearbox power-RPM map and design/service speed to solve the propeller operating point.
 - [ ] Confirm fixed-pitch versus CPP and single-/twin-screw architecture from primary vessel data.
 - [ ] Add target-specific resistance and wake/thrust-deduction curves before instantiating an executable single-screw MMG configuration.
+
+
+## Target resistance and powering work package (2026-12-10)
+
+- [x] Implement Holtrop–Mennen 1984 friction, form factor, wave, bulb, transom, appendage and correlation resistance components.
+- [x] Cross-check 1984 form factor and friction/appendage terms against the published worked example.
+- [x] Build a 108-case target hull-form resistance sensitivity envelope.
+- [x] Convert each dimensional resistance curve into MMG positive R0-prime curves using the project force scale.
+- [ ] Couple the R0-prime scenario curves to the 45-case Wageningen B-series open-water envelope and solve propeller RPM/thrust/power operating points.
+- [ ] Include appendage drag after the rudder/skeg/shaft geometry is specified.
+- [ ] Replace assumed C_M, C_WP, LCB, stern and bulb scenarios with approved target hydrostatics/drawings.
+- [ ] Add separate shallow-water and bank-effect resistance/propulsion corrections.
+- [ ] Validate resistance/powering against a named vessel's trial or towing-tank data.
