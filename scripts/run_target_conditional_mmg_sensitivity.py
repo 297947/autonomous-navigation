@@ -795,6 +795,7 @@ def run_sensitivity(
     y_beta_source: YBetaSource = "knn_s1_s20",
     water_domain: Literal["seawater", "freshwater"] = "seawater",
     h_over_t: float | None = None,
+    operating_mode: OperatingMode = "constant_speed",
 ) -> dict[str, Any]:
     reference_geometry = load_target_geometry(design_basis)
     if water_domain == "freshwater":
@@ -806,6 +807,8 @@ def run_sensitivity(
         basis_geometry = reference_geometry
     else:
         raise ValueError("water_domain must be 'seawater' or 'freshwater'")
+    if operating_mode not in ("constant_speed", "fixed_deep_water_rpm"):
+        raise ValueError("unsupported operating_mode")
     if h_over_t is not None:
         lower, upper = VALIDATED_H_OVER_T_RANGE
         if not lower <= h_over_t <= upper:
@@ -856,14 +859,17 @@ def run_sensitivity(
                 y_beta_source=y_beta_source,
                 hardware_reference_geometry=reference_geometry,
                 h_over_t=h_over_t,
+                operating_mode=operating_mode,
             )
             shaft_rps = float(metadata["propeller"]["nominal_shaft_rate_rps"])
+            operating_speed = float(metadata["propeller"]["operating_speed_mps"])
             turning_starboard = simulate_turning_circle(
                 model,
                 shaft_rps,
                 "starboard",
                 dt_s,
                 duration_s,
+                initial_speed_mps=operating_speed,
             )
             turning_port = simulate_turning_circle(
                 model,
@@ -871,6 +877,7 @@ def run_sensitivity(
                 "port",
                 dt_s,
                 duration_s,
+                initial_speed_mps=operating_speed,
             )
             zigzag_10 = simulate_zigzag(
                 model,
@@ -878,6 +885,7 @@ def run_sensitivity(
                 10.0,
                 dt_s,
                 duration_s,
+                initial_speed_mps=operating_speed,
             )
             zigzag_20 = simulate_zigzag(
                 model,
@@ -885,6 +893,7 @@ def run_sensitivity(
                 20.0,
                 dt_s,
                 duration_s,
+                initial_speed_mps=operating_speed,
             )
             records.append(
                 {
@@ -928,6 +937,7 @@ def run_sensitivity(
         "status": "conditional_single_screw_single_rudder_sensitivity_not_target_validation",
         "target_geometry": basis_geometry,
         "water_domain": water_domain,
+        "operating_mode": operating_mode,
         "shallow_water_condition": {
             "enabled": h_over_t is not None,
             "h_over_t": h_over_t,
@@ -949,8 +959,8 @@ def run_sensitivity(
             "validated_h_over_t_range": list(VALIDATED_H_OVER_T_RANGE),
             "operating_point_policy": (
                 "recalculate_propeller_shaft_rate_to_hold_nominal_speed"
-                if h_over_t is not None
-                else "deep_water_nominal_operating_point"
+                if operating_mode == "constant_speed"
+                else "hold_deep_water_shaft_rate_and_solve_equilibrium_speed"
             ),
         },
         "hydrostatic_loading_condition": {
@@ -986,6 +996,12 @@ def run_sensitivity(
         "sample_count_failed": sample_count - len(successful),
         "random_seed": random_seed,
         "nominal_speed_mps": NOMINAL_SPEED_MPS,
+        "operating_speed_mps": _distribution(
+            [
+                float(item["metadata"]["propeller"]["operating_speed_mps"])
+                for item in successful
+            ]
+        ),
         "nominal_speed_kn": NOMINAL_SPEED_MPS * 1.943844492,
         "integration": {
             "method": "RK4",
@@ -1014,9 +1030,9 @@ def run_sensitivity(
                 else "median_deep_water_prior_not_measured_resistance"
             ),
             "operating_point_policy": (
-                "propeller_shaft_rate_recomputed_to_hold_4p5_mps"
-                if h_over_t is not None
-                else "deep_water_nominal_operating_point"
+                "recalculate_shaft_rate_to_hold_4p5_mps"
+                if operating_mode == "constant_speed"
+                else "hold_deep_water_shaft_rate_and_solve_equilibrium_speed"
             ),
         },
         "propeller_candidate": {
@@ -1070,6 +1086,10 @@ def run_sensitivity(
                 "wake, thrust deduction and rudder interaction remain deep-water priors."
             ),
             (
+                "The fixed-deep-water-RPM branch solves a steady equilibrium speed; "
+                "it does not simulate an engine governor, torque limit or transient shaft dynamics."
+            ),
+            (
                 "The shallow-water source validation is based on a TPTR pusher-barge, "
                 "not this provisional single-screw cargo design."
             ),
@@ -1101,6 +1121,15 @@ def main() -> int:
         default="seawater",
     )
     parser.add_argument(
+        "--operating-mode",
+        choices=("constant_speed", "fixed_deep_water_rpm"),
+        default="constant_speed",
+        help=(
+            "Maintain 4.5 m/s by re-solving shaft rate, or hold the deep-water "
+            "shaft rate and solve the shallow-water equilibrium speed."
+        ),
+    )
+    parser.add_argument(
         "--h-over-t",
         type=float,
         help=(
@@ -1129,6 +1158,7 @@ def main() -> int:
             y_beta_source=args.y_beta_source,
             water_domain=args.water_domain,
             h_over_t=args.h_over_t,
+            operating_mode=args.operating_mode,
         )
     except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as exc:
         parser.error(str(exc))
