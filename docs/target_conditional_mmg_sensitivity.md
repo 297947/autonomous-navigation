@@ -136,3 +136,26 @@ The CI comparison uses identical sample count and random seed for both runs and 
 `results/target_cargo_1000t_ybeta_model_form_comparison.json`.
 
 The paired difference is a sensitivity to one published coefficient's model form. It is not an estimate of a probability distribution over the true target coefficient, because the formula and kNN subset are related sources and the target vessel has no independent trial data.
+
+
+## 9. Paired Y-beta sensitivity result (2026-12-10)
+
+The first paired CI run completed 12/12 samples in each branch. The comparator confirmed that propeller diameter, wake, thrust deduction, nominal shaft rate/power, rudder area and rudder height were unchanged between branches.
+
+The 12 sampled kNN Y-beta values ranged from -0.367 to -0.290 (median -0.316). The 2025 published formula gives -0.375083. The coefficient-level difference is material, but its effect on the conditional manoeuvring indices is not uniform:
+
+| Manoeuvre metric | kNN median | Formula-Y-beta median | Paired median change |
+|---|---:|---:|---:|
+| 35° starboard tactical diameter/Lpp | 2.875 | 2.897 | +2.12% |
+| 35° port tactical diameter/Lpp | 2.445 | 2.483 | +1.97% |
+| 35° starboard peak yaw rate | 2.531°/s | 2.511°/s | -0.90% |
+| 10/10 first OSA | 5.58° | 5.37° | -5.69% |
+| 10/10 second OSA | 11.57° | 10.89° | -11.14% |
+| 20/20 first OSA | 16.23° | 15.68° | -4.90% |
+| 20/20 second OSA | 24.03° | 23.18° | -2.84% |
+
+The strongest effect in this first paired run is on the second overshoot angle of the 10/10 zig-zag. Turning-circle peak yaw rate changes by less than 1%, while tactical diameter changes by about 2%.
+
+This supports a practical modelling decision: retain the formula and kNN Y-beta branches separately, and prioritize zig-zag manoeuvring data when designing a target-specific validation campaign. Do not average the coefficient values.
+
+The complete paired result is committed at `results/target_cargo_1000t_ybeta_model_form_summary.json`; the full per-sample CI comparison remains available as an Actions artifact.
