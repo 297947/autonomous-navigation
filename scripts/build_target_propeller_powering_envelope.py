@@ -426,7 +426,10 @@ def build_report(
             "Single-propeller/single-rudder fixed-pitch conditional branch only.",
             "Target shaft count and CPP/fixed-pitch architecture are not confirmed.",
             "The central propeller diameter is a geometry-conditioned empirical prior.",
-            "Holtrop-Mennen resistance is a deep-water calm-water prior, not measured target resistance.",
+            (
+                "Holtrop-Mennen resistance is a deep-water calm-water prior, "
+                "not measured target resistance."
+            ),
             (
                 "Wake is an empirical Yoshimura prior; propeller t_P is a separate "
                 "three-formula empirical scenario, not a target measurement."
