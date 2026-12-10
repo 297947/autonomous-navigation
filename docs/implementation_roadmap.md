@@ -639,3 +639,19 @@ No single public reference ship found in this audit meets all target requirement
 - [x] Correct inland freshwater hydrostatic loading: same 1,000 t mass and hull form require T≈3.075 m at 1,000 kg/m³ versus 3.0 m at 1,025 kg/m³.
 - [ ] Confirm target engine/gearbox map, propeller geometry and propulsion architecture from a real ship technical record.
 - [ ] Re-run powering and MMG sensitivity with target-specific shaft/propeller/engine data.
+
+
+## Shallow-water resistance coupled into conditional MMG (2026-12-10)
+
+- [x] Add optional H/T input to the conditional single-screw MMG runner.
+- [x] Replace the deep-water R0'(U) curve with a Holtrop-Mennen plus Millward friction-resistance curve when H/T is supplied.
+- [x] Re-solve propeller RPM/power at each depth ratio to maintain the nominal 4.5 m/s speed.
+- [x] Record H/T, water depth, Millward Dk, corrected resistance and shaft-power policy in the model report.
+- [x] Add paired same-seed deep/shallow report comparison with sample identity checks and manoeuvre completion rates.
+- [x] Add a GitHub Actions sweep for H/T = 19.3, 4.0, 3.0, 2.0, 1.5 and 1.2.
+- [ ] Review the generated six-depth-ratio manoeuvring and shaft-power results.
+- [ ] Add a fixed-deep-water-RPM branch to quantify speed loss under an engine/shaft constraint.
+- [ ] Add shallow-water changes to sway/yaw derivatives and added masses only from a source with suitable validation.
+- [ ] Add squat/UKC and bank effects as separate coupled models and validate against inland free-running data.
+
+**Boundary:** the current Millward correction changes only frictional resistance. It does not make the 3-DOF MMG model a validated shallow-water manoeuvring model.
