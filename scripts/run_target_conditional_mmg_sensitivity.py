@@ -49,6 +49,7 @@ from shipnav.ship_model.mmg_yoshimura_regression import (
 )
 from shipnav.ship_model.propeller_powering import (
     solve_single_screw_propeller_operating_point,
+    solve_single_screw_speed_at_fixed_shaft_rate,
 )
 from shipnav.ship_model.propulsion_layout import PropellerStation
 from shipnav.ship_model.target_holtrop_scenarios import (
@@ -88,6 +89,7 @@ RUDDER_ASPECT_RATIO_ASSUMPTION = 1.5
 RUDDER_RATE_DEG_S_REFERENCE = 2.5
 RUDDER_MAX_DEG = 35.0
 YBetaSource = Literal["knn_s1_s20", "yoshimura_2025_formula"]
+OperatingMode = Literal["constant_speed", "fixed_deep_water_rpm"]
 BLADE_COUNT = 4
 EXPANDED_AREA_RATIO = 0.673
 PITCH_DIAMETER_RATIO = 0.942
@@ -187,6 +189,7 @@ def build_conditional_model(
     y_beta_source: YBetaSource = "knn_s1_s20",
     hardware_reference_geometry: dict[str, float] | None = None,
     h_over_t: float | None = None,
+    operating_mode: OperatingMode = "constant_speed",
 ) -> tuple[MMGSingleScrewSingleRudderModel, dict[str, Any]]:
     """Build one single-screw/FPP candidate with an explicit Y_beta model form."""
     hardware_geometry = hardware_reference_geometry or geometry
@@ -228,14 +231,11 @@ def build_conditional_model(
         if h_over_t is not None
         else None
     )
-    nominal_resistance = (
-        shallow_water_point.shallow_water_resistance_n
-        if shallow_water_point is not None
-        else deep_water_point.resistance_total_n
-    )
-    powering = solve_single_screw_propeller_operating_point(
+    if operating_mode not in ("constant_speed", "fixed_deep_water_rpm"):
+        raise ValueError("unsupported operating_mode")
+    deep_water_powering = solve_single_screw_propeller_operating_point(
         ship_speed_mps=NOMINAL_SPEED_MPS,
-        resistance_total_n=nominal_resistance,
+        resistance_total_n=deep_water_point.resistance_total_n,
         propeller_diameter_m=propeller_diameter,
         water_density_kg_m3=geometry["water_density_kg_m3"],
         wake_fraction=wake.w_p0,
@@ -244,8 +244,73 @@ def build_conditional_model(
         relative_rotative_efficiency=RELATIVE_ROTATIVE_EFFICIENCY,
         shaft_efficiency=SHAFT_EFFICIENCY,
     )
-    if powering.status != "solved" or powering.shaft_rate_rps is None:
-        raise ValueError(f"nominal propeller operating point failed: {powering.reason}")
+    shallow_operating_resistance = (
+        shallow_water_point.shallow_water_resistance_n
+        if shallow_water_point is not None
+        else deep_water_point.resistance_total_n
+    )
+    constant_speed_powering = solve_single_screw_propeller_operating_point(
+        ship_speed_mps=NOMINAL_SPEED_MPS,
+        resistance_total_n=shallow_operating_resistance,
+        propeller_diameter_m=propeller_diameter,
+        water_density_kg_m3=geometry["water_density_kg_m3"],
+        wake_fraction=wake.w_p0,
+        thrust_deduction=selected_t_p,
+        open_water_curve=open_water_curve,
+        relative_rotative_efficiency=RELATIVE_ROTATIVE_EFFICIENCY,
+        shaft_efficiency=SHAFT_EFFICIENCY,
+    )
+    if (
+        deep_water_powering.status != "solved"
+        or deep_water_powering.shaft_rate_rps is None
+    ):
+        raise ValueError(
+            f"deep-water propeller operating point failed: {deep_water_powering.reason}"
+        )
+    if (
+        constant_speed_powering.status != "solved"
+        or constant_speed_powering.shaft_rate_rps is None
+    ):
+        raise ValueError(
+            "constant-speed propeller operating point failed: "
+            f"{constant_speed_powering.reason}"
+        )
+
+    fixed_rpm_equilibrium = None
+    if operating_mode == "constant_speed":
+        operating_speed_mps = NOMINAL_SPEED_MPS
+        operating_shaft_rate_rps = constant_speed_powering.shaft_rate_rps
+        operating_shaft_power_w = constant_speed_powering.shaft_power_w
+        operating_powering = constant_speed_powering
+    elif shallow_water_point is None:
+        operating_speed_mps = NOMINAL_SPEED_MPS
+        operating_shaft_rate_rps = deep_water_powering.shaft_rate_rps
+        operating_shaft_power_w = deep_water_powering.shaft_power_w
+        operating_powering = deep_water_powering
+    else:
+        fixed_rpm_equilibrium = solve_single_screw_speed_at_fixed_shaft_rate(
+            shaft_rate_rps=deep_water_powering.shaft_rate_rps,
+            resistance_function=resistance_curve.evaluate,
+            propeller_diameter_m=propeller_diameter,
+            water_density_kg_m3=geometry["water_density_kg_m3"],
+            wake_fraction=wake.w_p0,
+            thrust_deduction=selected_t_p,
+            open_water_curve=open_water_curve,
+            speed_min_mps=resistance_curve.speed_mps[0],
+            speed_max_mps=resistance_curve.speed_mps[-1],
+            relative_rotative_efficiency=RELATIVE_ROTATIVE_EFFICIENCY,
+            shaft_efficiency=SHAFT_EFFICIENCY,
+        )
+        if fixed_rpm_equilibrium.status != "solved":
+            raise ValueError(
+                "fixed deep-water RPM has no shallow-water equilibrium: "
+                f"{fixed_rpm_equilibrium.reason}"
+            )
+        operating_speed_mps = fixed_rpm_equilibrium.ship_speed_mps
+        operating_shaft_rate_rps = deep_water_powering.shaft_rate_rps
+        operating_shaft_power_w = fixed_rpm_equilibrium.shaft_power_w
+        operating_powering = fixed_rpm_equilibrium
+    operating_resistance = resistance_curve.evaluate(operating_speed_mps)
 
     # Scale the published N7 rudder area ratio to the provisional target geometry.
     # N7 is a research-vessel cross-reference; this is not target rudder data.
@@ -321,14 +386,14 @@ def build_conditional_model(
         x_m=0.0,
         y_m=0.0,
         heading_rad=0.0,
-        surge_mps=NOMINAL_SPEED_MPS,
+        surge_mps=operating_speed_mps,
         sway_mps=0.0,
         yaw_rate_radps=0.0,
     )
     initial_forces = model.force_breakdown(
         initial_state,
         rudder_angle_port_rad=0.0,
-        propeller_rps=powering.shaft_rate_rps,
+        propeller_rps=operating_shaft_rate_rps,
     )
     metadata = {
         "sample_id": sample["sample_id"],
@@ -352,10 +417,20 @@ def build_conditional_model(
             "wake_fraction": wake.w_p0,
             "thrust_deduction_t_P": selected_t_p,
             "thrust_deduction_scenarios": thrust_deduction_scenarios,
-            "nominal_shaft_rate_rps": powering.shaft_rate_rps,
-            "nominal_shaft_rate_rpm": powering.shaft_rate_rpm,
-            "nominal_shaft_power_w": powering.shaft_power_w,
-            "nominal_open_water_efficiency": powering.open_water_efficiency,
+            "nominal_shaft_rate_rps": operating_shaft_rate_rps,
+            "nominal_shaft_rate_rpm": 60.0 * operating_shaft_rate_rps,
+            "nominal_shaft_power_w": operating_shaft_power_w,
+            "nominal_open_water_efficiency": operating_powering.open_water_efficiency,
+            "operating_mode": operating_mode,
+            "nominal_speed_mps": NOMINAL_SPEED_MPS,
+            "operating_speed_mps": operating_speed_mps,
+            "deep_water_shaft_rate_rpm": deep_water_powering.shaft_rate_rpm,
+            "deep_water_shaft_power_w": deep_water_powering.shaft_power_w,
+            "fixed_rpm_equilibrium": (
+                fixed_rpm_equilibrium.__dict__
+                if fixed_rpm_equilibrium is not None
+                else None
+            ),
             "open_water_curve_id": open_water_curve.curve_id,
         },
         "rudder": {
@@ -393,9 +468,14 @@ def build_conditional_model(
             else None
         ),
         "deep_water_resistance_n": deep_water_point.resistance_total_n,
-        "operating_resistance_n": nominal_resistance,
+        "operating_resistance_n": operating_resistance,
+        "operating_speed_mps": operating_speed_mps,
         "additional_shallow_resistance_n": (
-            shallow_water_point.additional_shallow_resistance_n
+            operating_resistance
+            - estimate_holtrop_mennen_1984(
+                operating_speed_mps,
+                resistance_parameters,
+            ).resistance_total_n
             if shallow_water_point is not None
             else 0.0
         ),
@@ -404,11 +484,8 @@ def build_conditional_model(
             if shallow_water_point is not None
             else 0.0
         ),
-        "nominal_speed_power_balance_mode": (
-            "shaft_rate_resolved_to_hold_nominal_speed"
-            if shallow_water_point is not None
-            else "deep_water_nominal_speed_power_balance"
-        ),
+        "nominal_speed_power_balance_mode": operating_mode,
+        "operating_speed_mps": operating_speed_mps,
     }
     return model, metadata
 
