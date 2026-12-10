@@ -99,3 +99,25 @@ python scripts/run_target_conditional_mmg_sensitivity.py \
 ```
 
 The run is part of the GitHub Actions target-vessel report artifact. Unit tests verify model construction from a joint prior sample, one-step finite integration, and nominal straight-ahead propeller/resistance force balance.
+
+
+## 7. Published-formula versus S1-S20 kNN model-form sensitivity
+
+The prior cross-check identified a material discrepancy in the linear sway derivative:
+- 2025 published merchant-ship formula: project-ENU (Y'_{\beta}=-0.37508);
+- geometry-weighted S1-S20 kNN mean: project-ENU (Y'_{\beta}=-0.30669);
+- relative difference: about 22.3%.
+
+The formula and S1-S20 subset are related to the same Yoshimura captive-test database, so this is not independent external validation. It is nevertheless a model-form difference that should not be hidden inside one averaged coefficient.
+
+The conditional MMG runner now supports two paired branches using the same 12 sampled joint prior cases and the same random seed:
+1. `knn_s1_s20`: each sample uses its selected source-case Y-beta value;
+2. `yoshimura_2025_formula`: only Y-beta is replaced by the published 2025 even-keel merchant-ship formula value; every other sampled coefficient, added-mass value, interaction parameter, resistance case, propeller and rudder assumption remains unchanged.
+
+This is deliberately a **Y-beta-only model-form experiment**. It isolates the effect of the known discrepancy instead of silently replacing several coefficients at once. The result should be compared using paired per-sample turning and zig-zag indices. It remains conditional sensitivity, not target-vessel validation.
+
+CI produces two separate reports:
+- `results/target_cargo_1000t_conditional_mmg_sensitivity.json`;
+- `results/target_cargo_1000t_conditional_mmg_sensitivity_formula_ybeta.json`.
+
+Do not average the two Y-beta values. Preserve both model-form branches until target-specific force or manoeuvring data can discriminate between them.
