@@ -1,0 +1,748 @@
+"""Run a conditional single-screw/single-rudder MMG sensitivity ensemble.
+
+This is an engineering scenario study, not a target-vessel identification or
+physical validation. Every uncertain or cross-referenced input is recorded.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+from statistics import median
+from typing import Any
+
+import numpy as np
+import yaml
+
+from shipnav.schemas.navigation import ShipState
+from shipnav.ship_model.holtrop_mennen_1984 import (
+    build_holtrop_mennen_resistance_envelope,
+    build_mmg_resistance_curve,
+    estimate_holtrop_mennen_1984,
+)
+from shipnav.ship_model.mmg_empirical_prior import (
+    DEFAULT_DATASET,
+    load_public_mmg_prior_dataset,
+)
+from shipnav.ship_model.mmg_prior_ensemble import generate_target_mmg_prior_ensemble
+from shipnav.ship_model.mmg_rudder import (
+    RudderGeometry,
+    RudderInteractionParameters,
+)
+from shipnav.ship_model.mmg_single_screw import (
+    MMGSingleScrewSingleRudderModel,
+    PropellerWakeLaw,
+    ResistanceCoefficientCurve,
+    SingleRudderConfiguration,
+    SingleScrewPropellerConfiguration,
+)
+from shipnav.ship_model.propeller_open_water import OpenWaterPolynomial
+from shipnav.ship_model.propeller_powering import solve_single_screw_propeller_operating_point
+from shipnav.ship_model.propulsion_layout import PropellerStation
+from shipnav.ship_model.target_holtrop_scenarios import (
+    DEFAULT_DESIGN_BASIS,
+    SPEED_GRID_MPS,
+    build_target_scenarios,
+    load_target_geometry,
+)
+from shipnav.ship_model.wageningen_b_series import (
+    WageningenBSeriesGeometry,
+    build_open_water_polynomial,
+    load_wageningen_b_series_coefficients,
+)
+
+NOMINAL_SPEED_MPS = 4.5
+RESISTANCE_SPEED_GRID_MPS = (
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0,
+    4.5,
+    5.0,
+    5.5,
+    6.0,
+    6.5,
+    7.0,
+)
+PROP_X_OVER_LPP = -0.47
+RUDDER_X_OVER_LPP = -0.50
+RUDDER_AREA_REFERENCE_RATIO = 5.0 / (56.85 * 3.14)
+RUDDER_ASPECT_RATIO_ASSUMPTION = 1.5
+RUDDER_RATE_DEG_S_REFERENCE = 2.5
+RUDDER_MAX_DEG = 35.0
+BLADE_COUNT = 4
+EXPANDED_AREA_RATIO = 0.673
+PITCH_DIAMETER_RATIO = 0.942
+RELATIVE_ROTATIVE_EFFICIENCY = 0.99
+SHAFT_EFFICIENCY = 0.99
+
+
+class RateLimitedRudder:
+    """Simple angle/rate actuator wrapper; input and output are port-positive."""
+
+    def __init__(
+        self,
+        rate_deg_s: float = RUDDER_RATE_DEG_S_REFERENCE,
+        max_angle_deg: float = RUDDER_MAX_DEG,
+    ) -> None:
+        if rate_deg_s <= 0.0 or max_angle_deg <= 0.0:
+            raise ValueError("rudder rate and angle limits must be positive")
+        self.max_rate_rad_s = math.radians(rate_deg_s)
+        self.max_angle_rad = math.radians(max_angle_deg)
+        self.angle_rad = 0.0
+
+    def step(self, command_rad: float, dt_s: float) -> float:
+        target = max(-self.max_angle_rad, min(self.max_angle_rad, command_rad))
+        max_delta = self.max_rate_rad_s * dt_s
+        delta = max(-max_delta, min(max_delta, target - self.angle_rad))
+        self.angle_rad += delta
+        return self.angle_rad
+
+
+def _finite_state(state: ShipState) -> bool:
+    values = (
+        state.x_m,
+        state.y_m,
+        state.heading_rad,
+        state.surge_mps,
+        state.sway_mps,
+        state.yaw_rate_radps,
+    )
+    return all(math.isfinite(value) for value in values) and (
+        math.hypot(state.surge_mps, state.sway_mps) >= 0.45
+    )
+
+
+def _unwrap_heading(current: float, previous: float, unwrapped: float) -> float:
+    delta = math.atan2(math.sin(current - previous), math.cos(current - previous))
+    return unwrapped + delta
+
+
+def _target_thrust_deduction(
+    geometry: dict[str, float],
+    midship_coefficient: float,
+    propeller_diameter_m: float,
+) -> dict[str, float]:
+    cb = geometry["Cb"]
+    cp = cb / midship_coefficient
+    length = geometry["Lpp_m"]
+    breadth = geometry["B_m"]
+    draft = geometry["draft_m"]
+    diameter = propeller_diameter_m
+    values = {
+        "Heckscher_single_screw_cargo": 0.5 * cp - 0.12,
+        "Danckwardt_single_screw_cargo": 0.5 * cb - 0.15,
+        "Holtrop_Mennen_1982_single_screw": (
+            0.001979 * length / (breadth * (1.0 - cp))
+            + 1.0585 * breadth / length
+            - 0.00524
+            - 0.1418 * diameter**2 / (breadth * draft)
+        ),
+    }
+    for name, value in values.items():
+        if not 0.0 <= value < 1.0:
+            raise ValueError(f"{name} produced nonphysical t_P={value:.6g}")
+    return values
+
+
+def _median_resistance_parameters(geometry: dict[str, float]):
+    scenarios = build_target_scenarios(geometry)
+    envelope = build_holtrop_mennen_resistance_envelope(SPEED_GRID_MPS, scenarios)
+    scored = []
+    for record in envelope["scenarios"]:
+        mean_resistance = float(
+            np.mean([point["resistance_total_n"] for point in record["resistance_curve"]])
+        )
+        scored.append((mean_resistance, record))
+    scored.sort(key=lambda item: item[0])
+    selected = scored[len(scored) // 2][1]
+    scenario_index = int(selected["scenario_id"].rsplit("_", 1)[1])
+    return scenarios[scenario_index], selected
+
+
+def build_conditional_model(
+    sample: dict[str, Any],
+    geometry: dict[str, float],
+    resistance_curve: ResistanceCoefficientCurve,
+    resistance_parameters: Any,
+    coefficient_set: Any,
+) -> tuple[MMGSingleScrewSingleRudderModel, dict[str, Any]]:
+    """Build one explicit single-screw/FPP candidate from a joint prior draw."""
+    propeller_diameter = float(sample["auxiliary_geometry_ratios"]["D_p_m_prior_only"])
+    propeller_geometry = WageningenBSeriesGeometry(
+        blade_count=BLADE_COUNT,
+        pitch_diameter_ratio=PITCH_DIAMETER_RATIO,
+        expanded_area_ratio=EXPANDED_AREA_RATIO,
+    )
+    open_water_curve = build_open_water_polynomial(
+        propeller_geometry,
+        coefficients=coefficient_set,
+        diameter_m=propeller_diameter,
+        apply_full_scale_correction=True,
+    )
+
+    interactions = sample["single_screw_single_rudder_interaction"]
+    wake = PropellerWakeLaw.from_prior_sample(sample)
+    thrust_deduction_scenarios = _target_thrust_deduction(
+        geometry,
+        midship_coefficient=float(resistance_parameters.midship_coefficient),
+        propeller_diameter_m=propeller_diameter,
+    )
+    selected_t_p = float(median(thrust_deduction_scenarios.values()))
+
+    nominal_resistance = estimate_holtrop_mennen_1984(
+        NOMINAL_SPEED_MPS,
+        resistance_parameters,
+    ).resistance_total_n
+    powering = solve_single_screw_propeller_operating_point(
+        ship_speed_mps=NOMINAL_SPEED_MPS,
+        resistance_total_n=nominal_resistance,
+        propeller_diameter_m=propeller_diameter,
+        water_density_kg_m3=geometry["water_density_kg_m3"],
+        wake_fraction=wake.w_p0,
+        thrust_deduction=selected_t_p,
+        open_water_curve=open_water_curve,
+        relative_rotative_efficiency=RELATIVE_ROTATIVE_EFFICIENCY,
+        shaft_efficiency=SHAFT_EFFICIENCY,
+    )
+    if powering.status != "solved" or powering.shaft_rate_rps is None:
+        raise ValueError(f"nominal propeller operating point failed: {powering.reason}")
+
+    # Scale the published N7 rudder area ratio to the provisional target geometry.
+    # N7 is a research-vessel cross-reference; this is not target rudder data.
+    rudder_area = (
+        RUDDER_AREA_REFERENCE_RATIO
+        * geometry["Lpp_m"]
+        * geometry["draft_m"]
+    )
+    rudder_height = math.sqrt(RUDDER_ASPECT_RATIO_ASSUMPTION * rudder_area)
+    propeller_station = PropellerStation(
+        station_id="conditional_FPP_P1",
+        x_over_lpp=PROP_X_OVER_LPP,
+        y_over_lpp=0.0,
+        diameter_m=propeller_diameter,
+    )
+    propeller = SingleScrewPropellerConfiguration(
+        station=propeller_station,
+        open_water_curve=open_water_curve,
+        wake_law=wake,
+        thrust_deduction=selected_t_p,
+    )
+    rudder = SingleRudderConfiguration(
+        geometry=RudderGeometry(
+            rudder_id="conditional_conventional_R1",
+            area_m2=rudder_area,
+            height_m=rudder_height,
+            x_r_over_lpp=RUDDER_X_OVER_LPP,
+        ),
+        interaction=RudderInteractionParameters(
+            one_minus_t_r=float(interactions["one_minus_t_R"]),
+            a_h=float(interactions["a_H"]),
+            x_h_over_lpp=float(interactions["x_H_over_L"]),
+            epsilon=float(interactions["epsilon"]),
+            kappa=float(interactions["k_x"]),
+            gamma_r_plus=float(interactions["gamma_R_plus"]),
+            gamma_r_minus=float(interactions["gamma_R_minus"]),
+            l_r_over_lpp=float(interactions["l_R_over_L"]),
+            eta=propeller_diameter / rudder_height,
+        ),
+    )
+    model = MMGSingleScrewSingleRudderModel.from_prior_sample(
+        sample,
+        resistance_curve=resistance_curve,
+        propeller=propeller,
+        rudder=rudder,
+        lateral_basis="beta",
+    )
+    metadata = {
+        "sample_id": sample["sample_id"],
+        "source_case_id": sample["source_case_id"],
+        "source_case_weight": sample["source_case_weight"],
+        "propeller": {
+            "diameter_m": propeller_diameter,
+            "x_over_lpp": PROP_X_OVER_LPP,
+            "blade_count": BLADE_COUNT,
+            "expanded_area_ratio": EXPANDED_AREA_RATIO,
+            "pitch_diameter_ratio": PITCH_DIAMETER_RATIO,
+            "wake_fraction": wake.w_p0,
+            "thrust_deduction_t_P": selected_t_p,
+            "thrust_deduction_scenarios": thrust_deduction_scenarios,
+            "nominal_shaft_rate_rps": powering.shaft_rate_rps,
+            "nominal_shaft_rate_rpm": powering.shaft_rate_rpm,
+            "nominal_shaft_power_w": powering.shaft_power_w,
+            "nominal_open_water_efficiency": powering.open_water_efficiency,
+            "open_water_curve_id": open_water_curve.curve_id,
+        },
+        "rudder": {
+            "area_m2": rudder_area,
+            "height_m": rudder_height,
+            "aspect_ratio_assumption": RUDDER_ASPECT_RATIO_ASSUMPTION,
+            "area_ratio_source": "N7_table1_scaled_by_Lpp_times_draft",
+            "x_over_lpp": RUDDER_X_OVER_LPP,
+            "rate_deg_s": RUDDER_RATE_DEG_S_REFERENCE,
+            "max_angle_deg": RUDDER_MAX_DEG,
+            "eta_Dp_over_H": propeller_diameter / rudder_height,
+        },
+        "resistance_scenario_id": "median_Holtrop_Mennen_108_case",
+        "resistance_midship_coefficient": resistance_parameters.midship_coefficient,
+    }
+    return model, metadata
+
+
+def simulate_turning_circle(
+    model: MMGSingleScrewSingleRudderModel,
+    shaft_rps: float,
+    direction: str,
+    dt_s: float,
+    duration_s: float,
+) -> dict[str, Any]:
+    if direction not in ("starboard", "port"):
+        raise ValueError("direction must be starboard or port")
+    sign = -1.0 if direction == "starboard" else 1.0
+    state = ShipState(
+        x_m=0.0,
+        y_m=0.0,
+        heading_rad=0.0,
+        surge_mps=NOMINAL_SPEED_MPS,
+        sway_mps=0.0,
+        yaw_rate_radps=0.0,
+    )
+    actuator = RateLimitedRudder()
+    command = sign * math.radians(35.0)
+    previous_heading = state.heading_rad
+    unwrapped_heading = 0.0
+    previous_directed_heading = 0.0
+    previous_position = (state.x_m, state.y_m)
+    advance = None
+    tactical_diameter = None
+    yaw_rates: list[float] = []
+    speeds: list[float] = []
+
+    for index in range(int(round(duration_s / dt_s))):
+        actual_rudder = actuator.step(command, dt_s)
+        try:
+            state = model.step(state, actual_rudder, shaft_rps, dt_s)
+        except (ArithmeticError, FloatingPointError, OverflowError, ValueError) as exc:
+            return {
+                "status": "diverged",
+                "time_s": (index + 1) * dt_s,
+                "reason": str(exc),
+            }
+        if not _finite_state(state):
+            return {
+                "status": "diverged",
+                "time_s": (index + 1) * dt_s,
+                "reason": "non-finite state or resultant speed below 0.45 m/s",
+            }
+
+        unwrapped_heading = _unwrap_heading(
+            state.heading_rad,
+            previous_heading,
+            unwrapped_heading,
+        )
+        previous_heading = state.heading_rad
+        directed = sign * unwrapped_heading
+        position = (state.x_m, state.y_m)
+
+        if advance is None and previous_directed_heading < math.pi / 2 <= directed:
+            fraction = (math.pi / 2 - previous_directed_heading) / (
+                directed - previous_directed_heading
+            )
+            advance = previous_position[0] + fraction * (
+                position[0] - previous_position[0]
+            )
+        if (
+            tactical_diameter is None
+            and previous_directed_heading < math.pi <= directed
+        ):
+            fraction = (math.pi - previous_directed_heading) / (
+                directed - previous_directed_heading
+            )
+            tactical_diameter = abs(
+                previous_position[1]
+                + fraction * (position[1] - previous_position[1])
+            )
+
+        yaw_rates.append(abs(math.degrees(state.yaw_rate_radps)))
+        speeds.append(math.hypot(state.surge_mps, state.sway_mps))
+        previous_directed_heading = directed
+        previous_position = position
+
+    tail_count = max(1, min(len(speeds), int(round(10.0 / dt_s))))
+    steady_yaw = float(np.mean(yaw_rates[-tail_count:]))
+    steady_speed = float(np.mean(speeds[-tail_count:]))
+    steady_diameter = (
+        2.0 * steady_speed / math.radians(steady_yaw)
+        if steady_yaw > 1.0e-6
+        else None
+    )
+    return {
+        "status": "completed",
+        "direction": direction,
+        "rudder_rate_deg_s": RUDDER_RATE_DEG_S_REFERENCE,
+        "advance_over_Lpp": (
+            advance / model.lpp_m if advance is not None else None
+        ),
+        "tactical_diameter_over_Lpp": (
+            tactical_diameter / model.lpp_m
+            if tactical_diameter is not None
+            else None
+        ),
+        "max_yaw_rate_deg_s": max(yaw_rates, default=0.0),
+        "steady_yaw_rate_deg_s": steady_yaw,
+        "steady_speed_mps": steady_speed,
+        "steady_diameter_over_Lpp": (
+            steady_diameter / model.lpp_m if steady_diameter is not None else None
+        ),
+        "final_speed_mps": speeds[-1] if speeds else None,
+        "final_heading_unwrapped_deg": math.degrees(unwrapped_heading),
+    }
+
+
+def simulate_zigzag(
+    model: MMGSingleScrewSingleRudderModel,
+    shaft_rps: float,
+    rudder_deg: float,
+    dt_s: float,
+    duration_s: float,
+) -> dict[str, Any]:
+    rudder_limit = math.radians(rudder_deg)
+    direction = -1.0
+    state = ShipState(
+        x_m=0.0,
+        y_m=0.0,
+        heading_rad=0.0,
+        surge_mps=NOMINAL_SPEED_MPS,
+        sway_mps=0.0,
+        yaw_rate_radps=0.0,
+    )
+    actuator = RateLimitedRudder()
+    command = direction * rudder_limit
+    previous_heading = state.heading_rad
+    unwrapped_heading = 0.0
+    previous_directed_yaw = 0.0
+    reversal_count = 0
+    t_a_prime = None
+    first_peak = 0.0
+    second_peak = 0.0
+    first_osa = None
+    second_osa = None
+
+    for index in range(int(round(duration_s / dt_s))):
+        actual_rudder = actuator.step(command, dt_s)
+        try:
+            state = model.step(state, actual_rudder, shaft_rps, dt_s)
+        except (ArithmeticError, FloatingPointError, OverflowError, ValueError) as exc:
+            return {
+                "status": "diverged",
+                "time_s": (index + 1) * dt_s,
+                "reason": str(exc),
+            }
+        if not _finite_state(state):
+            return {
+                "status": "diverged",
+                "time_s": (index + 1) * dt_s,
+                "reason": "non-finite state or resultant speed below 0.45 m/s",
+            }
+
+        unwrapped_heading = _unwrap_heading(
+            state.heading_rad,
+            previous_heading,
+            unwrapped_heading,
+        )
+        previous_heading = state.heading_rad
+        time_s = (index + 1) * dt_s
+        directed_heading = direction * unwrapped_heading
+        directed_yaw = direction * state.yaw_rate_radps
+
+        if reversal_count == 0 and directed_heading >= rudder_limit:
+            t_a_prime = time_s * NOMINAL_SPEED_MPS / model.lpp_m
+            command = -direction * rudder_limit
+            reversal_count = 1
+        elif reversal_count == 1:
+            first_peak = max(first_peak, directed_heading)
+            if (
+                previous_directed_yaw > 0.0
+                and directed_yaw <= 0.0
+                and first_peak > rudder_limit
+            ):
+                first_osa = math.degrees(first_peak - rudder_limit)
+            if directed_heading <= -rudder_limit:
+                command = direction * rudder_limit
+                reversal_count = 2
+        elif reversal_count == 2:
+            second_peak = max(second_peak, -directed_heading)
+            if (
+                previous_directed_yaw < 0.0
+                and directed_yaw >= 0.0
+                and second_peak > rudder_limit
+            ):
+                second_osa = math.degrees(second_peak - rudder_limit)
+                return {
+                    "status": "completed",
+                    "rudder_deg": rudder_deg,
+                    "rudder_rate_deg_s": RUDDER_RATE_DEG_S_REFERENCE,
+                    "t_A_prime": t_a_prime,
+                    "first_overshoot_deg": first_osa,
+                    "second_overshoot_deg": second_osa,
+                    "completed_reversals": reversal_count,
+                }
+        previous_directed_yaw = directed_yaw
+
+    return {
+        "status": "incomplete",
+        "rudder_deg": rudder_deg,
+        "rudder_rate_deg_s": RUDDER_RATE_DEG_S_REFERENCE,
+        "t_A_prime": t_a_prime,
+        "first_overshoot_deg": first_osa,
+        "second_overshoot_deg": second_osa,
+        "completed_reversals": reversal_count,
+    }
+
+
+def _distribution(values: list[float]) -> dict[str, float] | None:
+    finite = [float(value) for value in values if math.isfinite(float(value))]
+    if not finite:
+        return None
+    return {
+        "minimum": min(finite),
+        "q05": float(np.quantile(finite, 0.05)),
+        "median": float(np.quantile(finite, 0.50)),
+        "q95": float(np.quantile(finite, 0.95)),
+        "maximum": max(finite),
+    }
+
+
+def run_sensitivity(
+    design_basis: Path,
+    dataset_path: Path,
+    sample_count: int,
+    random_seed: int,
+    dt_s: float,
+    duration_s: float,
+) -> dict[str, Any]:
+    basis_geometry = load_target_geometry(design_basis)
+    geometry = {
+        "lpp_m": basis_geometry["Lpp_m"],
+        "breadth_m": basis_geometry["B_m"],
+        "draft_m": basis_geometry["draft_m"],
+        "displacement_mass_kg": basis_geometry["displacement_mass_kg"],
+        "water_density_kg_m3": basis_geometry["water_density_kg_m3"],
+    }
+    dataset = load_public_mmg_prior_dataset(dataset_path)
+    ensemble = generate_target_mmg_prior_ensemble(
+        dataset,
+        geometry,
+        sample_count=sample_count,
+        random_seed=random_seed,
+    )
+    hull_scenarios = build_target_scenarios(basis_geometry)
+    _, selected_resistance = _median_resistance_parameters(basis_geometry)
+    resistance_index = int(selected_resistance["scenario_id"].rsplit("_", 1)[1])
+    resistance_parameters = hull_scenarios[resistance_index]
+    resistance_curve = build_mmg_resistance_curve(
+        RESISTANCE_SPEED_GRID_MPS,
+        resistance_parameters,
+    )
+    coefficient_set = load_wageningen_b_series_coefficients()
+
+    records = []
+    for sample in ensemble["samples"]:
+        try:
+            model, metadata = build_conditional_model(
+                sample,
+                basis_geometry,
+                resistance_curve,
+                resistance_parameters,
+                coefficient_set,
+            )
+            shaft_rps = float(metadata["propeller"]["nominal_shaft_rate_rps"])
+            turning_starboard = simulate_turning_circle(
+                model,
+                shaft_rps,
+                "starboard",
+                dt_s,
+                duration_s,
+            )
+            turning_port = simulate_turning_circle(
+                model,
+                shaft_rps,
+                "port",
+                dt_s,
+                duration_s,
+            )
+            zigzag_10 = simulate_zigzag(
+                model,
+                shaft_rps,
+                10.0,
+                dt_s,
+                duration_s,
+            )
+            zigzag_20 = simulate_zigzag(
+                model,
+                shaft_rps,
+                20.0,
+                dt_s,
+                duration_s,
+            )
+            records.append(
+                {
+                    "status": "completed",
+                    "metadata": metadata,
+                    "turning_35_starboard": turning_starboard,
+                    "turning_35_port": turning_port,
+                    "zigzag_10_10_starboard_first": zigzag_10,
+                    "zigzag_20_20_starboard_first": zigzag_20,
+                }
+            )
+        except (ArithmeticError, FloatingPointError, OverflowError, ValueError) as exc:
+            records.append(
+                {
+                    "status": "model_setup_or_operating_point_failed",
+                    "sample_id": sample["sample_id"],
+                    "source_case_id": sample["source_case_id"],
+                    "reason": str(exc),
+                }
+            )
+
+    successful = [item for item in records if item["status"] == "completed"]
+    def collect(manoeuvre: str, metric: str) -> list[float]:
+        values = []
+        for item in successful:
+            result = item[manoeuvre]
+            if result.get("status") == "completed" and result.get(metric) is not None:
+                values.append(float(result[metric]))
+        return values
+
+    metric_names = {
+        "turning_35_starboard": (
+            "advance_over_Lpp",
+            "tactical_diameter_over_Lpp",
+            "max_yaw_rate_deg_s",
+            "steady_yaw_rate_deg_s",
+            "steady_speed_mps",
+            "steady_diameter_over_Lpp",
+        ),
+        "turning_35_port": (
+            "advance_over_Lpp",
+            "tactical_diameter_over_Lpp",
+            "max_yaw_rate_deg_s",
+            "steady_yaw_rate_deg_s",
+            "steady_speed_mps",
+            "steady_diameter_over_Lpp",
+        ),
+        "zigzag_10_10_starboard_first": (
+            "t_A_prime",
+            "first_overshoot_deg",
+            "second_overshoot_deg",
+        ),
+        "zigzag_20_20_starboard_first": (
+            "t_A_prime",
+            "first_overshoot_deg",
+            "second_overshoot_deg",
+        ),
+    }
+    summaries = {
+        manoeuvre: {
+            metric: _distribution(collect(manoeuvre, metric))
+            for metric in metrics
+        }
+        for manoeuvre, metrics in metric_names.items()
+    }
+    return {
+        "schema_version": 1,
+        "status": "conditional_single_screw_single_rudder_sensitivity_not_target_validation",
+        "target_geometry": basis_geometry,
+        "architecture": "single_propeller_single_rudder_fixed_pitch_candidate",
+        "sample_count_requested": sample_count,
+        "sample_count_completed": len(successful),
+        "sample_count_failed": sample_count - len(successful),
+        "random_seed": random_seed,
+        "nominal_speed_mps": NOMINAL_SPEED_MPS,
+        "nominal_speed_kn": NOMINAL_SPEED_MPS * 1.943844492,
+        "integration": {
+            "method": "RK4",
+            "time_step_s": dt_s,
+            "duration_s": duration_s,
+            "rudder_rate_deg_s": RUDDER_RATE_DEG_S_REFERENCE,
+        },
+        "resistance": {
+            "method": "Holtrop_Mennen_1984",
+            "scenario_id": selected_resistance["scenario_id"],
+            "scenario_parameters": selected_resistance["parameters"],
+            "speed_domain_mps": list(RESISTANCE_SPEED_GRID_MPS),
+            "status": "median_deep_water_prior_not_measured_resistance",
+        },
+        "propeller_candidate": {
+            "series": "Wageningen_B_series",
+            "blade_count": BLADE_COUNT,
+            "expanded_area_ratio": EXPANDED_AREA_RATIO,
+            "pitch_diameter_ratio": PITCH_DIAMETER_RATIO,
+            "position_x_over_lpp": PROP_X_OVER_LPP,
+            "status": "cross_reference_geometry_candidate_not_target_selection",
+        },
+        "rudder_candidate": {
+            "area_ratio": RUDDER_AREA_REFERENCE_RATIO,
+            "aspect_ratio_assumption": RUDDER_ASPECT_RATIO_ASSUMPTION,
+            "x_over_lpp": RUDDER_X_OVER_LPP,
+            "max_angle_deg": RUDDER_MAX_DEG,
+            "rate_deg_s": RUDDER_RATE_DEG_S_REFERENCE,
+            "status": "scaled_N7_rudder_area_ratio_and_conventional_rudder_assumption",
+        },
+        "manoeuvring_summaries": summaries,
+        "scenario_records": records,
+        "limitations": [
+            "This branch assumes one fixed-pitch propeller and one conventional rudder; target architecture is unconfirmed.",
+            "Hull derivatives and interaction coefficients are public single-propeller/single-rudder empirical priors, not target measurements.",
+            "Added-mass ratios are approximate Motora chart readings; xG and yaw inertia are cross-reference/sensitivity assumptions.",
+            "The propeller diameter is an empirical Dp/d prior and the B-series geometry is a candidate, not a measured target propeller.",
+            "The rudder area ratio is scaled from N7, while rudder aspect ratio and actuator limits are assumptions/cross-references.",
+            "Holtrop-Mennen is a calm-water deep-water resistance prior; no shallow-water, bank, current or wind effects are included.",
+            "No independent target-vessel turning or zig-zag trials are available; this is not physical validation.",
+        ],
+        "target_vessel_parameter_file_updated": False,
+        "target_vessel_physical_validation_claimed": False,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--design-basis", type=Path, default=DEFAULT_DESIGN_BASIS)
+    parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
+    parser.add_argument("--sample-count", type=int, default=20)
+    parser.add_argument("--seed", type=int, default=20261210)
+    parser.add_argument("--dt-s", type=float, default=0.05)
+    parser.add_argument("--duration-s", type=float, default=120.0)
+    parser.add_argument("--json-out", type=Path)
+    args = parser.parse_args()
+
+    if args.sample_count < 1 or args.dt_s <= 0.0 or args.duration_s <= 0.0:
+        parser.error("sample count, timestep and duration must be positive")
+    try:
+        report = run_sensitivity(
+            args.design_basis,
+            args.dataset,
+            args.sample_count,
+            args.seed,
+            args.dt_s,
+            args.duration_s,
+        )
+    except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as exc:
+        parser.error(str(exc))
+
+    rendered = json.dumps(report, ensure_ascii=False, indent=2)
+    print(rendered)
+    if args.json_out:
+        args.json_out.parent.mkdir(parents=True, exist_ok=True)
+        args.json_out.write_text(rendered + "\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
