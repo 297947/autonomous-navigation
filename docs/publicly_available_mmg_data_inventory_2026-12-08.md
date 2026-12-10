@@ -275,3 +275,16 @@ N7 is a research/training vessel, not an ordinary cargo ship, and its trials are
 A 2024 inland pusher-barge study ([DOI 10.1080/17445302.2024.2358284](https://doi.org/10.1080/17445302.2024.2358284)) supplies a separate shallow-water method benchmark with free-running tests at multiple depth ratios. The full pusher-barge train displacement volume is about 2,141 m³ and its propulsion/steering arrangement differs from a single-screw cargo vessel.
 
 **Recommended roles:** N7 for target size and full-scale manoeuvring reference; M1102 for the independently reproduced cargo-ship MMG solver benchmark; pusher-barge study for confined/shallow-water methodology only. Do not mix their hydrodynamic coefficients.
+
+
+### 2.9 Public speed/power data for near-1,000 DWT sea and sea-river cargo references
+
+JICA Chapter 19 Tables 19.1.6–19.1.7 provide useful operating references:
+- MINH TUAN 02 (later TRUNG NGHIA 02, IMO 8954178): 1,002 DWT, 9.2 kn, 408 CV, L=53.75 m, B=8.59 m, draft=3.80 m.
+- Ninh Binh Port 1,000 DWT sea-river vessel: 9.02 kn, two 225 CV engines, L=73.7 m, B=10.8 m, draft=3.0 m.
+- QUOC VIET 09: 993 DWT, 8.8 kn, 428 CV.
+- QUANG VINH 07: 1,046 DWT, 10 kn, 408 CV.
+
+The selected points provide a contextual 8.8–10.0 kn and 300–331 kW operating range. They do not identify target displacement, propeller count or propulsion architecture. The MINH TUAN 02 record is specifically not a 1,000 t displacement vessel because its DWT already exceeds 1,000 t.
+
+These data are now integrated into the target's conditional Holtrop-Mennen/B-series powering envelope as observed speed points and a second installed-power comparison band. The target's own engine and speed remain unknown.
