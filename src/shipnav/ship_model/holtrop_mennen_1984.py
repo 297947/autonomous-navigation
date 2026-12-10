@@ -8,7 +8,7 @@ transom, appendage set or loading condition from principal dimensions alone.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import exp, isfinite, log10, sqrt
+from math import cos, exp, isfinite, log10, sqrt
 from typing import Any, Sequence
 
 
@@ -298,7 +298,7 @@ def estimate_holtrop_mennen_1984(
         * 9.81
         * exp(
             m1 * froude**-0.9
-            + m4 * __import__("math").cos(wave_lambda / froude**2)
+            + m4 * cos(wave_lambda / froude**2)
         )
     )
     wave_high = (
@@ -324,8 +324,11 @@ def estimate_holtrop_mennen_1984(
 
     if abt > 0.0:
         pb = 0.56 * sqrt(abt) / (tf - 1.5 * hb)
+        bulb_inflow_depth = tf - hb - 0.25 * sqrt(abt)
+        if bulb_inflow_depth <= 0.0:
+            raise ValueError("bulb geometry produces non-positive inflow depth")
         fni = speed / sqrt(
-            9.81 * (tf - hb - 0.25 * sqrt(abt)) + 0.15 * speed**2
+            9.81 * bulb_inflow_depth + 0.15 * speed**2
         )
         rb = (
             0.11
@@ -461,11 +464,49 @@ def build_holtrop_mennen_resistance_envelope(
             estimate_holtrop_mennen_1984(speed, parameters)
             for speed in speeds
         ]
+        resistance_curve = []
+        mmg_resistance_curve = []
+        for result in curve:
+            force_scale = (
+                0.5
+                * parameters.water_density_kg_m3
+                * parameters.lpp_m
+                * parameters.draft_m
+                * result.speed_mps**2
+            )
+            r0_prime = result.resistance_total_n / force_scale
+            resistance_curve.append(
+                {
+                    "speed_mps": result.speed_mps,
+                    "froude_number": result.froude_number,
+                    "resistance_total_n": result.resistance_total_n,
+                    "effective_power_w": result.effective_power_w,
+                    "components_n": {
+                        "frictional": result.resistance_frictional_n,
+                        "viscous_hull": result.resistance_viscous_hull_n,
+                        "appendage": result.resistance_appendage_n,
+                        "wave": result.resistance_wave_n,
+                        "bulb": result.resistance_bulb_n,
+                        "transom": result.resistance_transom_n,
+                        "correlation": result.resistance_correlation_n,
+                    },
+                }
+            )
+            mmg_resistance_curve.append(
+                {
+                    "speed_mps": result.speed_mps,
+                    "R0_prime": r0_prime,
+                }
+            )
         scenario_results.append(
             {
                 "scenario_id": f"holtrop_1984_{index:03d}",
                 "parameters": parameters.__dict__,
-                "resistance_curve": [
+                "resistance_curve": resistance_curve,
+                "mmg_resistance_curve": mmg_resistance_curve,
+            }
+        )
+    summary = []
                     {
                         "speed_mps": result.speed_mps,
                         "froude_number": result.froude_number,
@@ -508,6 +549,20 @@ def build_holtrop_mennen_resistance_envelope(
                     "minimum": min(power_values),
                     "median": sorted(power_values)[len(power_values) // 2],
                     "maximum": max(power_values),
+                },
+                "R0_prime": {
+                    "minimum": min(
+                        item["mmg_resistance_curve"][index]["R0_prime"]
+                        for item in scenario_results
+                    ),
+                    "median": sorted(
+                        item["mmg_resistance_curve"][index]["R0_prime"]
+                        for item in scenario_results
+                    )[len(scenario_results) // 2],
+                    "maximum": max(
+                        item["mmg_resistance_curve"][index]["R0_prime"]
+                        for item in scenario_results
+                    ),
                 },
             }
         )
