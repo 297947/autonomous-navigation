@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from scripts.build_target_propeller_powering_envelope import (
     JICA_NEAR_1000_DWT_ENGINE_POWER_REFERENCE_W,
     JICA_NEAR_1000_DWT_SPEEDS_MPS,
