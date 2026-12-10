@@ -2,13 +2,13 @@ from pathlib import Path
 
 import pytest
 
+from scripts.build_target_holtrop_resistance_envelope import load_target_geometry
 from scripts.build_target_propeller_powering_envelope import (
     JICA_NEAR_1000_DWT_ENGINE_POWER_REFERENCE_W,
     JICA_NEAR_1000_DWT_SPEEDS_MPS,
     TARGET_POWERING_SPEED_GRID_MPS,
     build_report,
 )
-from scripts.build_target_holtrop_resistance_envelope import load_target_geometry
 from shipnav.ship_model.mmg_empirical_prior import load_public_mmg_prior_dataset
 
 DESIGN_BASIS = Path(
