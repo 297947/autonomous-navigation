@@ -121,3 +121,18 @@ CI produces two separate reports:
 - `results/target_cargo_1000t_conditional_mmg_sensitivity_formula_ybeta.json`.
 
 Do not average the two Y-beta values. Preserve both model-form branches until target-specific force or manoeuvring data can discriminate between them.
+
+
+## 8. Paired Y-beta branch comparison and acceptance
+
+A paired post-processing tool is now included:
+`scripts/compare_target_mmg_ybeta_branches.py`.
+
+It pairs records by sample ID and verifies that the following inputs remain unchanged between the kNN and formula runs: propeller diameter, wake, thrust deduction, nominal shaft rate/power, rudder area and rudder height. It then calculates per-sample differences and ensemble summaries for:
+- 35° starboard and port turning-circle advance, tactical diameter, peak yaw rate and tail metrics;
+- 10°/10° and 20°/20° starboard-first zig-zag timing and overshoot angles.
+
+The CI comparison uses identical sample count and random seed for both runs and fails if non-Y-beta inputs change. The paired report is:
+`results/target_cargo_1000t_ybeta_model_form_comparison.json`.
+
+The paired difference is a sensitivity to one published coefficient's model form. It is not an estimate of a probability distribution over the true target coefficient, because the formula and kNN subset are related sources and the target vessel has no independent trial data.
