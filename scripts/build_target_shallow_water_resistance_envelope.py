@@ -19,6 +19,7 @@ from shipnav.ship_model.target_holtrop_scenarios import (
     DEFAULT_DESIGN_BASIS,
     SPEED_GRID_MPS,
     build_target_scenarios,
+    derive_density_loading_condition,
     load_target_geometry,
 )
 
@@ -46,44 +47,73 @@ def build_target_report(
     h_over_t_values: tuple[float, ...] = DEFAULT_DEPTH_RATIOS,
     speeds_mps: tuple[float, ...] = DEFAULT_SPEEDS_MPS,
 ) -> dict[str, Any]:
-    geometry = load_target_geometry(design_basis)
-    selected_index, selected_parameters, scenario_count = (
-        select_median_holtrop_scenario(geometry)
-    )
+    reference_geometry = load_target_geometry(design_basis)
 
     water_domains = {}
+    deep_water_scenarios = {}
     for domain, density in (
         ("freshwater_inland_assumption", 1000.0),
         ("seawater_coastal_assumption", 1025.0),
     ):
-        domain_parameters = replace(
-            selected_parameters,
-            water_density_kg_m3=density,
+        domain_geometry = derive_density_loading_condition(
+            reference_geometry,
+            density,
+        )
+        selected_index, selected_parameters, scenario_count = (
+            select_median_holtrop_scenario(domain_geometry)
         )
         envelope = build_shallow_water_resistance_envelope(
             speeds_mps,
-            domain_parameters,
+            selected_parameters,
             h_over_t_values,
         )
+        loading_adjustment = {
+            "reference_density_kg_m3": reference_geometry["water_density_kg_m3"],
+            "reference_draft_m": reference_geometry["draft_m"],
+            "domain_density_kg_m3": density,
+            "domain_draft_m": domain_geometry["draft_m"],
+            "domain_displacement_volume_m3": (
+                domain_geometry["displacement_volume_m3"]
+            ),
+            "Cb_held_constant": domain_geometry["Cb"],
+            "draft_change_percent": (
+                100.0
+                * (
+                    domain_geometry["draft_m"]
+                    / reference_geometry["draft_m"]
+                    - 1.0
+                )
+            ),
+            "method": (
+                "fixed_displacement_mass_and_hull_form_constant_Cb; "
+                "volume=mass/rho; draft=volume/(Lpp*B*Cb)"
+            ),
+        }
+        deep_water_scenarios[domain] = {
+            "scenario_id": f"holtrop_1984_{selected_index:03d}",
+            "scenario_count_screened": scenario_count,
+            "parameters": selected_parameters.__dict__,
+        }
         water_domains[domain] = {
             "density_kg_m3": density,
             "density_status": "provisional_environmental_assumption",
+            "loading_condition": domain_geometry,
+            "hydrostatic_density_adjustment": loading_adjustment,
+            "deep_water_holtrop_scenario_id": (
+                f"holtrop_1984_{selected_index:03d}"
+            ),
             "envelope": envelope,
         }
 
     return {
         "schema_version": 1,
         "status": "conditional_shallow_water_resistance_only_not_target_validation",
-        "target_geometry": geometry,
-        "deep_water_holtrop_scenario": {
-            "scenario_id": f"holtrop_1984_{selected_index:03d}",
-            "scenario_count_screened": scenario_count,
-            "selection": (
-                "median of mean deep-water Holtrop resistance across the "
-                "project resistance speed grid"
-            ),
-            "parameters": selected_parameters.__dict__,
-        },
+        "reference_target_geometry": reference_geometry,
+        "deep_water_holtrop_scenarios_by_water_domain": deep_water_scenarios,
+        "deep_water_scenario_selection": (
+            "separately selected median of mean deep-water Holtrop resistance "
+            "for each density-adjusted loading condition"
+        ),
         "source_method": {
             "paper": (
                 "Zhang et al. (2025), Towards autonomous inland shipping: "
