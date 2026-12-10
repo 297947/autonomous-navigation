@@ -197,3 +197,14 @@ The Wageningen B-series polynomial model provides a 45-case fixed-pitch open-wat
 The 39-term K_T and 47-term K_Q regressions are from Oosterveld & van Oossanen (1975), with an ITTC-1978 section-drag correction included for full-scale candidate curves. The actual target propeller type, diameter, RPM, CPP schedule and shaft count remain unresolved. None of these 45 curves is selected for the final target model.
 
 See `docs/target_propeller_open_water_design_envelope.md` and run `scripts/build_target_propeller_open_water_envelope.py` to regenerate the curve set.
+
+
+## 10. Deep-water resistance prior is now available
+
+The working geometry now feeds a 108-case Holtrop–Mennen 1984 resistance envelope. The cases vary midship coefficient, waterplane coefficient, LCB, stern shape and bulb area, while retaining the 1,000 t displacement geometry.
+
+Each case provides total calm-water resistance, effective power and a speed-dependent MMG R0-prime curve. This fills the first missing longitudinal resistance input for conditional single-screw MMG studies.
+
+The curves are preliminary deep-water priors, not measured target resistance. Appendage and transom resistance are excluded until the target arrangement is known. Shallow-water/bank corrections remain a separate later layer.
+
+See `docs/target_resistance_envelope_method.md` and run `scripts/build_target_holtrop_resistance_envelope.py`.
