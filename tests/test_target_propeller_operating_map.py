@@ -71,4 +71,4 @@ def test_illustrative_reference_case_contains_full_rpm_sweep_without_selecting_i
     assert all(
         item["thrust_deduction_applied"] is False
         for item in reference["operating_points_by_shaft_rpm"]
-    ) if "thrust_deduction_applied" in reference["operating_points_by_shaft_rpm"][0] else True
+    )
