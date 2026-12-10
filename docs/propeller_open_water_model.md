@@ -75,3 +75,19 @@ The current empirical (D_P/d) prior can be used only as a sizing sensitivity. It
 - `tests/test_propeller_open_water.py`
 
 The target parameter file remains unchanged until the target's propulsion architecture and propeller curve are identified.
+
+
+## 7. Constant propeller-wake mode from the Yoshimura prior
+
+The generic MMG backend now supports three wake-law modes:
+- `constant`: hold (w_P=w_{P0}) during manoeuvring;
+- `gaussian`: use an explicitly supplied drift-decay coefficient;
+- `mmg_c1c2`: use separate positive/negative drift branches with explicitly supplied (C_1/C_2).
+
+The constant mode is important because the Yoshimura-Masumoto manoeuvring method treats propeller effective wake as approximately constant during manoeuvring. The 2025 epsilon regression and the S1-S20 prior now provide an implied empirical (w_{P0}) distribution. A prior sample can construct this mode directly:
+
+```python
+wake_law = PropellerWakeLaw.from_prior_sample(prior_sample)
+```
+
+This constructor only uses the sample's `propeller_wake_prior.w_P0`; it does not invent drift-dependent (C_1/C_2). The implied wake remains a prior, not a measured target-vessel value. The propeller open-water curve, pitch, thrust deduction, shaft position and rudder data are still required before the target MMG model can be run as a physically identified vessel.
