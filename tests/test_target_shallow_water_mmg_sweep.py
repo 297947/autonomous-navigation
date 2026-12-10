@@ -37,6 +37,10 @@ def _report(h_over_t=None):
                         "nominal_shaft_rate_rpm": 280.0 if not shallow else 300.0,
                         "nominal_shaft_power_w": 200000.0 if not shallow else 250000.0,
                     },
+                    "turning_35_starboard": {"status": "completed"},
+                    "turning_35_port": {"status": "completed"},
+                    "zigzag_10_10_starboard_first": {"status": "completed"},
+                    "zigzag_20_20_starboard_first": {"status": "completed"},
                 },
             },
             {
@@ -48,6 +52,10 @@ def _report(h_over_t=None):
                         "nominal_shaft_rate_rpm": 285.0 if not shallow else 305.0,
                         "nominal_shaft_power_w": 210000.0 if not shallow else 260000.0,
                     },
+                    "turning_35_starboard": {"status": "completed"},
+                    "turning_35_port": {"status": "completed"},
+                    "zigzag_10_10_starboard_first": {"status": "completed"},
+                    "zigzag_20_20_starboard_first": {"status": "completed"},
                 },
             },
         ],
@@ -85,6 +93,10 @@ def test_paired_shallow_water_sweep_compares_same_prior_draws():
     first = report["shallow_water_scenarios"][0]
     assert first["h_over_t"] == pytest.approx(3.0)
     assert first["paired_completed_sample_count"] == 2
+    assert first["millward_Dk"] == pytest.approx(0.644 * 3.0**-1.72)
+    assert first["manoeuvre_completion"]["shallow_water"][
+        "turning_35_starboard"
+    ]["completion_rate"] == pytest.approx(1.0)
     assert first["manoeuvring_metric_comparisons"]["turning_35_starboard"][
         "advance_over_Lpp"
     ]["relative_change_percent"] == pytest.approx(100.0 * 0.2 / 3.0)
