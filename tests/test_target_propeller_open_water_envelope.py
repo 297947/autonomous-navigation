@@ -3,13 +3,13 @@ from pathlib import Path
 import pytest
 
 from scripts.build_target_propeller_open_water_envelope import build_report, load_target_geometry
-from shipnav.ship_model.wageningen_b_series import (
-    WageningenBSeriesGeometry,
-    evaluate_ittc_1978_propeller_correction,
-)
 from shipnav.ship_model.mmg_empirical_prior import (
     DEFAULT_DATASET,
     load_public_mmg_prior_dataset,
+)
+from shipnav.ship_model.wageningen_b_series import (
+    WageningenBSeriesGeometry,
+    evaluate_ittc_1978_propeller_correction,
 )
 
 DESIGN_BASIS = Path(
