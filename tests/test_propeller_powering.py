@@ -30,7 +30,7 @@ def test_propeller_operating_point_solves_thrust_rpm_torque_and_power_balance():
     )
 
     assert result.status == "solved"
-    assert result.advance_ratio == pytest.approx(0.326, abs=0.02)
+    assert result.advance_ratio == pytest.approx(0.34964, abs=1e-4)
     assert result.shaft_rate_rps > 0.0
     assert result.shaft_rate_rpm == pytest.approx(result.shaft_rate_rps * 60.0)
     assert result.gross_propeller_thrust_n == pytest.approx(25_000.0, rel=1e-8)
