@@ -538,3 +538,16 @@ No single public reference ship found in this audit meets all target requirement
 - [ ] Obtain rudder geometry, actuator limits and C1/C2 wake-drift coefficients.
 - [ ] Build a complete calm-water target single-screw/single-rudder model only after the architecture is confirmed; retain other architecture branches.
 - [ ] Add shallow-water/bank corrections as a separate environmental model layer and validate against appropriate inland trials.
+
+
+## Target propeller open-water work package (2026-12-10)
+
+- [x] Transcribe the public 39-term K_T and 47-term K_Q Wageningen B-series regression coefficients at Re=2×10^6.
+- [x] Implement exact B-series evaluation and conversion to the generic MMG open-water polynomial interface.
+- [x] Implement the ITTC-1978 section-drag full-scale correction and verify the Holtrop–Mennen example.
+- [x] Combine the S1-S20 Dp/d empirical prior with the 1,000 t geometry to produce a propeller-diameter range (central ≈1.456 m; neighbour range ≈1.236–1.581 m).
+- [x] Generate a 45-case Z/EAR/P-D design sensitivity grid without selecting a target propeller.
+- [ ] Validate candidate propeller diameters against shaft aperture, propeller immersion, tip clearance and cavitation constraints when a hull arrangement is available.
+- [ ] Obtain engine/gearbox power-RPM map and design/service speed to solve the propeller operating point.
+- [ ] Confirm fixed-pitch versus CPP and single-/twin-screw architecture from primary vessel data.
+- [ ] Add target-specific resistance and wake/thrust-deduction curves before instantiating an executable single-screw MMG configuration.
