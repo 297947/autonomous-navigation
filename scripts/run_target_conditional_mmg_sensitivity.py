@@ -703,6 +703,21 @@ def run_sensitivity(
         }
         for manoeuvre, metrics in metric_names.items()
     }
+    convergence_summary = {}
+    for manoeuvre in ("turning_35_starboard", "turning_35_port"):
+        flags = [
+            item[manoeuvre]["tail_convergence"]["converged_within_5_percent"]
+            for item in successful
+        ]
+        convergence_summary[manoeuvre] = {
+            "converged_count": sum(bool(value) for value in flags),
+            "not_converged_count": len(flags) - sum(bool(value) for value in flags),
+            "sample_count": len(flags),
+            "criterion": (
+                "both speed and yaw-rate means change by no more than 5% "
+                "between adjacent 10-second tail windows"
+            ),
+        }
     return {
         "schema_version": 1,
         "status": "conditional_single_screw_single_rudder_sensitivity_not_target_validation",
@@ -744,6 +759,7 @@ def run_sensitivity(
             "status": "scaled_N7_rudder_area_ratio_and_conventional_rudder_assumption",
         },
         "manoeuvring_summaries": summaries,
+        "turning_tail_convergence": convergence_summary,
         "scenario_records": records,
         "limitations": [
             (
