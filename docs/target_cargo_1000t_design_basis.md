@@ -262,3 +262,16 @@ The target now has an operating-point solver that couples Holtrop resistance, Wa
 This enables a preliminary speed/power/propeller feasibility screen before a real target engine and shaft drawing are available. It remains a conditional single-screw/fixed-pitch branch and does not confirm the actual target architecture or select an executable target MMG configuration.
 
 See `docs/target_propeller_powering_envelope.md`.
+
+
+## 12. Inland freshwater hydrostatic loading condition
+
+The reference geometry above is defined at the coastal seawater density assumption of 1,025 kg/m³: displacement volume 975.61 m³ and draft 3.000 m for the 1,000 t displacement mass.
+
+For inland freshwater at 1,000 kg/m³, the same 1,000 t vessel must displace 1,000.00 m³. Holding Lpp, breadth and hull-form Cb constant gives a hydrostatic draft of **3.075 m**, a 2.5% increase. The hull form and physical appendage hardware remain unchanged; only the equilibrium draft and displacement volume change.
+
+The shallow-water report now calculates the inland and coastal loading conditions separately and selects a separate median Holtrop scenario for each. At H/T=1.2:
+- inland freshwater: H=3.690 m, UKC=0.615 m;
+- coastal seawater: H=3.600 m, UKC=0.600 m.
+
+Do not use the coastal 3.0 m draft to calculate inland H/T or under-keel clearance for the same displacement mass. This is a static hydrostatic density correction only; squat, dynamic sinkage, trim and density stratification remain unmodelled.
