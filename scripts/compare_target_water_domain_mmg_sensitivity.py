@@ -11,7 +11,6 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from statistics import median
 from typing import Any
 
 
@@ -26,17 +25,6 @@ def _read_report(path: Path, expected_domain: str) -> dict[str, Any]:
     ):
         raise ValueError(f"{path} is not a recognized conditional MMG report")
     return report
-
-
-def _finite_values(values: list[Any]) -> list[float]:
-    result = []
-    for value in values:
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            continue
-        number = float(value)
-        if number == number and abs(number) != float("inf"):
-            result.append(number)
-    return result
 
 
 def _distribution(values: list[float]) -> dict[str, float] | None:
