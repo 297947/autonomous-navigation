@@ -157,3 +157,13 @@ def test_formula_vs_knn_cross_check_records_shared_database_relationship():
     )
     assert "legacy_2011_gamma_R" in comparison["coefficient_comparisons"]
     assert "legacy_2011_l_R_over_Lpp" in comparison["coefficient_comparisons"]
+
+
+def test_2025_epsilon_and_rudder_wake_satisfy_definition_identity():
+    one_minus_w_p = 0.56
+    report = _estimate(one_minus_w_p=one_minus_w_p)
+    interactions = report["project_enu_effective_interaction_coefficients"]
+
+    assert interactions["one_minus_w_R"] == pytest.approx(
+        interactions["epsilon"] * one_minus_w_p
+    )
