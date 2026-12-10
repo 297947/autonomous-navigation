@@ -33,7 +33,7 @@ from shipnav.ship_model.propulsion_layout import (
 )
 
 LateralBasis = Literal["beta", "sin_beta"]
-WakeLawKind = Literal["gaussian", "mmg_c1c2"]
+WakeLawKind = Literal["constant", "gaussian", "mmg_c1c2"]
 
 
 @dataclass(frozen=True)
@@ -114,11 +114,15 @@ class PropellerWakeLaw:
     c2_negative: float = 1.0
 
     def validate(self) -> None:
-        if self.kind not in ("gaussian", "mmg_c1c2"):
-            raise ValueError("wake-law kind must be 'gaussian' or 'mmg_c1c2'")
+        if self.kind not in ("constant", "gaussian", "mmg_c1c2"):
+            raise ValueError(
+                "wake-law kind must be 'constant', 'gaussian' or 'mmg_c1c2'"
+            )
         wake = _finite(self.w_p0, "w_p0")
         if not 0.0 <= wake < 1.0:
             raise ValueError("w_p0 must be in [0, 1)")
+        if self.kind == "constant":
+            return
         if self.kind == "gaussian":
             _positive(self.gaussian_coefficient, "gaussian_coefficient")
         else:
@@ -130,10 +134,28 @@ class PropellerWakeLaw:
             ):
                 _positive(value, name)
 
+    @classmethod
+    def from_prior_sample(cls, sample: dict[str, Any]) -> "PropellerWakeLaw":
+        """Build a constant-wake law from the Yoshimura-derived prior sample.
+
+        The published Yoshimura method treats propeller effective wake as
+        approximately constant during manoeuvring. This uses the sample's
+        implied w_P0 only; it does not invent beta-dependent C1/C2 coefficients.
+        """
+        wake_prior = sample.get("propeller_wake_prior", {})
+        if not isinstance(wake_prior, dict) or "w_P0" not in wake_prior:
+            raise ValueError("prior sample is missing propeller_wake_prior.w_P0")
+        return cls(
+            kind="constant",
+            w_p0=_finite(wake_prior["w_P0"], "propeller_wake_prior.w_P0"),
+        )
+
     def evaluate(self, beta_p_native_rad: float) -> float:
         self.validate()
         beta_p = _finite(beta_p_native_rad, "beta_p_native_rad")
-        if self.kind == "gaussian":
+        if self.kind == "constant":
+            wake = self.w_p0
+        elif self.kind == "gaussian":
             wake = self.w_p0 * exp(
                 -self.gaussian_coefficient * beta_p**2
             )
