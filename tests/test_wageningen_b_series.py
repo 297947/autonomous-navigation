@@ -78,7 +78,7 @@ def test_full_scale_evaluator_applies_ittc_correction_with_expected_signs():
     full_scale_point, correction = evaluate_wageningen_b_series_full_scale(
         0.5,
         geometry,
-        diameter_m=1.456,
+        diameter_m=8.0,
     )
 
     assert full_scale_point.kt == pytest.approx(
@@ -103,7 +103,7 @@ def test_full_scale_polynomial_is_available_only_with_explicit_diameter():
 
     corrected = build_open_water_polynomial(
         geometry,
-        diameter_m=1.456,
+        diameter_m=8.0,
         apply_full_scale_correction=True,
     )
     base = build_open_water_polynomial(geometry)
