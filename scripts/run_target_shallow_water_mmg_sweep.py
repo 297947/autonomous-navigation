@@ -90,15 +90,19 @@ def _manoeuvre_completion_summary(report: dict[str, Any]) -> dict[str, Any]:
 def _hardware_operating_summary(report: dict[str, Any]) -> dict[str, Any]:
     shaft_rates = []
     shaft_powers = []
+    operating_speeds = []
     for record in report.get("scenario_records", []):
         if record.get("status") != "completed":
             continue
         propeller = record.get("metadata", {}).get("propeller", {})
+        if propeller.get("operating_speed_mps") is not None:
+            operating_speeds.append(float(propeller["operating_speed_mps"]))
         if propeller.get("nominal_shaft_rate_rpm") is not None:
             shaft_rates.append(float(propeller["nominal_shaft_rate_rpm"]))
         if propeller.get("nominal_shaft_power_w") is not None:
             shaft_powers.append(float(propeller["nominal_shaft_power_w"]))
     return {
+        "operating_speed_mps": _distribution(operating_speeds),
         "nominal_shaft_rate_rpm": _distribution(shaft_rates),
         "nominal_shaft_power_w": _distribution(shaft_powers),
     }
@@ -189,9 +193,10 @@ def compare_deep_and_shallow_reports(
                 },
                 "manoeuvring_metric_comparisons": metric_comparisons,
                 "interpretation": (
-                    "Paired conditional sensitivity at fixed 4.5 m/s nominal speed; "
-                    "the shaft rate is re-solved for each depth ratio. Differences "
-                    "therefore include the additional power required to maintain speed."
+                    "Paired conditional sensitivity. In constant_speed mode the "
+                    "shaft rate is re-solved to maintain 4.5 m/s; in fixed_deep_water_rpm "
+                    "mode the deep-water shaft rate is held and the equilibrium speed "
+                    "is re-solved at each depth ratio."
                 ),
             }
         )
