@@ -27,9 +27,6 @@ from shipnav.ship_model.mmg_empirical_prior import (
     load_public_mmg_prior_dataset,
 )
 from shipnav.ship_model.mmg_prior_ensemble import generate_target_mmg_prior_ensemble
-from shipnav.ship_model.mmg_yoshimura_regression import (
-    estimate_yoshimura_2025_published_regression,
-)
 from shipnav.ship_model.mmg_rudder import (
     RudderGeometry,
     RudderInteractionParameters,
@@ -40,6 +37,9 @@ from shipnav.ship_model.mmg_single_screw import (
     ResistanceCoefficientCurve,
     SingleRudderConfiguration,
     SingleScrewPropellerConfiguration,
+)
+from shipnav.ship_model.mmg_yoshimura_regression import (
+    estimate_yoshimura_2025_published_regression,
 )
 from shipnav.ship_model.propeller_powering import (
     solve_single_screw_propeller_operating_point,
