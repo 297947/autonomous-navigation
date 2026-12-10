@@ -77,6 +77,8 @@ jobs:
             scripts/build_target_propeller_powering_envelope.py \
             scripts/run_target_conditional_mmg_sensitivity.py \
             tests/test_target_conditional_mmg_sensitivity.py \
+            scripts/compare_target_water_domain_mmg_sensitivity.py \
+            tests/test_compare_target_water_domain_mmg_sensitivity.py \
             tests/test_propeller_powering.py \
             tests/test_target_propeller_powering_envelope.py \
             scripts/compare_target_mmg_ybeta_branches.py \
@@ -121,6 +123,7 @@ jobs:
           python scripts/build_target_holtrop_resistance_envelope.py --help
           python scripts/build_target_propeller_powering_envelope.py --help
           python scripts/run_target_conditional_mmg_sensitivity.py --help
+          python scripts/compare_target_water_domain_mmg_sensitivity.py --help
           python scripts/compare_target_water_domain_mmg_sensitivity.py --help
           python scripts/compare_yoshimura_formula_vs_knn.py --help
       - name: Run N7 ShipMMG exact-reproduction readiness audit
@@ -180,8 +183,7 @@ jobs:
             results/target_cargo_1000t_mmg_prior_ensemble_samples.csv
             results/target_cargo_1000t_conditional_mmg_sensitivity.json
             results/target_cargo_1000t_conditional_mmg_sensitivity_formula_ybeta.json
-            results/target_cargo_1000t_conditional_mmg_sensitivity_freshwater.json \
-            scripts/compare_target_water_domain_mmg_sensitivity.py \
-            tests/test_compare_target_water_domain_mmg_sensitivity.py
+            results/target_cargo_1000t_conditional_mmg_sensitivity_freshwater.json
+            results/target_cargo_1000t_water_domain_mmg_comparison.json
             results/target_cargo_1000t_ybeta_model_form_comparison.json
           if-no-files-found: ignore
