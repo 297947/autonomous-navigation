@@ -1,0 +1,121 @@
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from scripts.run_target_conditional_mmg_sensitivity import (
+    NOMINAL_SPEED_MPS,
+    RESISTANCE_SPEED_GRID_MPS,
+    build_conditional_model,
+    simulate_turning_circle,
+)
+from shipnav.schemas.navigation import ShipState
+from shipnav.ship_model.holtrop_mennen_1984 import build_mmg_resistance_curve
+from shipnav.ship_model.mmg_empirical_prior import load_public_mmg_prior_dataset
+from shipnav.ship_model.mmg_prior_ensemble import generate_target_mmg_prior_ensemble
+from shipnav.ship_model.target_holtrop_scenarios import (
+    DEFAULT_DESIGN_BASIS,
+    build_target_scenarios,
+    load_target_geometry,
+)
+from shipnav.ship_model.wageningen_b_series import load_wageningen_b_series_coefficients
+
+DESIGN_BASIS = Path(DEFAULT_DESIGN_BASIS)
+DATASET_PATH = Path("data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv")
+
+
+def _conditional_model():
+    geometry = load_target_geometry(DESIGN_BASIS)
+    target_geometry = {
+        "lpp_m": geometry["Lpp_m"],
+        "breadth_m": geometry["B_m"],
+        "draft_m": geometry["draft_m"],
+        "displacement_mass_kg": geometry["displacement_mass_kg"],
+        "water_density_kg_m3": geometry["water_density_kg_m3"],
+    }
+    dataset = load_public_mmg_prior_dataset(DATASET_PATH)
+    ensemble = generate_target_mmg_prior_ensemble(
+        dataset,
+        target_geometry,
+        sample_count=1,
+        random_seed=20261210,
+    )
+    parameters = build_target_scenarios(geometry)[53]
+    resistance_curve = build_mmg_resistance_curve(
+        RESISTANCE_SPEED_GRID_MPS,
+        parameters,
+    )
+    model, metadata = build_conditional_model(
+        ensemble["samples"][0],
+        geometry,
+        resistance_curve,
+        parameters,
+        load_wageningen_b_series_coefficients(),
+    )
+    return model, metadata
+
+
+def test_conditional_single_screw_model_builds_from_joint_prior_sample():
+    model, metadata = _conditional_model()
+
+    assert model.lpp_m == pytest.approx(48.41)
+    assert model.draft_m == pytest.approx(3.0)
+    assert metadata["propeller"]["nominal_shaft_rate_rps"] > 0.0
+    assert metadata["propeller"]["nominal_shaft_power_w"] > 0.0
+    assert metadata["rudder"]["area_m2"] == pytest.approx(
+        5.0 / (56.85 * 3.14) * 48.41 * 3.0
+    )
+    assert model.propeller.wake_law.kind == "constant"
+    assert model.propeller.thrust_deduction == pytest.approx(
+        metadata["propeller"]["thrust_deduction_t_P"]
+    )
+
+
+def test_conditional_single_screw_model_advances_one_finite_rk4_step():
+    model, metadata = _conditional_model()
+    state = ShipState(
+        x_m=0.0,
+        y_m=0.0,
+        heading_rad=0.0,
+        surge_mps=NOMINAL_SPEED_MPS,
+        sway_mps=0.0,
+        yaw_rate_radps=0.0,
+    )
+
+    result = model.step(
+        state,
+        rudder_angle_rad=0.0,
+        propeller_rps=metadata["propeller"]["nominal_shaft_rate_rps"],
+        time_step_s=0.01,
+    )
+
+    assert np.all(
+        np.isfinite(
+            [
+                result.x_m,
+                result.y_m,
+                result.heading_rad,
+                result.surge_mps,
+                result.sway_mps,
+                result.yaw_rate_radps,
+            ]
+        )
+    )
+
+
+def test_conditional_turning_runner_reports_finite_short_horizon():
+    model, metadata = _conditional_model()
+
+    report = simulate_turning_circle(
+        model,
+        shaft_rps=metadata["propeller"]["nominal_shaft_rate_rps"],
+        direction="starboard",
+        dt_s=0.05,
+        duration_s=5.0,
+    )
+
+    assert report["status"] in ("completed", "diverged")
+    assert report["direction"] == "starboard"
+    if report["status"] == "completed":
+        assert np.isfinite(report["max_yaw_rate_deg_s"])
+        assert report["final_speed_mps"] > 0.0
