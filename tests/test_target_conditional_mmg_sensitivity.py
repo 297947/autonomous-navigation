@@ -69,6 +69,10 @@ def test_conditional_single_screw_model_builds_from_joint_prior_sample():
     assert model.propeller.thrust_deduction == pytest.approx(
         metadata["propeller"]["thrust_deduction_t_P"]
     )
+    force_balance = metadata["nominal_straight_ahead_force_balance"]
+    assert abs(force_balance["total_force_x_n"]) < 1.0
+    assert abs(force_balance["total_force_y_n"]) < 1.0e-8
+    assert abs(force_balance["total_yaw_moment_nm"]) < 1.0e-8
 
 
 def test_conditional_single_screw_model_advances_one_finite_rk4_step():
