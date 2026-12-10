@@ -1,0 +1,45 @@
+name: Target cargo shallow-water coupled MMG sweep
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/enc-enu-navigation-graph]
+    paths:
+      - ".github/workflows/target-shallow-water-mmg-sweep.yml"
+      - "scripts/run_target_conditional_mmg_sensitivity.py"
+      - "scripts/run_target_shallow_water_mmg_sweep.py"
+      - "src/shipnav/ship_model/mmg_shallow_water.py"
+      - "src/shipnav/ship_model/mmg_single_screw.py"
+      - "data/reference_vessels/target_cargo_1000t_design_basis/**"
+
+jobs:
+  shallow-water-coupled-mmg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Run paired deep/shallow conditional MMG sweep
+        run: |
+          python scripts/run_target_shallow_water_mmg_sweep.py \
+            --sample-count 12 \
+            --seed 20261210 \
+            --dt-s 0.05 \
+            --duration-s 120 \
+            --h-over-t 19.3 4.0 3.0 2.0 1.5 1.2 \
+            --water-domain freshwater \
+            --y-beta-source knn_s1_s20 \
+            --json-out results/target_cargo_1000t_paired_shallow_water_mmg_sweep.json
+      - name: Upload paired shallow-water MMG report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: target-cargo-paired-shallow-water-mmg-sweep
+          path: results/target_cargo_1000t_paired_shallow_water_mmg_sweep.json
+          if-no-files-found: ignore
