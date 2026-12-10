@@ -109,3 +109,21 @@ Implementation:
 - `scripts/build_target_propeller_powering_envelope.py`
 - `tests/test_propeller_powering.py`
 - `tests/test_target_propeller_powering_envelope.py`
+
+
+## 8. Preliminary speed/power decision for downstream MMG and route planning
+
+The successful CI powering envelope provides a reproducible first operating-speed bracket. Each speed has 1,215 solved combinations (3 Holtrop resistance cases × 45 B-series propellers × 3 wake fractions × 3 propeller thrust-deduction estimates), with no unsolved operating points and a maximum thrust/power balance residual below (5.2\times10^{-10}).
+
+| Speed case | Speed | Shaft power min / median / max | Median shaft RPM | Intended use |
+|---|---:|---:|---:|---|
+| Economical | 4.0 m/s | 101 / 136 / 189 kW | 238 | Low-speed sensitivity |
+| Baseline | 4.5 m/s | 157 / 220 / 331 kW | 279 | Current conditional MMG nominal |
+| JICA comparison | 9.2 kn | 193 / 275 / 437 kW | 301 | Near-1,000 DWT reference |
+| Upper stress | 10.0 kn | 279 / 411 / 718 kW | 346 | High-speed power stress |
+
+**Working decision:** retain 4.5 m/s (8.75 kn) as the conditional nominal speed for current MMG simulations; retain 9.2 kn as a public operating-reference comparison and 10 kn as an upper stress case. This avoids treating the fastest nearby 1,000 DWT reference as a target-vessel requirement.
+
+The 300–331 kW JICA reference band is reported installed engine power for 993–1,046 DWT cargo/sea-river vessels, not a measured target shaft-power requirement. The 1,000 t displacement design may be lighter than those DWT references. The powering output therefore does not select a 300 kW engine or claim that 10 kn is achievable with the target's eventual engine.
+
+Machine-readable decision: `data/reference_vessels/target_cargo_1000t_design_basis/speed_power_design_envelope.yaml`.
