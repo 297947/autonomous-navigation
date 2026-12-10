@@ -124,7 +124,6 @@ jobs:
           python scripts/build_target_propeller_powering_envelope.py --help
           python scripts/run_target_conditional_mmg_sensitivity.py --help
           python scripts/compare_target_water_domain_mmg_sensitivity.py --help
-          python scripts/compare_target_water_domain_mmg_sensitivity.py --help
           python scripts/compare_yoshimura_formula_vs_knn.py --help
       - name: Run N7 ShipMMG exact-reproduction readiness audit
         run: python scripts/validate_nawigator_n7_readiness.py --json-out results/nawigator_xxi_n7_readiness.json
