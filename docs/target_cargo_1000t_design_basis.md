@@ -158,3 +158,28 @@ Run:
 python scripts/build_target_mmg_prior_ensemble.py \
   --sample-count 1000 --seed 20261209
 ```
+
+
+## 9. Published regression cross-check and implied propeller wake prior
+
+The target prior is now checked against the direct Yoshimura 2025 even-keel formulas and the older 2011 Yoshimura-Masumoto interaction regressions. The implementation is in `src/shipnav/ship_model/mmg_yoshimura_regression.py`; the reproducible comparison is `scripts/compare_yoshimura_formula_vs_knn.py`.
+
+At the current geometry, the 2025 formula and S1-S20 kNN prior agree closely for:
+- (N'_{\beta}): 0.13014 vs 0.13073 in source absolute value;
+- (Y'_r-m'_x): 0.05273 vs 0.05039;
+- (N'_r): -0.05405 vs -0.05054;
+- (1-t_R): 0.77082 vs 0.80848;
+- (a_H): 0.43018 vs 0.39458;
+- (x'_H): -0.416 vs -0.43273;
+- (k_x): 0.555 vs 0.53175.
+
+The largest mismatch is (Y'_{\beta}): the 2025 formula gives -0.37508 in project ENU, while the kNN prior gives -0.30669 (about 22.3% relative difference). Both estimates remain separate branches. This coefficient is now a priority in sensitivity analysis.
+
+The kNN epsilon prior (mean 1.16116) can be inverted using the 2025 merchant-ship relation (epsilon=0.426/(1-w_P)+0.397), giving an implied (w_{P0}approx0.4425). The 1,000-draw joint ensemble now carries a distribution for (w_{P0}) (median 0.4614, q05 0.1728, q95 0.5985) and (1-w_R) (median 0.6398). These are empirical sensitivity scenarios derived from eight weighted source cases, not measured target-vessel values or confidence intervals.
+
+This supplies a provisional nominal propeller wake fraction for a single-screw sensitivity branch. It does not supply the wake drift coefficients C1/C2, propeller KT/KQ curve, pitch, shaft rpm, or thrust deduction. The propulsion architecture remains unconfirmed and the target model is still not physically validated.
+
+Durable comparison record:
+- `data/reference_vessels/target_cargo_1000t_design_basis/published_formula_crosscheck.yaml`
+- `data/reference_vessels/target_cargo_1000t_design_basis/mmg_prior_package_summary.yaml`
+- `docs/mmg_published_formula_crosscheck.md`
