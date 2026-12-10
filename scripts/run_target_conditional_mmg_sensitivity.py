@@ -567,6 +567,52 @@ def _distribution(values: list[float]) -> dict[str, float] | None:
     }
 
 
+def summarize_manoeuvring_records(
+    successful: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Summarize only metrics actually emitted by each manoeuvre runner."""
+    metric_names = {
+        "turning_35_starboard": (
+            "advance_over_Lpp",
+            "tactical_diameter_over_Lpp",
+            "max_yaw_rate_deg_s",
+            "tail_mean_yaw_rate_deg_s",
+            "tail_mean_speed_mps",
+            "tail_kinematic_diameter_over_Lpp",
+        ),
+        "turning_35_port": (
+            "advance_over_Lpp",
+            "tactical_diameter_over_Lpp",
+            "max_yaw_rate_deg_s",
+            "tail_mean_yaw_rate_deg_s",
+            "tail_mean_speed_mps",
+            "tail_kinematic_diameter_over_Lpp",
+        ),
+        "zigzag_10_10_starboard_first": (
+            "t_A_prime",
+            "first_overshoot_deg",
+            "second_overshoot_deg",
+        ),
+        "zigzag_20_20_starboard_first": (
+            "t_A_prime",
+            "first_overshoot_deg",
+            "second_overshoot_deg",
+        ),
+    }
+    summaries = {}
+    for manoeuvre, metrics in metric_names.items():
+        summaries[manoeuvre] = {}
+        for metric in metrics:
+            values = [
+                float(item[manoeuvre][metric])
+                for item in successful
+                if item[manoeuvre].get("status") == "completed"
+                and item[manoeuvre].get(metric) is not None
+            ]
+            summaries[manoeuvre][metric] = _distribution(values)
+    return summaries
+
+
 def run_sensitivity(
     design_basis: Path,
     dataset_path: Path,
@@ -660,52 +706,7 @@ def run_sensitivity(
             )
 
     successful = [item for item in records if item["status"] == "completed"]
-def summarize_manoeuvring_records(
-    successful: list[dict[str, Any]],
-) -> dict[str, Any]:
-    """Summarize only metrics actually emitted by each manoeuvre runner."""
-    metric_names = {
-        "turning_35_starboard": (
-            "advance_over_Lpp",
-            "tactical_diameter_over_Lpp",
-            "max_yaw_rate_deg_s",
-            "tail_mean_yaw_rate_deg_s",
-            "tail_mean_speed_mps",
-            "tail_kinematic_diameter_over_Lpp",
-        ),
-        "turning_35_port": (
-            "advance_over_Lpp",
-            "tactical_diameter_over_Lpp",
-            "max_yaw_rate_deg_s",
-            "tail_mean_yaw_rate_deg_s",
-            "tail_mean_speed_mps",
-            "tail_kinematic_diameter_over_Lpp",
-        ),
-        "zigzag_10_10_starboard_first": (
-            "t_A_prime",
-            "first_overshoot_deg",
-            "second_overshoot_deg",
-        ),
-        "zigzag_20_20_starboard_first": (
-            "t_A_prime",
-            "first_overshoot_deg",
-            "second_overshoot_deg",
-        ),
-    }
-    summaries = {}
-    for manoeuvre, metrics in metric_names.items():
-        summaries[manoeuvre] = {}
-        for metric in metrics:
-            values = [
-                float(item[manoeuvre][metric])
-                for item in successful
-                if item[manoeuvre].get("status") == "completed"
-                and item[manoeuvre].get(metric) is not None
-            ]
-            summaries[manoeuvre][metric] = _distribution(values)
-    return summaries
-
-
+    summaries = summarize_manoeuvring_records(successful)
     convergence_summary = {}
     for manoeuvre in ("turning_35_starboard", "turning_35_port"):
         flags = [
