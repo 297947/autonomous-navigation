@@ -132,10 +132,35 @@ def estimate_yoshimura_2025_published_regression(
         # Eq. (3.11): direct regression for the rudder effective wake.
         one_minus_w_r = epsilon_intercept + epsilon_numerator * wake
 
+    # 2011 formula set is retained as a historical interaction cross-check,
+    # not substituted for the updated 2025 merchant-ship regressions.
+    if vessel_category == "merchant":
+        legacy_a_h = 2.10 * cb_b_over_l
+        legacy_epsilon_intercept = -1.82
+        legacy_epsilon_numerator = 2.26
+    else:
+        legacy_a_h = 4.00 * cb_b_over_l
+        legacy_epsilon_intercept = -0.93
+        legacy_epsilon_numerator = 1.81
+    legacy_interactions = {
+        "one_minus_t_R": 0.61 + 0.32 * trim,
+        "a_H": legacy_a_h,
+        "x_H_over_Lpp": -0.4,
+        "k_x": 0.55,
+        "gamma_R": 2.06 * cb_b_over_l + 0.14,
+        "l_R_over_Lpp": -0.9,
+        "epsilon": (
+            legacy_epsilon_numerator / one_minus_w_p
+            + legacy_epsilon_intercept
+            if one_minus_w_p is not None
+            else None
+        ),
+    }
+
     return {
         "status": "published_formula_even_keel_prior",
         "source": {
-            "authors": "Yoshimura, Nakamura, Yasukawa and Taniguchi",
+            "authors": "Yoshimura et al.",
             "year": 2025,
             "title": (
                 "Practical Maneuvering Prediction Method from the principal "
@@ -158,7 +183,7 @@ def estimate_yoshimura_2025_published_regression(
             "L_over_B": l_over_b,
             "B_over_d": b_over_d,
             "CbB_over_L": cb_b_over_l,
-            "k_2d_over_L": k,
+            "k_2d_over_L": k,\n            "k_definition_source": "Yoshimura_Masumoto_2011_Section_3_1",
             "trim_over_mean_draft": trim,
             "vessel_category": vessel_category,
         },
@@ -172,6 +197,15 @@ def estimate_yoshimura_2025_published_regression(
             "epsilon": epsilon,
             "one_minus_w_R": one_minus_w_r,
             "one_minus_w_P_input": one_minus_w_p,
+        },
+        "legacy_2011_interaction_reference_not_primary": {
+            "source": {
+                "authors": "Yoshimura and Masumoto",
+                "year": 2011,
+                "doi": "10.2534/jjasnaoe.14.63",
+                "locators": ["Equations_4.6_and_4.7"],
+            },
+            "values": legacy_interactions,
         },
         "coordinate_transform": {
             "source_axes": "x_forward_y_starboard_positive_positive_clockwise_yaw",
@@ -269,9 +303,59 @@ def compare_yoshimura_formula_with_empirical_prior(
             "knn_weighted_spread": float(prior["weighted_spread"]),
         }
 
+    legacy = formula.get("legacy_2011_interaction_reference_not_primary", {}).get(
+        "values", {}
+    )
+    for formula_name, prior_name in (
+        ("gamma_R", None),
+        ("l_R_over_Lpp", "l_R_over_L"),
+        ("one_minus_t_R", "one_minus_t_R"),
+        ("a_H", "a_H"),
+        ("x_H_over_Lpp", "x_H_over_L"),
+        ("k_x", "k_x"),
+    ):
+        if formula_name not in legacy:
+            continue
+        if formula_name == "gamma_R":
+            gamma_plus = prior_interactions.get("gamma_R_plus")
+            gamma_minus = prior_interactions.get("gamma_R_minus")
+            if gamma_plus is None or gamma_minus is None:
+                continue
+            prior_mean = 0.5 * (
+                float(gamma_plus["weighted_mean"])
+                + float(gamma_minus["weighted_mean"])
+            )
+            spread = 0.5 * (
+                float(gamma_plus["weighted_spread"])
+                + float(gamma_minus["weighted_spread"])
+            )
+        else:
+            prior = prior_interactions.get(prior_name)
+            if prior is None:
+                continue
+            prior_mean = float(prior["weighted_mean"])
+            spread = float(prior["weighted_spread"])
+        value = float(legacy[formula_name])
+        comparisons[f"legacy_2011_{formula_name}"] = {
+            "published_formula": value,
+            "knn_prior_mean": prior_mean,
+            "absolute_difference": abs(value - prior_mean),
+            "relative_difference_percent": (
+                100.0 * (value - prior_mean) / abs(prior_mean)
+                if abs(prior_mean) > 1.0e-12
+                else None
+            ),
+            "knn_weighted_spread": spread,
+        }
+
     return {
-        "status": "independent_prior_cross_check_not_parameter_blending",
+        "status": "formula_vs_knn_consistency_check_not_external_validation",
         "coefficient_comparisons": comparisons,
+        "evidence_relationship": (
+            "The published formulas and the S1-S20 subset are related to the "
+            "Yoshimura captive-test database; this is a model-form/transcription "
+            "consistency check, not independent external validation."
+        ),
         "interpretation": (
             "Differences are retained as model-form/source dispersion. Do not average "
             "the published formula and kNN prior into one coefficient without a "
