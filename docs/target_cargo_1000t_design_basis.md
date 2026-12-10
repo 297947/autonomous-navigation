@@ -299,3 +299,14 @@ The conditional single-screw/single-rudder MMG runner now supports both:
 For this environmental comparison, the empirical hull/added-mass prior is regenerated against each loading-condition feature vector. Physical propeller diameter and rudder area are held fixed at their seawater reference hardware dimensions; they are not enlarged merely because the ship floats 2.5% deeper in freshwater. Resistance, nominal propeller operating point, water density and model draft are recalculated for the selected domain.
 
 The CI workflow now generates a separate freshwater conditional MMG sensitivity report alongside the seawater baseline. This adds an inland/coastal loading-condition comparison without claiming shallow-water manoeuvring validation. The current freshwater MMG branch still uses deep-water resistance and does not include squat, bank interaction, current or wind.
+
+
+## 9. Shallow-water resistance is now included in the conditional MMG surge model
+
+The conditional MMG runner now accepts an optional (H/T) ratio and replaces the deep-water resistance coefficient curve with the published Millward resistance-only increment. The propeller operating point is re-solved to maintain the nominal 4.5 m/s speed, so the output includes the extra shaft RPM and power required under each depth condition.
+
+A paired workflow covers H/T = 19.3, 4.0, 3.0, 2.0, 1.5 and 1.2 using identical empirical-prior draws. This allows the effect of the shallow-water resistance penalty to propagate into the surge force balance and manoeuvring response.
+
+This does not yet correct shallow-water sway/yaw derivatives, added masses, wake/rudder interaction, squat or bank effects. The source's shallow-water validation uses a TPTR pusher-barge; therefore this remains a method-based sensitivity study rather than target-cargo validation.
+
+See `docs/target_shallow_water_mmg_coupling.md` and the workflow `.github/workflows/target-shallow-water-mmg-sweep.yml`.
