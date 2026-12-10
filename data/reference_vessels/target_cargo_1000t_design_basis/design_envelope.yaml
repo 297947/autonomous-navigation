@@ -129,7 +129,7 @@ source_vessel_operating_references:
       year_built: 1998
     derived:
       total_reported_power_kW: 300.08349
-      speed_mps: 4.731
+      speed_mps: 4.7328848
     propulsion_uncertainty:
       engine_count: null
       shaft_count: null
@@ -181,7 +181,7 @@ source_vessel_operating_references:
       year_built: 1995
     derived:
       total_reported_power_kW: 314.793465
-      speed_mps: 4.526
+      speed_mps: 4.5271072
     propulsion_uncertainty:
       engine_count: null
       shaft_count: null
