@@ -183,3 +183,17 @@ Durable comparison record:
 - `data/reference_vessels/target_cargo_1000t_design_basis/published_formula_crosscheck.yaml`
 - `data/reference_vessels/target_cargo_1000t_design_basis/mmg_prior_package_summary.yaml`
 - `docs/mmg_published_formula_crosscheck.md`
+
+
+## 9. Propeller open-water design envelope
+
+The public S1-S20 nearest-case Dp/d ratio prior is now combined with the 3.0 m draft working geometry. It yields a central diameter of approximately 1.456 m and a neighbour-derived range of approximately 1.236–1.581 m. This is an empirical design prior, not a measured propeller diameter.
+
+The Wageningen B-series polynomial model provides a 45-case fixed-pitch open-water sensitivity grid:
+- Z=4, 5, 6;
+- EAR=0.55, 0.70, 0.85;
+- P/D=0.7, 0.9, 1.0, 1.1, 1.3.
+
+The 39-term K_T and 47-term K_Q regressions are from Oosterveld & van Oossanen (1975), with an ITTC-1978 section-drag correction included for full-scale candidate curves. The actual target propeller type, diameter, RPM, CPP schedule and shaft count remain unresolved. None of these 45 curves is selected for the final target model.
+
+See `docs/target_propeller_open_water_design_envelope.md` and run `scripts/build_target_propeller_open_water_envelope.py` to regenerate the curve set.
