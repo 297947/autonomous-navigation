@@ -272,3 +272,25 @@ def test_target_prior_draw_can_construct_beta_basis_mmg_backend():
     assert math.isfinite(forces.total_wrench.force_x_n)
     assert math.isfinite(forces.total_wrench.force_y_n)
     assert math.isfinite(forces.total_wrench.yaw_moment_nm)
+
+
+def test_yoshimura_empirical_wake_prior_builds_constant_wake_law():
+    sample = {
+        "propeller_wake_prior": {
+            "w_P0": 0.4425285162,
+            "status": "implied_empirical_wake_prior_not_measured",
+        }
+    }
+
+    wake_law = PropellerWakeLaw.from_prior_sample(sample)
+
+    assert wake_law.kind == "constant"
+    assert wake_law.w_p0 == pytest.approx(0.4425285162)
+    assert wake_law.evaluate(-0.4) == pytest.approx(0.4425285162)
+    assert wake_law.evaluate(0.0) == pytest.approx(0.4425285162)
+    assert wake_law.evaluate(0.4) == pytest.approx(0.4425285162)
+
+
+def test_yoshimura_constant_wake_law_requires_prior_wake_fraction():
+    with pytest.raises(ValueError, match="missing propeller_wake_prior.w_P0"):
+        PropellerWakeLaw.from_prior_sample({"single_screw_single_rudder_interaction": {}})
