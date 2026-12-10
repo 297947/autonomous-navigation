@@ -25,7 +25,7 @@ DESIGN_BASIS = Path(DEFAULT_DESIGN_BASIS)
 DATASET_PATH = Path("data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv")
 
 
-def _conditional_model():
+def _conditional_model(y_beta_source="knn_s1_s20"):
     geometry = load_target_geometry(DESIGN_BASIS)
     target_geometry = {
         "lpp_m": geometry["Lpp_m"],
@@ -52,6 +52,7 @@ def _conditional_model():
         resistance_curve,
         parameters,
         load_wageningen_b_series_coefficients(),
+        y_beta_source=y_beta_source,
     )
     return model, metadata
 
@@ -176,3 +177,22 @@ def test_port_and_starboard_turning_summaries_use_emitted_tail_metric_names():
     assert summaries["turning_35_starboard"]["tail_mean_yaw_rate_deg_s"][
         "median"
     ] == pytest.approx(1.8)
+
+
+
+def test_y_beta_formula_and_knn_are_kept_as_separate_paired_model_forms():
+    knn_model, knn_metadata = _conditional_model("knn_s1_s20")
+    formula_model, formula_metadata = _conditional_model("yoshimura_2025_formula")
+
+    assert knn_metadata["hull_model_form"]["Y_beta_source"] == "knn_s1_s20"
+    assert formula_metadata["hull_model_form"]["Y_beta_source"] == (
+        "yoshimura_2025_formula"
+    )
+    assert formula_model.hull_derivatives.y_beta == pytest.approx(-0.3750830761)
+    assert knn_model.hull_derivatives.y_beta == pytest.approx(
+        knn_metadata["hull_model_form"]["Y_beta_knn_sample"]
+    )
+    assert formula_model.hull_derivatives.y_beta != pytest.approx(
+        knn_model.hull_derivatives.y_beta
+    )
+    assert formula_metadata["hull_model_form"]["scope"].startswith("Y_beta_only")
