@@ -189,3 +189,16 @@ The target hull-derivative identification core is implemented in `src/shipnav/sh
 The identification input is not raw GPS/IMU data: it requires hull-force samples after propeller/rudder force separation and MMG nondimensionalization. The target's actual coefficients remain unidentified until such force-separated data or sufficient trial/appendage information exists. The existing null-valued target template remains unchanged.
 
 Immediate next work is to implement an auditable empirical-prior estimator from Yoshimura et al. (2025) and/or the public S1-S20 dataset, then compare independent prior branches against the selected design geometry without averaging N7 and M1102 coefficients.
+
+
+## 11. DWT feasibility and operational reference points (2026-12-10)
+
+The design-envelope builder now evaluates whether a source vessel's reported DWT is strictly below the target displacement mass. A vessel with DWT equal to or greater than the 1,000 t target cannot itself be the target vessel, because displacement includes positive lightship mass in addition to deadweight.
+
+This corrects the interpretation of MINH TUAN 02: JICA Table 19.1.7 reports 1,002 DWT, 53.75 × 8.59 m, draft 3.80 m, speed 9.2 kn and power 408 CV. A public identity record links the former name MINH TUAN 02 to TRUNG NGHIA 02 (IMO 8954178), a general cargo ship built in 1998. It is retained as a named cargo-vessel geometry/operating reference, not as a 1,000 t displacement hull.
+
+JICA Table 19.1.6 reports a Ninh Binh Port sea-river 1,000 DWT vessel at 73.7 × 10.8 m, draft 3.0 m, speed 16.7 km/h (9.02 kn), with two 225 CV engines. This confirms two engines only; shaft and propeller counts remain unknown.
+
+Additional Table 19.1.7 points include QUOC VIET 09 (993 DWT, 8.8 kn, 428 CV) and QUANG VINH 07 (1,046 DWT, 10.0 kn, 408 CV). The selected data define a comparison envelope of approximately 8.8–10.0 kn and 300–331 kW installed power. Do not transfer this envelope as a target requirement; use it to set conditional propulsion sensitivity cases.
+
+The working target geometry remains the VIWA 650 DWT sea-river shape anchor because its DWT is below the 1,000 t displacement target, making the loading-mass interpretation physically possible. The target remains a design scenario, not an identified ship.
