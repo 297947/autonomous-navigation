@@ -95,6 +95,19 @@ class WageningenOpenWaterPoint:
     kq: float
     efficiency: float | None
     loaded_ahead_condition: bool
+    scale_basis: str = "model_reference_Re_2e6"
+
+
+@dataclass(frozen=True)
+class ITTC1978PropellerCorrection:
+    """Full-scale section-drag correction for one B-series propeller."""
+
+    chord_at_075R_m: float
+    thickness_to_chord_ratio: float
+    drag_coefficient_increment: float
+    delta_kt: float
+    delta_kq: float
+    blade_roughness_m: float
 
 
 def _finite(value: Any, name: str) -> float:
@@ -240,11 +253,99 @@ def _j_polynomial_coefficients(
     return tuple(coefficients)
 
 
+
+
+def evaluate_ittc_1978_propeller_correction(
+    geometry: WageningenBSeriesGeometry,
+    diameter_m: float,
+    blade_roughness_m: float = 30.0e-6,
+) -> ITTC1978PropellerCorrection:
+    """Calculate the ITTC-1978 full-scale B-series section-drag correction.
+
+    Source: Holtrop & Mennen (1982), as transcribed in the public Engineering
+    Bible B-series formula sheet (updated 2026-11). The 30 micrometre blade
+    roughness is the source default, not a measured target-propeller value.
+    """
+    geometry.validate()
+    diameter = _finite(diameter_m, "diameter_m")
+    roughness = _finite(blade_roughness_m, "blade_roughness_m")
+    if diameter <= 0.0 or roughness <= 0.0:
+        raise ValueError("diameter and blade roughness must be positive")
+
+    blades = float(geometry.blade_count)
+    pd = geometry.pitch_diameter_ratio
+    ear = geometry.expanded_area_ratio
+    chord = 2.073 * ear * diameter / blades
+    thickness_ratio = (0.0185 - 0.00125 * blades) * diameter / chord
+    log_argument = chord / roughness
+    if log_argument <= 0.0:
+        raise ValueError("chord/roughness ratio must be positive")
+    drag_base = 1.89 + 1.62 * __import__("math").log10(log_argument)
+    if drag_base <= 0.0:
+        raise ValueError("ITTC-1978 drag correction logarithm is outside its domain")
+    delta_cd = (2.0 + 4.0 * thickness_ratio) * (
+        0.003605 - drag_base**-2.5
+    )
+    delta_kt = 0.3 * delta_cd * pd * chord * blades / diameter
+    delta_kq = -0.25 * delta_cd * chord * blades / diameter
+    return ITTC1978PropellerCorrection(
+        chord_at_075R_m=chord,
+        thickness_to_chord_ratio=thickness_ratio,
+        drag_coefficient_increment=delta_cd,
+        delta_kt=delta_kt,
+        delta_kq=delta_kq,
+        blade_roughness_m=roughness,
+    )
+
+
+def evaluate_wageningen_b_series_full_scale(
+    advance_ratio: float,
+    geometry: WageningenBSeriesGeometry,
+    diameter_m: float,
+    coefficients: WageningenBSeriesCoefficientSet | None = None,
+    blade_roughness_m: float = 30.0e-6,
+    j_domain: tuple[float, float] = DEFAULT_J_DOMAIN,
+) -> tuple[WageningenOpenWaterPoint, ITTC1978PropellerCorrection]:
+    """Evaluate the B-series curve with the explicit ITTC-1978 full-scale correction."""
+    base = evaluate_wageningen_b_series(
+        advance_ratio,
+        geometry,
+        coefficients=coefficients,
+        j_domain=j_domain,
+    )
+    correction = evaluate_ittc_1978_propeller_correction(
+        geometry,
+        diameter_m=diameter_m,
+        blade_roughness_m=blade_roughness_m,
+    )
+    kt = base.kt + correction.delta_kt
+    kq = base.kq + correction.delta_kq
+    efficiency = (
+        base.advance_ratio * kt / (2.0 * pi * kq)
+        if kt > 0.0 and kq > 0.0
+        else None
+    )
+    return (
+        WageningenOpenWaterPoint(
+            advance_ratio=base.advance_ratio,
+            kt=kt,
+            kq=kq,
+            efficiency=efficiency,
+            loaded_ahead_condition=kt > 0.0 and kq > 0.0,
+            scale_basis="full_scale_ittc_1978_section_drag_corrected",
+        ),
+        correction,
+    )
+
+
 def build_open_water_polynomial(
     geometry: WageningenBSeriesGeometry,
     coefficients: WageningenBSeriesCoefficientSet | None = None,
     j_min: float = DEFAULT_J_DOMAIN[0],
     j_max: float = DEFAULT_J_DOMAIN[1],
+    diameter_m: float | None = None,
+    apply_full_scale_correction: bool = False,
+    blade_roughness_m: float = 30.0e-6,
 ) -> OpenWaterPolynomial:
     """Create the exact cubic-in-J curve accepted by the generic MMG backend.
 
@@ -259,14 +360,28 @@ def build_open_water_polynomial(
         raise ValueError(
             f"open-water J domain must lie inside {DEFAULT_J_DOMAIN}"
         )
+    kt_coefficients = list(_j_polynomial_coefficients(data.kt_terms, geometry))
+    kq_coefficients = list(_j_polynomial_coefficients(data.kq_terms, geometry))
+    scale_label = "Re2e6"
+    if apply_full_scale_correction:
+        if diameter_m is None:
+            raise ValueError("diameter_m is required for full-scale correction")
+        correction = evaluate_ittc_1978_propeller_correction(
+            geometry,
+            diameter_m=diameter_m,
+            blade_roughness_m=blade_roughness_m,
+        )
+        kt_coefficients[0] += correction.delta_kt
+        kq_coefficients[0] += correction.delta_kq
+        scale_label = f"ITTC78_D{diameter_m:.3f}_kp{blade_roughness_m:.6g}"
     curve_id = (
         f"Wageningen_B{geometry.blade_count}_"
         f"EAR{geometry.expanded_area_ratio:.3f}_"
-        f"PD{geometry.pitch_diameter_ratio:.3f}_Re2e6"
+        f"PD{geometry.pitch_diameter_ratio:.3f}_{scale_label}"
     )
     curve = OpenWaterPolynomial(
-        kt_coefficients=_j_polynomial_coefficients(data.kt_terms, geometry),
-        kq_coefficients=_j_polynomial_coefficients(data.kq_terms, geometry),
+        kt_coefficients=tuple(kt_coefficients),
+        kq_coefficients=tuple(kq_coefficients),
         j_min=float(j_min),
         j_max=float(j_max),
         curve_id=curve_id,
