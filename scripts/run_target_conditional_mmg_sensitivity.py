@@ -331,12 +331,14 @@ def simulate_turning_circle(
         except (ArithmeticError, FloatingPointError, OverflowError, ValueError) as exc:
             return {
                 "status": "diverged",
+                "direction": direction,
                 "time_s": (index + 1) * dt_s,
                 "reason": str(exc),
             }
         if not _finite_state(state):
             return {
                 "status": "diverged",
+                "direction": direction,
                 "time_s": (index + 1) * dt_s,
                 "reason": "non-finite state or resultant speed below 0.45 m/s",
             }
