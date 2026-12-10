@@ -34,6 +34,7 @@ def _conditional_model(
     y_beta_source="knn_s1_s20",
     water_domain="seawater",
     h_over_t=None,
+    operating_mode="constant_speed",
 ):
     reference_geometry = load_target_geometry(DESIGN_BASIS)
     geometry = (
@@ -77,6 +78,7 @@ def _conditional_model(
         y_beta_source=y_beta_source,
         hardware_reference_geometry=reference_geometry,
         h_over_t=h_over_t,
+        operating_mode=operating_mode,
     )
     return model, metadata
 
@@ -285,4 +287,46 @@ def test_shallow_water_mmg_uses_constant_speed_powering_policy_and_records_scope
         "Holtrop_Mennen_1984_plus_Millward_1989_resistance_increment"
     )
     assert "No squat, trim" in " ".join(report["limitations"])
+    assert report["target_vessel_physical_validation_claimed"] is False
+
+
+def test_fixed_deep_water_rpm_branch_predicts_shallow_water_equilibrium_speed_loss():
+    deep_model, deep_metadata = _conditional_model()
+    shallow_model, shallow_metadata = _conditional_model(
+        h_over_t=1.5,
+        operating_mode="fixed_deep_water_rpm",
+    )
+
+    deep_rate = deep_metadata["propeller"]["nominal_shaft_rate_rpm"]
+    shallow_rate = shallow_metadata["propeller"]["nominal_shaft_rate_rpm"]
+    shallow_speed = shallow_metadata["propeller"]["operating_speed_mps"]
+
+    assert shallow_metadata["propeller"]["operating_mode"] == "fixed_deep_water_rpm"
+    assert shallow_rate == pytest.approx(deep_rate, rel=1e-10)
+    assert shallow_speed < NOMINAL_SPEED_MPS
+    assert shallow_metadata["propeller"]["fixed_rpm_equilibrium"]["status"] == "solved"
+    force_balance = shallow_metadata["nominal_straight_ahead_force_balance"]
+    assert abs(force_balance["total_force_x_n"]) < 1.0
+    assert shallow_model.resistance_curve.evaluate(shallow_speed) > (
+        deep_model.resistance_curve.evaluate(NOMINAL_SPEED_MPS)
+    )
+
+
+def test_fixed_rpm_mode_is_recorded_in_conditional_sensitivity_report():
+    report = run_sensitivity(
+        DESIGN_BASIS,
+        DATASET_PATH,
+        sample_count=1,
+        random_seed=20261210,
+        dt_s=0.05,
+        duration_s=15.0,
+        h_over_t=1.5,
+        operating_mode="fixed_deep_water_rpm",
+    )
+
+    assert report["operating_mode"] == "fixed_deep_water_rpm"
+    assert report["shallow_water_condition"]["operating_point_policy"] == (
+        "hold_deep_water_shaft_rate_and_solve_equilibrium_speed"
+    )
+    assert report["operating_speed_mps"]["median"] < NOMINAL_SPEED_MPS
     assert report["target_vessel_physical_validation_claimed"] is False
