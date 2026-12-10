@@ -68,6 +68,21 @@ raw_beta_derivative_reconstruction:
   X_rr_project_ENU: {central: 0.0214643493, minimum: 0.0154973887, maximum: 0.0267374773}
   Y_r_project_ENU: {central: 0.0642663805, minimum: 0.0614910500, maximum: 0.0670417110}
   range_note: Ranges propagate Motora m_x/m_y chart brackets and x_G/L sensitivity only; they exclude empirical hull-prior dispersion.
+propeller_wake_prior:
+  source_formula: Yoshimura_2025_Equations_3_10_and_3_11
+  method: invert_epsilon_equals_0.426_over_1_minus_wP_plus_0.397
+  epsilon_weighted_mean: 1.1611646477
+  implied_one_minus_w_P: 0.5574714838
+  implied_w_P0: 0.4425285162
+  implied_one_minus_w_R: 0.6473161790
+  status: implied_empirical_wake_prior_not_measured
+  joint_ensemble:
+    sample_count: 1000
+    unique_source_cases: 8
+    w_P0: {minimum: 0.1728155340, q05: 0.1728155340, median: 0.4614412137, q95: 0.5984919887, maximum: 0.5984919887, mean: 0.4083604906}
+    one_minus_w_P: {minimum: 0.4015080113, q05: 0.4015080113, median: 0.5385587863, q95: 0.8271844660, maximum: 0.8271844660, mean: 0.5916395094}
+    one_minus_w_R: {minimum: 0.5853986805, q05: 0.5853986805, median: 0.6398078382, q95: 0.7543922330, maximum: 0.7543922330, mean: 0.6608808853}
+  note: Quantiles are empirical sensitivity scenarios from eight weighted source cases, not confidence intervals. The wake-law drift coefficients C1/C2 remain unknown.
 interaction_prior:
   architecture: single_propeller_single_rudder
   status: conditional_architecture_not_confirmed
