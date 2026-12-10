@@ -5,19 +5,19 @@ import pytest
 
 from scripts.run_target_conditional_mmg_sensitivity import (
     NOMINAL_SPEED_MPS,
-    run_sensitivity,
     RESISTANCE_SPEED_GRID_MPS,
     build_conditional_model,
+    run_sensitivity,
     simulate_turning_circle,
     summarize_manoeuvring_records,
 )
 from shipnav.schemas.navigation import ShipState
 from shipnav.ship_model.holtrop_mennen_1984 import build_mmg_resistance_curve
 from shipnav.ship_model.mmg_empirical_prior import load_public_mmg_prior_dataset
+from shipnav.ship_model.mmg_prior_ensemble import generate_target_mmg_prior_ensemble
 from shipnav.ship_model.mmg_shallow_water import (
     build_mmg_shallow_water_resistance_curve,
 )
-from shipnav.ship_model.mmg_prior_ensemble import generate_target_mmg_prior_ensemble
 from shipnav.ship_model.target_holtrop_scenarios import (
     DEFAULT_DESIGN_BASIS,
     build_target_scenarios,
