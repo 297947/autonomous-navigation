@@ -103,6 +103,16 @@ def test_published_formula_comparison_does_not_blend_the_two_priors():
 
     comparison = compare_yoshimura_formula_with_empirical_prior(formula, prior)
 
-    assert comparison["status"] == (\n        "independent_prior_cross_check_not_parameter_blending"\n    )
-    assert (\n        comparison["coefficient_comparisons"]["Y_beta"][\n            "relative_difference_percent"\n        ]\n        < 0.0\n    )
-    assert (\n        comparison["coefficient_comparisons"]["N_beta"]["absolute_difference"]\n        < 0.001\n    )
+    assert comparison["status"] == (
+        "independent_prior_cross_check_not_parameter_blending"
+    )
+    assert (
+        comparison["coefficient_comparisons"]["Y_beta"][
+            "relative_difference_percent"
+        ]
+        < 0.0
+    )
+    assert (
+        comparison["coefficient_comparisons"]["N_beta"]["absolute_difference"]
+        < 0.001
+    )
