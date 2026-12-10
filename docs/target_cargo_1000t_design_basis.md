@@ -22,13 +22,13 @@ The Lpp ratio is an engineering assumption, not a sourced vessel value. Its 0.92
 
 ## 2. Geometry alternatives screened
 
-All Cb values below are recalculated from the same 1,000 t displacement-mass requirement and 1,025 kg/m³ assumed density. None are measured values for the source vessels.
+The Cb values are recalculated hypothetically from the same 1,000 t displacement-mass requirement and 1,025 kg/m³ assumed density. They are not measured source-vessel Cb values. A source vessel whose reported DWT is at or above 1,000 t cannot itself have a displacement mass of 1,000 t, because displacement must also include positive lightship mass.
 
 | Geometry anchor | Lpp basis | B | Draft | Derived Cb | Screening result |
 |---|---:|---:|---:|---:|---|
 | VIWA 650 DWT standard sea-river dimensions | 48.41 m (51.50 × 0.94 assumed) | 9.00 m | 3.00 m | 0.746 | Working candidate |
 | Nawigator XXI official particulars | 54.13 m (reported official value) | 10.50 m | 3.15 m | 0.545 | Slender-hull sensitivity |
-| MINH TUAN 02 registered 1,002 DWT shape | 49.99 m (53.75 × 0.93 assumed) | 8.59 m | 3.80 m | 0.598 | Registered cargo-shape sensitivity |
+| MINH TUAN 02 / TRUNG NGHIA 02 (1,002 DWT) | 49.99 m (53.75 × 0.93 assumed) | 8.59 m | 3.80 m | 0.598* | Shape/operating reference only; actual vessel cannot be 1,000 t displacement |
 | VIWA 1,000 DWT standard sea-river dimensions | 75.91 m (80.75 × 0.94 assumed) | 10.50 m | 3.10 m | 0.395 | Rejected for 1,000 t displacement geometry |
 
 The last row is an important control: a 1,000 DWT class vessel is not a 1,000 t displacement vessel. Its published length/breadth/draft combination produces an implausibly low Cb if forced to represent only 1,000 t displacement. We therefore do not use the VIWA 1,000 DWT dimensions as the working target geometry.
@@ -208,3 +208,48 @@ Each case provides total calm-water resistance, effective power and a speed-depe
 The curves are preliminary deep-water priors, not measured target resistance. Appendage and transom resistance are excluded until the target arrangement is known. Shallow-water/bank corrections remain a separate later layer.
 
 See `docs/target_resistance_envelope_method.md` and run `scripts/build_target_holtrop_resistance_envelope.py`.
+
+
+## 9. New JICA operating references and DWT feasibility correction
+
+A reinspection of the original JICA Chapter 19 tables exposed an important distinction: Table 19.1.6 and Table 19.1.7 report not only dimensions, but also operating speed and installed power.
+
+### 9.1 Named real cargo-vessel reference: MINH TUAN 02
+
+JICA Table 19.1.7 identifies MINH TUAN 02:
+- 1,002 DWT;
+- L = 53.75 m, B = 8.59 m, draft = 3.80 m;
+- speed = 9.2 kn;
+- reported power = 408 CV ≈ 300.08 kW;
+- built 1998.
+
+The public AIS identity record links the former name MINH TUAN 02 to **TRUNG NGHIA 02**, IMO 8954178, and identifies it as a general cargo ship built in 1998. [AIS identity cross-reference](https://www.aisfriends.com/vessels/TRUNG-NGHIA-02/8954178/1).
+
+**Important correction:** because its DWT is 1,002 t, this actual vessel cannot be a 1,000 t displacement vessel. The Cb=0.598 shown in the comparison table is only the hypothetical coefficient obtained by forcing the same geometry to the project's 1,000 t displacement mass; it is not the actual vessel's Cb. The actual displacement must be greater than 1,002 t. Therefore this vessel is retained as a geometry and speed/power reference, not as a target-mass candidate.
+
+### 9.2 Sea-river 1,000 DWT operational reference
+
+JICA Table 19.1.6 (Ninh Binh Port) reports a 1,000 DWT sea-cum-river vessel:
+- L = 73.7 m, B = 10.8 m, draft = 3.0 m;
+- speed = 16.7 km/h ≈ 9.02 kn;
+- two engines, each 225 CV; total reported installed power ≈ 330.97 kW.
+
+The source reports two engines, but does **not** establish shaft count or propeller count. This record is therefore an operating-point reference only, not evidence for twin-screw architecture.
+
+### 9.3 Additional registered sea-vessel operating points
+
+JICA Table 19.1.7 also reports:
+- QUOC VIET 09, 993 DWT: 8.8 kn, 428 CV ≈ 314.79 kW;
+- QUANG VINH 07, 1,046 DWT: 10.0 kn, 408 CV ≈ 300.08 kW.
+
+Across these selected near-1,000 DWT records, the observed speed reference span is approximately **8.8–10.0 kn**, and reported installed power is approximately **300–331 kW** for the selected ordinary cargo/sea-river examples. These are not statistical fleet limits and must not be copied as target-vessel requirements.
+
+The machine-readable records are in `design_envelope.yaml` under `source_vessel_operating_references` and `operating_reference_envelope`. The design-envelope builder now checks whether a source vessel's reported DWT is below the target displacement mass; it flags the MINH TUAN 02 and VIWA 1,000 DWT entries as physically incompatible with a 1,000 t displacement interpretation.
+
+### 9.4 Updated engineering use
+
+- Keep VIWA 650 DWT dimensions as the working 1,000 t displacement geometry anchor: DWT 650 t is below the 1,000 t displacement target, so the interpretation is physically possible, though not verified as a real ship's loading condition.
+- Use MINH TUAN 02 / TRUNG NGHIA 02 as a named 1,002 DWT general-cargo operating reference, not a 1,000 t displacement hull.
+- Use the Ninh Binh 1,000 DWT sea-river example as a speed/power reference only.
+- Use 8.8–10.0 kn and 300–331 kW as a preliminary comparison envelope for propulsion sensitivity studies, not as a fixed target requirement.
+- Keep shaft/propeller/rudder architecture unresolved until a drawing or registry technical record is found.
