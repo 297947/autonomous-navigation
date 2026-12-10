@@ -7,9 +7,10 @@ transom, appendage set or loading condition from principal dimensions alone.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from math import cos, exp, isfinite, log10, sqrt
-from typing import Any, Sequence
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -80,7 +81,7 @@ def validate_holtrop_mennen_parameters(
     length = _positive(parameters.lpp_m, "lpp_m")
     breadth = _positive(parameters.breadth_m, "breadth_m")
     draft = _positive(parameters.draft_m, "draft_m")
-    volume = _positive(parameters.displacement_volume_m3, "displacement_volume_m3")
+    _positive(parameters.displacement_volume_m3, "displacement_volume_m3")
     cb = _finite(parameters.block_coefficient, "block_coefficient")
     cm = _finite(parameters.midship_coefficient, "midship_coefficient")
     cwp = _finite(
@@ -93,7 +94,7 @@ def validate_holtrop_mennen_parameters(
     hb = _finite(parameters.bulb_center_height_m, "bulb_center_height_m")
     at = _finite(parameters.transom_area_m2, "transom_area_m2")
     sapp = _finite(parameters.appendage_wetted_area_m2, "appendage_wetted_area_m2")
-    arf = _positive(parameters.appendage_form_factor, "appendage_form_factor")
+    _positive(parameters.appendage_form_factor, "appendage_form_factor")
     density = _positive(parameters.water_density_kg_m3, "water_density_kg_m3")
     viscosity = _positive(
         parameters.kinematic_viscosity_m2_s,
@@ -194,7 +195,6 @@ def estimate_holtrop_mennen_1984(
     cb = parameters.block_coefficient
     cm = parameters.midship_coefficient
     cwp = parameters.waterplane_area_coefficient
-    lcb = parameters.lcb_percent_lwl
     abt = parameters.bulb_transverse_area_m2
     hb = parameters.bulb_center_height_m
     at = parameters.transom_area_m2
