@@ -226,7 +226,10 @@ def build_report(basis: dict[str, Any]) -> dict[str, Any]:
         ),
         "decisions": {
             "DWT_used_as_displacement": False,
-            "source_registered_vessels_with_DWT_at_or_above_target_displacement_are_not_target_mass_candidates": True,
+            (
+                "source_registered_vessels_with_DWT_at_or_above_target_displacement_"
+                "are_not_target_mass_candidates"
+            ): True,
             "source_vessel_operating_references_available": bool(
                 basis.get("source_vessel_operating_references")
             ),
