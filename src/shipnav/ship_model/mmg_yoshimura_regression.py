@@ -14,7 +14,7 @@ Coordinate conventions:
 
 from __future__ import annotations
 
-from math import isfinite
+from math import isfinite, pi
 from typing import Any, Literal
 
 VesselCategory = Literal["merchant", "fishing"]
@@ -83,7 +83,7 @@ def estimate_yoshimura_2025_published_regression(
     k = 2.0 * draft / length
 
     # Eq. (3.2): published source-coordinate even-keel linear derivatives.
-    y_beta_source = 0.5 * 3.141592653589793 * k + 1.3 * cb_b_over_l
+    y_beta_source = 0.5 * pi * k + 1.3 * cb_b_over_l
     y_r_minus_m_x_source = 0.38 * cb_b_over_l
     n_beta_source = 1.05 * k
     n_r_source = -0.56 * k + k**2
@@ -137,7 +137,7 @@ def estimate_yoshimura_2025_published_regression(
         "source": {
             "authors": "Yoshimura, Nakamura, Yasukawa and Taniguchi",
             "year": 2025,
-            "title": "Practical Maneuvering Prediction Method from the principal particulars of ship",
+            "title": (\n                "Practical Maneuvering Prediction Method from the principal particulars of ship"\n            ),
             "doi": "10.2534/jjasnaoe.41.21",
             "locators": {
                 "linear_hull_derivatives": "Equation_3.2",
@@ -189,11 +189,11 @@ def estimate_yoshimura_2025_published_regression(
             "target_vessel_physical_validation": False,
         },
         "limitations": [
-            "These are published regression point estimates, not target-vessel measurements.",
-            "The formula set does not provide the full 16-term hull derivative set in this function.",
+            (\n                "These are published regression point estimates, not target-vessel measurements."\n            ),
+            (\n                "The formula set does not provide the full 16-term hull derivative set "\n                "in this function."\n            ),
             "The target propulsion architecture remains unconfirmed.",
-            "Epsilon and one_minus_w_R are returned only when one_minus_w_P is independently supplied.",
-            "The even-keel implementation rejects non-zero trim rather than guessing the Eq. (3.4) transcription.",
+            (\n                "Epsilon and one_minus_w_R are returned only when one_minus_w_P " \n                "is independently supplied."\n            ),
+            (\n                "The even-keel implementation rejects non-zero trim rather than " \n                "guessing the Eq. (3.4) transcription."\n            ),
         ],
     }
 
