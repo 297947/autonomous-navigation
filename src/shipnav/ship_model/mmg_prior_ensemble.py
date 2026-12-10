@@ -187,6 +187,29 @@ def generate_target_mmg_prior_ensemble(
             name: float(dataset.values[name][row_index])
             for name in INTERACTION_COLUMNS
         }
+        # Yoshimura 2025 Eqs. (3.10)-(3.11) relate epsilon to the effective
+        # propeller and rudder wake fractions for merchant ships:
+        # epsilon = 0.426/(1-w_P) + 0.397.
+        epsilon = interaction["epsilon"]
+        epsilon_intercept = 0.397
+        epsilon_numerator = 0.426
+        if epsilon <= epsilon_intercept + epsilon_numerator:
+            raise ValueError(
+                "source epsilon cannot be inverted to a physical 1-w_P in (0, 1]"
+            )
+        one_minus_w_p = epsilon_numerator / (epsilon - epsilon_intercept)
+        one_minus_w_r = (
+            epsilon_numerator + epsilon_intercept * one_minus_w_p
+        )
+        propeller_wake_prior = {
+            "epsilon": epsilon,
+            "one_minus_w_P": one_minus_w_p,
+            "w_P0": 1.0 - one_minus_w_p,
+            "one_minus_w_R": one_minus_w_r,
+            "w_R": 1.0 - one_minus_w_r,
+            "source": "Yoshimura_2025_Equations_3_10_and_3_11",
+            "status": "implied_empirical_wake_prior_not_measured",
+        }
         auxiliary = {
             name: float(dataset.values[name][row_index])
             for name in AUXILIARY_GEOMETRY_COLUMNS
@@ -225,6 +248,7 @@ def generate_target_mmg_prior_ensemble(
             "raw_hull_derivatives_project_enu_beta_basis": raw_project,
             "effective_hull_coefficients_project_enu": project_effective,
             "single_screw_single_rudder_interaction": interaction,
+            "propeller_wake_prior": propeller_wake_prior,
             "auxiliary_geometry_ratios": {
                 "D_p_over_d": auxiliary["D_p_over_d"],
                 "D_p_m_prior_only": auxiliary["D_p_over_d"] * draft,
@@ -253,6 +277,24 @@ def generate_target_mmg_prior_ensemble(
             dtype=float,
         )
         summary[name] = {
+            "minimum": float(np.min(values)),
+            "q05": float(np.quantile(values, 0.05)),
+            "median": float(np.quantile(values, 0.50)),
+            "q95": float(np.quantile(values, 0.95)),
+            "maximum": float(np.max(values)),
+            "mean": float(np.mean(values)),
+            "standard_deviation": (
+                float(np.std(values, ddof=1)) if sample_count > 1 else 0.0
+            ),
+        }
+
+    wake_summary = {}
+    for name in ("w_P0", "one_minus_w_P", "one_minus_w_R", "w_R"):
+        values = np.asarray(
+            [item["propeller_wake_prior"][name] for item in samples],
+            dtype=float,
+        )
+        wake_summary[name] = {
             "minimum": float(np.min(values)),
             "q05": float(np.quantile(values, 0.05)),
             "median": float(np.quantile(values, 0.50)),
@@ -324,6 +366,7 @@ def generate_target_mmg_prior_ensemble(
         },
         "raw_hull_derivative_summary_project_enu_beta_basis": summary,
         "dimensional_mass_property_summary": mass_summary,
+        "propeller_wake_prior_summary": wake_summary,
         "applicability": {
             "empirical_database_architecture": "single_propeller_single_rudder",
             "water_domain": "deep_water",
