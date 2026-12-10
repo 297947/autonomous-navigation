@@ -507,27 +507,6 @@ def build_holtrop_mennen_resistance_envelope(
             }
         )
     summary = []
-                    {
-                        "speed_mps": result.speed_mps,
-                        "froude_number": result.froude_number,
-                        "resistance_total_n": result.resistance_total_n,
-                        "effective_power_w": result.effective_power_w,
-                        "components_n": {
-                            "frictional": result.resistance_frictional_n,
-                            "viscous_hull": result.resistance_viscous_hull_n,
-                            "appendage": result.resistance_appendage_n,
-                            "wave": result.resistance_wave_n,
-                            "bulb": result.resistance_bulb_n,
-                            "transom": result.resistance_transom_n,
-                            "correlation": result.resistance_correlation_n,
-                        },
-                    }
-                    for result in curve
-                ],
-            }
-        )
-
-    summary = []
     for index, speed in enumerate(speeds):
         resistance_values = [
             item["resistance_curve"][index]["resistance_total_n"]
