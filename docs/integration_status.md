@@ -549,3 +549,20 @@ With hull-form Cb, Lpp and breadth held constant:
 The Holtrop median resistance scenario is now selected separately for each density-adjusted geometry. H/T and water depth are then calculated using the corresponding draft. At H/T=1.2, freshwater H=3.690 m and UKC=0.615 m; seawater H=3.600 m and UKC=0.600 m.
 
 The corrected workflow and regression tests pass in GitHub Actions. This is a static hydrostatic correction; dynamic squat, sinkage, trim, bank forces and depth-dependent manoeuvring derivatives are not yet modelled.
+
+
+## 10. Shallow-water resistance is now coupled into conditional MMG (2026-12-10)
+
+Previously the Millward shallow-water correction was only used to produce a separate resistance envelope. The conditional MMG model still used the deep-water resistance curve. This has now been corrected.
+
+The conditional MMG runner accepts `--h-over-t`. It builds the shallow-water (R'_0(U)) curve using the published increment `Delta R = R_F * 0.644 * (H/T)^(-1.72)`, where (R_F) is Holtrop-Mennen frictional resistance. The corrected resistance is used in the MMG surge force and the propeller operating point is re-solved to hold 4.5 m/s nominal speed.
+
+A paired sweep runner uses identical prior samples at H/T = 19.3, 4.0, 3.0, 2.0, 1.5 and 1.2, and reports manoeuvring metrics, completion rates, shaft RPM and shaft power. The comparison rejects mismatched sample IDs/source cases.
+
+Implementation:
+- `scripts/run_target_conditional_mmg_sensitivity.py`
+- `scripts/run_target_shallow_water_mmg_sweep.py`
+- `docs/target_shallow_water_mmg_coupling.md`
+- `.github/workflows/target-shallow-water-mmg-sweep.yml`
+
+This is a resistance-only shallow-water correction. Hull sway/yaw derivatives, added masses, propeller/rudder interactions, bank forces and squat remain deep-water or unmodelled. The source validation is a TPTR pusher-barge, not the provisional cargo target. The result must be described as conditional engineering sensitivity, not physical validation.
