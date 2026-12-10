@@ -1,6 +1,6 @@
 # Target cargo propeller open-water design envelope
 
-**Status:** 36 preliminary fixed-pitch B-series candidates generated. No target propeller or propulsion architecture has been selected.
+**Status:** 45 preliminary fixed-pitch B-series candidates generated. No target propeller or propulsion architecture has been selected.
 
 ## 1. Why the propeller model is now available
 
