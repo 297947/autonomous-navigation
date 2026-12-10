@@ -89,7 +89,9 @@ def evaluate_scenario(
             "same_source_vessel_can_have_target_displacement": None,
         }
     else:
-        source_dwt_kg = _finite_positive(source_dwt_t, "reported_dimensions.dwt_t") * 1000.0
+        source_dwt_kg = (
+            _finite_positive(source_dwt_t, "reported_dimensions.dwt_t") * 1000.0
+        )
         target_mass_exceeds_dwt = displacement_mass_kg > source_dwt_kg
         dwt_compatibility = {
             "status": (
