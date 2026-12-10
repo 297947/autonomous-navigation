@@ -505,3 +505,19 @@ New implementation:
 - docs/target_propeller_powering_envelope.md
 
 The solver is a conditional single-propeller/fixed-pitch powering study. It does not select the target shaft count, CPP/fixed-pitch arrangement, engine/gearbox map or final propeller. Cavitation, aperture clearance and shallow-water corrections remain outstanding.
+
+
+## 10. Paired Y-beta model-form sensitivity (2026-12-10)
+
+The conditional single-screw/single-rudder target MMG simulator now runs paired 12-sample ensembles with either:
+- geometry-conditioned S1-S20 kNN Y-beta values; or
+- the published Yoshimura 2025 merchant even-keel Y-beta formula.
+
+The same random seed and all non-Y-beta inputs are held fixed. CI verifies the paired inputs and produces a per-sample comparison. In the first run, the 2025 formula branch changes median tactical diameter by about +2.0% and peak yaw rate by less than 1%, but changes the 10/10 second overshoot by about -11.1%. This makes zig-zag overshoot particularly important for target-specific validation.
+
+Result summary:
+- `results/target_cargo_1000t_ybeta_model_form_summary.json`
+- `scripts/compare_target_mmg_ybeta_branches.py`
+- `docs/target_conditional_mmg_sensitivity.md`
+
+This remains a conditional engineering model-form study, not target-vessel physical validation. The propulsion architecture, hull coefficients, resistance and appendage geometry are still not confirmed from a named target vessel.
