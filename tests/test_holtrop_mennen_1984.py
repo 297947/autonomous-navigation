@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from scripts.build_target_holtrop_resistance_envelope import (
@@ -38,7 +40,7 @@ def _published_1984_example():
 
 
 def _target_parameters():
-    geometry = load_target_geometry(__import__("pathlib").Path(DESIGN_BASIS))
+    geometry = load_target_geometry(Path(DESIGN_BASIS))
     return HoltropMennen1984Parameters(
         lpp_m=geometry["Lpp_m"],
         breadth_m=geometry["B_m"],
