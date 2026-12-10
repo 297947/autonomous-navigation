@@ -138,7 +138,8 @@ def estimate_yoshimura_2025_published_regression(
             "authors": "Yoshimura, Nakamura, Yasukawa and Taniguchi",
             "year": 2025,
             "title": (
-                "Practical Maneuvering Prediction Method from the principal particulars of ship"
+                "Practical Maneuvering Prediction Method from the principal "
+                "particulars of ship"
             ),
             "doi": "10.2534/jjasnaoe.41.21",
             "locators": {
@@ -192,7 +193,8 @@ def estimate_yoshimura_2025_published_regression(
         },
         "limitations": [
             (
-                "These are published regression point estimates, not target-vessel measurements."
+                "These are published regression point estimates, not "
+                "target-vessel measurements."
             ),
             (
                 "The formula set does not provide the full 16-term hull derivative set "
