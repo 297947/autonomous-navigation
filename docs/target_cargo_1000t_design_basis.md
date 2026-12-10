@@ -253,3 +253,12 @@ The machine-readable records are in `design_envelope.yaml` under `source_vessel_
 - Use the Ninh Binh 1,000 DWT sea-river example as a speed/power reference only.
 - Use 8.8–10.0 kn and 300–331 kW as a preliminary comparison envelope for propulsion sensitivity studies, not as a fixed target requirement.
 - Keep shaft/propeller/rudder architecture unresolved until a drawing or registry technical record is found.
+
+
+## 11. Conditional propeller powering loop
+
+The target now has an operating-point solver that couples Holtrop resistance, Wageningen B-series K_T/K_Q curves, and the Yoshimura wake/thrust-deduction priors. It solves J and derives shaft RPM, torque and shaft power. The full design envelope contains 10,935 candidate operating points across 2–6 m/s.
+
+This enables a preliminary speed/power/propeller feasibility screen before a real target engine and shaft drawing are available. It remains a conditional single-screw/fixed-pitch branch and does not confirm the actual target architecture or select an executable target MMG configuration.
+
+See `docs/target_propeller_powering_envelope.md`.
