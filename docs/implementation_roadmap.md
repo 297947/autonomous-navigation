@@ -589,3 +589,15 @@ No single public reference ship found in this audit meets all target requirement
 - [ ] Add engine/gearbox RPM and torque constraints when a target engine specification is available.
 - [ ] Run a conditional single-screw MMG simulation using the median powering point, while preserving the full scenario ensemble.
 - [ ] Confirm propulsion architecture and validate against a named vessel's trial/powering data.
+
+
+## JICA speed/power integration into the powering envelope (2026-12-10)
+
+- [x] Add JICA near-1,000 DWT speed points (8.8, 9.02, 9.2 and 10.0 kn) to the Holtrop/B-series powering grid.
+- [x] Add a separate 408–450 CV (300.1–331.0 kW) near-1,000 DWT installed-power comparison band alongside the VIWA class bracket.
+- [x] Preserve the distinction between engine count and shaft/propeller count.
+- [x] Update the default powering grid from 9 to 13 speed points: 15,795 conditional operating cases.
+- [ ] Review the generated 15,795-case report, identify the speed/propeller/power regions that remain feasible across low/median/high resistance and wake/thrust-deduction priors.
+- [ ] Add low/central/high propeller diameter sensitivity to the powering solver.
+- [ ] Add engine/gearbox RPM and torque constraints only when a target or reference engine map is available.
+- [ ] Run a conditional single-screw MMG simulation using a clearly labelled median powering point, retaining the full scenario ensemble.
