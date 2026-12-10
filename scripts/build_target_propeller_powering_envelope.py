@@ -38,7 +38,11 @@ BLADE_COUNTS = (4, 5, 6)
 EXPANDED_AREA_RATIOS = (0.55, 0.70, 0.85)
 PITCH_DIAMETER_RATIOS = (0.7, 0.9, 1.0, 1.1, 1.3)
 WAKE_FRACTION_SCENARIOS = (0.173, 0.443, 0.599)
-THRUST_DEDUCTION_SCENARIOS = (0.112, 0.192, 0.270)
+THRUST_DEDUCTION_METHODS = (
+    "Heckscher_single_screw_cargo",
+    "Danckwardt_single_screw_cargo",
+    "Holtrop_Mennen_1982_single_screw",
+)
 RELATIVE_ROTATIVE_EFFICIENCY_DEFAULT = 0.99
 SHAFT_EFFICIENCY_DEFAULT = 0.99
 CV_TO_W = 735.49875
@@ -72,6 +76,55 @@ def _percentiles(values: list[float]) -> dict[str, float]:
         "maximum": ordered[-1],
     }
 
+
+
+
+def estimate_propeller_thrust_deduction_scenarios(
+    geometry: dict[str, float],
+    resistance_parameters: Any,
+    propeller_diameter_m: float,
+) -> list[dict[str, float | str]]:
+    """Estimate propeller t_P using three published single-screw cargo correlations.
+
+    This is deliberately separate from Yoshimura's 1-t_R rudder interaction
+    coefficient. The latter is used by the rudder-force model and must never be
+    substituted for propeller thrust deduction t_P.
+    """
+    cb = float(geometry["Cb"])
+    cm = float(resistance_parameters.midship_coefficient)
+    cp = cb / cm
+    length = float(geometry["Lpp_m"])
+    breadth = float(geometry["B_m"])
+    draft = float(geometry["draft_m"])
+    diameter = float(propeller_diameter_m)
+
+    estimates = (
+        (
+            "Heckscher_single_screw_cargo",
+            0.5 * cp - 0.12,
+        ),
+        (
+            "Danckwardt_single_screw_cargo",
+            0.5 * cb - 0.15,
+        ),
+        (
+            "Holtrop_Mennen_1982_single_screw",
+            (
+                0.001979 * length / (breadth * (1.0 - cp))
+                + 1.0585 * breadth / length
+                - 0.00524
+                - 0.1418 * diameter**2 / (breadth * draft)
+            ),
+        ),
+    )
+    result = []
+    for method, value in estimates:
+        if not 0.0 <= value < 1.0:
+            raise ValueError(
+                f"{method} produced nonphysical propeller t_P={value:.6g}"
+            )
+        result.append({"method": method, "t_P": float(value)})
+    return result
 
 def _target_features(geometry: dict[str, float]) -> dict[str, float]:
     return {
@@ -146,17 +199,34 @@ def build_report(
                     }
                 )
 
+    deduction_scenarios_by_resistance = []
+    for resistance_case in resistance_cases:
+        deduction_scenarios = estimate_propeller_thrust_deduction_scenarios(
+            geometry,
+            resistance_case["parameters"],
+            diameter,
+        )
+        deduction_scenarios_by_resistance.append(
+            {
+                "resistance_scenario_id": resistance_case["scenario_id"],
+                "methods": deduction_scenarios,
+            }
+        )
+
     total_per_speed = (
         len(resistance_cases)
         * len(propeller_cases)
         * len(WAKE_FRACTION_SCENARIOS)
-        * len(THRUST_DEDUCTION_SCENARIOS)
+        * len(THRUST_DEDUCTION_METHODS)
     )
     speed_summaries = []
     for speed_index, speed in enumerate(speeds_mps):
         solved = []
         failure_reasons: dict[str, int] = {}
-        for resistance_case in resistance_cases:
+        for resistance_case, deduction_record in zip(
+            resistance_cases,
+            deduction_scenarios_by_resistance,
+        ):
             resistance_point = resistance_case["resistance_curve"][speed_index]
             resistance = float(resistance_point["resistance_total_n"])
             parameters = resistance_case["parameters"]
@@ -174,7 +244,8 @@ def build_report(
                 )
                 eta_r = max(0.90, min(1.10, eta_r))
                 for wake in WAKE_FRACTION_SCENARIOS:
-                    for deduction in THRUST_DEDUCTION_SCENARIOS:
+                    for deduction_record_item in deduction_record["methods"]:
+                        deduction = float(deduction_record_item["t_P"])
                         result = solve_single_screw_propeller_operating_point(
                             ship_speed_mps=speed,
                             resistance_total_n=resistance,
@@ -196,7 +267,10 @@ def build_report(
                                     "etaH": result.hull_efficiency,
                                     "etaR": result.relative_rotative_efficiency,
                                     "wake_fraction": wake,
-                                    "thrust_deduction": deduction,
+                                    "thrust_deduction_t_P": deduction,
+                                    "thrust_deduction_method": deduction_record_item[
+                                        "method"
+                                    ],
                                     "propeller_case": propeller_case["scenario_id"],
                                     "resistance_case": resistance_case["scenario_id"],
                                     "power_balance_error": abs(
@@ -303,7 +377,21 @@ def build_report(
         },
         "interaction_prior_scenarios": {
             "wake_fraction": list(WAKE_FRACTION_SCENARIOS),
-            "thrust_deduction": list(THRUST_DEDUCTION_SCENARIOS),
+            "wake_fraction_source": (
+                "Yoshimura_2025_Eqs_3_10_and_3_11_inverted_from_epsilon"
+            ),
+            "propeller_thrust_deduction_methods": deduction_scenarios_by_resistance,
+            "rudder_thrust_deduction_separation": {
+                "Yoshimura_one_minus_t_R": (
+                    "rudder interaction coefficient used only in the rudder model; "
+                    "not a propeller t_P estimate"
+                ),
+                "propeller_t_P_sources": [
+                    "Heckscher single-screw cargo: 0.5*Cp - 0.12",
+                    "Danckwardt single-screw cargo: 0.5*Cb - 0.15",
+                    "Holtrop-Mennen 1982 single-screw correlation",
+                ],
+            },
             "relative_rotative_efficiency": (
                 "Holtrop-Mennen 1982 empirical expression from EAR, Cp and LCB, "
                 "clamped to 0.90-1.10 for numerical screening"
@@ -334,7 +422,8 @@ def build_report(
             "Target shaft count and CPP/fixed-pitch architecture are not confirmed.",
             "The central propeller diameter is a geometry-conditioned empirical prior.",
             "Holtrop-Mennen resistance is a deep-water calm-water prior, not measured target resistance.",
-            "Wake and thrust-deduction values are empirical prior scenarios, not target measurements.",
+            "Wake is an empirical Yoshimura prior; propeller t_P is a separate three-formula empirical scenario, not a target measurement.",
+            "Yoshimura one_minus_t_R is a rudder interaction term and is not used as propeller t_P.",
             "The B-series full-scale correction assumes 30 micrometre blade roughness.",
             "No engine/gearbox map, shaft RPM limit, cavitation check or blade strength check is included.",
             "The VIWA class and near-1,000 DWT power brackets are contextual references, not target installed power.",
