@@ -1,0 +1,149 @@
+schema_version: 1
+record_type: paired_shallow_water_resistance_coupled_mmg_sensitivity
+status: completed_conditional_sensitivity_not_target_validation
+source_workflow:
+  name: Target cargo shallow-water coupled MMG sweep
+  run_id: 48562345170
+  url: https://github.com/297947/autonomous-navigation/actions/runs/48562345170
+  artifact: target-cargo-paired-shallow-water-mmg-sweep
+  source_commit: 551df09aff20821c88afb023c757813cc3abb475
+simulation:
+  sample_count_requested: 12
+  paired_prior_draws: 12
+  random_seed: 20261210
+  dt_s: 0.05
+  duration_s: 120.0
+  water_domain: freshwater
+  nominal_speed_mps: 4.5
+  operating_point_policy: re_solve_shaft_rate_to_maintain_nominal_speed
+  architecture: conditional_single_fixed_pitch_propeller_single_rudder
+  y_beta_source: Yoshimura_S1_S20_kNN
+reference:
+  deep_water_median_shaft_power_w: 215310.4159
+  deep_water_median_shaft_rate_rpm: 295.6772
+  target_geometry:
+    Lpp_m: 48.41
+    B_m: 9.0
+    draft_m: 3.075
+    displacement_mass_t: 1000.0
+    water_density_kg_m3: 1000.0
+depth_scenarios:
+  - h_over_t: 19.3
+    water_depth_m: 59.3475
+    millward_Dk: 0.0040
+    median_shaft_power_w: 215889.6646
+    shaft_power_change_percent: 0.269
+    median_shaft_rate_rpm: 295.9116
+    shaft_rate_change_percent: 0.079
+    manoeuvre_completion: {turning_starboard: 12, turning_port: 12, zigzag_10_10: 12, zigzag_20_20: 12}
+    turning_starboard_median_change_percent:
+      advance_over_Lpp: -0.037
+      tactical_diameter_over_Lpp: -0.054
+      max_yaw_rate_deg_s: 0.041
+      tail_mean_yaw_rate_deg_s: 0.062
+    turning_port_median_change_percent:
+      advance_over_Lpp: -0.037
+      tactical_diameter_over_Lpp: -0.065
+      max_yaw_rate_deg_s: 0.042
+      tail_mean_yaw_rate_deg_s: 0.065
+  - h_over_t: 4.0
+    water_depth_m: 12.3
+    millward_Dk: 0.0593
+    median_shaft_power_w: 224040.1178
+    shaft_power_change_percent: 4.054
+    median_shaft_rate_rpm: 299.1684
+    shaft_rate_change_percent: 1.181
+    manoeuvre_completion: {turning_starboard: 12, turning_port: 12, zigzag_10_10: 12, zigzag_20_20: 12}
+    turning_starboard_median_change_percent:
+      advance_over_Lpp: -0.544
+      tactical_diameter_over_Lpp: -0.805
+      max_yaw_rate_deg_s: 0.611
+      tail_mean_yaw_rate_deg_s: 0.930
+    turning_port_median_change_percent:
+      advance_over_Lpp: -0.493
+      tactical_diameter_over_Lpp: -0.955
+      max_yaw_rate_deg_s: 0.622
+      tail_mean_yaw_rate_deg_s: 0.968
+  - h_over_t: 3.0
+    water_depth_m: 9.225
+    millward_Dk: 0.0973
+    median_shaft_power_w: 229685.1998
+    shaft_power_change_percent: 6.676
+    median_shaft_rate_rpm: 301.3794
+    shaft_rate_change_percent: 1.929
+    manoeuvre_completion: {turning_starboard: 12, turning_port: 12, zigzag_10_10: 12, zigzag_20_20: 12}
+    turning_starboard_median_change_percent:
+      advance_over_Lpp: -0.886
+      tactical_diameter_over_Lpp: -1.310
+      max_yaw_rate_deg_s: 0.999
+      tail_mean_yaw_rate_deg_s: 1.522
+    turning_port_median_change_percent:
+      advance_over_Lpp: -0.787
+      tactical_diameter_over_Lpp: -1.551
+      max_yaw_rate_deg_s: 1.016
+      tail_mean_yaw_rate_deg_s: 1.584
+  - h_over_t: 2.0
+    water_depth_m: 6.15
+    millward_Dk: 0.1955
+    median_shaft_power_w: 244472.2357
+    shaft_power_change_percent: 13.544
+    median_shaft_rate_rpm: 307.0084
+    shaft_rate_change_percent: 3.832
+    manoeuvre_completion: {turning_starboard: 12, turning_port: 12, zigzag_10_10: 12, zigzag_20_20: 12}
+    turning_starboard_median_change_percent:
+      advance_over_Lpp: -1.745
+      tactical_diameter_over_Lpp: -2.575
+      max_yaw_rate_deg_s: 1.993
+      tail_mean_yaw_rate_deg_s: 3.041
+    turning_port_median_change_percent:
+      advance_over_Lpp: -1.528
+      tactical_diameter_over_Lpp: -2.977
+      max_yaw_rate_deg_s: 2.025
+      tail_mean_yaw_rate_deg_s: 3.161
+  - h_over_t: 1.5
+    water_depth_m: 4.6125
+    millward_Dk: 0.3206
+    median_shaft_power_w: 263737.5037
+    shaft_power_change_percent: 22.492
+    median_shaft_rate_rpm: 314.0198
+    shaft_rate_change_percent: 6.204
+    manoeuvre_completion: {turning_starboard: 12, turning_port: 12, zigzag_10_10: 12, zigzag_20_20: 12}
+    turning_starboard_median_change_percent:
+      advance_over_Lpp: -2.795
+      tactical_diameter_over_Lpp: -4.113
+      max_yaw_rate_deg_s: 3.241
+      tail_mean_yaw_rate_deg_s: 4.956
+    turning_port_median_change_percent:
+      advance_over_Lpp: -2.438
+      tactical_diameter_over_Lpp: -4.678
+      max_yaw_rate_deg_s: 3.288
+      tail_mean_yaw_rate_deg_s: 5.143
+  - h_over_t: 1.2
+    water_depth_m: 3.69
+    millward_Dk: 0.4706
+    median_shaft_power_w: 287423.6009
+    shaft_power_change_percent: 33.493
+    median_shaft_rate_rpm: 322.1977
+    shaft_rate_change_percent: 8.969
+    manoeuvre_completion: {turning_starboard: 12, turning_port: 12, zigzag_10_10: 12, zigzag_20_20: 12}
+    turning_starboard_median_change_percent:
+      advance_over_Lpp: -3.992
+      tactical_diameter_over_Lpp: -5.856
+      max_yaw_rate_deg_s: 4.709
+      tail_mean_yaw_rate_deg_s: 7.217
+    turning_port_median_change_percent:
+      advance_over_Lpp: -3.483
+      tactical_diameter_over_Lpp: -6.840
+      max_yaw_rate_deg_s: 4.771
+      tail_mean_yaw_rate_deg_s: 7.483
+interpretation:
+  - All 12 paired prior samples completed all four manoeuvres at every H/T scenario.
+  - At H/T=1.2, the median shaft power required to maintain 4.5 m/s is 33.5% above the deep-water baseline.
+  - At H/T=1.2, median turning tactical diameter is 5.9% lower in the starboard case and 6.8% lower in the port case under the re-solved higher shaft rate.
+  - These manoeuvring changes are conditional operating-point effects; they do not include shallow-water sway/yaw derivative, added-mass, bank or squat corrections.
+limitations:
+  - Millward correction changes only frictional resistance.
+  - Shaft RPM is re-solved to maintain nominal speed; no engine/gearbox rating limit is applied.
+  - Source shallow-water validation is from a TPTR pusher-barge, not the target cargo design.
+  - No target-vessel physical validation is claimed.
+  - Do not treat these results as proof of safe under-keel clearance or shallow-water navigation performance.
