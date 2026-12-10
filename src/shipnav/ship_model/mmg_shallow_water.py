@@ -8,9 +8,10 @@ hull derivatives, added masses, propeller/rudder interaction, squat or bank forc
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from math import isfinite
-from typing import Any, Sequence
+from typing import Any
 
 from shipnav.ship_model.holtrop_mennen_1984 import (
     HoltropMennen1984Parameters,
@@ -190,9 +191,15 @@ def build_shallow_water_resistance_envelope(
         "limitations": [
             "Only the additional viscous-resistance term is corrected.",
             "Deep-water hull derivatives and added masses are unchanged.",
-            "Propeller wake, thrust deduction, rudder inflow and steering derivatives are unchanged.",
+            (
+                "Propeller wake, thrust deduction, rudder inflow and steering "
+                "derivatives are unchanged."
+            ),
             "Squat, trim, under-keel-clearance feedback and bank forces are not modelled.",
-            "The source validation uses a TPTR pusher-barge, not this provisional single-screw cargo design.",
+            (
+                "The source validation uses a TPTR pusher-barge, not this "
+                "provisional single-screw cargo design."
+            ),
             "This is a resistance sensitivity prior, not target-vessel shallow-water validation.",
         ],
     }
