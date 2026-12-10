@@ -114,3 +114,17 @@ def test_jica_operating_references_are_preserved_without_selecting_propulsion_ar
     assert envelope["speed_kn"]["min"] == 8.8
     assert envelope["speed_kn"]["max"] == 10.0
     assert report["decisions"]["propulsion_architecture_selected"] is False
+
+
+def test_quang_vinh_operating_point_extends_speed_reference_envelope():
+    report = build_report(load_basis())
+    quang_vinh = next(
+        item
+        for item in report["source_vessel_operating_references"]
+        if item["id"] == "quang_vinh_07_1046_dwt"
+    )
+
+    assert quang_vinh["reported_particulars"]["dwt_t"] == 1046
+    assert quang_vinh["reported_particulars"]["speed_kn"] == 10.0
+    assert quang_vinh["derived"]["total_reported_power_kW"] == 300.08349
+    assert report["operating_reference_envelope"]["speed_kn"]["max"] == 10.0
