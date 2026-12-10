@@ -273,12 +273,16 @@ def build_conditional_model(
             trim_over_mean_draft=0.0,
             one_minus_w_p=1.0 - wake.w_p0,
         )
-        formula_y_beta = float(formula_prior["project_enu_linear_coefficients"]["Y_beta"])
+        formula_y_beta = float(
+            formula_prior["project_enu_linear_coefficients"]["Y_beta"]
+        )
         model_sample = dict(sample)
         model_sample["raw_hull_derivatives_project_enu_beta_basis"] = dict(
             sample["raw_hull_derivatives_project_enu_beta_basis"]
         )
-        model_sample["raw_hull_derivatives_project_enu_beta_basis"]["Y_beta"] = formula_y_beta
+        model_sample["raw_hull_derivatives_project_enu_beta_basis"][
+            "Y_beta"
+        ] = formula_y_beta
     model = MMGSingleScrewSingleRudderModel.from_prior_sample(
         model_sample,
         resistance_curve=resistance_curve,
@@ -305,7 +309,9 @@ def build_conditional_model(
         "hull_model_form": {
             "Y_beta_source": y_beta_source,
             "Y_beta_used_project_enu": model.hull_derivatives.y_beta,
-            "Y_beta_knn_sample": sample["raw_hull_derivatives_project_enu_beta_basis"]["Y_beta"],
+            "Y_beta_knn_sample": sample[
+                "raw_hull_derivatives_project_enu_beta_basis"
+            ]["Y_beta"],
             "Y_beta_2025_formula": formula_y_beta,
             "scope": "Y_beta_only_model_form_branch; all other sample parameters held fixed",
         },
