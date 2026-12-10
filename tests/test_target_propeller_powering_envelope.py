@@ -66,7 +66,7 @@ def test_near_1000_dwt_jica_speed_and_power_references_are_included_in_powering_
     report = build_report(
         geometry,
         dataset,
-        speeds_mps=(9.2 * 0.514444,),
+        speeds_mps=(9.2 * 0.514444, 10.0 * 0.514444),
     )
     summary = report["speed_summaries"][0]
     comparison = summary["power_vs_near_1000_dwt_operating_reference_band"]
