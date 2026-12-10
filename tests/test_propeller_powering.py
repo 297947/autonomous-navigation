@@ -3,6 +3,7 @@ import pytest
 from shipnav.ship_model.propeller_open_water import OpenWaterPolynomial
 from shipnav.ship_model.propeller_powering import (
     solve_single_screw_propeller_operating_point,
+    solve_single_screw_speed_at_fixed_shaft_rate,
 )
 
 
@@ -103,3 +104,51 @@ def test_propeller_operating_point_rejects_zero_advance_speed():
             thrust_deduction=0.2,
             open_water_curve=_curve(),
         )
+
+
+def test_fixed_rpm_solver_predicts_speed_loss_when_resistance_increases():
+    baseline = solve_single_screw_propeller_operating_point(
+        ship_speed_mps=4.0,
+        resistance_total_n=20_000.0,
+        propeller_diameter_m=1.5,
+        water_density_kg_m3=1025.0,
+        wake_fraction=0.4,
+        thrust_deduction=0.2,
+        open_water_curve=_curve(),
+    )
+    assert baseline.status == "solved"
+
+    fixed_rpm = solve_single_screw_speed_at_fixed_shaft_rate(
+        shaft_rate_rps=baseline.shaft_rate_rps,
+        resistance_function=lambda speed: 25_000.0 * (speed / 4.0) ** 2,
+        propeller_diameter_m=1.5,
+        water_density_kg_m3=1025.0,
+        wake_fraction=0.4,
+        thrust_deduction=0.2,
+        open_water_curve=_curve(),
+        speed_min_mps=0.5,
+        speed_max_mps=5.0,
+    )
+
+    assert fixed_rpm.status == "solved"
+    assert fixed_rpm.ship_speed_mps < 4.0
+    assert fixed_rpm.shaft_rate_rps == pytest.approx(baseline.shaft_rate_rps)
+    assert abs(fixed_rpm.power_balance_relative_error) < 1e-8
+
+
+def test_fixed_rpm_solver_reports_no_equilibrium_outside_open_water_domain():
+    result = solve_single_screw_speed_at_fixed_shaft_rate(
+        shaft_rate_rps=5.0,
+        resistance_function=lambda speed: 2_000_000.0,
+        propeller_diameter_m=1.5,
+        water_density_kg_m3=1025.0,
+        wake_fraction=0.4,
+        thrust_deduction=0.2,
+        open_water_curve=_curve(),
+        speed_min_mps=0.5,
+        speed_max_mps=5.0,
+    )
+
+    assert result.status == "no_fixed_rpm_equilibrium"
+    assert result.shaft_rate_rpm is not None
+    assert result.shaft_power_w is None
