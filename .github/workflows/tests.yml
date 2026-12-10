@@ -64,7 +64,11 @@ jobs:
             scripts/compare_yoshimura_formula_vs_knn.py \
             tests/test_mmg_yoshimura_regression.py \
             src/shipnav/ship_model/propeller_open_water.py \
-            tests/test_propeller_open_water.py
+            tests/test_propeller_open_water.py \
+            src/shipnav/ship_model/wageningen_b_series.py \
+            scripts/build_target_propeller_open_water_envelope.py \
+            tests/test_wageningen_b_series.py \
+            tests/test_target_propeller_open_water_envelope.py
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
@@ -95,6 +99,7 @@ jobs:
           python scripts/estimate_target_mmg_empirical_prior.py --help
           python scripts/build_target_mmg_prior_ensemble.py --help
           python scripts/build_target_mmg_prior_package.py --help
+          python scripts/build_target_propeller_open_water_envelope.py --help
           python scripts/compare_yoshimura_formula_vs_knn.py --help
       - name: Run N7 ShipMMG exact-reproduction readiness audit
         run: python scripts/validate_nawigator_n7_readiness.py --json-out results/nawigator_xxi_n7_readiness.json
@@ -117,6 +122,8 @@ jobs:
             --samples-csv-out results/target_cargo_1000t_mmg_prior_ensemble_samples.csv
       - name: Build combined target MMG hull and added-mass prior package
         run: python scripts/build_target_mmg_prior_package.py --json-out results/target_cargo_1000t_mmg_prior_package.json
+      - name: Build Wageningen B-series propeller open-water design envelope
+        run: python scripts/build_target_propeller_open_water_envelope.py --json-out results/target_cargo_1000t_propeller_open_water_envelope.json
       - name: Upload target-vessel design and empirical-prior reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -127,6 +134,7 @@ jobs:
             results/target_cargo_1000t_empirical_mmg_prior.json
             results/target_cargo_1000t_yoshimura_formula_comparison.json
             results/target_cargo_1000t_mmg_prior_package.json
+            results/target_cargo_1000t_propeller_open_water_envelope.json
             results/target_cargo_1000t_mmg_prior_ensemble_summary.json
             results/target_cargo_1000t_mmg_prior_ensemble_samples.csv
           if-no-files-found: ignore
