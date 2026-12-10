@@ -22,14 +22,14 @@ from shipnav.ship_model.mmg_empirical_prior import (
 from shipnav.ship_model.propeller_powering import (
     solve_single_screw_propeller_operating_point,
 )
-from shipnav.ship_model.wageningen_b_series import (
-    WageningenBSeriesGeometry,
-    build_open_water_polynomial,
-)
 from shipnav.ship_model.target_holtrop_scenarios import (
     SPEED_GRID_MPS,
     build_target_scenarios,
     load_target_geometry,
+)
+from shipnav.ship_model.wageningen_b_series import (
+    WageningenBSeriesGeometry,
+    build_open_water_polynomial,
 )
 
 DEFAULT_DESIGN_BASIS = Path(
