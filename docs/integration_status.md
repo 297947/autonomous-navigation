@@ -521,3 +521,18 @@ Result summary:
 - `docs/target_conditional_mmg_sensitivity.md`
 
 This remains a conditional engineering model-form study, not target-vessel physical validation. The propulsion architecture, hull coefficients, resistance and appendage geometry are still not confirmed from a named target vessel.
+
+
+## 11. Target shallow-water resistance sensitivity (2026-12-10)
+
+A first shallow-water resistance-only layer has been implemented from the Millward correction reproduced in Zhang et al. (2025), Eq. (6):
+`Dk = 0.644 * (H/T)^(-1.72)`, with `Delta R = R_friction * Dk`.
+
+The code is restricted to the source validation interval H/T=1.2–19.3 and produces separate freshwater (1,000 kg/m³) and seawater (1,025 kg/m³) scenarios for the provisional 3.0 m draft. It updates the MMG R0'(U) resistance curve but does not alter manoeuvring derivatives, added masses, propeller/rudder interactions, squat or bank forces.
+
+The source study is a TPTR pusher-barge convoy, so its hydrodynamic coefficients are not transferred to the target single-screw cargo candidate. Only the resistance correction is used as a first-order sensitivity prior.
+
+See:
+- `docs/target_shallow_water_resistance.md`
+- `src/shipnav/ship_model/mmg_shallow_water.py`
+- `scripts/build_target_shallow_water_resistance_envelope.py`
