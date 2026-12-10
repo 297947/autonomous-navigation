@@ -24,6 +24,63 @@ STERN_SHAPE_VALUES = (0.0, 10.0)
 BULB_AREAS_M2 = (0.0, 4.0)
 
 
+def derive_density_loading_condition(
+    geometry: dict[str, float],
+    water_density_kg_m3: float,
+) -> dict[str, float]:
+    """Adjust displacement volume and draft for the same mass in another water density.
+
+    The hull form is held fixed: Lpp, breadth and Cb remain unchanged. For a
+    fixed displacement mass, the displacement volume changes as 1/rho and the
+    equilibrium draft is recalculated from Delta = rho * Lpp * B * T * Cb.
+    """
+    density = float(water_density_kg_m3)
+    if density <= 0.0:
+        raise ValueError("water_density_kg_m3 must be positive")
+    required = (
+        "Lpp_m",
+        "B_m",
+        "draft_m",
+        "displacement_mass_kg",
+        "water_density_kg_m3",
+        "displacement_volume_m3",
+        "Cb",
+    )
+    missing = [name for name in required if name not in geometry]
+    if missing:
+        raise ValueError(f"geometry is missing hydrostatic fields: {missing}")
+
+    lpp = float(geometry["Lpp_m"])
+    breadth = float(geometry["B_m"])
+    mass = float(geometry["displacement_mass_kg"])
+    cb = float(geometry["Cb"])
+    if min(lpp, breadth, mass, cb) <= 0.0:
+        raise ValueError("Lpp, breadth, displacement mass and Cb must be positive")
+
+    volume = mass / density
+    draft = volume / (lpp * breadth * cb)
+    result = dict(geometry)
+    result.update(
+        {
+            "draft_m": draft,
+            "water_density_kg_m3": density,
+            "displacement_volume_m3": volume,
+        }
+    )
+    result["hydrostatic_density_adjustment"] = {
+        "reference_density_kg_m3": float(geometry["water_density_kg_m3"]),
+        "reference_draft_m": float(geometry["draft_m"]),
+        "reference_displacement_volume_m3": float(
+            geometry["displacement_volume_m3"]
+        ),
+        "adjustment_method": (
+            "fixed_displacement_mass_and_hull_form_constant_Cb; "
+            "recalculate volume=mass/rho and draft=volume/(Lpp*B*Cb)"
+        ),
+    }
+    return result
+
+
 def load_target_geometry(
     path: Path,
     scenario_id: str | None = None,
