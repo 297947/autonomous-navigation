@@ -480,3 +480,28 @@ A DWT feasibility check has also been added to the geometry-envelope builder. It
 - the VIWA 1,000 DWT standard dimensions remain a negative control.
 
 The 45-candidate B-series propeller envelope count is also corrected in its documentation. No propeller, shaft count or steering arrangement is selected.
+
+
+## 12. Conditional single-screw propeller powering loop (2026-12-10)
+
+A generic operating-point solver now couples the 108-case Holtrop resistance envelope to the 45-case full-scale-corrected Wageningen B-series curves. It solves the thrust balance for advance ratio J, then derives shaft rate, torque, open-water power, delivered power and shaft power.
+
+The solver also reports hull/open-water efficiencies and a power-balance residual. It fails closed when the required thrust does not intersect the positive-KT/positive-KQ region of a candidate curve.
+
+The target powering envelope combines:
+- 3 representative resistance scenarios (low/median/high from the Holtrop hull-form sweep);
+- 45 B-series propeller geometries;
+- 3 Yoshimura-prior wake fractions (0.173/0.443/0.599);
+- 3 thrust-deduction scenarios (0.112/0.192/0.270);
+- 9 speeds (2–6 m/s).
+
+This produces 1,215 candidate operating points per speed and 10,935 over the complete speed grid. Shaft power is compared with the JICA/VIWA 2×135–2×225 CV class reference only; this is not a confirmed target engine rating.
+
+New implementation:
+- src/shipnav/ship_model/propeller_powering.py
+- scripts/build_target_propeller_powering_envelope.py
+- tests/test_propeller_powering.py
+- tests/test_target_propeller_powering_envelope.py
+- docs/target_propeller_powering_envelope.md
+
+The solver is a conditional single-propeller/fixed-pitch powering study. It does not select the target shaft count, CPP/fixed-pitch arrangement, engine/gearbox map or final propeller. Cavitation, aperture clearance and shallow-water corrections remain outstanding.
