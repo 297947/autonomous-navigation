@@ -660,14 +660,10 @@ def run_sensitivity(
             )
 
     successful = [item for item in records if item["status"] == "completed"]
-    def collect(manoeuvre: str, metric: str) -> list[float]:
-        values = []
-        for item in successful:
-            result = item[manoeuvre]
-            if result.get("status") == "completed" and result.get(metric) is not None:
-                values.append(float(result[metric]))
-        return values
-
+def summarize_manoeuvring_records(
+    successful: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Summarize only metrics actually emitted by each manoeuvre runner."""
     metric_names = {
         "turning_35_starboard": (
             "advance_over_Lpp",
@@ -681,9 +677,9 @@ def run_sensitivity(
             "advance_over_Lpp",
             "tactical_diameter_over_Lpp",
             "max_yaw_rate_deg_s",
-            "steady_yaw_rate_deg_s",
-            "steady_speed_mps",
-            "steady_diameter_over_Lpp",
+            "tail_mean_yaw_rate_deg_s",
+            "tail_mean_speed_mps",
+            "tail_kinematic_diameter_over_Lpp",
         ),
         "zigzag_10_10_starboard_first": (
             "t_A_prime",
@@ -696,13 +692,20 @@ def run_sensitivity(
             "second_overshoot_deg",
         ),
     }
-    summaries = {
-        manoeuvre: {
-            metric: _distribution(collect(manoeuvre, metric))
-            for metric in metrics
-        }
-        for manoeuvre, metrics in metric_names.items()
-    }
+    summaries = {}
+    for manoeuvre, metrics in metric_names.items():
+        summaries[manoeuvre] = {}
+        for metric in metrics:
+            values = [
+                float(item[manoeuvre][metric])
+                for item in successful
+                if item[manoeuvre].get("status") == "completed"
+                and item[manoeuvre].get(metric) is not None
+            ]
+            summaries[manoeuvre][metric] = _distribution(values)
+    return summaries
+
+
     convergence_summary = {}
     for manoeuvre in ("turning_35_starboard", "turning_35_port"):
         flags = [
