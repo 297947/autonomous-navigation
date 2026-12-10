@@ -8,6 +8,7 @@ from scripts.run_target_conditional_mmg_sensitivity import (
     RESISTANCE_SPEED_GRID_MPS,
     build_conditional_model,
     simulate_turning_circle,
+    summarize_manoeuvring_records,
 )
 from shipnav.schemas.navigation import ShipState
 from shipnav.ship_model.holtrop_mennen_1984 import build_mmg_resistance_curve
@@ -123,3 +124,55 @@ def test_conditional_turning_runner_reports_finite_short_horizon():
     if report["status"] == "completed":
         assert np.isfinite(report["max_yaw_rate_deg_s"])
         assert report["final_speed_mps"] > 0.0
+
+
+def test_port_and_starboard_turning_summaries_use_emitted_tail_metric_names():
+    records = [
+        {
+            "turning_35_starboard": {
+                "status": "completed",
+                "advance_over_Lpp": 3.1,
+                "tactical_diameter_over_Lpp": 2.8,
+                "max_yaw_rate_deg_s": 2.7,
+                "tail_mean_yaw_rate_deg_s": 1.8,
+                "tail_mean_speed_mps": 0.9,
+                "tail_kinematic_diameter_over_Lpp": 1.2,
+            },
+            "turning_35_port": {
+                "status": "completed",
+                "advance_over_Lpp": 3.0,
+                "tactical_diameter_over_Lpp": 2.5,
+                "max_yaw_rate_deg_s": 2.9,
+                "tail_mean_yaw_rate_deg_s": 1.7,
+                "tail_mean_speed_mps": 0.95,
+                "tail_kinematic_diameter_over_Lpp": 1.4,
+            },
+            "zigzag_10_10_starboard_first": {
+                "status": "completed",
+                "t_A_prime": 1.5,
+                "first_overshoot_deg": 5.0,
+                "second_overshoot_deg": 10.0,
+            },
+            "zigzag_20_20_starboard_first": {
+                "status": "completed",
+                "t_A_prime": 1.8,
+                "first_overshoot_deg": 15.0,
+                "second_overshoot_deg": 20.0,
+            },
+        }
+    ]
+
+    summaries = summarize_manoeuvring_records(records)
+
+    assert summaries["turning_35_port"]["tail_mean_yaw_rate_deg_s"]["median"] == (
+        pytest.approx(1.7)
+    )
+    assert summaries["turning_35_port"]["tail_mean_speed_mps"]["median"] == (
+        pytest.approx(0.95)
+    )
+    assert summaries["turning_35_port"]["tail_kinematic_diameter_over_Lpp"][
+        "median"
+    ] == pytest.approx(1.4)
+    assert summaries["turning_35_starboard"]["tail_mean_yaw_rate_deg_s"][
+        "median"
+    ] == pytest.approx(1.8)
