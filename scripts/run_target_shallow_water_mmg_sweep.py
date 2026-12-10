@@ -10,9 +10,9 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 from statistics import median
-import sys
 from typing import Any
 
 # Make the repository's scripts namespace importable when this file is run directly.
