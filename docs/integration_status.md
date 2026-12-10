@@ -536,3 +536,16 @@ See:
 - `docs/target_shallow_water_resistance.md`
 - `src/shipnav/ship_model/mmg_shallow_water.py`
 - `scripts/build_target_shallow_water_resistance_envelope.py`
+
+
+## 10. Freshwater/coastal loading-condition consistency correction (2026-12-10)
+
+The shallow-water resistance envelope now treats inland freshwater and coastal seawater as two hydrostatic loading conditions for the same 1,000 t displacement mass, rather than changing density while incorrectly holding both draft and displacement volume fixed.
+
+With hull-form Cb, Lpp and breadth held constant:
+- seawater at 1,025 kg/m³: volume 975.61 m³, draft 3.000 m;
+- freshwater at 1,000 kg/m³: volume 1,000.00 m³, draft 3.075 m.
+
+The Holtrop median resistance scenario is now selected separately for each density-adjusted geometry. H/T and water depth are then calculated using the corresponding draft. At H/T=1.2, freshwater H=3.690 m and UKC=0.615 m; seawater H=3.600 m and UKC=0.600 m.
+
+The corrected workflow and regression tests pass in GitHub Actions. This is a static hydrostatic correction; dynamic squat, sinkage, trim, bank forces and depth-dependent manoeuvring derivatives are not yet modelled.
