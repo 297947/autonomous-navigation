@@ -139,3 +139,28 @@ def test_prior_ensemble_csv_writer_preserves_nested_parameter_groups(tmp_path):
     assert report["samples"][0]["source_case_id"] in lines[1] or (
         report["samples"][0]["source_case_id"] in lines[2]
     )
+
+
+def test_prior_ensemble_derives_consistent_propeller_and_rudder_wake_fractions():
+    report = _build(sample_count=100)
+
+    for sample in report["samples"]:
+        epsilon = sample["single_screw_single_rudder_interaction"]["epsilon"]
+        wake = sample["propeller_wake_prior"]
+        expected_one_minus_w_p = 0.426 / (epsilon - 0.397)
+
+        assert wake["status"] == "implied_empirical_wake_prior_not_measured"
+        assert wake["one_minus_w_P"] == pytest.approx(expected_one_minus_w_p)
+        assert wake["w_P0"] == pytest.approx(1.0 - expected_one_minus_w_p)
+        assert wake["one_minus_w_R"] == pytest.approx(
+            0.426 + 0.397 * expected_one_minus_w_p
+        )
+        assert wake["epsilon"] * wake["one_minus_w_P"] == pytest.approx(
+            wake["one_minus_w_R"]
+        )
+        assert 0.0 <= wake["w_P0"] < 1.0
+        assert 0.0 < wake["one_minus_w_R"] <= 1.0
+
+    summary = report["propeller_wake_prior_summary"]
+    assert summary["w_P0"]["minimum"] <= summary["w_P0"]["median"]
+    assert summary["w_P0"]["median"] <= summary["w_P0"]["maximum"]
