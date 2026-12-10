@@ -28,17 +28,6 @@ from scripts.run_target_conditional_mmg_sensitivity import (
 from shipnav.ship_model.mmg_shallow_water import VALIDATED_H_OVER_T_RANGE
 
 DEFAULT_H_OVER_T_VALUES = (19.3, 4.0, 3.0, 2.0, 1.5, 1.2)
-MANOEUVRE_METRICS = (
-    "advance_over_Lpp",
-    "tactical_diameter_over_Lpp",
-    "max_yaw_rate_deg_s",
-    "tail_mean_yaw_rate_deg_s",
-    "tail_mean_speed_mps",
-    "tail_kinematic_diameter_over_Lpp",
-    "t_A_prime",
-    "first_overshoot_deg",
-    "second_overshoot_deg",
-)
 
 
 def _distribution(values: list[float]) -> dict[str, float] | None:
@@ -68,6 +57,34 @@ def _paired_sample_identity(report: dict[str, Any]) -> tuple[tuple[int, str], ..
             raise ValueError("completed scenario is missing paired sample identity")
         identity.append((sample_id, case_id))
     return tuple(sorted(identity))
+
+
+def _manoeuvre_completion_summary(report: dict[str, Any]) -> dict[str, Any]:
+    manoeuvres = (
+        "turning_35_starboard",
+        "turning_35_port",
+        "zigzag_10_10_starboard_first",
+        "zigzag_20_20_starboard_first",
+    )
+    records = report.get("scenario_records", [])
+    summary = {}
+    for manoeuvre in manoeuvres:
+        completed = sum(
+            1
+            for record in records
+            if record.get("status") == "completed"
+            and record.get(manoeuvre, {}).get("status") == "completed"
+        )
+        summary[manoeuvre] = {
+            "completed": completed,
+            "requested": int(report.get("sample_count_requested", len(records))),
+            "completion_rate": (
+                completed / int(report.get("sample_count_requested", len(records)))
+                if int(report.get("sample_count_requested", len(records))) > 0
+                else 0.0
+            ),
+        }
+    return summary
 
 
 def _hardware_operating_summary(report: dict[str, Any]) -> dict[str, Any]:
@@ -164,6 +181,10 @@ def compare_deep_and_shallow_reports(
                     "deep_water": deep_hardware,
                     "shallow_water": shallow_hardware,
                 },
+                "manoeuvre_completion": {
+                    "deep_water": _manoeuvre_completion_summary(deep_report),
+                    "shallow_water": _manoeuvre_completion_summary(report),
+                },
                 "manoeuvring_metric_comparisons": metric_comparisons,
                 "interpretation": (
                     "Paired conditional sensitivity at fixed 4.5 m/s nominal speed; "
@@ -190,6 +211,7 @@ def compare_deep_and_shallow_reports(
         "deep_water_baseline": {
             "manoeuvring_summaries": deep_report.get("manoeuvring_summaries"),
             "hardware_operating_point": _hardware_operating_summary(deep_report),
+            "manoeuvre_completion": _manoeuvre_completion_summary(deep_report),
         },
         "shallow_water_scenarios": comparisons,
         "method": {
