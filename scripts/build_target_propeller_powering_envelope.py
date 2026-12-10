@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -77,11 +78,9 @@ def _percentiles(values: list[float]) -> dict[str, float]:
     }
 
 
-
-
 def estimate_propeller_thrust_deduction_scenarios(
     geometry: dict[str, float],
-    resistance_parameters: Any,
+    resistance_parameters: Mapping[str, Any] | Any,
     propeller_diameter_m: float,
 ) -> list[dict[str, float | str]]:
     """Estimate propeller t_P using three published single-screw cargo correlations.
@@ -91,7 +90,12 @@ def estimate_propeller_thrust_deduction_scenarios(
     substituted for propeller thrust deduction t_P.
     """
     cb = float(geometry["Cb"])
-    cm = float(resistance_parameters.midship_coefficient)
+    cm_value = (
+        resistance_parameters["midship_coefficient"]
+        if isinstance(resistance_parameters, Mapping)
+        else resistance_parameters.midship_coefficient
+    )
+    cm = float(cm_value)
     cp = cb / cm
     length = float(geometry["Lpp_m"])
     breadth = float(geometry["B_m"])
@@ -125,6 +129,7 @@ def estimate_propeller_thrust_deduction_scenarios(
             )
         result.append({"method": method, "t_P": float(value)})
     return result
+
 
 def _target_features(geometry: dict[str, float]) -> dict[str, float]:
     return {
