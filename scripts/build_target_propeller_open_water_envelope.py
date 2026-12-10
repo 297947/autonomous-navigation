@@ -99,7 +99,7 @@ def build_report(
         raise ValueError("target geometry is outside the S1-S20 empirical feature domain")
 
     dp_prior = prior[
-        "auxiliary_geometry_ratios_not_for_automatic_geometry_design"
+        "auxiliary_geometry_ratio_priors_not_for_automatic_geometry_design"
     ]["D_p_over_d"]
     dpd_mean = float(dp_prior["weighted_mean"])
     dpd_min = float(dp_prior["neighbor_min"])
