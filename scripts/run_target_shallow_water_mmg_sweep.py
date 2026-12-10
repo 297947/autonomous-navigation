@@ -199,12 +199,30 @@ def compare_deep_and_shallow_reports(
             ),
         },
         "limitations": [
-            "The source shallow-water validation is based on a TPTR pusher-barge, not this target cargo design.",
-            "No shallow-water changes to sway/yaw derivatives or added masses are included.",
-            "Squat, trim, under-keel-clearance feedback and bank interaction are not modelled.",
-            "Current, wind, waves and manoeuvring near channel boundaries are not modelled.",
-            "The target propulsion architecture and propeller/rudder particulars remain unconfirmed.",
-            "This is a paired engineering sensitivity study, not target-vessel physical validation.",
+            (
+                "The source shallow-water validation is based on a TPTR pusher-barge, "
+                "not this target cargo design."
+            ),
+            (
+                "No shallow-water changes to sway/yaw derivatives or added masses "
+                "are included."
+            ),
+            (
+                "Squat, trim, under-keel-clearance feedback and bank interaction "
+                "are not modelled."
+            ),
+            (
+                "Current, wind, waves and manoeuvring near channel boundaries "
+                "are not modelled."
+            ),
+            (
+                "The target propulsion architecture and propeller/rudder particulars "
+                "remain unconfirmed."
+            ),
+            (
+                "This is a paired engineering sensitivity study, not target-vessel "
+                "physical validation."
+            ),
         ],
         "target_vessel_parameter_file_updated": False,
         "target_vessel_physical_validation_claimed": False,
