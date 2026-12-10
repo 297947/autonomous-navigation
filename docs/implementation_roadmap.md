@@ -612,3 +612,19 @@ No single public reference ship found in this audit meets all target requirement
 - [x] Commit the paired comparison summary and retain both coefficient branches without averaging.
 - [ ] Expand paired sensitivity to additional formula-versus-kNN interaction terms only where the published formula definitions and coefficient bases can be mapped without ambiguity.
 - [ ] Use target-specific zig-zag and turning data to discriminate the Y-beta model forms.
+
+
+## Shallow-water resistance layer (2026-12-10)
+
+- [x] Transcribe the Millward (D_k=0.644(H/T)^{-1.72}) correction as reproduced in Zhang et al. (2025), Eq. (6).
+- [x] Implement a resistance-only increment (Delta R=R_FD_k) on top of the deep-water Holtrop-Mennen baseline.
+- [x] Restrict the calculation to the source paper's H/T interval 1.2–19.3.
+- [x] Generate separate freshwater (1,000 kg/m³) and seawater (1,025 kg/m³) sensitivity branches.
+- [x] Add regression tests for the equation, depth trend, MMG R0' curve and validation bounds.
+- [ ] Add depth-dependent hull derivatives and added masses from source-compatible captive tests.
+- [ ] Add propeller/rudder shallow-water inflow corrections.
+- [ ] Add dynamic squat, sinkage and trim coupling.
+- [ ] Add bank forces and moments for a specified channel cross-section.
+- [ ] Validate the complete shallow-water model on a target-like single-screw cargo vessel.
+
+**Boundary:** the current implementation is a first-order resistance sensitivity only. It does not constitute a full shallow-water manoeuvring model.
