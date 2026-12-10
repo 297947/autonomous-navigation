@@ -10,6 +10,7 @@ def _report(h_over_t=None):
     return {
         "status": "conditional_single_screw_single_rudder_sensitivity_not_target_validation",
         "architecture": "single_propeller_single_rudder_fixed_pitch_candidate",
+        "operating_mode": "constant_speed",
         "random_seed": 20261210,
         "sample_count_requested": 2,
         "water_domain": "freshwater",
@@ -34,6 +35,7 @@ def _report(h_over_t=None):
                     "sample_id": 0,
                     "source_case_id": "S13",
                     "propeller": {
+                        "operating_speed_mps": 4.5,
                         "nominal_shaft_rate_rpm": 280.0 if not shallow else 300.0,
                         "nominal_shaft_power_w": 200000.0 if not shallow else 250000.0,
                     },
@@ -49,6 +51,7 @@ def _report(h_over_t=None):
                     "sample_id": 1,
                     "source_case_id": "S14",
                     "propeller": {
+                        "operating_speed_mps": 4.5,
                         "nominal_shaft_rate_rpm": 285.0 if not shallow else 305.0,
                         "nominal_shaft_power_w": 210000.0 if not shallow else 260000.0,
                     },
@@ -127,3 +130,12 @@ def test_paired_shallow_water_sweep_rejects_wrong_water_domain():
 def test_paired_shallow_water_sweep_requires_resistance_correction_enabled():
     with pytest.raises(ValueError, match="does not enable"):
         compare_deep_and_shallow_reports(_report(), [_report()])
+
+
+def test_paired_sweep_rejects_mismatched_operating_modes():
+    deep = _report()
+    shallow = _report(2.0)
+    shallow["operating_mode"] = "fixed_deep_water_rpm"
+
+    with pytest.raises(ValueError, match="operating mode differs"):
+        compare_deep_and_shallow_reports(deep, [shallow])
