@@ -258,6 +258,10 @@ def test_shallow_water_resistance_is_coupled_into_conditional_mmg_and_power_bala
     assert shallow_metadata["operating_resistance_n"] > (
         shallow_metadata["deep_water_resistance_n"]
     )
+    assert shallow_metadata["operating_resistance_n"] == pytest.approx(
+        shallow_metadata["deep_water_resistance_n"]
+        + shallow_metadata["additional_shallow_resistance_n"]
+    )
     assert shallow_metadata["propeller"]["nominal_shaft_power_w"] > (
         deep_metadata["propeller"]["nominal_shaft_power_w"]
     )
