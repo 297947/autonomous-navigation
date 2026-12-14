@@ -292,11 +292,19 @@ def build_conditional_model(
         # ResistanceCoefficientCurve.evaluate() returns dimensionless R0', which
         # is used by the MMG force model and must not be passed into this balance.
         def dimensional_shallow_resistance(speed_mps: float) -> float:
-            return estimate_shallow_water_resistance(
-                speed_mps,
-                resistance_parameters,
-                h_over_t,
-            ).shallow_water_resistance_n
+            # Convert the interpolated dimensionless MMG R0' value back to N
+            # with the exact force scale used by MMGSingleScrewSingleRudderModel.
+            # This keeps the powering root and the initialized MMG surge balance
+            # on the same resistance curve (rather than mixing interpolation
+            # with a separately re-evaluated Holtrop value).
+            force_scale = (
+                0.5
+                * geometry["water_density_kg_m3"]
+                * geometry["lpp_m"]
+                * geometry["draft_m"]
+                * speed_mps**2
+            )
+            return resistance_curve.evaluate(speed_mps) * force_scale
 
         fixed_rpm_equilibrium = solve_single_screw_speed_at_fixed_shaft_rate(
             shaft_rate_rps=deep_water_powering.shaft_rate_rps,
