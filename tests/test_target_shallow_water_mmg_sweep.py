@@ -139,3 +139,30 @@ def test_paired_sweep_rejects_mismatched_operating_modes():
 
     with pytest.raises(ValueError, match="operating mode differs"):
         compare_deep_and_shallow_reports(deep, [shallow])
+
+
+def test_paired_shallow_water_sweep_retains_infeasible_draws_in_pair_identity():
+    deep = _report()
+    shallow = _report(1.5)
+    for report in (deep, shallow):
+        failed = report["scenario_records"][1]
+        failed["status"] = "infeasible_operating_point"
+        failed["sample_id"] = failed["metadata"]["sample_id"]
+        failed["source_case_id"] = failed["metadata"]["source_case_id"]
+        failed["reason"] = "no positive-thrust equilibrium"
+        del failed["metadata"]
+
+    paired = compare_deep_and_shallow_reports(deep, [shallow])
+    scenario = paired["shallow_water_scenarios"][0]
+    assert scenario["paired_prior_draw_count"] == 2
+    assert scenario["paired_completed_sample_count"] == 1
+    assert len(paired["paired_sample_identity"]) == 2
+
+
+def test_paired_shallow_water_sweep_rejects_missing_prior_draw_record():
+    deep = _report()
+    shallow = _report(1.5)
+    shallow["scenario_records"].pop()
+
+    with pytest.raises(ValueError, match="do not cover every requested prior draw"):
+        compare_deep_and_shallow_reports(deep, [shallow])
