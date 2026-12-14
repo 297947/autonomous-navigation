@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from math import isfinite, pi
-from collections.abc import Callable
 from typing import Any
 
 from shipnav.ship_model.propeller_open_water import OpenWaterPolynomial
