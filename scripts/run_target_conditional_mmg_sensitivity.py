@@ -300,7 +300,7 @@ def build_conditional_model(
             force_scale = (
                 0.5
                 * geometry["water_density_kg_m3"]
-                * geometry["lpp_m"]
+                * geometry["Lpp_m"]
                 * geometry["draft_m"]
                 * speed_mps**2
             )
