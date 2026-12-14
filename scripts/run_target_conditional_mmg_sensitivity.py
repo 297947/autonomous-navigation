@@ -328,8 +328,6 @@ def build_conditional_model(
         operating_shaft_rate_rps = deep_water_powering.shaft_rate_rps
         operating_shaft_power_w = fixed_rpm_equilibrium.shaft_power_w
         operating_powering = fixed_rpm_equilibrium
-    operating_resistance = resistance_curve.evaluate(operating_speed_mps)
-
     # Scale the published N7 rudder area ratio to the provisional target geometry.
     # N7 is a research-vessel cross-reference; this is not target rudder data.
     rudder_area = (
