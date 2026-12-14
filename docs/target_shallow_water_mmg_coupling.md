@@ -1,6 +1,6 @@
 # Coupling a published shallow-water resistance correction into conditional MMG
 
-**Status:** code integration complete; paired six-depth-ratio run is being automated. This is a resistance-only sensitivity model, not a complete shallow-water manoeuvring model.
+**Status:** resistance coupling and fixed-RPM solver correction implemented; paired CI verification pending. This remains a resistance-only sensitivity model, not a complete shallow-water manoeuvring model.
 
 ## 1. Why this step was added
 
