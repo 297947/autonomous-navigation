@@ -288,9 +288,19 @@ def build_conditional_model(
         operating_shaft_power_w = deep_water_powering.shaft_power_w
         operating_powering = deep_water_powering
     else:
+        # The inverse powering solver requires dimensional resistance in N.
+        # ResistanceCoefficientCurve.evaluate() returns dimensionless R0', which
+        # is used by the MMG force model and must not be passed into this balance.
+        def dimensional_shallow_resistance(speed_mps: float) -> float:
+            return estimate_shallow_water_resistance(
+                speed_mps,
+                resistance_parameters,
+                h_over_t,
+            ).shallow_water_resistance_n
+
         fixed_rpm_equilibrium = solve_single_screw_speed_at_fixed_shaft_rate(
             shaft_rate_rps=deep_water_powering.shaft_rate_rps,
-            resistance_function=resistance_curve.evaluate,
+            resistance_function=dimensional_shallow_resistance,
             propeller_diameter_m=propeller_diameter,
             water_density_kg_m3=geometry["water_density_kg_m3"],
             wake_fraction=wake.w_p0,
@@ -468,14 +478,25 @@ def build_conditional_model(
             else None
         ),
         "deep_water_resistance_n": deep_water_point.resistance_total_n,
-        "operating_resistance_n": operating_resistance,
-        "operating_speed_mps": operating_speed_mps,
-        "additional_shallow_resistance_n": (
-            operating_resistance
-            - estimate_holtrop_mennen_1984(
+        "operating_resistance_n": (
+            estimate_shallow_water_resistance(
+                operating_speed_mps,
+                resistance_parameters,
+                h_over_t,
+            ).shallow_water_resistance_n
+            if h_over_t is not None
+            else estimate_holtrop_mennen_1984(
                 operating_speed_mps,
                 resistance_parameters,
             ).resistance_total_n
+        ),
+        "operating_speed_mps": operating_speed_mps,
+        "additional_shallow_resistance_n": (
+            estimate_shallow_water_resistance(
+                operating_speed_mps,
+                resistance_parameters,
+                h_over_t,
+            ).additional_shallow_resistance_n
             if shallow_water_point is not None
             else 0.0
         ),
@@ -906,12 +927,19 @@ def run_sensitivity(
                 }
             )
         except (ArithmeticError, FloatingPointError, OverflowError, ValueError) as exc:
+            reason = str(exc)
+            failure_status = (
+                "infeasible_operating_point"
+                if "no shallow-water equilibrium" in reason
+                or "no_fixed_rpm_equilibrium" in reason
+                else "model_setup_or_operating_point_failed"
+            )
             records.append(
                 {
-                    "status": "model_setup_or_operating_point_failed",
+                    "status": failure_status,
                     "sample_id": sample["sample_id"],
                     "source_case_id": sample["source_case_id"],
-                    "reason": str(exc),
+                    "reason": reason,
                 }
             )
 
