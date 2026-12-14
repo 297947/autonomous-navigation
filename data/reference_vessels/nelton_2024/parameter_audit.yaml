@@ -1,0 +1,315 @@
+schema_version: 1
+reference_vessel_id: nelton_2024_container_cargo
+record_type: literature_source_ledger
+executable_shipmmg_configuration: false
+usage_status: literature_reference_only_not_thesis_target
+
+identity:
+  design: Nelton Sp. z o.o. container-type cargo ship
+  propeller_count: 1
+  propeller_rotation: counter_clockwise
+  rudder_count: 1
+  rudder_profile: NACA_0020
+  model_scale_ratio: 25
+  reference_role: standard_mmg_cargo_ship_captive_test_method_and_prediction_benchmark
+
+sources:
+  - id: kolodziej_hoffmann_2024
+    title: Determination of Propeller-Rudder-Hull Interaction Coefficients in Ship Manoeuvring Prediction
+    authors: [Radoslaw Kolodziej, Pawel Hoffmann]
+    journal: Polish Maritime Research
+    volume: 31
+    issue: 3
+    pages: [15, 24]
+    year: 2024
+    doi: 10.2478/pomr-2024-0032
+    url: https://doi.org/10.2478/pomr-2024-0032
+    full_text_url: https://reference-global.com/download/article/10.2478/pomr-2024-0032.pdf
+    license: CC_BY_4_0
+    locators:
+      principal_particulars: Table 1, printed page 17
+      motion_equations: Equations 1-13, printed pages 15-16
+      propeller_model: Equations 14-18, printed page 16
+      rudder_model: Equations 19-34, printed pages 17-18
+      captive_tests: printed page 18
+      interactions: Table 3, printed page 21
+      manoeuvring_parameters: Table 4, printed page 21
+      manoeuvring_indices: Table 5, printed pages 21-22
+
+principal_particulars:
+  scale_ratio:
+    value: 25
+    status: reported
+    source_id: kolodziej_hoffmann_2024
+    locator: Table 1
+  Lpp_m:
+    real_scale: 155.4
+    model_scale: 6.22
+    status: reported
+    source_id: kolodziej_hoffmann_2024
+    locator: Table 1
+  breadth_at_waterline_m:
+    real_scale: 26.6
+    model_scale: 1.06
+    status: reported
+    source_id: kolodziej_hoffmann_2024
+    locator: Table 1
+  draft_m:
+    real_scale: 8.1
+    model_scale: 0.32
+    status: reported
+    source_id: kolodziej_hoffmann_2024
+    locator: Table 1
+  block_coefficient:
+    value: 0.64
+    status: reported
+    source_id: kolodziej_hoffmann_2024
+    locator: Table 1
+  x_G_m_from_midship:
+    real_scale: -1.5
+    model_scale: -0.06
+    status: reported
+    source_id: kolodziej_hoffmann_2024
+    locator: Table 1
+  radius_of_gyration_kyy_over_Lpp:
+    value: 0.25
+    status: reported
+    source_id: kolodziej_hoffmann_2024
+    locator: Table 1
+  displacement_mass_kg:
+    status: not_reported
+    note: Do not populate from Lpp*B*T*Cb as if it were measured hydrostatic displacement.
+  water_density_kg_m3:
+    status: not_reported
+    note: Tank-water density for the captive-model tests is not specified in the parameter table.
+
+propulsion_and_rudder:
+  propeller:
+    count: 1
+    rotation: counter_clockwise
+    diameter_m:
+      real_scale: 5.8
+      model_scale_reported_rounded: 0.23
+      model_scale_from_exact_scale_ratio: 0.232
+      status: reported_with_rounding
+      source_id: kolodziej_hoffmann_2024
+      locator: Table 1
+    open_water_KT_polynomial:
+      equation: KT = k4*J^4 + k3*J^3 + k2*J^2 + k1*J + k0
+      coefficient_names: [k0, k1, k2, k3, k4]
+      status: not_reported
+      note: The article states open-water tests were performed but does not publish the five fitted coefficients or a machine-readable KT(J) curve.
+    wake_fraction_nominal:
+      value: 0.367
+      status: reported
+      source_id: kolodziej_hoffmann_2024
+      locator: Table 4
+    thrust_deduction:
+      value: 0.255
+      status: reported
+      source_id: kolodziej_hoffmann_2024
+      locator: Table 4
+    longitudinal_position_xP_prime:
+      status: not_reported
+      note: The wake model uses beta_P = beta - xP_prime*r_prime, but no xP_prime value is listed in Tables 1-4.
+  rudder:
+    count: 1
+    profile: NACA_0020
+    movable_projected_area_m2:
+      real_scale: 25.0
+      model_scale: 0.04
+      status: reported
+      source_id: kolodziej_hoffmann_2024
+      locator: Table 1
+    height_m:
+      real_scale: 5.8
+      model_scale_reported_rounded: 0.23
+      model_scale_from_exact_scale_ratio: 0.232
+      status: reported_with_rounding
+      source_id: kolodziej_hoffmann_2024
+      locator: Table 1
+    rudder_rate_deg_s:
+      real_scale: 11.6
+      model_scale: 2.32
+      status: reported
+      source_id: kolodziej_hoffmann_2024
+      locator: Table 1
+    xR_prime:
+      status: conventional_assumption_not_measured
+      candidate_value: -0.5
+      note: The paper says x_R is usually -0.5*Lpp; it does not provide a ship-specific measured x_R.
+    eta:
+      value: 1.0
+      status: approximately_derived
+      derivation: Dp/HR = 5.8/5.8
+      note: The paper states eta is approximately 1 for the investigated ship.
+    f_alpha:
+      value: 2.2940616308821893
+      status: derived_from_reported_geometry
+      derivation: Lambda = hR^2/AR; f_alpha = 6.13*Lambda/(2.25+Lambda)
+      source_id: kolodziej_hoffmann_2024
+      locator: Equations 22-27 and Table 1
+    interaction_sets:
+      model_test:
+        t_R: 0.277
+        a_H: 0.292
+        x_H_prime: -0.412
+        epsilon: 1.140
+        k_x: 0.55
+        gamma_R_plus: 0.52
+        gamma_R_minus: 0.60
+        l_R_prime:
+          status: not_reported
+          source_value: null
+      numerical:
+        t_R: 0.334
+        a_H: 0.293
+        x_H_prime: -0.414
+        epsilon: 1.158
+        k_x: 0.55
+        gamma_R_plus: 0.67
+        gamma_R_minus: 0.80
+        l_R_prime: -0.82
+      regression:
+        t_R: 0.390
+        a_H: 0.392
+        x_H_prime: -0.400
+        epsilon: 1.108
+        k_x: 0.55
+        gamma_R: 0.364
+        l_R_prime: -0.90
+      source_id: kolodziej_hoffmann_2024
+      locator: Table 3
+      unresolved_symbol:
+        status: clarification_required
+        issue: Table 3 lists k_x while Equation 33 uses kappa; the paper does not explicitly state that they are identical.
+
+hull_derivatives:
+  source_id: kolodziej_hoffmann_2024
+  locator: Table 4
+  basis:
+    drift_variable: beta
+    yaw_rate: r_prime = r*Lpp/U
+    note: These are beta/r_prime polynomial coefficients, not a verified direct mapping to ShipMMG's v_prime polynomial fields.
+  values:
+    X_beta_beta: -0.005272
+    X_beta_r: -0.08195
+    X_r_r: -0.01078
+    X_beta_beta_beta_beta: 0.77760
+    Y_beta: 0.18040
+    Y_r: 0.05170
+    Y_beta_beta_beta: 0.79600
+    Y_beta_beta_r: -0.05040
+    Y_beta_r_r: 0.21070
+    Y_r_r_r: 0.01329
+    N_beta: 0.06875
+    N_r: -0.02331
+    N_beta_beta_beta: -0.20230
+    N_beta_beta_r: -0.13670
+    N_r_r: -0.03422
+    N_r_r_r: -0.01151
+
+resistance_and_added_mass:
+  R0_prime:
+    value: -0.01490
+    status: reported
+    source_id: kolodziej_hoffmann_2024
+    locator: Table 4 and Equation 11
+    note: Preserve the negative sign as printed; do not silently flip to a backend-specific convention.
+  m_x_prime:
+    value: 0.01870
+    status: reported_nondimensional
+    source_id: kolodziej_hoffmann_2024
+    locator: Table 4
+  m_y_prime:
+    value: 0.14430
+    status: reported_nondimensional
+    source_id: kolodziej_hoffmann_2024
+    locator: Table 4
+  J_z_prime:
+    value: 0.00480
+    status: reported_nondimensional
+    source_id: kolodziej_hoffmann_2024
+    locator: Table 4
+  normalization:
+    status: standard_mmg_convention_to_be_verified_against_authors_implementation
+    note: Dimensional conversion requires water density and the exact normalization convention used in the source implementation.
+
+published_test_conditions:
+  captive_model_tests:
+    model_speed_mps: 1.646
+    full_scale_equivalent_speed_kn: 16.0
+    propeller_rates_rps: [7.8, 8.5, 8.7, 9.3]
+    rudder_force_test_rate_rps: 9.3
+    source_id: kolodziej_hoffmann_2024
+    locator: printed page 18
+  manoeuvring_prediction:
+    turning_rudder_deg: 35
+    zigzag_rudder_deg: 10
+    zigzag_heading_deg: 10
+    propeller_rate_rps_reported: 9.3
+    rudder_rate_deg_s_reported_in_text: 11.6
+    integration_method: MATLAB_Simulink_ODE4
+    integration_step_s: 0.01
+    source_id: kolodziej_hoffmann_2024
+    locator: printed page 22
+    scale_consistency:
+      status: unresolved
+      issue: Table 1 distinguishes 11.6 deg/s full-scale from 2.32 deg/s model-scale, while the manoeuvring-prediction paragraph states 11.6 deg/s alongside 9.3 rps without unambiguously identifying the simulation scale.
+
+published_manoeuvring_indices:
+  data_type: simulated_predictions_using_different_parameter_acquisition_sets
+  not_free_running_measurements: true
+  source_id: kolodziej_hoffmann_2024
+  locator: Table 5
+  model_test_derived_coefficients:
+    starboard:
+      advance_over_Lpp: 2.97
+      tactical_diameter_over_Lpp: 2.94
+      first_overshoot_deg: 8.4
+      second_overshoot_deg: 10.9
+      t_A_prime: 1.52
+    portside:
+      advance_over_Lpp: 3.02
+      tactical_diameter_over_Lpp: 3.03
+      first_overshoot_deg: 7.4
+      second_overshoot_deg: 12.8
+      t_A_prime: 1.56
+  numerical_coefficients:
+    starboard:
+      advance_over_Lpp: 3.05
+      tactical_diameter_over_Lpp: 3.09
+      first_overshoot_deg: 6.5
+      second_overshoot_deg: 7.3
+      t_A_prime: 1.58
+    portside:
+      advance_over_Lpp: 3.14
+      tactical_diameter_over_Lpp: 3.26
+      first_overshoot_deg: 5.3
+      second_overshoot_deg: 9.1
+      t_A_prime: 1.65
+  regression_coefficients:
+    starboard:
+      advance_over_Lpp: 2.88
+      tactical_diameter_over_Lpp: 2.79
+      first_overshoot_deg: 10.6
+      second_overshoot_deg: 16.9
+      t_A_prime: 1.46
+    portside:
+      advance_over_Lpp: 2.88
+      tactical_diameter_over_Lpp: 2.79
+      first_overshoot_deg: 10.6
+      second_overshoot_deg: 16.9
+      t_A_prime: 1.46
+
+blocking_items:
+  - Model displacement mass and test water density are not published; the rigid-body mass and yaw inertia cannot be reconstructed as measured values.
+  - The five propeller open-water KT(J) polynomial coefficients k0 through k4 or an equivalent machine-readable KT(J) curve are not published.
+  - Propeller longitudinal position xP_prime is not published although the wake-fraction law uses it.
+  - The model-test interaction set has no reported lR_prime; the numerical value -0.82 must not be copied into the model-test set without explicit disclosure.
+  - Table 3 reports k_x, while Equation 33 uses kappa; their equivalence is not explicitly defined.
+  - The manoeuvring-prediction paragraph's 11.6 deg/s rudder rate and 9.3 rps propeller rate are not unambiguously tied to the real or model scale.
+  - The source hull-force polynomial is expressed in beta and r_prime; a direct coefficient copy into a v_prime-based backend is not mathematically exact.
+  - The source says the polynomial coefficients include added masses while also listing added-mass ratios in Table 4; the precise implementation treatment should be verified before translating to another solver.
+  - The paper reports manoeuvring indices generated by simulation using three parameter-acquisition sets; it does not provide independent free-running trial time histories for these Table 5 values.
+  - No raw PMM/CMT CSV or complete time-history package was found as a public download.

@@ -1,0 +1,216 @@
+name: 26-configuration MMG robustness validation for optimized route 13
+
+on:
+  push:
+    branches:
+      - work/enc-enu-navigation-graph
+    paths:
+      - ".github/workflows/run-mmg-route-geometry-robustness.yml"
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Completed workflow run containing the three optimized routes and nominal MMG screen"
+        required: false
+        type: string
+        default: "47258991813"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: optimized-route-13-robustness-validation
+  cancel-in-progress: true
+
+jobs:
+  candidate-13-robustness:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/osgeo/gdal:ubuntu-small-3.12.0-amd64
+    timeout-minutes: 120
+    env:
+      UV_LINK_MODE: copy
+      MPLBACKEND: Agg
+      PYTHONUNBUFFERED: "1"
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install system runtime dependencies
+        run: |
+          timeout 180s apt-get update -o Acquire::ForceIPv4=true -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15
+          timeout 180s apt-get install -y --no-install-recommends git-lfs libsm6 libxext6 libgl1 libglib2.0-0t64
+          git lfs install
+      - uses: actions/checkout@v5
+        with:
+          lfs: true
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+      - name: Verify Python and OpenSSL ABI
+        run: |
+          python -c "import ssl, sys; print(sys.version); print(ssl.OPENSSL_VERSION); import _ssl"
+      - name: Install uv
+        id: setup-uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            **/uv.lock
+            **/pyproject.toml
+      - name: Install native build tools when the uv cache is cold
+        if: steps.setup-uv.outputs.cache-hit != 'true'
+        run: timeout 300s apt-get install -y --no-install-recommends build-essential g++
+      - name: Apply audited COLAV packaging-only patch
+        run: python scripts/prepare_colav_upstream.py
+      - name: Verify pinned dependency lock
+        run: uv lock --check
+      - name: Install project and real MMG backend
+        run: uv sync --locked --extra dev --extra pymaneuvering --extra colav
+      - name: Download the three optimized routes and nominal MMG screen (read-only)
+        uses: actions/download-artifact@v4
+        with:
+          name: mmg-route-geometry-optimization-3
+          path: archive
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.source_run_id || '47258991813' }}
+      - name: Validate candidate 13 and archived safe-water geometry
+        run: |
+          test -s archive/route_geometry_optimization/route_points.csv
+          test -s archive/route_geometry_optimization/navigable_water_enu.wkb
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          with Path("archive/route_geometry_optimization/route_points.csv").open(newline="") as stream:
+              ids = {int(row["candidate_id"]) for row in csv.DictReader(stream)}
+          assert ids == {11, 12, 13}, ids
+          PY
+      - name: Run the original 10-condition OFAT matrix on route 13
+        run: |
+          uv run --locked python scripts/run_mmg_route_robustness.py \
+            --enc-output-dir archive/route_geometry_optimization \
+            --output-dir results/route13_robustness_main \
+            --preset KVLCC2_L64 \
+            --base-speed-mps 3.568 \
+            --speeds-mps 2.8,3.568,4.2 \
+            --heading-offsets-deg=-15,-10,0,10,15 \
+            --controller-profiles baseline,low_heading_gain,high_heading_gain,high_yaw_damping \
+            --dt-s 0.5 --max-duration-s 1200 --lookahead-m 150 \
+            --max-cross-track-m 75 --candidate-ids 13
+      - name: Run the original eight-condition boundary refinement on route 13
+        run: |
+          uv run --locked python scripts/run_mmg_route_robustness.py \
+            --enc-output-dir archive/route_geometry_optimization \
+            --output-dir results/route13_robustness_refinement \
+            --preset KVLCC2_L64 \
+            --base-speed-mps 3.568 \
+            --speeds-mps 3.568 \
+            --heading-offsets-deg=-5,-7.5,-12.5,-15 \
+            --controller-profiles baseline,heading_kp_065,heading_kp_070,heading_kp_075 \
+            --dt-s 0.5 --max-duration-s 1500 --lookahead-m 150 \
+            --max-cross-track-m 75 --candidate-ids 13
+      - name: Run eight new fine-boundary configurations and skip the exact duplicate nominal
+        run: |
+          uv run --locked python scripts/run_mmg_route_robustness.py \
+            --enc-output-dir archive/route_geometry_optimization \
+            --output-dir results/route13_robustness_fine \
+            --preset KVLCC2_L64 \
+            --base-speed-mps 3.568 \
+            --speeds-mps 3.568 \
+            --heading-offsets-deg=-13,-13.5,-14,-14.5 \
+            --controller-profiles baseline,heading_kp_068,heading_kp_069,heading_kp_078,heading_kp_079 \
+            --exclude-scenario-ids nominal \
+            --dt-s 0.5 --max-duration-s 1500 --lookahead-m 150 \
+            --max-cross-track-m 75 --candidate-ids 13
+      - name: Recompute signed geometry metrics for the 26 unique run configurations
+        run: |
+          uv run --locked python scripts/enrich_mmg_route_geometry.py \
+            --campaign-dirs \
+              results/route13_robustness_main \
+              results/route13_robustness_refinement \
+              results/route13_robustness_fine \
+            --navigable-geometry-wkb archive/route_geometry_optimization/navigable_water_enu.wkb \
+            --output-dir results/route13_geometry_metrics \
+            --max-sample-spacing-m 0.25
+      - name: Aggregate the 26 unique candidate-13 run configurations
+        run: |
+          uv run --locked python scripts/summarize_mmg_route_robustness.py \
+            --campaign-dirs \
+              results/route13_geometry_metrics/route13_robustness_main \
+              results/route13_geometry_metrics/route13_robustness_refinement \
+              results/route13_geometry_metrics/route13_robustness_fine \
+            --output-dir results/route13_robustness_combined
+      - name: Evaluate hard route-acceptance gates and record provenance
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id || '47258991813' }}
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path("results/route13_robustness_combined")
+          metadata = json.loads((root / "combined_robustness_metadata.json").read_text())
+          with (root / "combined_robustness_by_candidate.csv").open(newline="") as stream:
+              rows = list(csv.DictReader(stream))
+          assert metadata["simulation_count"] == 26, metadata
+          assert metadata["geometry_metrics_available_simulations"] == 26, metadata
+          assert metadata["candidate_count"] == 1, metadata
+          assert len(rows) == 1 and int(rows[0]["candidate_id"]) == 13
+          row = rows[0]
+          gates = {
+              "all_26_unique_run_configurations_feasible": float(row["pass_rate"]) == 1.0,
+              "maximum_cross_track_within_75m": float(row["max_cross_track_m"]) <= 75.0,
+              "no_sampled_safe_water_excursion": (
+                  float(row["minimum_signed_buffer_clearance_m"]) > 0.0
+                  and float(row["maximum_outside_excursion_depth_m"]) == 0.0
+                  and float(row["total_unsafe_segment_length_m_sum"]) == 0.0
+                  and int(row["unsafe_segment_count_sum"]) == 0
+                  and float(row["unsafe_duration_s_sum"]) == 0.0
+              ),
+          }
+          decision = {
+              "status": "completed",
+              "source_run_id": int(os.environ["SOURCE_RUN_ID"]),
+              "source_artifact": "mmg-route-geometry-optimization-3",
+              "route_candidate_id": 13,
+              "original_ofat_run_configurations_reused_for_comparison": 26,
+              "new_mmg_simulations_executed": 26,
+              "exact_duplicate_run_configurations_skipped": 1,
+              "old_route_simulations_repeated": 0,
+              "geometry_metrics_available": 26,
+              "feasible_count": int(row["feasible_count"]),
+              "pass_rate": float(row["pass_rate"]),
+              "max_cross_track_m": float(row["max_cross_track_m"]),
+              "minimum_signed_buffer_clearance_m": float(row["minimum_signed_buffer_clearance_m"]),
+              "maximum_outside_excursion_depth_m": float(row["maximum_outside_excursion_depth_m"]),
+              "total_unsafe_segment_length_m_sum": float(row["total_unsafe_segment_length_m_sum"]),
+              "unsafe_segment_count_sum": int(row["unsafe_segment_count_sum"]),
+              "unsafe_duration_s_sum": float(row["unsafe_duration_s_sum"]),
+              "hard_acceptance_gates": gates,
+              "hard_gate_accepted": all(gates.values()),
+              "interpretation": (
+                  "Pass applies only to the 26 unique deterministic KVLCC2_L64 benchmark "
+                  "run configurations. It is not target-vessel validation or an operational "
+                  "navigation-safety certificate."
+              ),
+          }
+          Path("results/route13_robustness_combined/route13_hard_gate_decision.json").write_text(
+              json.dumps(decision, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(decision, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload candidate-13 robustness validation
+        uses: actions/upload-artifact@v4
+        with:
+          name: mmg-route13-robustness-26
+          path: |
+            results/route13_robustness_main/
+            results/route13_robustness_refinement/
+            results/route13_robustness_fine/
+            results/route13_geometry_metrics/
+            results/route13_robustness_combined/
+          if-no-files-found: error
+          retention-days: 30

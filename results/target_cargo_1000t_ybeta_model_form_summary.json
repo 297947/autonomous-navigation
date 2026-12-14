@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "status": "paired_Y_beta_model_form_sensitivity_not_target_validation",
+  "source_workflow_run_id": 48542026658,
+  "target_geometry": {
+    "Lpp_m": 48.41,
+    "B_m": 9,
+    "draft_m": 3,
+    "Cb": 0.7464097226,
+    "displacement_mass_t": 1000
+  },
+  "simulation": {
+    "sample_count": 12,
+    "random_seed": 20261210,
+    "dt_s": 0.05,
+    "duration_s": 240,
+    "nominal_speed_mps": 4.5,
+    "rudder_rate_deg_s": 2.5,
+    "architecture": "conditional_single_fixed_pitch_propeller_single_conventional_rudder"
+  },
+  "pairing": {
+    "paired_completed_samples": 12,
+    "non_Y_beta_inputs_unchanged": true,
+    "propeller_rpm_power_wake_thrust_deduction_and_rudder_geometry_unchanged": true
+  },
+  "coefficient_model_forms": {
+    "kNN_S1_S20": {
+      "Y_beta_project_ENU": {
+        "minimum": -0.367,
+        "mean": -0.3120833333,
+        "median": -0.316,
+        "maximum": -0.29
+      }
+    },
+    "Yoshimura_2025_Eq_3_2_merchant_even_keel": {
+      "Y_beta_project_ENU": -0.3750830761
+    },
+    "published_prior_crosscheck": {
+      "kNN_weighted_mean": -0.3066878866,
+      "formula": -0.3750830761,
+      "relative_difference_percent": -22.3012
+    }
+  },
+  "paired_manoeuvring_comparison": {
+    "turning_35_starboard": {
+      "advance_over_Lpp": {
+        "knn_median": 3.2690251551,
+        "formula_median": 3.267198334,
+        "delta_median": -0.0014628518,
+        "delta_q05": -0.0094904022,
+        "delta_q95": 0.0021724435,
+        "relative_delta_median_percent": -0.0461
+      },
+      "tactical_diameter_over_Lpp": {
+        "knn_median": 2.8750028898,
+        "formula_median": 2.89680352,
+        "delta_median": 0.0591170746,
+        "delta_q05": 0.0115146136,
+        "delta_q95": 0.0698109926,
+        "relative_delta_median_percent": 2.123
+      },
+      "max_yaw_rate_deg_s": {
+        "knn_median": 2.5313708222,
+        "formula_median": 2.5110563253,
+        "delta_median": -0.0231596476,
+        "delta_q05": -0.0308682178,
+        "delta_q95": -0.0080004048,
+        "relative_delta_median_percent": -0.8975
+      },
+      "tail_mean_yaw_rate_deg_s": {
+        "knn_median": 1.7307881904,
+        "formula_median": 1.7542040138,
+        "delta_median": 0.0232351489,
+        "delta_q05": 0.00970396,
+        "delta_q95": 0.0331775573,
+        "relative_delta_median_percent": 1.3899
+      },
+      "tail_mean_speed_mps": {
+        "knn_median": 0.9415504199,
+        "formula_median": 0.9531881485,
+        "delta_median": 0.0112155045,
+        "delta_q05": -0.0024882277,
+        "delta_q95": 0.0238498964,
+        "relative_delta_median_percent": 1.1938
+      },
+      "tail_kinematic_diameter_over_Lpp": {
+        "knn_median": 1.3341596069,
+        "formula_median": 1.331724707,
+        "delta_median": -0.0022116486,
+        "delta_q05": -0.020318135,
+        "delta_q95": 0.0016086428,
+        "relative_delta_median_percent": -0.1659
+      }
+    },
+    "turning_35_port": {
+      "advance_over_Lpp": {
+        "knn_median": 3.0322858332,
+        "formula_median": 3.0296029402,
+        "delta_median": -0.0030774363,
+        "delta_q05": -0.010067666,
+        "delta_q95": 0.000268308,
+        "relative_delta_median_percent": -0.1018
+      },
+      "tactical_diameter_over_Lpp": {
+        "knn_median": 2.445308694,
+        "formula_median": 2.4825289508,
+        "delta_median": 0.0462159168,
+        "delta_q05": 0.009395492,
+        "delta_q95": 0.0546623828,
+        "relative_delta_median_percent": 1.969
+      },
+      "max_yaw_rate_deg_s": {
+        "knn_median": 2.8178674172,
+        "formula_median": 2.7979453856,
+        "delta_median": -0.0192662142,
+        "delta_q05": -0.0277649808,
+        "delta_q95": -0.0072282249,
+        "relative_delta_median_percent": -0.6477
+      },
+      "tail_mean_yaw_rate_deg_s": {
+        "knn_median": 1.7920980122,
+        "formula_median": 1.8139115079,
+        "delta_median": 0.0157391764,
+        "delta_q05": 0.0096804853,
+        "delta_q95": 0.0309178297,
+        "relative_delta_median_percent": 0.9037
+      },
+      "tail_mean_speed_mps": {
+        "knn_median": 0.7129130291,
+        "formula_median": 0.7119276748,
+        "delta_median": -0.0009250393,
+        "delta_q05": -0.0071197367,
+        "delta_q95": 0.0168253502,
+        "relative_delta_median_percent": -0.1299
+      },
+      "tail_kinematic_diameter_over_Lpp": {
+        "knn_median": 0.9604939132,
+        "formula_median": 0.950825825,
+        "delta_median": -0.0097317804,
+        "delta_q05": -0.0199166505,
+        "delta_q95": -0.0008759085,
+        "relative_delta_median_percent": -1.0129
+      }
+    },
+    "zigzag_10_10_starboard_first": {
+      "t_A_prime": {
+        "knn_median": 1.7429250155,
+        "formula_median": 1.7591923156,
+        "delta_median": 0.0139434001,
+        "delta_q05": 0.0046478,
+        "delta_q95": 0.0160349101,
+        "relative_delta_median_percent": 0.7624
+      },
+      "first_overshoot_deg": {
+        "knn_median": 5.5844227291,
+        "formula_median": 5.3726736353,
+        "delta_median": -0.3294422758,
+        "delta_q05": -1.0169731159,
+        "delta_q95": -0.1319219131,
+        "relative_delta_median_percent": -5.687
+      },
+      "second_overshoot_deg": {
+        "knn_median": 11.5671896978,
+        "formula_median": 10.8928038666,
+        "delta_median": -1.3600771853,
+        "delta_q05": -3.7871915054,
+        "delta_q95": -0.643079294,
+        "relative_delta_median_percent": -11.1405
+      }
+    },
+    "zigzag_20_20_starboard_first": {
+      "t_A_prime": {
+        "knn_median": 1.9613716174,
+        "formula_median": 1.9753150176,
+        "delta_median": 0.0139434001,
+        "delta_q05": 0.0072040901,
+        "delta_q95": 0.0160349101,
+        "relative_delta_median_percent": 0.6795
+      },
+      "first_overshoot_deg": {
+        "knn_median": 16.2337683843,
+        "formula_median": 15.6773893836,
+        "delta_median": -0.8647590845,
+        "delta_q05": -1.4060284543,
+        "delta_q95": -0.3723221732,
+        "relative_delta_median_percent": -4.8973
+      },
+      "second_overshoot_deg": {
+        "knn_median": 24.0281241368,
+        "formula_median": 23.1820043733,
+        "delta_median": -0.6867162378,
+        "delta_q05": -0.8767091242,
+        "delta_q95": 0.0795485994,
+        "relative_delta_median_percent": -2.8444
+      }
+    }
+  },
+  "interpretation": [
+    "The 22.3% difference in the published-prior Y_beta coefficient produces modest median turning-circle changes: about 2.0-2.1% in tactical diameter and less than 1% in peak yaw rate.",
+    "Zig-zag overshoot is more sensitive: the 10/10 second overshoot changes by about -11.1% in the paired median, while the 20/20 first overshoot changes by about -4.9%.",
+    "The formula branch is a Y_beta-only model-form test; it does not replace the remaining kNN coefficients or interaction parameters.",
+    "These are conditional engineering simulations using an unconfirmed single-screw/single-rudder architecture, empirical priors and assumed propeller/rudder/resistance inputs. They are not target-vessel physical validation."
+  ],
+  "next_action": "Retain both Y_beta branches in the target sensitivity envelope. Prioritize target-specific manoeuvring or force-separated data to discriminate the model forms; do not average the two Y_beta values."
+}

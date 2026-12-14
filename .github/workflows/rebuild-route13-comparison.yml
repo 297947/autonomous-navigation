@@ -1,0 +1,233 @@
+name: Compare optimized route 13 with original ENC candidates (offline)
+
+on:
+  push:
+    branches:
+      - work/enc-enu-navigation-graph
+    paths:
+      - ".github/workflows/rebuild-route13-comparison.yml"
+      - "scripts/merge_route_geometry_candidate.py"
+      - "scripts/summarize_mmg_route_robustness.py"
+      - "scripts/run_speed_planning.py"
+      - "scripts/rank_route_candidates.py"
+      - "src/shipnav/experiments/robustness_summary.py"
+      - "src/shipnav/experiments/route_ranking.py"
+      - "src/shipnav/speed_planner/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: route13-common-matrix-comparison
+  cancel-in-progress: true
+
+jobs:
+  rebuild-common-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MPLBACKEND: Agg
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install offline geometry and planning dependencies
+        run: python -m pip install --disable-pip-version-check "numpy>=1.26" "shapely==2.2.0" "matplotlib>=3.8"
+      - name: Download archived 270-case geometry and summaries
+        uses: actions/download-artifact@v4
+        with:
+          name: mmg-270-downstream-rebuild
+          path: archive_270
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 47056554596
+      - name: Download candidate-13 26-configuration robustness evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: mmg-route13-robustness-26
+          path: archive_route13
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 47259764821
+      - name: Download candidate-13 route geometry
+        uses: actions/download-artifact@v4
+        with:
+          name: mmg-route-geometry-optimization-3
+          path: archive_route_geometry
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 47258991813
+      - name: Download original ten route candidates
+        uses: actions/download-artifact@v4
+        with:
+          name: colav-mmg-and-enc-route-integration
+          path: archive_original
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 46598254923
+      - name: Validate all archived source and derived inputs
+        run: |
+          test -s archive_270/mmg_route_geometry_metrics_270/mmg_route_robustness/robustness_summary.csv
+          test -s archive_route13/route13_geometry_metrics/route13_robustness_main/robustness_summary.csv
+          test -s archive_route_geometry/route_geometry_optimization/route_points.csv
+          test -s archive_original/enc_route_smoke/route_points.csv
+      - name: Merge route 13 into the common 26-configuration matrix
+        run: |
+          python scripts/merge_route_geometry_candidate.py \
+            --base-campaign-dirs \
+              archive_270/mmg_route_geometry_metrics_270/mmg_route_robustness \
+              archive_270/mmg_route_geometry_metrics_270/mmg_route_robustness_refinement \
+              archive_270/mmg_route_geometry_metrics_270/mmg_route_robustness_fine \
+            --candidate-campaign-dirs \
+              archive_route13/route13_geometry_metrics/route13_robustness_main \
+              archive_route13/route13_geometry_metrics/route13_robustness_refinement \
+              archive_route13/route13_geometry_metrics/route13_robustness_fine \
+            --output-dir results/route13_common_matrix             --base-route-points archive_original/enc_route_smoke/route_points.csv \
+            --candidate-route-points archive_route_geometry/route_geometry_optimization/route_points.csv \
+            --base-route-candidates archive_original/enc_route_smoke/route_candidates.csv \
+            --candidate-route-candidates archive_route_geometry/route_geometry_optimization/route_candidates.csv \
+            --candidate-id 13 \
+            --exclude-fine-scenario-id nominal
+      - name: Audit the repeated candidate-13 nominal result without rerunning MMG
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          initial_path = Path("archive_route_geometry/mmg_route_geometry_optimization/route_feasibility.csv")
+          repeated_path = Path("archive_route13/route13_robustness_refinement/nominal/route_feasibility.csv")
+          with initial_path.open(newline="") as stream:
+              initial_rows = list(csv.DictReader(stream))
+          with repeated_path.open(newline="") as stream:
+              repeated_rows = list(csv.DictReader(stream))
+          initial = next(row for row in initial_rows if int(row["candidate_id"]) == 13)
+          repeated = next(row for row in repeated_rows if int(row["candidate_id"]) == 13)
+          assert initial == repeated, "candidate-13 nominal rerun differs from original nominal screen"
+          audit = {
+              "status": "verified_exact_duplicate",
+              "candidate_id": 13,
+              "initial_nominal_screen_run_id": 47258991813,
+              "robustness_campaign_run_id": 47259764821,
+              "initial_nominal_screen_runs": 1,
+              "candidate13_robustness_runs_executed": 26,
+              "exact_repeated_candidate13_nominal_runs": 1,
+              "candidate13_unique_run_configurations": 26,
+              "unique_additional_configurations_beyond_initial_nominal_screen": 25,
+              "duplicate_row_used_for_common_matrix": "candidate13 robustness refinement nominal; identical to initial screen result",
+              "mmg_simulations_rerun_in_audit": 0,
+          }
+          target = Path("results/route13_common_matrix/candidate13_nominal_repeat_audit.json")
+          target.write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(audit, ensure_ascii=False, indent=2))
+          PY
+      - name: Aggregate eleven routes over the 26 unique run configurations
+        run: |
+          python scripts/summarize_mmg_route_robustness.py \
+            --campaign-dirs \
+              results/route13_common_matrix/campaign_main \
+              results/route13_common_matrix/campaign_refinement \
+              results/route13_common_matrix/campaign_fine \
+            --output-dir results/route13_common_matrix/robustness_combined
+      - name: Rebuild 33 speed plans using common 26-configuration robustness evidence
+        run: |
+          python scripts/run_speed_planning.py \
+            --route-points-csv results/route13_common_matrix/route_points.csv \
+            --output-dir results/route13_common_matrix/speed_planning_26 \
+            --objectives time,balanced,energy \
+            --robustness-candidate-csv results/route13_common_matrix/robustness_combined/combined_robustness_by_candidate.csv \
+            --deadline-s 1800 --start-speed-mps 3.568 --terminal-speed-mps 0 \
+            --max-speed-mps 5.5 --max-accel-mps2 0.05 --max-decel-mps2 0.10 \
+            --max-lateral-accel-mps2 0.25 --max-yaw-rate-radps 0.05
+      - name: Rebuild time, balanced and energy Pareto rankings across eleven routes
+        run: |
+          for objective in time balanced energy; do
+            python scripts/rank_route_candidates.py \
+              --speed-plan-summary results/route13_common_matrix/speed_planning_26/speed_plan_summary.csv \
+              --robustness-candidate-csv results/route13_common_matrix/robustness_combined/combined_robustness_by_candidate.csv \
+              --route-candidates-csv results/route13_common_matrix/route_candidates.csv \
+              --objective "$objective" --cross-track-limit-m 75 \
+              --output-dir "results/route13_common_matrix/route_ranking_26/$objective"
+          done
+      - name: Verify common-matrix coverage and candidate-13 hard acceptance
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          root = Path("results/route13_common_matrix")
+          meta = json.loads((root / "robustness_combined/combined_robustness_metadata.json").read_text())
+          assert meta["scenario_count"] == 26, meta
+          assert meta["candidate_count"] == 11, meta
+          assert meta["simulation_count"] == 286, meta
+          assert meta["geometry_metrics_available_simulations"] == 286, meta
+
+          with (root / "robustness_combined/combined_robustness_by_candidate.csv").open(newline="") as stream:
+              robustness = list(csv.DictReader(stream))
+          assert len(robustness) == 11
+          assert all(int(row["scenario_count"]) == 26 for row in robustness)
+          assert all(int(row["geometry_metrics_scenario_count"]) == 26 for row in robustness)
+          route13 = next(row for row in robustness if int(row["candidate_id"]) == 13)
+          assert float(route13["pass_rate"]) == 1.0
+          assert float(route13["max_cross_track_m"]) <= 75.0
+          assert float(route13["minimum_signed_buffer_clearance_m"]) > 0.0
+          assert float(route13["maximum_outside_excursion_depth_m"]) == 0.0
+          assert float(route13["total_unsafe_segment_length_m_sum"]) == 0.0
+          assert int(route13["unsafe_segment_count_sum"]) == 0
+          assert float(route13["unsafe_duration_s_sum"]) == 0.0
+
+          with (root / "speed_planning_26/speed_plan_summary.csv").open(newline="") as stream:
+              plans = list(csv.DictReader(stream))
+          assert len(plans) == 33
+          assert {row["objective"] for row in plans} == {"time", "balanced", "energy"}
+          assert all(int(row["robustness_scenario_count"]) == 26 for row in plans)
+
+          rankings = {}
+          for objective in ("time", "balanced", "energy"):
+              ranking_root = root / "route_ranking_26" / objective
+              with (ranking_root / "route_ranking.csv").open(newline="") as stream:
+                  rows = list(csv.DictReader(stream))
+              assert len(rows) == 11
+              ranking_meta = json.loads((ranking_root / "metadata.json").read_text())
+              assert ranking_meta["hard_gate_accepted_candidate_ids"] == [13]
+              rankings[objective] = {
+                  "pareto_front_count": ranking_meta["pareto_front_count"],
+                  "pareto_optimal_candidate_ids": ranking_meta["pareto_optimal_candidate_ids"],
+                  "hard_gate_accepted_candidate_ids": ranking_meta["hard_gate_accepted_candidate_ids"],
+              }
+
+          provenance = {
+              "status": "completed",
+              "operation": "offline_common_matrix_merge_speed_planning_and_pareto_comparison",
+              "original_mmg_simulations_reused": 270,
+              "candidate_13_robustness_mmg_runs_executed": 26,
+              "candidate_13_initial_nominal_screen_runs": 1,
+              "candidate_13_exact_duplicate_nominal_runs": 1,
+              "candidate_13_unique_run_configurations": 26,
+              "candidate_13_unique_additional_configurations_beyond_initial_screen": 25,
+              "mmg_simulations_executed_in_this_workflow": 0,
+              "exact_duplicate_run_configurations_removed": 1,
+              "common_unique_run_configuration_count": 26,
+              "route_candidate_count": 11,
+              "speed_plan_count": len(plans),
+              "candidate_13_hard_gate_accepted": True,
+              "rankings": rankings,
+          }
+          (root / "route13_comparison_provenance.json").write_text(
+              json.dumps(provenance, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(provenance, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload common-matrix route comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: mmg-route13-common-matrix-comparison
+          path: results/route13_common_matrix/
+          if-no-files-found: error
+          retention-days: 30

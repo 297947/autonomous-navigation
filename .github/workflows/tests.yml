@@ -21,6 +21,74 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Run unit tests
         run: pytest -q
+      - name: Lint target-vessel intake tooling
+        run: |
+          ruff check \
+            scripts/validate_target_vessel_parameters.py \
+            scripts/validate_mmg_trial_data.py \
+            tests/test_target_vessel_parameter_validation.py \
+            tests/test_mmg_trial_data_validation.py \
+            scripts/validate_nawigator_n7_readiness.py \
+            tests/test_nawigator_n7_readiness.py \
+            scripts/validate_nelton_2024_readiness.py \
+            tests/test_nelton_2024_readiness.py \
+            src/shipnav/ship_model/nelton_m1102_reference.py \
+            scripts/validate_nelton_m1102_thesis_readiness.py \
+            tests/test_nelton_m1102_reference.py \
+            tests/test_nelton_m1102_thesis_readiness.py \
+            scripts/run_nelton_m1102_reference_validation.py \
+            scripts/build_target_vessel_design_envelope.py \
+            tests/test_target_vessel_design_envelope.py \
+            src/shipnav/ship_model/propulsion_layout.py \
+            tests/test_propulsion_layout.py \
+            src/shipnav/ship_model/mmg_hull_identification.py \
+            scripts/identify_mmg_hull_derivatives.py \
+            tests/test_mmg_hull_identification.py \
+            src/shipnav/ship_model/mmg_inverse_dynamics.py \
+            scripts/recover_mmg_hull_forces.py \
+            tests/test_mmg_inverse_dynamics.py \
+            src/shipnav/ship_model/mmg_empirical_prior.py \
+            scripts/estimate_target_mmg_empirical_prior.py \
+            tests/test_mmg_empirical_prior.py \
+            src/shipnav/ship_model/mmg_added_mass_prior.py \
+            src/shipnav/ship_model/mmg_target_prior_package.py \
+            scripts/build_target_mmg_prior_package.py \
+            tests/test_mmg_added_mass_prior.py \
+            tests/test_mmg_target_prior_package.py \
+            src/shipnav/ship_model/mmg_prior_ensemble.py \
+            scripts/build_target_mmg_prior_ensemble.py \
+            tests/test_mmg_prior_ensemble.py \
+            src/shipnav/ship_model/mmg_single_screw.py \
+            tests/test_mmg_single_screw.py \
+            src/shipnav/ship_model/mmg_yoshimura_regression.py \
+            scripts/compare_yoshimura_formula_vs_knn.py \
+            tests/test_mmg_yoshimura_regression.py \
+            src/shipnav/ship_model/propeller_open_water.py \
+            tests/test_propeller_open_water.py \
+            src/shipnav/ship_model/wageningen_b_series.py \
+            scripts/build_target_propeller_open_water_envelope.py \
+            tests/test_wageningen_b_series.py \
+            tests/test_target_propeller_open_water_envelope.py \
+            src/shipnav/ship_model/holtrop_mennen_1984.py \
+            src/shipnav/ship_model/target_holtrop_scenarios.py \
+            scripts/build_target_holtrop_resistance_envelope.py \
+            tests/test_holtrop_mennen_1984.py \
+            src/shipnav/ship_model/propeller_powering.py \
+            scripts/build_target_propeller_powering_envelope.py \
+            scripts/run_target_conditional_mmg_sensitivity.py \
+            tests/test_target_conditional_mmg_sensitivity.py \
+            scripts/run_target_shallow_water_mmg_sweep.py \
+            tests/test_target_shallow_water_mmg_sweep.py \
+            scripts/compare_target_water_domain_mmg_sensitivity.py \
+            tests/test_compare_target_water_domain_mmg_sensitivity.py \
+            tests/test_propeller_powering.py \
+            tests/test_target_propeller_powering_envelope.py \
+            scripts/compare_target_mmg_ybeta_branches.py \
+            tests/test_compare_target_mmg_ybeta_branches.py \
+            src/shipnav/ship_model/mmg_shallow_water.py \
+            scripts/build_target_shallow_water_resistance_envelope.py \
+            tests/test_mmg_shallow_water.py \
+            tests/test_target_shallow_water_resistance_envelope.py
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
@@ -34,3 +102,90 @@ jobs:
           python scripts/plot_mmg_comparison.py --help
           python scripts/validate_mmg_benchmark.py --help
           python scripts/run_colav_mmg_smoke.py --help
+          python scripts/run_mmg_route_feasibility.py --help
+          python scripts/run_mmg_route_robustness.py --help
+          python scripts/summarize_mmg_route_robustness.py --help
+          python scripts/run_speed_planning.py --help
+          python scripts/rank_route_candidates.py --help
+          python scripts/validate_target_vessel_parameters.py --help
+          python scripts/validate_mmg_trial_data.py --help
+          python scripts/validate_nawigator_n7_readiness.py --help
+          python scripts/validate_nelton_2024_readiness.py --help
+          python scripts/validate_nelton_m1102_thesis_readiness.py --help
+          python scripts/run_nelton_m1102_reference_validation.py --help
+          python scripts/build_target_vessel_design_envelope.py --help
+          python scripts/identify_mmg_hull_derivatives.py --help
+          python scripts/recover_mmg_hull_forces.py --help
+          python scripts/estimate_target_mmg_empirical_prior.py --help
+          python scripts/run_target_shallow_water_mmg_sweep.py --help
+          python scripts/compare_target_mmg_ybeta_branches.py --help
+          python scripts/build_target_shallow_water_resistance_envelope.py --help
+          python scripts/build_target_mmg_prior_ensemble.py --help
+          python scripts/build_target_mmg_prior_package.py --help
+          python scripts/build_target_propeller_open_water_envelope.py --help
+          python scripts/build_target_holtrop_resistance_envelope.py --help
+          python scripts/build_target_propeller_powering_envelope.py --help
+          python scripts/run_target_conditional_mmg_sensitivity.py --help
+          python scripts/compare_target_water_domain_mmg_sensitivity.py --help
+          python scripts/compare_yoshimura_formula_vs_knn.py --help
+      - name: Run N7 ShipMMG exact-reproduction readiness audit
+        run: python scripts/validate_nawigator_n7_readiness.py --json-out results/nawigator_xxi_n7_readiness.json
+      - name: Run Nelton 2024 exact-reproduction readiness audit
+        run: python scripts/validate_nelton_2024_readiness.py --json-out results/nelton_2024_readiness.json
+      - name: Run M1102 PhD thesis readiness audit
+        run: python scripts/validate_nelton_m1102_thesis_readiness.py --json-out results/nelton_m1102_thesis_readiness.json
+      - name: Build provisional 1,000 t cargo geometry envelope
+        run: python scripts/build_target_vessel_design_envelope.py --json-out results/target_vessel_design_envelope.json
+      - name: Estimate public-data MMG empirical prior for working geometry
+        run: python scripts/estimate_target_mmg_empirical_prior.py --json-out results/target_cargo_1000t_empirical_mmg_prior.json
+      - name: Compare published Yoshimura formulas with public kNN prior
+        run: python scripts/compare_yoshimura_formula_vs_knn.py --json-out results/target_cargo_1000t_yoshimura_formula_comparison.json
+      - name: Build joint target MMG prior sensitivity ensemble
+        run: |
+          python scripts/build_target_mmg_prior_ensemble.py \
+            --sample-count 1000 \
+            --seed 20261209 \
+            --json-out results/target_cargo_1000t_mmg_prior_ensemble_summary.json \
+            --samples-csv-out results/target_cargo_1000t_mmg_prior_ensemble_samples.csv
+      - name: Build combined target MMG hull and added-mass prior package
+        run: python scripts/build_target_mmg_prior_package.py --json-out results/target_cargo_1000t_mmg_prior_package.json
+      - name: Build Wageningen B-series propeller open-water design envelope
+        run: python scripts/build_target_propeller_open_water_envelope.py --json-out results/target_cargo_1000t_propeller_open_water_envelope.json
+      - name: Build Holtrop-Mennen deep-water resistance envelope
+        run: python scripts/build_target_holtrop_resistance_envelope.py --json-out results/target_cargo_1000t_holtrop_resistance_envelope.json
+      - name: Build conditional single-screw propeller powering envelope
+        run: python scripts/build_target_propeller_powering_envelope.py --json-out results/target_cargo_1000t_propeller_powering_envelope.json
+      - name: Build conditional inland/coastal shallow-water resistance envelope
+        run: python scripts/build_target_shallow_water_resistance_envelope.py --json-out results/target_cargo_1000t_shallow_water_resistance_envelope.json
+      - name: Run conditional target single-screw MMG sensitivity ensemble
+        run: python scripts/run_target_conditional_mmg_sensitivity.py --sample-count 12 --seed 20261210 --dt-s 0.05 --duration-s 240 --json-out results/target_cargo_1000t_conditional_mmg_sensitivity.json
+      - name: Run conditional MMG sensitivity with published Yoshimura Y-beta formula
+        run: python scripts/run_target_conditional_mmg_sensitivity.py --sample-count 12 --seed 20261210 --dt-s 0.05 --duration-s 240 --y-beta-source yoshimura_2025_formula --json-out results/target_cargo_1000t_conditional_mmg_sensitivity_formula_ybeta.json
+      - name: Run conditional inland freshwater MMG sensitivity
+        run: python scripts/run_target_conditional_mmg_sensitivity.py --sample-count 12 --seed 20261210 --dt-s 0.05 --duration-s 240 --water-domain freshwater --json-out results/target_cargo_1000t_conditional_mmg_sensitivity_freshwater.json
+      - name: Compare inland and coastal conditional MMG sensitivity
+        run: python scripts/compare_target_water_domain_mmg_sensitivity.py --seawater-json results/target_cargo_1000t_conditional_mmg_sensitivity.json --freshwater-json results/target_cargo_1000t_conditional_mmg_sensitivity_freshwater.json --json-out results/target_cargo_1000t_water_domain_mmg_comparison.json
+      - name: Compare paired Y-beta model-form sensitivity
+        run: python scripts/compare_target_mmg_ybeta_branches.py --knn-report results/target_cargo_1000t_conditional_mmg_sensitivity.json --formula-report results/target_cargo_1000t_conditional_mmg_sensitivity_formula_ybeta.json --require-invariants --json-out results/target_cargo_1000t_ybeta_model_form_comparison.json
+      - name: Upload target-vessel design and empirical-prior reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: target-vessel-design-and-mmg-prior
+          path: |
+            results/target_vessel_design_envelope.json
+            results/target_cargo_1000t_empirical_mmg_prior.json
+            results/target_cargo_1000t_yoshimura_formula_comparison.json
+            results/target_cargo_1000t_mmg_prior_package.json
+            results/target_cargo_1000t_propeller_open_water_envelope.json
+            results/target_cargo_1000t_holtrop_resistance_envelope.json
+            results/target_cargo_1000t_propeller_powering_envelope.json
+            results/target_cargo_1000t_shallow_water_resistance_envelope.json
+            results/target_cargo_1000t_mmg_prior_ensemble_summary.json
+            results/target_cargo_1000t_mmg_prior_ensemble_samples.csv
+            results/target_cargo_1000t_conditional_mmg_sensitivity.json
+            results/target_cargo_1000t_conditional_mmg_sensitivity_formula_ybeta.json
+            results/target_cargo_1000t_conditional_mmg_sensitivity_freshwater.json
+            results/target_cargo_1000t_water_domain_mmg_comparison.json
+            results/target_cargo_1000t_ybeta_model_form_comparison.json
+          if-no-files-found: ignore

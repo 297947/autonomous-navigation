@@ -1,6 +1,36 @@
-# Do not fill these with KVLCC2 values unless the experiment explicitly uses KVLCC2.
-# Use the target vessel's technical documentation, model tests, or identified coefficients.
-# All values must carry units and provenance in docs/mmg_parameter_provenance.md.
+# Target-vessel MMG intake template.
+# Do not copy KVLCC2 values into this file. Populate only from the thesis vessel's
+# technical documents, model tests, sea trials or a documented identification study.
+# Run scripts/validate_target_vessel_parameters.py before any target-vessel simulation.
+
+target_vessel:
+  vessel_id: null
+  vessel_class: null                 # Exact ship/type identifier, not just "1000-ton ship"
+  loading_condition: null            # e.g. full-load / ballast plus displacement condition
+  scale_basis: null                  # "full_scale" or "model_scale"
+  scale_to_full: null                # 1.0 for full scale; model length / full-scale length otherwise
+  coordinate_convention_basis: null  # Evidence for ENU/NE axes and rudder/yaw signs
+  model_status: unparameterized      # unparameterized | parameterized | calibrated | validated
+  validation_trials: []              # Source-backed straight / turning_circle / zigzag records
+
+sources: []
+# Example source record (duplicate with a unique id for each document/dataset):
+# - id: ship_general_arrangement
+#   title: "General arrangement and principal particulars"
+#   source_type: technical_drawing
+#   reference: "relative/path/or/URL"
+#   revision: "..."
+#   date: "YYYY-MM-DD"
+
+parameter_provenance: {}
+# Every numeric parameter below must have a matching provenance record, keyed by:
+#   shipmmg_basic_params.FIELD
+#   shipmmg_maneuvering_params.FIELD
+#   shipmmg_rho_kg_m3
+#   shipmmg_x_R_over_Lpp
+# Each record requires source_id, locator, method and uncertainty.
+# method: measured | manufacturer_spec | derived | identified | empirical_estimate
+# "empirical_estimate" is an initial prior only; it does not establish physical validation.
 
 pymaneuvering_minimal_vessel:
   m: null          # Displacement volume [m^3] in pymaneuvering MinimalVessel, not mass [kg]
@@ -16,36 +46,36 @@ pymaneuvering_minimal_vessel:
   w_P0: null       # Wake fraction [-], optional
   t_P: null        # Thrust deduction factor [-], optional
 
-shipmmg_coordinate_convention: null  # Must be explicitly selected as "enu" or "ne" after upstream validation.
-shipmmg_rho_kg_m3: null  # Water density used by ShipMMG's ODE solver [kg/m^3]; do not rely on the adapter default in experiments.
-shipmmg_x_R_over_Lpp: null  # Must match shipmmg_basic_params.x_R / L_pp; paired pymaneuvering mapping currently requires -0.5.
+shipmmg_coordinate_convention: null  # Must be explicitly selected as "enu" or "ne" after sign validation.
+shipmmg_rho_kg_m3: null              # Water density [kg/m^3] for the ODE solver; never rely on an implicit default.
+shipmmg_x_R_over_Lpp: null           # x_R / L_pp [-], explicitly sourced from rudder geometry.
 
 shipmmg_basic_params:
-  L_pp: null
-  B: null
-  d: null
-  x_G: null
-  D_p: null
-  m: null          # Mass [kg] in ShipMMG basic parameter object
-  I_zG: null       # Yaw moment of inertia [kg m^2]
-  A_R: null
-  η: null
-  m_x: null
-  m_y: null
-  J_z: null
-  f_α: null
-  ϵ: null
-  t_R: null
-  x_R: null          # Physical rudder longitudinal coordinate [m]; source independently.
-  a_H: null
-  x_H: null
-  γ_R_minus: null
-  γ_R_plus: null
-  l_R: null
-  κ: null
-  t_P: null
-  w_P0: null
-  x_P: null
+  L_pp: null       # Length between perpendiculars [m]
+  B: null          # Breadth [m]
+  d: null          # Draft [m]
+  x_G: null        # Longitudinal CG coordinate [m], sign per selected MMG convention
+  D_p: null        # Propeller diameter [m]
+  m: null          # Displacement mass [kg], not displacement volume
+  I_zG: null       # Rigid-body yaw moment of inertia [kg m^2]
+  A_R: null        # Movable rudder area [m^2]
+  η: null          # D_p / rudder span ratio [-]
+  m_x: null        # Added surge mass [kg]
+  m_y: null        # Added sway mass [kg]
+  J_z: null        # Added yaw moment of inertia [kg m^2]
+  f_α: null        # Rudder lift gradient coefficient [-]
+  ϵ: null          # Flow straightening coefficient [-]
+  t_R: null        # Steering resistance deduction factor [-]
+  x_R: null        # Physical rudder longitudinal coordinate [m]
+  a_H: null        # Rudder force increase factor [-]
+  x_H: null        # Rudder force application coordinate [m]
+  γ_R_minus: null  # Flow-straightening factor for negative drift [-]
+  γ_R_plus: null   # Flow-straightening factor for positive drift [-]
+  l_R: null        # Effective-flow correction parameter [-], not x_R
+  κ: null          # Propeller/rudder interaction coefficient [-]
+  t_P: null        # Thrust deduction factor [-]
+  w_P0: null       # Nominal wake fraction [-]
+  x_P: null        # Propeller longitudinal position divided by L_pp [-]
 
 shipmmg_maneuvering_params:
   k_0: null

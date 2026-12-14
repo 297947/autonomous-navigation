@@ -1,0 +1,96 @@
+schema_version: 1
+record_type: conditional_target_speed_power_operating_envelope
+status: engineering_operating_scenarios_not_target_engine_selection
+source_run:
+  workflow: tests
+  run_id: 48553455715
+  artifact: target-vessel-design-and-mmg-prior
+target_geometry:
+  Lpp_m: 48.41
+  B_m: 9.0
+  seawater_draft_m: 3.0
+  displacement_mass_t: 1000.0
+  seawater_density_kg_m3: 1025.0
+  Cb: 0.7464097226
+propulsion_model:
+  architecture: conditional_single_fixed_pitch_propeller_single_conventional_rudder
+  propeller_series: Wageningen_B_series
+  candidate_operating_points_per_speed: 1215
+  candidates_per_speed:
+    hull_resistance_scenarios: 3
+    propeller_geometries: 45
+    wake_fraction_scenarios: 3
+    thrust_deduction_scenarios: 3
+  solved_points_at_all_reported_speeds: 1215
+  no_solution_points_at_all_reported_speeds: 0
+  power_balance_max_relative_error: "< 5.2e-10"
+  limitations:
+    - no_target_engine_or_gearbox_map
+    - no_measured_target_propeller_curve
+    - no_cavitation_or_propeller_immersion_assessment
+    - conditional_single_screw_architecture_not_confirmed
+    - resistance_and_interaction_values_are_empirical_priors
+operating_scenarios:
+  - id: economical_speed_case
+    speed_mps: 4.0
+    speed_kn: 7.7754
+    shaft_power_w:
+      minimum: 100923.12
+      median: 136063.92
+      maximum: 188680.44
+    shaft_rpm:
+      minimum: 179.25
+      median: 238.04
+      maximum: 353.34
+    role: low_speed_economy_sensitivity
+  - id: baseline_navigation_case
+    speed_mps: 4.5
+    speed_kn: 8.7473
+    shaft_power_w:
+      minimum: 156559.15
+      median: 220465.18
+      maximum: 330817.91
+    shaft_rpm:
+      minimum: 207.23
+      median: 278.93
+      maximum: 419.19
+    role: recommended_conditional_nominal_case
+    reason: matches current MMG sensitivity nominal speed and lies near the lower end of observed near-1000-DWT reference speeds
+  - id: 9p2_kn_reference_case
+    speed_mps: 4.7329
+    speed_kn: 9.2
+    shaft_power_w:
+      minimum: 192981.32
+      median: 274830.64
+      maximum: 437312.97
+    shaft_rpm:
+      minimum: 222.03
+      median: 301.28
+      maximum: 455.59
+    role: near-1000-DWT_operating_reference_comparison
+  - id: 10_kn_upper_stress_case
+    speed_mps: 5.1444
+    speed_kn: 10.0
+    shaft_power_w:
+      minimum: 279405.05
+      median: 411487.72
+      maximum: 717881.20
+    shaft_rpm:
+      minimum: 250.82
+      median: 345.53
+      maximum: 528.18
+    role: upper_speed_power_stress_case
+reference_installed_power_band:
+  low_kW: 300.08349
+  high_kW: 330.97444
+  source: JICA_Chapter_19_near_1000_DWT_cargo_and_sea_river_operating_references
+  interpretation: contextual_installed_engine_power_not_target_shaft_power_requirement
+design_decision:
+  conditional_nominal_speed_mps: 4.5
+  conditional_nominal_speed_kn: 8.7473
+  sensitivity_reference_speed_kn: 9.2
+  upper_stress_speed_kn: 10.0
+  engine_power_selected: false
+  propeller_selected: false
+  target_vessel_physical_validation_claimed: false
+  note: The 8.75 kn nominal is a reproducible simulation baseline, not a final operational speed requirement. The 9.2 and 10 kn cases are comparison/stress points only.

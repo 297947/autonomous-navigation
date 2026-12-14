@@ -1,0 +1,362 @@
+name: Candidate 14 common-matrix speed planning and 12-route Pareto comparison
+
+on:
+  push:
+    branches:
+      - work/enc-enu-navigation-graph
+    paths:
+      - ".github/workflows/run-route14-common-matrix-planning.yml"
+  workflow_dispatch:
+    inputs:
+      route13_comparison_run_id:
+        description: "Run containing the archived 11-route candidate-13 common-matrix baseline"
+        required: false
+        type: string
+        default: "47261114903"
+      route14_robustness_run_id:
+        description: "Run containing candidate-14 26-configuration robustness evidence"
+        required: false
+        type: string
+        default: "47737708292"
+      route14_geometry_run_id:
+        description: "Run containing candidate-14 route points and analytic curvature profile"
+        required: false
+        type: string
+        default: "47283589380"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: route14-common-matrix-speed-planning
+  cancel-in-progress: true
+
+jobs:
+  offline-speed-and-pareto:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      ROUTE13_COMPARISON_RUN_ID: ${{ inputs.route13_comparison_run_id || '47261114903' }}
+      ROUTE14_ROBUSTNESS_RUN_ID: ${{ inputs.route14_robustness_run_id || '47737708292' }}
+      ROUTE14_GEOMETRY_RUN_ID: ${{ inputs.route14_geometry_run_id || '47283589380' }}
+      MPLBACKEND: Agg
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            **/uv.lock
+            **/pyproject.toml
+      - name: Apply audited COLAV packaging-only patch
+        run: python scripts/prepare_colav_upstream.py
+      - name: Verify lock and install offline analysis dependencies
+        run: |
+          uv lock --check
+          uv sync --locked --extra dev --extra visualization
+      - name: Download candidate-13 common-matrix comparison (read-only)
+        uses: actions/download-artifact@v4
+        with:
+          name: mmg-route13-common-matrix-comparison
+          path: route13_common
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ env.ROUTE13_COMPARISON_RUN_ID }}
+      - name: Download candidate-14 robustness evidence (read-only)
+        uses: actions/download-artifact@v4
+        with:
+          name: mmg-route14-robustness-26-and-candidate13-comparison
+          path: route14_robustness
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ env.ROUTE14_ROBUSTNESS_RUN_ID }}
+      - name: Download candidate-14 route and analytic curvature profile (read-only)
+        uses: actions/download-artifact@v4
+        with:
+          name: route13-continuous-curvature-validation
+          path: route14_geometry
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ env.ROUTE14_GEOMETRY_RUN_ID }}
+      - name: Validate all source artifacts and candidate inventories
+        run: |
+          test -s route13_common/route_points.csv
+          test -s route13_common/route_candidates.csv
+          test -s route13_common/campaign_main/robustness_summary.csv
+          test -s route13_common/campaign_refinement/robustness_summary.csv
+          test -s route13_common/campaign_fine/robustness_summary.csv
+          test -s route14_robustness/route14_robustness_combined/combined_robustness_by_candidate.csv
+          test -s route14_geometry/route13_continuous_curvature/route_points.csv
+          test -s route14_geometry/route13_continuous_curvature/route_candidates.csv
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+
+          def ids(path, field="candidate_id"):
+              with Path(path).open(newline="", encoding="utf-8") as stream:
+                  return {int(row[field]) for row in csv.DictReader(stream)}
+
+          assert ids("route13_common/route_candidates.csv") == set(range(1, 11)) | {13}
+          assert ids("route14_geometry/route13_continuous_curvature/route_points.csv") == {14}
+          with Path(
+              "route14_robustness/route14_robustness_combined/combined_robustness_by_candidate.csv"
+          ).open(newline="", encoding="utf-8") as stream:
+              rows = list(csv.DictReader(stream))
+          assert len(rows) == 1 and int(rows[0]["candidate_id"]) == 14
+          assert int(rows[0]["scenario_count"]) == 26
+          assert int(rows[0]["geometry_metrics_scenario_count"]) == 26
+          PY
+      - name: Assemble candidate-14 main campaign from nine new runs and cached nominal
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          root = Path("route14_robustness/route14_geometry_metrics")
+          main = root / "route14_robustness_main/robustness_summary.csv"
+          cached = root / "route14_robustness_nominal_reused/robustness_summary.csv"
+          with main.open(newline="", encoding="utf-8") as stream:
+              rows = list(csv.DictReader(stream))
+          with cached.open(newline="", encoding="utf-8") as stream:
+              nominal_rows = list(csv.DictReader(stream))
+          assert len(rows) == 9, len(rows)
+          assert len(nominal_rows) == 1, len(nominal_rows)
+          assert nominal_rows[0]["scenario_id"] == "nominal"
+          assert {int(row["candidate_id"]) for row in rows + nominal_rows} == {14}
+          combined = rows + nominal_rows
+          scenario_ids = [row["scenario_id"] for row in combined]
+          assert len(scenario_ids) == 10 and len(set(scenario_ids)) == 10
+
+          output = Path("results/route14_robustness_main_complete")
+          output.mkdir(parents=True, exist_ok=True)
+          fields = list(dict.fromkeys(key for row in combined for key in row))
+          with (output / "robustness_summary.csv").open("w", newline="", encoding="utf-8") as stream:
+              writer = csv.DictWriter(stream, fieldnames=fields)
+              writer.writeheader()
+              writer.writerows(combined)
+          (output / "campaign_assembly_provenance.json").write_text(
+              json.dumps({
+                  "operation": "offline_campaign_row_assembly",
+                  "candidate_id": 14,
+                  "new_main_matrix_mmg_simulations": 9,
+                  "cached_nominal_rows_reused": 1,
+                  "total_unique_main_matrix_configurations": 10,
+                  "mmg_simulations_executed": 0
+              }, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
+      - name: Merge candidate 14 into the archived 11-route common matrix
+        run: |
+          uv run --locked python scripts/merge_route_geometry_candidate.py \
+            --base-campaign-dirs \
+              route13_common/campaign_main \
+              route13_common/campaign_refinement \
+              route13_common/campaign_fine \
+            --candidate-campaign-dirs \
+              results/route14_robustness_main_complete \
+              route14_robustness/route14_geometry_metrics/route14_robustness_refinement \
+              route14_robustness/route14_geometry_metrics/route14_robustness_fine \
+            --output-dir results/route14_common_matrix \
+            --base-route-points route13_common/route_points.csv \
+            --candidate-route-points route14_geometry/route13_continuous_curvature/route_points.csv \
+            --base-route-candidates route13_common/route_candidates.csv \
+            --candidate-route-candidates route14_geometry/route13_continuous_curvature/route_candidates.csv \
+            --candidate-id 14 \
+            --keep-fine-nominal
+      - name: Rebuild the 12-route, 26-configuration robustness summary offline
+        run: |
+          uv run --locked python scripts/summarize_mmg_route_robustness.py \
+            --campaign-dirs \
+              results/route14_common_matrix/campaign_main \
+              results/route14_common_matrix/campaign_refinement \
+              results/route14_common_matrix/campaign_fine \
+            --output-dir results/route14_common_matrix/robustness_combined
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("results/route14_common_matrix/robustness_combined/combined_robustness_metadata.json")
+          metadata = json.loads(path.read_text(encoding="utf-8"))
+          assert metadata["candidate_count"] == 12, metadata
+          assert metadata["scenario_count"] == 26, metadata
+          assert metadata["simulation_count"] == 312, metadata
+          assert metadata["geometry_metrics_available_simulations"] == 312, metadata
+          assert metadata["condition_deduplication"]["unique_run_configuration_count"] == 26, metadata
+          assert metadata["condition_deduplication"]["exact_duplicate_run_configuration_occurrences"] == 0, metadata
+          print(json.dumps(metadata, ensure_ascii=False, indent=2))
+          PY
+      - name: Rebuild 36 speed plans using analytic curvature for candidate 14
+        run: |
+          uv run --locked python scripts/run_speed_planning.py \
+            --route-points-csv results/route14_common_matrix/route_points.csv \
+            --output-dir results/speed_planning_26 \
+            --objectives time,balanced,energy \
+            --robustness-candidate-csv results/route14_common_matrix/robustness_combined/combined_robustness_by_candidate.csv \
+            --deadline-s 1800 \
+            --start-speed-mps 3.568 \
+            --terminal-speed-mps 0 \
+            --max-speed-mps 5.5 \
+            --max-accel-mps2 0.05 \
+            --max-decel-mps2 0.10 \
+            --max-lateral-accel-mps2 0.25 \
+            --max-yaw-rate-radps 0.05 \
+            --max-planning-segment-length-m 70.710678
+      - name: Rank all 12 routes for time, balanced and energy preferences
+        run: |
+          for objective in time balanced energy; do
+            uv run --locked python scripts/rank_route_candidates.py \
+              --speed-plan-summary results/speed_planning_26/speed_plan_summary.csv \
+              --robustness-candidate-csv results/route14_common_matrix/robustness_combined/combined_robustness_by_candidate.csv \
+              --route-candidates-csv results/route14_common_matrix/route_candidates.csv \
+              --objective "$objective" \
+              --cross-track-limit-m 75 \
+              --output-dir "results/route_ranking_26/$objective"
+          done
+      - name: Write candidate-13 versus candidate-14 speed and Pareto comparison
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          root = Path("results")
+          with (root / "speed_planning_26/speed_plan_summary.csv").open(newline="", encoding="utf-8") as stream:
+              speed_rows = list(csv.DictReader(stream))
+          with (root / "route14_common_matrix/route_candidates.csv").open(newline="", encoding="utf-8") as stream:
+              route_rows = {int(row["candidate_id"]): row for row in csv.DictReader(stream)}
+          with (root / "route14_common_matrix/robustness_combined/combined_robustness_by_candidate.csv").open(newline="", encoding="utf-8") as stream:
+              robustness_rows = {int(row["candidate_id"]): row for row in csv.DictReader(stream)}
+
+          plans = {
+              (int(row["candidate_id"]), row["objective"]): row
+              for row in speed_rows
+          }
+          comparisons = []
+          for objective in ("time", "balanced", "energy"):
+              ranking_path = root / f"route_ranking_26/{objective}/route_ranking.csv"
+              with ranking_path.open(newline="", encoding="utf-8") as stream:
+                  ranking = {int(row["candidate_id"]): row for row in csv.DictReader(stream)}
+              row = {"objective": objective}
+              for candidate_id, label in ((13, "candidate13"), (14, "candidate14")):
+                  plan = plans[(candidate_id, objective)]
+                  rank = ranking[candidate_id]
+                  row.update({
+                      f"{label}_route_length_m": float(route_rows[candidate_id]["length_m"]),
+                      f"{label}_speed_scale": float(plan["selected_speed_scale"]),
+                      f"{label}_eta_s": float(plan["eta_s"]),
+                      f"{label}_energy_proxy_m": float(plan["relative_energy_proxy_equivalent_distance_m"]),
+                      f"{label}_curvature_source": plan["curvature_source"],
+                      f"{label}_max_curvature_proxy_per_m": float(plan["max_curvature_proxy_per_m"]),
+                      f"{label}_pareto_front": int(rank["pareto_front"]),
+                      f"{label}_priority_order": int(rank["priority_order"]),
+                      f"{label}_hard_gate_accepted": rank["hard_gate_accepted"].strip().lower() == "true",
+                  })
+              row["candidate14_minus_candidate13_eta_s"] = row["candidate14_eta_s"] - row["candidate13_eta_s"]
+              row["candidate14_minus_candidate13_energy_proxy_m"] = row["candidate14_energy_proxy_m"] - row["candidate13_energy_proxy_m"]
+              comparisons.append(row)
+
+          output = root / "candidate13_vs_candidate14_speed_pareto_comparison"
+          output.mkdir(parents=True, exist_ok=True)
+          with (output / "candidate13_vs_candidate14_speed_pareto_comparison.csv").open("w", newline="", encoding="utf-8") as stream:
+              writer = csv.DictWriter(stream, fieldnames=list(comparisons[0]))
+              writer.writeheader()
+              writer.writerows(comparisons)
+
+          ranking_metadata = {}
+          for objective in ("time", "balanced", "energy"):
+              ranking_metadata[objective] = json.loads(
+                  (root / f"route_ranking_26/{objective}/metadata.json").read_text(encoding="utf-8")
+              )
+          summary = {
+              "status": "completed",
+              "candidate_count": 12,
+              "unique_robustness_run_configurations": 26,
+              "speed_plan_count": len(speed_rows),
+              "mmg_simulations_executed": 0,
+              "candidate13_robustness": robustness_rows[13],
+              "candidate14_robustness": robustness_rows[14],
+              "pareto_rankings": ranking_metadata,
+              "candidate13_vs_candidate14_speed_plans": comparisons,
+              "interpretation": (
+                  "Offline speed-planning and Pareto comparison only. ETA is a kinematic estimate; "
+                  "energy is a relative integral(v^2 ds) proxy, not shaft energy, fuel or kWh. "
+                  "All results remain KVLCC2_L64 benchmark evidence, not target-vessel validation."
+              ),
+          }
+          (output / "candidate13_vs_candidate14_speed_pareto_comparison.json").write_text(
+              json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          lines = [
+              "# Candidate 13 vs Candidate 14: 12-route speed and Pareto comparison",
+              "",
+              "- Common robustness matrix: 26 unique deterministic KVLCC2_L64 run configurations",
+              "- Routes: candidates 1–10, 13 and 14",
+              "- Speed plans: 12 routes × 3 preferences = 36",
+              "- MMG simulations in this workflow: 0",
+              "",
+              "| Preference | C13 ETA (s) | C14 ETA (s) | Δ ETA (s) | C13 energy proxy (m) | C14 energy proxy (m) | Δ energy proxy (m) | C13 front/order | C14 front/order |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+          ]
+          for row in comparisons:
+              lines.append(
+                  f"| {row['objective']} | {row['candidate13_eta_s']:.3f} | "
+                  f"{row['candidate14_eta_s']:.3f} | {row['candidate14_minus_candidate13_eta_s']:+.3f} | "
+                  f"{row['candidate13_energy_proxy_m']:.3f} | {row['candidate14_energy_proxy_m']:.3f} | "
+                  f"{row['candidate14_minus_candidate13_energy_proxy_m']:+.3f} | "
+                  f"{row['candidate13_pareto_front']}/{row['candidate13_priority_order']} | "
+                  f"{row['candidate14_pareto_front']}/{row['candidate14_priority_order']} |"
+              )
+          lines.extend([
+              "",
+              "## Curvature input",
+              "",
+              "Candidate 14 uses the analytic curvature_inv_m profile exported by the clothoid smoother. "
+              "Candidates without a supplied analytic profile use the existing discrete course-change proxy. "
+              "This avoids understating candidate-14 curvature by treating its 2 m samples as independent "
+              "sharp waypoint corners.",
+              "",
+              "## Research boundary",
+              "",
+              summary["interpretation"],
+              "",
+          ])
+          (output / "candidate13_vs_candidate14_speed_pareto_comparison_report.md").write_text(
+              "\n".join(lines), encoding="utf-8"
+          )
+          print(json.dumps({
+              "status": "completed",
+              "speed_plan_count": len(speed_rows),
+              "pareto_fronts": {
+                  objective: ranking_metadata[objective]["pareto_front_count"]
+                  for objective in ("time", "balanced", "energy")
+              },
+              "hard_gate_accepted_candidate_ids": {
+                  objective: ranking_metadata[objective]["hard_gate_accepted_candidate_ids"]
+                  for objective in ("time", "balanced", "energy")
+              }
+          }, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload 12-route speed planning and Pareto outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: route14-12-route-speed-and-pareto-comparison
+          path: |
+            results/route14_common_matrix/
+            results/speed_planning_26/
+            results/route_ranking_26/
+            results/candidate13_vs_candidate14_speed_pareto_comparison/
+          if-no-files-found: warn
+          retention-days: 30

@@ -6,7 +6,7 @@ continuous MMG maneuverability checks, rudder dynamics, or swept-volume collisio
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from math import atan2, hypot, pi
+from math import atan2, hypot, isfinite, pi
 from typing import TypeAlias
 
 import networkx as nx
@@ -162,10 +162,21 @@ def _build_graph_heading_expansion(
     bins = [float(value) for value in heading_bins_rad]
     if len(bins) < 2:
         raise ValueError("At least two heading bins are required")
-    if len({round(value, 10) for value in bins}) != len(bins):
+    if not all(isfinite(value) for value in bins):
+        raise ValueError("heading_bins_rad values must be finite")
+    normalized_bins = {round(value % (2.0 * pi), 10) for value in bins}
+    if len(normalized_bins) != len(bins):
         raise ValueError("heading_bins_rad must not contain duplicate angles")
-    if max_heading_change_rad < 0 or turn_penalty_per_rad < 0:
-        raise ValueError("Heading limit and turn penalty must be non-negative")
+    if (
+        not isfinite(float(initial_heading_rad))
+        or not isfinite(float(max_heading_change_rad))
+        or not isfinite(float(turn_penalty_per_rad))
+        or not 0.0 <= max_heading_change_rad <= pi
+        or turn_penalty_per_rad < 0
+    ):
+        raise ValueError(
+            "Initial heading and turn penalty must be finite; heading limit must be in [0, pi]"
+        )
     if source not in graph or target not in graph:
         raise nx.NodeNotFound("Source or target node is absent from the navigation graph")
 
@@ -194,8 +205,8 @@ def _build_graph_heading_expansion(
             if delta > max_heading_change_rad + 1e-9:
                 continue
             edge_cost = float(graph.edges[node, neighbor].get(weight, 1.0))
-            if edge_cost < 0:
-                raise ValueError("Graph edge costs must be non-negative")
+            if not isfinite(edge_cost) or edge_cost < 0:
+                raise ValueError("Graph edge costs must be finite and non-negative")
             next_state = (neighbor, new_index)
             expanded.add_edge(
                 state,
@@ -210,6 +221,24 @@ def _build_graph_heading_expansion(
     if sink not in expanded:
         raise nx.NetworkXNoPath("No route satisfies the discrete heading constraints")
     return expanded, start_state, sink
+
+
+def _metric_cost_per_metre_lower_bound(
+    graph: nx.DiGraph,
+    weight: str,
+) -> float:
+    """Return an admissible lower bound on graph cost per metre travelled."""
+    ratios: list[float] = []
+    for source, target, attributes in graph.edges(data=True):
+        x1, y1 = _node_xy(graph, source)
+        x2, y2 = _node_xy(graph, target)
+        distance_m = hypot(x2 - x1, y2 - y1)
+        edge_cost = float(attributes.get(weight, 1.0))
+        if not isfinite(edge_cost) or edge_cost < 0:
+            raise ValueError("Graph edge costs must be finite and non-negative")
+        if distance_m > 1e-12:
+            ratios.append(edge_cost / distance_m)
+    return min(ratios, default=0.0)
 
 
 def astar_heading_route(
@@ -228,7 +257,18 @@ def astar_heading_route(
         graph, source, target, initial_heading_rad, heading_bins_rad,
         max_heading_change_rad, turn_penalty_per_rad, weight,
     )
-    state_path = nx.astar_path(expanded, start_state, sink, weight="cost")
+    target_x, target_y = _node_xy(graph, target)
+    cost_per_metre = _metric_cost_per_metre_lower_bound(graph, weight)
+
+    def heuristic(state, _goal_state) -> float:
+        if state == sink:
+            return 0.0
+        x, y = _node_xy(graph, state[0])
+        return cost_per_metre * hypot(target_x - x, target_y - y)
+
+    state_path = nx.astar_path(
+        expanded, start_state, sink, heuristic=heuristic, weight="cost"
+    )
     return [state[0] for state in state_path[:-1]]
 
 
@@ -244,10 +284,11 @@ def yen_k_heading_routes(
     turn_penalty_per_rad: float = 0.0,
     weight: str = "cost",
 ) -> list[list]:
-    """Yen K shortest loopless paths over heading-expanded states.
+    """Yen K shortest routes, filtering spatial loops from expanded states.
 
-    Base-node paths may revisit a spatial node with a different heading state; this
-    is intentional and should be checked against continuous vessel dynamics later.
+    Paths simple in the heading-expanded graph can revisit a spatial node with a
+    different heading. Such paths are skipped before returning base-node routes.
+    Continuous MMG maneuverability still requires a separate feasibility check.
     """
     if k < 1:
         raise ValueError("k must be >= 1")
@@ -255,7 +296,19 @@ def yen_k_heading_routes(
         graph, source, target, initial_heading_rad, heading_bins_rad,
         max_heading_change_rad, turn_penalty_per_rad, weight,
     )
-    state_paths = list(
-        nx.shortest_simple_paths(expanded, start_state, sink, weight="cost")
-    )[:k]
-    return [[state[0] for state in path[:-1]] for path in state_paths]
+    routes: list[list] = []
+    seen: set[tuple] = set()
+    for state_path in nx.shortest_simple_paths(
+        expanded, start_state, sink, weight="cost"
+    ):
+        route = [state[0] for state in state_path[:-1]]
+        if len(route) != len(set(route)):
+            continue
+        route_key = tuple(route)
+        if route_key in seen:
+            continue
+        seen.add(route_key)
+        routes.append(route)
+        if len(routes) >= k:
+            break
+    return routes

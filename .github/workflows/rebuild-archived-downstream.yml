@@ -1,0 +1,176 @@
+name: Rebuild archived MMG downstream decisions
+
+on:
+  push:
+    branches:
+      - work/enc-enu-navigation-graph
+    paths:
+      - ".github/workflows/rebuild-archived-downstream.yml"
+      - "scripts/enrich_mmg_route_geometry.py"
+      - "scripts/summarize_mmg_route_robustness.py"
+      - "scripts/run_speed_planning.py"
+      - "scripts/rank_route_candidates.py"
+      - "src/shipnav/experiments/geometry_metrics.py"
+      - "src/shipnav/experiments/robustness_summary.py"
+      - "src/shipnav/experiments/route_ranking.py"
+      - "src/shipnav/speed_planner/**"
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Completed workflow run containing the archived 270-case MMG artifact"
+        required: false
+        type: string
+        default: "46598254923"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: archived-mmg-downstream-rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild-from-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MPLBACKEND: Agg
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install offline geometry and planning dependencies
+        run: python -m pip install --disable-pip-version-check "numpy>=1.26" "shapely==2.2.0" "matplotlib>=3.8"
+      - name: Download the completed source MMG artifact (read-only)
+        uses: actions/download-artifact@v4
+        with:
+          name: colav-mmg-and-enc-route-integration
+          path: archive
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.source_run_id || '46598254923' }}
+      - name: Validate archived source inputs
+        run: |
+          test -f archive/enc_route_smoke/route_points.csv
+          test -f archive/enc_route_smoke/route_candidates.csv
+          test -f archive/enc_route_smoke/navigable_water_enu.wkb
+          test -f archive/mmg_route_robustness/robustness_summary.csv
+          test -f archive/mmg_route_robustness_refinement/robustness_summary.csv
+          test -f archive/mmg_route_robustness_fine/robustness_summary.csv
+          test -f archive/mmg_route_robustness_fine/robustness_metadata.json
+      - name: Recompute signed geometry metrics from archived trajectories only
+        run: |
+          python scripts/enrich_mmg_route_geometry.py --campaign-dirs \
+            archive/mmg_route_robustness \
+            archive/mmg_route_robustness_refinement \
+            archive/mmg_route_robustness_fine \
+            --navigable-geometry-wkb archive/enc_route_smoke/navigable_water_enu.wkb \
+            --output-dir results/mmg_route_geometry_metrics_270 \
+            --max-sample-spacing-m 0.25
+      - name: Aggregate the archived 270 MMG outcomes
+        run: |
+          python scripts/summarize_mmg_route_robustness.py \
+            --campaign-dirs \
+              results/mmg_route_geometry_metrics_270/mmg_route_robustness \
+              results/mmg_route_geometry_metrics_270/mmg_route_robustness_refinement \
+              results/mmg_route_geometry_metrics_270/mmg_route_robustness_fine \
+            --output-dir results/mmg_route_robustness_combined_270
+      - name: Rebuild 30 deterministic speed plans using the 270-condition robustness input
+        run: |
+          python scripts/run_speed_planning.py \
+            --route-points-csv archive/enc_route_smoke/route_points.csv \
+            --output-dir results/speed_planning_270 \
+            --objectives time,balanced,energy \
+            --robustness-candidate-csv results/mmg_route_robustness_combined_270/combined_robustness_by_candidate.csv \
+            --deadline-s 1800 \
+            --start-speed-mps 3.568 \
+            --terminal-speed-mps 0 \
+            --max-speed-mps 5.5 \
+            --max-accel-mps2 0.05 \
+            --max-decel-mps2 0.10 \
+            --max-lateral-accel-mps2 0.25 \
+            --max-yaw-rate-radps 0.05
+      - name: Rebuild Pareto route rankings for all three speed preferences
+        run: |
+          for objective in time balanced energy; do
+            python scripts/rank_route_candidates.py \
+              --speed-plan-summary results/speed_planning_270/speed_plan_summary.csv \
+              --robustness-candidate-csv results/mmg_route_robustness_combined_270/combined_robustness_by_candidate.csv \
+              --route-candidates-csv archive/enc_route_smoke/route_candidates.csv \
+              --objective "$objective" \
+              --cross-track-limit-m 75 \
+              --output-dir "results/route_ranking_270/$objective"
+          done
+      - name: Verify downstream output coverage and provenance
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id || '46598254923' }}
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          import os
+          from pathlib import Path
+
+          combined = Path("results/mmg_route_robustness_combined_270")
+          metadata = json.loads((combined / "combined_robustness_metadata.json").read_text())
+          assert metadata["simulation_count"] == 270
+          assert metadata["geometry_metrics_available_simulations"] == 270
+          assert metadata["feasible_simulation_count"] == 209
+
+          with (combined / "combined_robustness_by_candidate.csv").open(newline="") as stream:
+              candidates = list(csv.DictReader(stream))
+          assert len(candidates) == 10
+          assert all(int(row["scenario_count"]) == 27 for row in candidates)
+          assert all(int(row["geometry_metrics_scenario_count"]) == 27 for row in candidates)
+
+          with Path("results/speed_planning_270/speed_plan_summary.csv").open(newline="") as stream:
+              plans = list(csv.DictReader(stream))
+          assert len(plans) == 30
+          assert {row["objective"] for row in plans} == {"time", "balanced", "energy"}
+          assert all(int(row["robustness_scenario_count"]) == 27 for row in plans)
+
+          rankings = {}
+          for objective in ("time", "balanced", "energy"):
+              path = Path(f"results/route_ranking_270/{objective}/route_ranking.csv")
+              with path.open(newline="") as stream:
+                  rows = list(csv.DictReader(stream))
+              assert len(rows) == 10
+              rankings[objective] = {
+                  "pareto_front_count": len({row["pareto_front"] for row in rows}),
+                  "pareto_optimal_candidate_ids": [
+                      int(row["candidate_id"]) for row in rows if row["is_pareto_optimal"] == "True"
+                  ],
+              }
+
+          provenance = {
+              "status": "completed",
+              "source_run_id": int(os.environ["SOURCE_RUN_ID"]),
+              "source_artifact_name": "colav-mmg-and-enc-route-integration",
+              "operation": "offline_geometry_aggregation_speed_planning_and_pareto_ranking",
+              "mmg_simulations_executed": 0,
+              "campaign_sizes": [100, 80, 90],
+              "simulation_count_reused": 270,
+              "speed_plan_count": len(plans),
+              "route_ranking_objectives": rankings,
+              "source_files_modified": False,
+          }
+          target = Path("results/downstream_270_rebuild_provenance.json")
+          target.write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(provenance, ensure_ascii=False, indent=2))
+          PY
+          python -m json.tool results/downstream_270_rebuild_provenance.json > /dev/null
+      - name: Upload 270-case downstream decision outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: mmg-270-downstream-rebuild
+          path: |
+            results/mmg_route_geometry_metrics_270/
+            results/mmg_route_robustness_combined_270/
+            results/speed_planning_270/
+            results/route_ranking_270/
+            results/downstream_270_rebuild_provenance.json
+          if-no-files-found: error
+          retention-days: 30

@@ -56,3 +56,43 @@ def test_yen_heading_routes_respect_initial_heading_and_return_candidates():
     assert paths
     assert paths[0][0] == (0.0, 0.0)
     assert paths[0][-1] == (2.0, 0.0)
+
+
+
+def test_metric_heading_astar_matches_yen_and_yen_filters_spatial_loops():
+    import math
+
+    from shipnav.global_planner import astar_heading_route, yen_k_heading_routes
+
+    graph = nx.DiGraph()
+    graph.add_edge((0.0, 0.0), (1.0, 0.0), cost=1.0)
+    graph.add_edge((1.0, 0.0), (2.0, 0.0), cost=1.0)
+    graph.add_edge((0.0, 0.0), (1.0, 1.0), cost=1.5)
+    graph.add_edge((1.0, 1.0), (2.0, 0.0), cost=1.5)
+    graph.add_edge((1.0, 0.0), (1.0, 1.0), cost=0.1)
+    graph.add_edge((1.0, 1.0), (1.0, 0.0), cost=0.1)
+
+    kwargs = {
+        "initial_heading_rad": 0.0,
+        "heading_bins_rad": [index * math.pi / 4 for index in range(8)],
+        "max_heading_change_rad": math.pi,
+        "turn_penalty_per_rad": 0.0,
+    }
+    astar_path = astar_heading_route(
+        graph, (0.0, 0.0), (2.0, 0.0), **kwargs
+    )
+    yen_paths = yen_k_heading_routes(
+        graph, (0.0, 0.0), (2.0, 0.0), k=10, **kwargs
+    )
+
+    assert yen_paths
+    assert all(len(path) == len(set(path)) for path in yen_paths)
+    astar_cost = sum(
+        graph.edges[u, v]["cost"]
+        for u, v in zip(astar_path, astar_path[1:])
+    )
+    yen_cost = sum(
+        graph.edges[u, v]["cost"]
+        for u, v in zip(yen_paths[0], yen_paths[0][1:])
+    )
+    assert astar_cost == pytest.approx(yen_cost)

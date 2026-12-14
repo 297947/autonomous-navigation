@@ -1,0 +1,272 @@
+schema_version: 1
+reference_vessel_id: nawigator_xxi_n7
+record_type: literature_source_ledger
+executable_shipmmg_configuration: false
+usage_status: literature_reference_only_not_thesis_target
+
+identity:
+  name: Nawigator XXI
+  vessel_type: research_training_vessel
+  propulsion_description: one_controllable_pitch_propeller
+  rudder_description: Becker_rudder
+  official_deadweight_t: 300
+  ittc_reported_displacement_approx_t: 1150
+  n7_paper_displacement_volume_m3: 1126
+
+sources:
+  - id: kulbiej_2021_n7
+    title: Full Sea Trial Based Estimation of Hydrodynamic Derivatives of a Research Vessel
+    locator: "European Research Studies Journal, XXIV(Special Issue 4), pp. 469-489; Tables 1-5"
+    url: "https://doi.org/10.35808/ersj/2731"
+    full_text_url: "https://ersj.eu/journal/2731/download/Full%2BSea%2BTrial%2BBased%2BEstimation%2Bof%2BHydrodynamic%2BDerivatives%2Bof%2Ba%2BResearch%2BVessel.pdf"
+  - id: maritime_university_official
+    title: Maritime University of Szczecin official Nawigator XXI particulars
+    locator: "Vessel particulars and vessel deadweight"
+    url: "https://pm.szczecin.pl/en/facilities/research-training-vessel/"
+  - id: gaggero_2016
+    title: "Ship propeller side effects: pressure pulses and radiated noise"
+    locator: "Noise Mapping 3 (2016), Table 1 and Table 2"
+    doi: "10.1515/noise-2016-0021"
+    url: "https://doi.org/10.1515/noise-2016-0021"
+  - id: weryk_2017
+    title: "Propeller pressure pulses influence on an underwater noise emission of the NAWIGATOR XXI vessel"
+    locator: "DAGA 2017, Table 1: propeller characteristics"
+    url: "https://pub.dega-akustik.de/DAGA_2017/data/articles/000493.pdf"
+  - id: ittc_2021
+    title: ITTC Specialist Committee on Hydrodynamic Noise Final Report
+    locator: "Section 7.1, Nawigator XXI benchmark particulars and full-scale measurements"
+    url: "https://www.ittc.info/media/9500/sc-hydrodynamicnoise.pdf"
+
+principal_particulars:
+  LOA_m:
+    value: 60.20
+    source_id: kulbiej_2021_n7
+    locator: "Table 1"
+  Lpp_m:
+    status: unresolved_conflict
+    values:
+      - value: 56.85
+        source_id: kulbiej_2021_n7
+        locator: "Table 1"
+      - value: 54.13
+        source_id: maritime_university_official
+        locator: "Vessel particulars"
+      - value: 54.13
+        source_id: gaggero_2016
+        locator: "Table 1"
+    resolution: do_not_average_or_mix_with_N7_derivatives_until_author_clarification
+  beam_m:
+    value: 10.50
+    source_ids: [kulbiej_2021_n7, maritime_university_official, gaggero_2016]
+  draft_m:
+    status: source_variation
+    values:
+      - value: 3.14
+        source_id: kulbiej_2021_n7
+        locator: "Table 1"
+      - value: 3.15
+        source_id: maritime_university_official
+        locator: "Vessel particulars"
+      - value: "3.15-3.20"
+        source_id: gaggero_2016
+        locator: "Table 1"
+  displacement_volume_m3:
+    value: 1126
+    source_ids: [kulbiej_2021_n7, gaggero_2016]
+  radius_of_gyration_kzz_m:
+    value: 13.75
+    source_id: kulbiej_2021_n7
+    locator: "Table 1"
+  wetted_surface_m2:
+    value: 672
+    source_ids: [kulbiej_2021_n7, gaggero_2016]
+  block_coefficient:
+    value: 0.623
+    source_ids: [kulbiej_2021_n7, gaggero_2016]
+  service_speed_mps:
+    value: 5.91
+    source_id: kulbiej_2021_n7
+    locator: "Table 1 and Section 3.3"
+
+propulsion_and_rudder:
+  propeller_count:
+    value: 1
+    source_id: weryk_2017
+    locator: "Table 1"
+  propeller_type:
+    value: controllable_pitch
+    source_ids: [kulbiej_2021_n7, weryk_2017]
+  propeller_blades:
+    value: 4
+    source_ids: [kulbiej_2021_n7, weryk_2017]
+  propeller_diameter_m:
+    value: 2.26
+    source_ids: [kulbiej_2021_n7, gaggero_2016, ittc_2021]
+  propeller_rate_rps:
+    value: 3.7
+    source_id: kulbiej_2021_n7
+    locator: "Table 1; operating point as reported by the N7 paper"
+  propeller_rate_other_reported:
+    value: 240
+    unit: rpm
+    source_id: weryk_2017
+    locator: "Table 1 propeller characteristics; not assumed to be the N7 Table 1 operating point"
+  propeller_pitch_ratio:
+    status: unresolved_conflict
+    values:
+      - value: 0.924
+        source_id: kulbiej_2021_n7
+        locator: "Table 1"
+      - value: 0.942
+        source_id: gaggero_2016
+        locator: "Table 2"
+      - value: 0.942
+        source_id: ittc_2021
+        locator: "Section 7.1.1"
+  propeller_expanded_area_ratio:
+    value: 0.673
+    source_id: kulbiej_2021_n7
+    locator: "Table 1"
+  propeller_location_from_aft_perpendicular_m:
+    value: 3
+    source_id: weryk_2017
+    locator: "Table 1"
+  rudder_type:
+    value: Becker
+    source_id: kulbiej_2021_n7
+    locator: "Section 3.1"
+  rudder_area_m2:
+    value: 5
+    source_id: kulbiej_2021_n7
+    locator: "Table 1"
+  rudder_rate_deg_s:
+    value: 2.5
+    source_id: kulbiej_2021_n7
+    locator: "Table 1"
+
+n7_hull_derivatives:
+  source_id: kulbiej_2021_n7
+  locator: "Table 3, printed page 482"
+  nondimensional: true
+  values:
+    X_vv: -0.0521
+    X_vr: 0.0759
+    X_rr: -0.0007
+    X_vvvv: 0.3487
+    Y_v: -0.0579
+    Y_r: 0.1605
+    Y_vvv: -0.3446
+    Y_vvr: -0.1642
+    Y_vrr: -1.4168
+    Y_rrr: -2.0690
+    N_v: -0.1588
+    N_r: -0.0764
+    N_vvv: -1.1181
+    N_vvr: -0.0242
+    N_vrr: -1.2894
+    N_rrr: -0.3686
+
+n7_rudder_propeller_interaction:
+  source_id: kulbiej_2021_n7
+  locator: "Table 4, printed page 484"
+  values:
+    l_R_prime: -0.71
+    eta: 0.624
+    epsilon: 1.09
+    kappa: 0.5
+    f_alpha: 2.75
+    t_R: 0.39
+    a_H: 0.31
+    x_H_prime: -0.46
+    x_R_prime: -0.500
+    x_G: 0.0
+    t_P: 0.2
+    w_P0: 0.24
+    k_0: 0.2931
+    k_1: -0.2753
+    k_2: -0.1385
+    R_0_dash: -0.0138
+    C_1: 2.0
+    C_2_beta_P_positive: 1.6
+    C_1_beta_P_negative: 1.1
+    gamma_R_beta_P_negative: 0.4
+    gamma_R_beta_P_positive: 0.64
+    m_x_over_m: 0.033
+    m_y_over_m: 0.9
+    J_zz_over_I_zzG: 0.9
+  unresolved:
+    - C_2_beta_P_negative is not clearly provided in Table 4.
+    - x_P_prime is used by the wake-fraction equation but is not listed in Table 4.
+    - The N7 table's P/D conflicts with independent sources.
+    - The exact water density for the N7 manoeuvring trial is not specified in Table 4.
+
+derived_candidates_not_measured:
+  water_density_assumption_kg_m3:
+    value: 1025
+    status: explicit_provisional_assumption
+  mass_kg:
+    value: 1154150
+    derivation: "rho_assumption * displacement_volume"
+  I_zzG_kg_m2:
+    value: 218206484.375
+    derivation: "mass * kzz^2"
+  m_x_kg:
+    value: 38086.95
+    derivation: "0.033 * mass"
+  m_y_kg:
+    value: 1038735
+    derivation: "0.9 * mass"
+  J_zz_kg_m2:
+    value: 196385835.9375
+    derivation: "0.9 * I_zzG"
+  x_P_m_official_Lpp_basis:
+    value: -24.065
+    derivation: "3 m forward of AP; x_P = 3 - Lpp/2 using Lpp=54.13 m, amidships origin, x positive forward"
+  x_P_prime_official_Lpp_basis:
+    value: -0.4445778681
+    derivation: "x_P / 54.13 m"
+  x_P_m_n7_paper_L_basis:
+    value: -25.425
+    derivation: "3 m forward of AP; x_P = 3 - L/2 using L=56.85 m"
+  x_P_prime_n7_paper_L_basis:
+    value: -0.4472295515
+    derivation: "x_P / 56.85 m"
+
+full_scale_validation:
+  source_id: kulbiej_2021_n7
+  trial_date: "2021-05-19"
+  area: "Baltic Sea near Swinemunde"
+  depth_m: ">30"
+  initial_speed_mps: 5.91
+  initial_heading_deg: 0
+  manoeuvres:
+    - type: turning_circle
+      rudder_deg: 35
+      measured: {u_s_mps: 1.88, v_s_mps: -0.43, r_s_rad_s: 0.048, D_over_L: 1.2, advance_over_L: 2.2, tactical_diameter_over_L: 2.2}
+    - type: turning_circle
+      rudder_deg: 25
+      measured: {u_s_mps: 2.41, v_s_mps: -0.59, r_s_rad_s: 0.047, D_over_L: 1.8, advance_over_L: 3.1, tactical_diameter_over_L: 2.7}
+    - type: turning_circle
+      rudder_deg: 15
+      measured: {u_s_mps: 3.20, v_s_mps: -0.71, r_s_rad_s: 0.035, D_over_L: 3.3, advance_over_L: 3.9, tactical_diameter_over_L: 3.7}
+    - type: modified_zigzag
+      rudder_schedule: "10/20 degrees, starboard first"
+      measured: {first_overshoot_deg: 19, second_overshoot_deg: 19, advance_over_L: 2.7}
+      simulated: {first_overshoot_deg: 21, second_overshoot_deg: 11, advance_over_L: 2.79}
+  raw_time_history:
+    available_as_public_download: false
+    note: "Paper reports Navdec-recorded NMEA and one example sentence; full manoeuvring CSV/NMEA series not attached."
+
+blocking_items:
+  - "Resolve Lpp 56.85 m (N7 paper) versus 54.13 m (official and 2016 paper)."
+  - "Resolve draft 3.14 m (N7 paper) versus 3.15 m (official) and 3.15-3.20 m (2016 source)."
+  - "Resolve P/D 0.924 (N7 paper) versus 0.942 (2016 and ITTC)."
+  - "Obtain/confirm C2 for betaP<0 or explicitly select a different fixed-wake model variant."
+  - "Confirm xP reference/sign convention and the derived xP/Lpp."
+  - "Confirm water density and CPP operating pitch for the reproduction."
+  - "Clarify Becker rudder geometry and adequacy of the standard MMG rudder-force model."
+  - "Resolve the R0 sign conflict: the N7 equation uses -R0, Table 4 reports R0=-0.0138, and stock ShipMMG expects a positive resistance coefficient in its -R0 term."
+  - "Do not claim exact N7 reproduction with stock ShipMMG: its Gaussian wake-fraction law differs from the N7 C1/C2 law."
+  - "The current ShipMMG adapter has no dynamic CPP pitch input; the N7 full-ahead pitch percentage is not stated."
+  - "The N7 paper's generic conventional-rudder force equation must be checked against the vessel's Becker rudder."
+  - "Obtain raw NMEA/CSV time histories or accept that only published indices/plots can be used."
