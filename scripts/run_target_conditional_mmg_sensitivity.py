@@ -512,7 +512,6 @@ def build_conditional_model(
             else 0.0
         ),
         "nominal_speed_power_balance_mode": operating_mode,
-        "operating_speed_mps": operating_speed_mps,
     }
     return model, metadata
 
