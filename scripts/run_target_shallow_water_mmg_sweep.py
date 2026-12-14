@@ -47,15 +47,27 @@ def _paired_sample_identity(report: dict[str, Any]) -> tuple[tuple[int, str], ..
     if not isinstance(records, list):
         raise ValueError("scenario_records must be a list")
     identity = []
+    seen_sample_ids = set()
     for record in records:
-        if record.get("status") != "completed":
-            continue
         metadata = record.get("metadata", {})
-        sample_id = metadata.get("sample_id")
-        case_id = metadata.get("source_case_id")
+        sample_id = (
+            metadata.get("sample_id")
+            if record.get("status") == "completed"
+            else record.get("sample_id")
+        )
+        case_id = (
+            metadata.get("source_case_id")
+            if record.get("status") == "completed"
+            else record.get("source_case_id")
+        )
         if not isinstance(sample_id, int) or not isinstance(case_id, str):
-            raise ValueError("completed scenario is missing paired sample identity")
+            raise ValueError("scenario is missing paired sample identity")
+        if sample_id in seen_sample_ids:
+            raise ValueError(f"duplicate sample_id in scenario records: {sample_id}")
+        seen_sample_ids.add(sample_id)
         identity.append((sample_id, case_id))
+    if len(identity) != int(report.get("sample_count_requested", -1)):
+        raise ValueError("scenario records do not cover every requested prior draw")
     return tuple(sorted(identity))
 
 
