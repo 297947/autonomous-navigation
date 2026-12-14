@@ -187,11 +187,23 @@ def compare_deep_and_shallow_reports(
 
         deep_hardware = _hardware_operating_summary(deep_report)
         shallow_hardware = _hardware_operating_summary(report)
+        deep_completed = {
+            (record["metadata"]["sample_id"], record["metadata"]["source_case_id"])
+            for record in deep_report.get("scenario_records", [])
+            if record.get("status") == "completed"
+        }
+        shallow_completed = {
+            (record["metadata"]["sample_id"], record["metadata"]["source_case_id"])
+            for record in report.get("scenario_records", [])
+            if record.get("status") == "completed"
+        }
+        completed_pair_count = len(deep_completed & shallow_completed)
         comparisons.append(
             {
                 "h_over_t": h_over_t,
                 "water_depth_m": depth_m,
-                "paired_completed_sample_count": len(identity),
+                "paired_prior_draw_count": len(identity),
+                "paired_completed_sample_count": completed_pair_count,
                 "sample_identity_match": True,
                 "millward_Dk": condition.get("millward_Dk"),
                 "operating_point_policy": condition.get("operating_point_policy"),
