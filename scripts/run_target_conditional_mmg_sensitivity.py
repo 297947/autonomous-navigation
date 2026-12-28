@@ -54,7 +54,6 @@ from shipnav.ship_model.target_holtrop_scenarios import (
 from shipnav.ship_model.wageningen_b_series import load_wageningen_b_series_coefficients
 
 
-
 class RateLimitedRudder:
     """Simple angle/rate actuator wrapper; input and output are port-positive."""
 
