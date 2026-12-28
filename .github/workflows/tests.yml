@@ -97,6 +97,10 @@ jobs:
         run: |
           ruff check src/shipnav/local_planner/dynamic_domain.py tests/test_p53_dynamic_domain.py scripts/run_p53_domain_benchmark.py
           python scripts/run_p53_domain_benchmark.py --json-out results/p53_domain_synthetic_summary.json
+      - name: Lint and run P5.4 local trajectory fixtures
+        run: |
+          ruff check src/shipnav/local_planner/trajectory_planner.py tests/test_p54_trajectory_planner.py scripts/run_p54_trajectory_benchmark.py
+          python scripts/run_p54_trajectory_benchmark.py --json-out results/p54_trajectory_synthetic_summary.json
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
@@ -175,6 +179,10 @@ jobs:
         run: python scripts/compare_target_water_domain_mmg_sensitivity.py --seawater-json results/target_cargo_1000t_conditional_mmg_sensitivity.json --freshwater-json results/target_cargo_1000t_conditional_mmg_sensitivity_freshwater.json --json-out results/target_cargo_1000t_water_domain_mmg_comparison.json
       - name: Compare paired Y-beta model-form sensitivity
         run: python scripts/compare_target_mmg_ybeta_branches.py --knn-report results/target_cargo_1000t_conditional_mmg_sensitivity.json --formula-report results/target_cargo_1000t_conditional_mmg_sensitivity_formula_ybeta.json --require-invariants --json-out results/target_cargo_1000t_ybeta_model_form_comparison.json
+      - name: Exercise optional P5.4 buffered chart polygon gate
+        run: |
+          python -m pip install "shapely>=2,<3"
+          python -m pytest -q tests/test_p54_trajectory_planner.py -k chart_polygon_hole_chord_gate
       - name: Upload target-vessel design and empirical-prior reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -183,6 +191,7 @@ jobs:
           path: |
             results/p52_encounter_synthetic_summary.json
             results/p53_domain_synthetic_summary.json
+            results/p54_trajectory_synthetic_summary.json
             results/target_vessel_design_envelope.json
             results/target_cargo_1000t_empirical_mmg_prior.json
             results/target_cargo_1000t_yoshimura_formula_comparison.json

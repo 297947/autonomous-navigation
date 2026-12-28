@@ -1,0 +1,2409 @@
+{
+  "status": "conditional_mmg_synthetic_candidate_fixtures_not_navigation_validation",
+  "case_count": 12,
+  "matched_cases": 12,
+  "cases": [
+    {
+      "scenario": "no_traffic",
+      "expected": "conditional_research_preference",
+      "matches": true,
+      "profile": "salt_fixture",
+      "status": "conditional_research_preference",
+      "preferred": "hold",
+      "ranked": [
+        "hold",
+        "route_00_00",
+        "route_00_01",
+        "route_01_01",
+        "route_01_00",
+        "route_02_00",
+        "route_02_01"
+      ],
+      "encounters": [],
+      "candidates": [
+        {
+          "id": "hold",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 7.530455220890502e-11,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_00",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 7.530455220890502e-11,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_01",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": 0,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 0.33247440793300687,
+          "final_position_m": [
+            420.64333847060357,
+            0.0
+          ]
+        },
+        {
+          "id": "route_01_00",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 3.4374190756916874,
+          "final_position_m": [
+            370.55298841990015,
+            -189.51475486584928
+          ]
+        },
+        {
+          "id": "route_01_01",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 3.43160465226177,
+          "final_position_m": [
+            347.03018941208694,
+            -169.99953780086673
+          ]
+        },
+        {
+          "id": "route_02_00",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 3.786636251401153,
+          "final_position_m": [
+            352.46556291369876,
+            199.75878863250955
+          ]
+        },
+        {
+          "id": "route_02_01",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 3.8299203901802015,
+          "final_position_m": [
+            326.41625949056777,
+            182.21631784470094
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "head_on",
+      "expected": "conditional_research_preference",
+      "matches": true,
+      "profile": "salt_fixture",
+      "status": "conditional_research_preference",
+      "preferred": "route_01_01",
+      "ranked": [
+        "route_01_01",
+        "route_01_00"
+      ],
+      "encounters": [
+        {
+          "id": "head",
+          "type": "head_on",
+          "responsibility": "mutual_head_on",
+          "review": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "hold",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.592906346151096
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.592906346151096
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.523710488633805
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            420.64333847060357,
+            0.0
+          ]
+        },
+        {
+          "id": "route_01_00",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 121.49501664091932
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "conditional_pass",
+              "reason": "early_starboard_course_change_proxy"
+            }
+          ],
+          "ranking_score": 3.5277145609053497,
+          "final_position_m": [
+            370.55298841990015,
+            -189.51475486584928
+          ]
+        },
+        {
+          "id": "route_01_01",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 109.37355699438858
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "conditional_pass",
+              "reason": "early_starboard_course_change_proxy"
+            }
+          ],
+          "ranking_score": 3.527127698663165,
+          "final_position_m": [
+            347.03018941208694,
+            -169.99953780086673
+          ]
+        },
+        {
+          "id": "route_02_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 136.83432512632308
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "initial_port_course_change_head_on_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            352.46556291369876,
+            199.75878863250955
+          ]
+        },
+        {
+          "id": "route_02_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 126.37676372934901
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "initial_port_course_change_head_on_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            326.41625949056777,
+            182.21631784470094
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "crossing",
+      "expected": "conditional_research_preference",
+      "matches": true,
+      "profile": "salt_fixture",
+      "status": "conditional_research_preference",
+      "preferred": "route_01_01",
+      "ranked": [
+        "route_01_01",
+        "route_01_00",
+        "route_02_01"
+      ],
+      "encounters": [
+        {
+          "id": "cross",
+          "type": "crossing_give_way",
+          "responsibility": "give_way",
+          "review": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "hold",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "cross",
+              "status": "potential_conflict",
+              "gap_bound_m": -30.592906346151096
+            }
+          ],
+          "rules": [
+            {
+              "target": "cross",
+              "status": "blocked",
+              "reason": "early_give_way_change_not_demonstrated"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "cross",
+              "status": "potential_conflict",
+              "gap_bound_m": -30.592906346151096
+            }
+          ],
+          "rules": [
+            {
+              "target": "cross",
+              "status": "blocked",
+              "reason": "early_give_way_change_not_demonstrated"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "cross",
+              "status": "potential_conflict",
+              "gap_bound_m": -30.524745265593793
+            }
+          ],
+          "rules": [
+            {
+              "target": "cross",
+              "status": "conditional_pass",
+              "reason": "crossing_astern_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            420.64333847060357,
+            0.0
+          ]
+        },
+        {
+          "id": "route_01_00",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "cross",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 50.82753859135522
+            }
+          ],
+          "rules": [
+            {
+              "target": "cross",
+              "status": "conditional_pass",
+              "reason": "crossing_astern_proxy"
+            }
+          ],
+          "ranking_score": 3.5700208550934387,
+          "final_position_m": [
+            370.55298841990015,
+            -189.51475486584928
+          ]
+        },
+        {
+          "id": "route_01_01",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "cross",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 54.09663464667295
+            }
+          ],
+          "rules": [
+            {
+              "target": "cross",
+              "status": "conditional_pass",
+              "reason": "crossing_astern_proxy"
+            }
+          ],
+          "ranking_score": 3.5613933400281046,
+          "final_position_m": [
+            347.03018941208694,
+            -169.99953780086673
+          ]
+        },
+        {
+          "id": "route_02_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "cross",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 36.11927993679819
+            }
+          ],
+          "rules": [
+            {
+              "target": "cross",
+              "status": "blocked",
+              "reason": "crossing_ahead_or_near_target_track_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            352.46556291369876,
+            199.75878863250955
+          ]
+        },
+        {
+          "id": "route_02_01",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "cross",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 24.60822629220977
+            }
+          ],
+          "rules": [
+            {
+              "target": "cross",
+              "status": "conditional_pass",
+              "reason": "no_crossing_apparent_within_horizon"
+            }
+          ],
+          "ranking_score": 3.990423437170851,
+          "final_position_m": [
+            326.41625949056777,
+            182.21631784470094
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "head_on_plus_independently_clear",
+      "expected": "conditional_research_preference",
+      "matches": true,
+      "profile": "salt_fixture",
+      "status": "conditional_research_preference",
+      "preferred": "route_01_01",
+      "ranked": [
+        "route_01_01",
+        "route_01_00"
+      ],
+      "encounters": [
+        {
+          "id": "head",
+          "type": "head_on",
+          "responsibility": "mutual_head_on",
+          "review": false
+        },
+        {
+          "id": "distant",
+          "type": "none",
+          "responsibility": "none",
+          "review": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "hold",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.592906346151096
+            },
+            {
+              "target": "distant",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 966.9525739498922
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            },
+            {
+              "target": "distant",
+              "status": "conditional_pass",
+              "reason": "independently_assessed_no_risk_label"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.592906346151096
+            },
+            {
+              "target": "distant",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 966.9525739498922
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            },
+            {
+              "target": "distant",
+              "status": "conditional_pass",
+              "reason": "independently_assessed_no_risk_label"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.523710488633805
+            },
+            {
+              "target": "distant",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 966.9525739498922
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            },
+            {
+              "target": "distant",
+              "status": "conditional_pass",
+              "reason": "independently_assessed_no_risk_label"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            420.64333847060357,
+            0.0
+          ]
+        },
+        {
+          "id": "route_01_00",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 121.49501664091932
+            },
+            {
+              "target": "distant",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 966.9525739498922
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "conditional_pass",
+              "reason": "early_starboard_course_change_proxy"
+            },
+            {
+              "target": "distant",
+              "status": "conditional_pass",
+              "reason": "independently_assessed_no_risk_label"
+            }
+          ],
+          "ranking_score": 3.5277145609053497,
+          "final_position_m": [
+            370.55298841990015,
+            -189.51475486584928
+          ]
+        },
+        {
+          "id": "route_01_01",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 109.37355699438858
+            },
+            {
+              "target": "distant",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 966.9525739498922
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "conditional_pass",
+              "reason": "early_starboard_course_change_proxy"
+            },
+            {
+              "target": "distant",
+              "status": "conditional_pass",
+              "reason": "independently_assessed_no_risk_label"
+            }
+          ],
+          "ranking_score": 3.527127698663165,
+          "final_position_m": [
+            347.03018941208694,
+            -169.99953780086673
+          ]
+        },
+        {
+          "id": "route_02_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 136.83432512632308
+            },
+            {
+              "target": "distant",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 966.9525739498922
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "initial_port_course_change_head_on_proxy"
+            },
+            {
+              "target": "distant",
+              "status": "conditional_pass",
+              "reason": "independently_assessed_no_risk_label"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            352.46556291369876,
+            199.75878863250955
+          ]
+        },
+        {
+          "id": "route_02_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 126.37676372934901
+            },
+            {
+              "target": "distant",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 966.9525739498922
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "initial_port_course_change_head_on_proxy"
+            },
+            {
+              "target": "distant",
+              "status": "conditional_pass",
+              "reason": "independently_assessed_no_risk_label"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            326.41625949056777,
+            182.21631784470094
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "two_active_head_on",
+      "expected": "external_review_required",
+      "matches": true,
+      "profile": "salt_fixture",
+      "status": "external_review_required",
+      "preferred": null,
+      "ranked": [
+        "route_01_01",
+        "route_01_00"
+      ],
+      "encounters": [
+        {
+          "id": "head",
+          "type": "head_on",
+          "responsibility": "mutual_head_on",
+          "review": false
+        },
+        {
+          "id": "second_head",
+          "type": "head_on",
+          "responsibility": "mutual_head_on",
+          "review": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "hold",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.592906346151096
+            },
+            {
+              "target": "second_head",
+              "status": "potential_conflict",
+              "gap_bound_m": -0.5929063461507251
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            },
+            {
+              "target": "second_head",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.592906346151096
+            },
+            {
+              "target": "second_head",
+              "status": "potential_conflict",
+              "gap_bound_m": -0.5929063461507251
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            },
+            {
+              "target": "second_head",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.523710488633805
+            },
+            {
+              "target": "second_head",
+              "status": "potential_conflict",
+              "gap_bound_m": -0.5222128763431026
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            },
+            {
+              "target": "second_head",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            420.64333847060357,
+            0.0
+          ]
+        },
+        {
+          "id": "route_01_00",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 121.49501664091932
+            },
+            {
+              "target": "second_head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 148.2846234201814
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "conditional_pass",
+              "reason": "early_starboard_course_change_proxy"
+            },
+            {
+              "target": "second_head",
+              "status": "conditional_pass",
+              "reason": "early_starboard_course_change_proxy"
+            }
+          ],
+          "ranking_score": 3.5277145609053497,
+          "final_position_m": [
+            370.55298841990015,
+            -189.51475486584928
+          ]
+        },
+        {
+          "id": "route_01_01",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 109.37355699438858
+            },
+            {
+              "target": "second_head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 136.16165386235605
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "conditional_pass",
+              "reason": "early_starboard_course_change_proxy"
+            },
+            {
+              "target": "second_head",
+              "status": "conditional_pass",
+              "reason": "early_starboard_course_change_proxy"
+            }
+          ],
+          "ranking_score": 3.527127698663165,
+          "final_position_m": [
+            347.03018941208694,
+            -169.99953780086673
+          ]
+        },
+        {
+          "id": "route_02_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 136.83432512632308
+            },
+            {
+              "target": "second_head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 135.10487304241644
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "initial_port_course_change_head_on_proxy"
+            },
+            {
+              "target": "second_head",
+              "status": "blocked",
+              "reason": "initial_port_course_change_head_on_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            352.46556291369876,
+            199.75878863250955
+          ]
+        },
+        {
+          "id": "route_02_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 126.37676372934901
+            },
+            {
+              "target": "second_head",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 125.0667968017645
+            }
+          ],
+          "rules": [
+            {
+              "target": "head",
+              "status": "blocked",
+              "reason": "initial_port_course_change_head_on_proxy"
+            },
+            {
+              "target": "second_head",
+              "status": "blocked",
+              "reason": "initial_port_course_change_head_on_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            326.41625949056777,
+            182.21631784470094
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "initial_stand_on",
+      "expected": "no_conditionally_eligible_candidate",
+      "matches": true,
+      "profile": "salt_fixture",
+      "status": "no_conditionally_eligible_candidate",
+      "preferred": null,
+      "ranked": [],
+      "encounters": [
+        {
+          "id": "stand",
+          "type": "crossing_stand_on",
+          "responsibility": "stand_on",
+          "review": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "hold",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "stand",
+              "status": "potential_conflict",
+              "gap_bound_m": -30.592906346151096
+            }
+          ],
+          "rules": [
+            {
+              "target": "stand",
+              "status": "conditional_pass",
+              "reason": "initial_stand_on_course_speed_maintained_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "stand",
+              "status": "potential_conflict",
+              "gap_bound_m": -30.592906346151096
+            }
+          ],
+          "rules": [
+            {
+              "target": "stand",
+              "status": "conditional_pass",
+              "reason": "initial_stand_on_course_speed_maintained_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "stand",
+              "status": "potential_conflict",
+              "gap_bound_m": -30.524745265593793
+            }
+          ],
+          "rules": [
+            {
+              "target": "stand",
+              "status": "blocked",
+              "reason": "initial_stand_on_course_speed_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            420.64333847060357,
+            0.0
+          ]
+        },
+        {
+          "id": "route_01_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "stand",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 30.3896869802287
+            }
+          ],
+          "rules": [
+            {
+              "target": "stand",
+              "status": "blocked",
+              "reason": "initial_stand_on_course_speed_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            370.55298841990015,
+            -189.51475486584928
+          ]
+        },
+        {
+          "id": "route_01_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "stand",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 5.951363893774964
+            }
+          ],
+          "rules": [
+            {
+              "target": "stand",
+              "status": "blocked",
+              "reason": "initial_stand_on_course_speed_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            347.03018941208694,
+            -169.99953780086673
+          ]
+        },
+        {
+          "id": "route_02_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "stand",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 68.6382073876935
+            }
+          ],
+          "rules": [
+            {
+              "target": "stand",
+              "status": "blocked",
+              "reason": "initial_stand_on_course_speed_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            352.46556291369876,
+            199.75878863250955
+          ]
+        },
+        {
+          "id": "route_02_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "stand",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 72.54253691426285
+            }
+          ],
+          "rules": [
+            {
+              "target": "stand",
+              "status": "blocked",
+              "reason": "initial_stand_on_course_speed_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            326.41625949056777,
+            182.21631784470094
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "overtaking",
+      "expected": "conditional_research_preference",
+      "matches": true,
+      "profile": "salt_fixture",
+      "status": "conditional_research_preference",
+      "preferred": "route_01_01",
+      "ranked": [
+        "route_01_01",
+        "route_01_00",
+        "route_02_00",
+        "route_02_01"
+      ],
+      "encounters": [
+        {
+          "id": "slow",
+          "type": "overtaking",
+          "responsibility": "give_way",
+          "review": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "hold",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "slow",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.592906346151896
+            }
+          ],
+          "rules": [
+            {
+              "target": "slow",
+              "status": "conditional_pass",
+              "reason": "overtaking_duty_retained_no_release_in_planner"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "slow",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.592906346151896
+            }
+          ],
+          "rules": [
+            {
+              "target": "slow",
+              "status": "conditional_pass",
+              "reason": "overtaking_duty_retained_no_release_in_planner"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "slow",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.523204128909132
+            }
+          ],
+          "rules": [
+            {
+              "target": "slow",
+              "status": "conditional_pass",
+              "reason": "overtaking_duty_retained_no_release_in_planner"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            420.64333847060357,
+            0.0
+          ]
+        },
+        {
+          "id": "route_01_00",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "slow",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 87.4606342066831
+            }
+          ],
+          "rules": [
+            {
+              "target": "slow",
+              "status": "conditional_pass",
+              "reason": "overtaking_duty_retained_no_release_in_planner"
+            }
+          ],
+          "ranking_score": 3.5441081418235623,
+          "final_position_m": [
+            370.55298841990015,
+            -189.51475486584928
+          ]
+        },
+        {
+          "id": "route_01_01",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "slow",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 86.50363539562886
+            }
+          ],
+          "rules": [
+            {
+              "target": "slow",
+              "status": "conditional_pass",
+              "reason": "overtaking_duty_retained_no_release_in_planner"
+            }
+          ],
+          "ranking_score": 3.5388411678265963,
+          "final_position_m": [
+            347.03018941208694,
+            -169.99953780086673
+          ]
+        },
+        {
+          "id": "route_02_00",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "slow",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 97.09467362801362
+            }
+          ],
+          "rules": [
+            {
+              "target": "slow",
+              "status": "conditional_pass",
+              "reason": "overtaking_duty_retained_no_release_in_planner"
+            }
+          ],
+          "ranking_score": 3.888110327954571,
+          "final_position_m": [
+            352.46556291369876,
+            199.75878863250955
+          ]
+        },
+        {
+          "id": "route_02_01",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "slow",
+              "status": "no_nominal_conflict_in_window",
+              "gap_bound_m": 95.08130394523289
+            }
+          ],
+          "rules": [
+            {
+              "target": "slow",
+              "status": "conditional_pass",
+              "reason": "overtaking_duty_retained_no_release_in_planner"
+            }
+          ],
+          "ranking_score": 3.9324417471504973,
+          "final_position_m": [
+            326.41625949056777,
+            182.21631784470094
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "initial_intrusion",
+      "expected": "no_conditionally_eligible_candidate",
+      "matches": true,
+      "profile": "salt_fixture",
+      "status": "no_conditionally_eligible_candidate",
+      "preferred": null,
+      "ranked": [],
+      "encounters": [
+        {
+          "id": "immediate",
+          "type": "head_on",
+          "responsibility": "mutual_head_on",
+          "review": false
+        }
+      ],
+      "candidates": [
+        {
+          "id": "hold",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "immediate",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.59290634616898
+            }
+          ],
+          "rules": [
+            {
+              "target": "immediate",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "immediate",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.59290634616898
+            }
+          ],
+          "rules": [
+            {
+              "target": "immediate",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "immediate",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.59290634616898
+            }
+          ],
+          "rules": [
+            {
+              "target": "immediate",
+              "status": "blocked",
+              "reason": "early_starboard_course_change_not_demonstrated"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            420.64333847060357,
+            0.0
+          ]
+        },
+        {
+          "id": "route_01_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "immediate",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.83582739623931
+            }
+          ],
+          "rules": [
+            {
+              "target": "immediate",
+              "status": "conditional_pass",
+              "reason": "early_starboard_course_change_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            370.55298841990015,
+            -189.51475486584928
+          ]
+        },
+        {
+          "id": "route_01_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "immediate",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.794379638678267
+            }
+          ],
+          "rules": [
+            {
+              "target": "immediate",
+              "status": "conditional_pass",
+              "reason": "early_starboard_course_change_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            347.03018941208694,
+            -169.99953780086673
+          ]
+        },
+        {
+          "id": "route_02_00",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "immediate",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.851523330244568
+            }
+          ],
+          "rules": [
+            {
+              "target": "immediate",
+              "status": "blocked",
+              "reason": "initial_port_course_change_head_on_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            352.46556291369876,
+            199.75878863250955
+          ]
+        },
+        {
+          "id": "route_02_01",
+          "status": "blocked",
+          "reason": "one_or_more_candidate_gates_blocked",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "immediate",
+              "status": "potential_conflict",
+              "gap_bound_m": -15.80684499105497
+            }
+          ],
+          "rules": [
+            {
+              "target": "immediate",
+              "status": "blocked",
+              "reason": "initial_port_course_change_head_on_proxy"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            326.41625949056777,
+            182.21631784470094
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "missing_uncertainty",
+      "expected": "external_review_required",
+      "matches": true,
+      "profile": "salt_fixture",
+      "status": "external_review_required",
+      "preferred": null,
+      "ranked": [],
+      "encounters": [
+        {
+          "id": "unknown",
+          "type": "unclassified",
+          "responsibility": "unresolved",
+          "review": true
+        }
+      ],
+      "candidates": [
+        {
+          "id": "hold",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "unknown",
+              "status": "unknown",
+              "gap_bound_m": null
+            }
+          ],
+          "rules": [
+            {
+              "target": "unknown",
+              "status": "review_required",
+              "reason": "encounter_requires_external_review"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_00",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "unknown",
+              "status": "unknown",
+              "gap_bound_m": null
+            }
+          ],
+          "rules": [
+            {
+              "target": "unknown",
+              "status": "review_required",
+              "reason": "encounter_requires_external_review"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_01",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "unknown",
+              "status": "unknown",
+              "gap_bound_m": null
+            }
+          ],
+          "rules": [
+            {
+              "target": "unknown",
+              "status": "review_required",
+              "reason": "encounter_requires_external_review"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            420.64333847060357,
+            0.0
+          ]
+        },
+        {
+          "id": "route_01_00",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "unknown",
+              "status": "unknown",
+              "gap_bound_m": null
+            }
+          ],
+          "rules": [
+            {
+              "target": "unknown",
+              "status": "review_required",
+              "reason": "encounter_requires_external_review"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            370.55298841990015,
+            -189.51475486584928
+          ]
+        },
+        {
+          "id": "route_01_01",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "unknown",
+              "status": "unknown",
+              "gap_bound_m": null
+            }
+          ],
+          "rules": [
+            {
+              "target": "unknown",
+              "status": "review_required",
+              "reason": "encounter_requires_external_review"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            347.03018941208694,
+            -169.99953780086673
+          ]
+        },
+        {
+          "id": "route_02_00",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "unknown",
+              "status": "unknown",
+              "gap_bound_m": null
+            }
+          ],
+          "rules": [
+            {
+              "target": "unknown",
+              "status": "review_required",
+              "reason": "encounter_requires_external_review"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            352.46556291369876,
+            199.75878863250955
+          ]
+        },
+        {
+          "id": "route_02_01",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [
+            {
+              "target": "unknown",
+              "status": "unknown",
+              "gap_bound_m": null
+            }
+          ],
+          "rules": [
+            {
+              "target": "unknown",
+              "status": "review_required",
+              "reason": "encounter_requires_external_review"
+            }
+          ],
+          "ranking_score": null,
+          "final_position_m": [
+            326.41625949056777,
+            182.21631784470094
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "missing_water_evidence",
+      "expected": "external_review_required",
+      "matches": true,
+      "profile": "salt_fixture",
+      "status": "external_review_required",
+      "preferred": null,
+      "ranked": [],
+      "encounters": [],
+      "candidates": [
+        {
+          "id": "hold",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "no_static_water_evidence",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_00",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "no_static_water_evidence",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_01",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "no_static_water_evidence",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            420.64333847060357,
+            0.0
+          ]
+        },
+        {
+          "id": "route_01_00",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "no_static_water_evidence",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            370.55298841990015,
+            -189.51475486584928
+          ]
+        },
+        {
+          "id": "route_01_01",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "no_static_water_evidence",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            347.03018941208694,
+            -169.99953780086673
+          ]
+        },
+        {
+          "id": "route_02_00",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "no_static_water_evidence",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            352.46556291369876,
+            199.75878863250955
+          ]
+        },
+        {
+          "id": "route_02_01",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "no_static_water_evidence",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            326.41625949056777,
+            182.21631784470094
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "scope_unknown",
+      "expected": "external_review_required",
+      "matches": true,
+      "profile": "salt_fixture",
+      "status": "external_review_required",
+      "preferred": null,
+      "ranked": [],
+      "encounters": [],
+      "candidates": [
+        {
+          "id": "hold",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_00",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            449.99999999246955,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_01",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            420.64333847060357,
+            0.0
+          ]
+        },
+        {
+          "id": "route_01_00",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            370.55298841990015,
+            -189.51475486584928
+          ]
+        },
+        {
+          "id": "route_01_01",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            347.03018941208694,
+            -169.99953780086673
+          ]
+        },
+        {
+          "id": "route_02_00",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            352.46556291369876,
+            199.75878863250955
+          ]
+        },
+        {
+          "id": "route_02_01",
+          "status": "review_required",
+          "reason": "incomplete_or_unsupported_evidence",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": null,
+          "final_position_m": [
+            326.41625949056777,
+            182.21631784470094
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "freshwater_shallow_resistance_no_traffic",
+      "expected": "conditional_research_preference",
+      "matches": true,
+      "profile": "fresh_fixture",
+      "status": "conditional_research_preference",
+      "preferred": "hold",
+      "ranked": [
+        "hold",
+        "route_00_00",
+        "route_00_01",
+        "route_01_00",
+        "route_02_00",
+        "route_01_01",
+        "route_02_01"
+      ],
+      "encounters": [],
+      "candidates": [
+        {
+          "id": "hold",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 5.2732286262436816e-12,
+          "final_position_m": [
+            89.99999999947268,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_00",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": 0,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 5.2732286262436816e-12,
+          "final_position_m": [
+            89.99999999947268,
+            0.0
+          ]
+        },
+        {
+          "id": "route_00_01",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": 0,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 0.051579236350260724,
+          "final_position_m": [
+            88.27132727977643,
+            0.0
+          ]
+        },
+        {
+          "id": "route_01_00",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 0.16276993190108607,
+          "final_position_m": [
+            88.30061031313784,
+            -5.28126515588351
+          ]
+        },
+        {
+          "id": "route_01_01",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": -0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 0.2007590761212285,
+          "final_position_m": [
+            87.05343058926354,
+            -4.044236821623226
+          ]
+        },
+        {
+          "id": "route_02_00",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 1,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 0.16899773738853885,
+          "final_position_m": [
+            87.88930214863254,
+            5.874935860302149
+          ]
+        },
+        {
+          "id": "route_02_01",
+          "status": "conditionally_eligible_for_research_ranking",
+          "reason": "conditional_candidate_gates_passed",
+          "heading_offset_rad": 0.6108652381980153,
+          "shaft_factor": 0.8,
+          "motion": "stored_rollout_constraints_checked",
+          "static": "conditional_raw_box_chord_coverage",
+          "traffic": [],
+          "rules": [],
+          "ranking_score": 0.20470793965094458,
+          "final_position_m": [
+            86.79274923659017,
+            4.465659967612178
+          ]
+        }
+      ]
+    }
+  ]
+}

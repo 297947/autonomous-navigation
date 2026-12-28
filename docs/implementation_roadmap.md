@@ -193,6 +193,8 @@ Detailed report: [Candidate 14 continuous-curvature and robustness report](mmg_r
 - [x] P5.1 CV/CTRV/Kalman tracking, predicted-path screening and vessel model factory ([notes](p51_prediction_and_vessel_profiles.md)).
 - [x] P5.2 scoped encounter/role candidates, Rule 13 history, Rule 17 stage inputs, joint multi-target review and synthetic regression fixtures ([notes](p52_colregs_encounter_assessment.md)).
 - [x] P5.3 profile-dependent asymmetric rectangular research domain, oriented hulls, explicit uncertainty and conditional continuous-chord screening; existing MMG/P5.1 interface fixtures ([notes](p53_parametric_dynamic_ship_domain.md)).
+- [x] P5.4 finite MMG candidate rollouts, sampled actuator/motion rechecks, conditional static chart and P5.3 dynamic gates, nominal rule proxies, weighted eligible-only ranking and no-preference handoff ([notes](p54_local_collision_avoidance_trajectory_planner.md)).
+- [ ] P5.5 recurrent multi-vessel closed-loop simulation, recovery and independent trajectory acceptance.
 - [ ] Calibrate and independently validate domain parameters, manoeuvring bounds and uncertainty coverage using source-compatible data.
 - [ ] Independent traffic/encounter validation, inland/channel-specific applicability, candidate trajectory feasibility and integrated dynamic multi-vessel simulations.
 
