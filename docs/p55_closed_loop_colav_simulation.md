@@ -78,7 +78,7 @@ Run from repository root after installing the normal development dependencies:
 
 ```sh
 python -m pytest -q tests/test_p55_closed_loop_colav.py
-python scripts/run_p55_closed_loop_benchmark.py --json-out results/p55_closed_loop_synthetic_summary.json
+python -m scripts.run_p55_closed_loop_benchmark --json-out results/p55_closed_loop_synthetic_summary.json
 ```
 
 Fixture cases include repeated no-traffic tracking in salt/fresh water,

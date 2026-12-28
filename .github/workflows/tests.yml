@@ -104,7 +104,7 @@ jobs:
       - name: Lint and run P5.5 closed-loop fixtures
         run: |
           ruff check src/shipnav/simulation/closed_loop_colav.py tests/test_p55_closed_loop_colav.py scripts/run_p55_closed_loop_benchmark.py
-          python scripts/run_p55_closed_loop_benchmark.py --json-out results/p55_closed_loop_synthetic_summary.json
+          python -m scripts.run_p55_closed_loop_benchmark --json-out results/p55_closed_loop_synthetic_summary.json
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
