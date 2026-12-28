@@ -140,7 +140,8 @@ class ScriptedVessel:
                          current.heading_rad, self.hull, self.status)
 
     def split_times(self, start_s: float, end_s: float) -> tuple[float, ...]:
-        return (start_s, *(l.start_s for l in self.legs if start_s < l.start_s < end_s), end_s)
+        switches = (leg.start_s for leg in self.legs if start_s < leg.start_s < end_s)
+        return (start_s, *switches, end_s)
 
 
 @dataclass(frozen=True)
