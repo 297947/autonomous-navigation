@@ -35,6 +35,10 @@ from shipnav.local_planner.dynamic_domain import (
     Pair,
     VesselPath,
 )
+from shipnav.local_planner.encounter_continuity import (
+    ContinuationPolicy,
+    ContinuingEncounterAssessor,
+)
 from shipnav.local_planner.target_tracking import (
     IngestStatus,
     MotionModel,
@@ -47,6 +51,7 @@ from shipnav.local_planner.trajectory_planner import (
     Actuators,
     CandidateStatus,
     GateStatus,
+    JointPlanningMode,
     LocalPlan,
     PlanningContact,
     PlanStatus,
@@ -239,6 +244,8 @@ class ClosedLoopConfig:
     replay_numeric_tolerance: float
     stop_when_rejoined: bool = True
     recovery_execution_steps: int | None = None
+    continuation_policy: ContinuationPolicy | None = None
+    joint_mode: JointPlanningMode = JointPlanningMode.PAIRWISE_REVIEW
 
     def __post_init__(self) -> None:
         if any(type(v) is not int or v < 1 for v in (
@@ -256,6 +263,7 @@ class ClosedLoopConfig:
         )) or self.rejoin_course_error_rad >= pi/2:
             raise ValueError("positive finite simulation tolerances required")
         object.__setattr__(self, "prediction_model", MotionModel(self.prediction_model))
+        object.__setattr__(self, "joint_mode", JointPlanningMode(self.joint_mode))
 
 
 class Phase(StrEnum):
@@ -301,6 +309,19 @@ class MonitorEvent:
 
 
 @dataclass(frozen=True)
+class EncounterCycleTrace:
+    target_id: str
+    instantaneous_encounter: str
+    instantaneous_reason: str
+    episode_start_s: float
+    retained: bool
+    effective_reason: str
+    reference_heading_rad: float
+    reference_course_rad: float
+    committed_sample_count: int
+
+
+@dataclass(frozen=True)
 class CycleRecord:
     start_s: float
     end_s: float
@@ -319,6 +340,10 @@ class CycleRecord:
     minimum_truth_hull_gap_bound_m: float | None
     maximum_truth_prediction_error_m: float | None
     monitor: MonitorEvent | None
+    continuation_trace: tuple[EncounterCycleTrace, ...] = ()
+    joint_resolution: str = "pairwise_review_default"
+    selected_rule_gates: tuple[tuple[str, str, str], ...] = ()
+    selected_traffic_gates: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -384,7 +409,7 @@ def _track_contacts(
 def _run_plan(
     setup: SimulationSetup, state: ShipState, current: Actuators, route: RouteReference,
     assessor: EncounterAssessor, contacts: tuple[PlanningContact, ...], now: float,
-    complete: bool,
+    complete: bool, joint_mode: JointPlanningMode,
 ) -> LocalPlan:
     return plan_local_trajectories(
         profile=setup.profile, domain=setup.domain, condition_id=setup.condition_id,
@@ -393,7 +418,7 @@ def _run_plan(
         rule_config=setup.rule_config, weights=setup.weights, assessor=assessor,
         contacts=contacts, water=setup.water, now_s=now, traffic_snapshot_complete=complete,
         zero_current_no_wind=setup.zero_current_no_wind, navigation_regime=setup.navigation_regime,
-        visibility=setup.visibility, own_status=setup.own_status,
+        visibility=setup.visibility, own_status=setup.own_status, joint_mode=joint_mode,
     )
 
 
@@ -571,7 +596,9 @@ def run_closed_loop(
             or tracking.max_extrapolation_s < setup.rollout_config.horizon_s
             or any(t.legs[0].start_s > setup.now_s for t in targets)):
         raise ValueError("prefix must be strictly shorter than forecast and world must cover start")
-    tracker, assessor = TargetTracker(tracking), EncounterAssessor(encounter)
+    tracker = TargetTracker(tracking)
+    assessor = (EncounterAssessor(encounter) if config.continuation_policy is None else
+                ContinuingEncounterAssessor(encounter, config.continuation_policy))
     model = create_dynamics_model(setup.profile)
     state, current, now = setup.initial.model_copy(deep=True), setup.current, setup.now_s
     route = setup.route
@@ -587,7 +614,8 @@ def run_closed_loop(
         start = now
         snapshot = sensor(now, state.model_copy(deep=True), tuple(t.at(now) for t in targets))
         contacts, records, complete = _track_contacts(tracker, snapshot, setup, config, now, ids)
-        plan = _run_plan(setup, state, current, route, assessor, contacts, now, complete)
+        plan = _run_plan(setup, state, current, route, assessor, contacts, now, complete,
+                         config.joint_mode)
         lookup = {c.path.vessel_id: c for c in contacts}
         checks = []
         replan_after_release = False
@@ -595,12 +623,16 @@ def run_closed_loop(
             checked = _clearance_guard(evidence, lookup.get(evidence.target_id), state, setup,
                                        config, assessor, plan, now, complete)
             checks.append(checked)
-            if checked.accepted and assessor.active_duty(setup.own_id, evidence.target_id):
+            active_episode = (isinstance(assessor, ContinuingEncounterAssessor)
+                              and assessor.has_episode(setup.own_id, evidence.target_id))
+            if checked.accepted and (active_episode
+                                     or assessor.active_duty(setup.own_id, evidence.target_id)):
                 assessor.confirm_past_and_clear(setup.own_id, evidence.target_id,
                                                 assessed_at_s=now)
                 replan_after_release = True
         if replan_after_release:
-            plan = _run_plan(setup, state, current, route, assessor, contacts, now, complete)
+            plan = _run_plan(setup, state, current, route, assessor, contacts, now, complete,
+                         config.joint_mode)
         cleared = {c.target_id for c in checks if c.accepted}
         roles = {a.target_id: a for a in plan.encounters.assessments}
         for tid, a in roles.items():
@@ -674,6 +706,16 @@ def run_closed_loop(
                 if event is not None:
                     status, reason = SimulationStatus.MONITOR_HALT, event.reason
                     break
+                if isinstance(assessor, ContinuingEncounterAssessor):
+                    observed_own = EncounterVessel(
+                        setup.own_id, (actual.x_m, actual.y_m), _ground(actual),
+                        actual.heading_rad, proposed.time_s, setup.own_status,
+                    )
+                    history_reason = assessor.committed_motion_reason(observed_own)
+                    if history_reason is not None:
+                        status, reason = SimulationStatus.MONITOR_HALT, history_reason
+                        event = MonitorEvent(proposed.time_s, reason)
+                        break
                 if gap is not None:
                     cycle_gap = gap if cycle_gap is None else min(cycle_gap, gap)
                     min_gap = gap if min_gap is None else min(min_gap, gap)
@@ -683,6 +725,8 @@ def run_closed_loop(
                 executed.append(proposed)
                 now, state, current = proposed.time_s, actual, proposed.actuators
                 steps += 1
+                if isinstance(assessor, ContinuingEncounterAssessor):
+                    assessor.record_committed(observed_own)
                 route, progress, xte, course_error = _route_metrics(route, cumulative, state)
                 max_xte = max(max_xte, xte)
         if (status == SimulationStatus.BUDGET_COMPLETE
@@ -705,6 +749,20 @@ def run_closed_loop(
                   for a in plan.encounters.assessments),
             tuple(checks), tuple(sorted(pending)), steps, xte, progress, course_error,
             cycle_gap, cycle_error, event,
+            tuple(EncounterCycleTrace(
+                a.target_id, str(a.continuation.instantaneous_encounter),
+                a.continuation.instantaneous_reason, a.continuation.acquired_at_s,
+                a.continuation.retained, a.reason, a.continuation.reference_heading_rad,
+                a.continuation.reference_course_rad, len(a.continuation.committed_motion),
+            ) for a in plan.encounters.assessments if a.continuation is not None),
+            plan.joint_resolution,
+            () if chosen is None else tuple(
+                (g.target_id, str(g.result.status), g.result.reason)
+                for g in chosen.rule_gates
+            ),
+            () if chosen is None else tuple(
+                (g.target_id, str(g.status)) for g in chosen.traffic
+            ),
         ))
         if status != SimulationStatus.BUDGET_COMPLETE:
             break

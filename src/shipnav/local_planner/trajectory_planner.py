@@ -45,6 +45,7 @@ from shipnav.local_planner.dynamic_domain import (
     VesselPath,
     screen_dynamic_domains,
 )
+from shipnav.local_planner.encounter_continuity import ContinuingEncounterAssessor
 from shipnav.local_planner.traffic_screen import ScreenStatus
 from shipnav.schemas.navigation import PathCandidate, ShipState
 from shipnav.ship_model.model_factory import create_dynamics_model
@@ -70,6 +71,11 @@ class PlanStatus(StrEnum):
     RANKED = "conditional_research_preference"
     REVIEW = "external_review_required"
     NO_ELIGIBLE = "no_conditionally_eligible_candidate"
+
+
+class JointPlanningMode(StrEnum):
+    PAIRWISE_REVIEW = "pairwise_review"
+    COMPATIBLE_GIVE_WAY = "compatible_give_way_research_intersection"
 
 
 @dataclass(frozen=True)
@@ -290,6 +296,7 @@ class CandidateIntent:
     hold_current: bool
     heading_offset_rad: float
     shaft_factor: float
+    reference_heading_rad: float | None = None
 
 
 @dataclass(frozen=True)
@@ -347,6 +354,7 @@ class LocalPlan:
     preferred_candidate_id: str | None
     profile_id: str
     condition_id: str
+    joint_resolution: str = "pairwise_review_default"
 
 
 def _ground(state: ShipState) -> Pair:
@@ -369,9 +377,11 @@ def _motion_reason(state: ShipState, u: Actuators, limits: ResearchLimits) -> st
     return None
 
 
-def _intents(config: RolloutConfig) -> tuple[CandidateIntent, ...]:
+def _intents(
+    config: RolloutConfig, reference_heading_rad: float | None = None,
+) -> tuple[CandidateIntent, ...]:
     return (CandidateIntent("hold", True, 0, 1),) + tuple(
-        CandidateIntent(f"route_{i:02d}_{j:02d}", False, angle, shaft)
+        CandidateIntent(f"route_{i:02d}_{j:02d}", False, angle, shaft, reference_heading_rad)
         for i, angle in enumerate(config.heading_offsets_rad)
         for j, shaft in enumerate(config.shaft_factors)
     )
@@ -401,7 +411,9 @@ def _rollout(
             if intent.hold_current:
                 heading_ref = initial.heading_rad
             elif intent.heading_offset_rad != 0 and offset < config.avoidance_hold_s:
-                heading_ref = initial.heading_rad + intent.heading_offset_rad
+                anchor = (initial.heading_rad if intent.reference_heading_rad is None
+                          else intent.reference_heading_rad)
+                heading_ref = anchor + intent.heading_offset_rad
             else:
                 goal, index, _, _ = lookahead_target(
                     route.points_m, cumulative, (state.x_m, state.y_m), config.lookahead_m,
@@ -607,6 +619,55 @@ def _rule_gate(
     if motion is None:
         return result(GateStatus.REVIEW, "actual_ground_course_not_established")
     changes, speeds = motion
+    reference = assessment.continuation
+    if reference is not None:
+        # Measure action once from the episode anchor, not once per replan.
+        # Only committed samples count as past action; forecast is fresh.
+        current_course = atan2(rollout[0].ground_velocity_mps[1],
+                               rollout[0].ground_velocity_mps[0])
+        delta = wrap_angle_rad(current_course-reference.reference_course_rad)
+        past = tuple((m.time_s, wrap_angle_rad(m.course_rad-reference.reference_course_rad),
+                      m.speed_mps) for m in reference.committed_motion[:-1])
+        future = tuple((p.time_s, delta+c, speed)
+                       for p, c, speed in zip(rollout, changes, speeds))
+        combined = past+future
+        if any(abs(c) > reference.max_own_course_change_rad for _, c, _ in combined):
+            return result(GateStatus.BLOCK, "episode_course_bound_exceeded")
+        early_ref = tuple((c, speed) for t, c, speed in combined
+                          if t <= reference.acquired_at_s+cfg.action_window_s+1e-9)
+        if assessment.own_responsibility == Responsibility.MUTUAL_HEAD_ON:
+            reached = False
+            for c, _ in early_ref:
+                if c > cfg.initial_stand_on_course_tolerance_rad:
+                    return result(GateStatus.BLOCK, "episode_early_port_change")
+                if c <= -cfg.min_course_change_rad:
+                    reached = True
+                    break
+            if not reached:
+                return result(GateStatus.BLOCK, "episode_action_deadline_not_met")
+            # Do not repeatedly turn further right, nor undo the demonstrated
+            # turn before external clearance. All other candidate gates remain.
+            achieved = False
+            for _, c, _ in combined:
+                if c <= -cfg.min_course_change_rad:
+                    achieved = True
+                if achieved and c > -(cfg.min_course_change_rad
+                                      - cfg.initial_stand_on_course_tolerance_rad):
+                    return result(GateStatus.BLOCK, "episode_starboard_action_undone")
+            return result(GateStatus.PASS, "episode_starboard_action_proxy")
+        if assessment.own_responsibility == Responsibility.STAND_ON:
+            if any(abs(c) > cfg.initial_stand_on_course_tolerance_rad
+                   or abs(speed-reference.reference_speed_mps)
+                   > cfg.initial_stand_on_speed_tolerance_mps for _, c, speed in combined):
+                return result(GateStatus.BLOCK, "episode_stand_on_course_speed_changed")
+            return result(GateStatus.PASS, "episode_stand_on_course_speed_proxy")
+        if assessment.encounter == EncounterType.CROSSING_GIVE_WAY:
+            if not any(abs(c) >= cfg.min_course_change_rad
+                       or reference.reference_speed_mps-speed >= cfg.min_speed_reduction_mps
+                       for c, speed in early_ref):
+                return result(GateStatus.BLOCK, "episode_give_way_deadline_not_met")
+            return RuleGate(assessment.target_id, _crossing_proxy(rollout, target, cfg))
+        return result(GateStatus.REVIEW, "unsupported_episode_responsibility")
     early = tuple(i for i, p in enumerate(rollout)
                   if p.time_s-rollout[0].time_s <= cfg.action_window_s+1e-9)
     if assessment.own_responsibility == Responsibility.MUTUAL_HEAD_ON:
@@ -692,11 +753,13 @@ def plan_local_trajectories(
     contacts: Sequence[PlanningContact], water: StaticWater | None, now_s: float,
     traffic_snapshot_complete: bool, zero_current_no_wind: bool,
     navigation_regime: NavigationRegime, visibility: Visibility, own_status: VesselStatus,
+    joint_mode: JointPlanningMode = JointPlanningMode.PAIRWISE_REVIEW,
 ) -> LocalPlan:
     """Bounded offline candidate preference; pass explicit applicability and evidence.
 
     No unsafe best-effort fallback. Unknowns, missing latched contacts, multiple
-    duties or unsupported scope prevent a preferred candidate. Candidate rank
+    duties (unless the explicit bounded compatible-duty intersection is enabled)
+    or unsupported scope prevent a preferred candidate. Candidate rank
     is a conditional analysis result, never a control authorization.
     """
     if not zero_current_no_wind:
@@ -735,10 +798,13 @@ def plan_local_trajectories(
     applicable = (navigation_regime == NavigationRegime.INTERNATIONAL_OPEN_WATER
                   and visibility == Visibility.IN_SIGHT
                   and own_status == VesselStatus.ORDINARY_POWER_DRIVEN_UNDERWAY)
+    joint_mode = JointPlanningMode(joint_mode)
     targets = tuple(c.path for c in contacts)
     # Only one assessment snapshot for all candidates. Do not update Rule 13
     # state at simulated times or release a duty using a predicted passage.
-    intents = _intents(rollout_config)
+    anchor = (assessor.reference_heading(own_id)
+              if isinstance(assessor, ContinuingEncounterAssessor) else None)
+    intents = _intents(rollout_config, anchor)
     records = []
     for intent in intents:
         points, motion = _rollout(
@@ -790,7 +856,8 @@ def plan_local_trajectories(
                   or any(r.result.status != GateStatus.PASS for r in rules)
                   or not applicable or not traffic_snapshot_complete
                   or rollout_config.heading_error_bound_rad is None
-                  or encounters.unobserved_latched_overtaking_targets):
+                  or encounters.unobserved_latched_overtaking_targets
+                  or encounters.unobserved_continuation_targets):
                 status, reason = CandidateStatus.REVIEW, "incomplete_or_unsupported_evidence"
             else:
                 try:
@@ -805,8 +872,26 @@ def plan_local_trajectories(
     eligible = sorted((c for c in evaluations if c.status == CandidateStatus.ELIGIBLE),
                       key=lambda c: (c.metrics.score, c.intent.candidate_id))
     ranked = tuple(c.intent.candidate_id for c in eligible)
+    active = tuple(a for a in encounters.assessments
+                   if a.own_responsibility != Responsibility.NONE)
+    # This deliberately narrow joint gate resolves only the P5.2 "more
+    # than one active duty" trigger, not any individual uncertainty.
+    compatible = (
+        joint_mode == JointPlanningMode.COMPATIBLE_GIVE_WAY
+        and len(active) > 1 and not encounters.mixed_pairwise_duties
+        and not encounters.unresolved_targets
+        and not encounters.unobserved_latched_overtaking_targets
+        and not encounters.unobserved_continuation_targets
+        and all(not a.review_required and not a.conservative_assumption
+                and a.encounter in (EncounterType.HEAD_ON, EncounterType.CROSSING_GIVE_WAY)
+                for a in active)
+        and all(not a.review_required for a in encounters.assessments)
+    )
+    joint_resolution = ("compatible_active_duty_candidate_intersection" if compatible else
+                        "joint_or_pairwise_review_preserved" if encounters.requires_joint_review
+                        else "no_joint_review_trigger")
     global_review = (not applicable or not traffic_snapshot_complete
-                     or encounters.requires_joint_review)
+                     or (encounters.requires_joint_review and not compatible))
     if ranked and not global_review:
         status, reason, preferred = PlanStatus.RANKED, "conditional_research_ranking", ranked[0]
     elif global_review or any(c.status in (CandidateStatus.REVIEW, CandidateStatus.ROLLOUT_FAILED)
@@ -815,4 +900,4 @@ def plan_local_trajectories(
     else:
         status, reason, preferred = PlanStatus.NO_ELIGIBLE, "no_candidate_passed_all_gates", None
     return LocalPlan(status, reason, encounters, tuple(evaluations), ranked, preferred,
-                     profile.profile_id, condition_id)
+                     profile.profile_id, condition_id, joint_resolution)

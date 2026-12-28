@@ -182,6 +182,28 @@ class EncounterGeometry:
 
 
 @dataclass(frozen=True)
+class CommittedMotion:
+    time_s: float
+    course_rad: float
+    speed_mps: float
+
+
+@dataclass(frozen=True)
+class EncounterContinuation:
+    """Research-only episode reference, never a new legal classification."""
+
+    acquired_at_s: float
+    reference_heading_rad: float
+    reference_course_rad: float
+    reference_speed_mps: float
+    max_own_course_change_rad: float
+    committed_motion: tuple[CommittedMotion, ...]
+    instantaneous_encounter: EncounterType
+    instantaneous_reason: str
+    retained: bool
+
+
+@dataclass(frozen=True)
 class EncounterAssessment:
     own_id: str
     target_id: str
@@ -197,6 +219,7 @@ class EncounterAssessment:
     overtaking_vessel_id: str | None = None
     conservative_assumption: bool = False
     retained_overtaking_duty: bool = False
+    continuation: EncounterContinuation | None = None
 
 
 def _wrap(angle: float) -> float:
@@ -424,6 +447,7 @@ class MultiEncounterAssessment:
     unobserved_latched_overtaking_targets: tuple[str, ...]
     mixed_pairwise_duties: bool
     requires_joint_review: bool
+    unobserved_continuation_targets: tuple[str, ...] = ()
 
 
 class EncounterAssessor:
