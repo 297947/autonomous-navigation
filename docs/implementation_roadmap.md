@@ -184,9 +184,18 @@ Detailed report: [Candidate 14 continuous-curvature and robustness report](mmg_r
 
 **Acceptance**
 - Classification is invariant under equivalent coordinate-frame transforms.
-- Ambiguous/low-confidence cases are explicitly unclassified, not guessed.
+- Ambiguous/low-confidence cases are explicitly unclassified, or marked as conservative Rule 13/14 candidates with mandatory review; no implicit authority to manoeuvre.
 - Rule decisions are explainable and independently validated.
 - CPA/TCPA is treated as screening, not a complete collision-safety certificate.
+
+**Implementation status (2026-12-28; draft P5 branch)**
+- [x] P5.0 parameterized geometry/envelope and nominal multi-target CPA screening.
+- [x] P5.1 CV/CTRV/Kalman tracking, predicted-path screening and vessel model factory ([notes](p51_prediction_and_vessel_profiles.md)).
+- [x] P5.2 scoped encounter/role candidates, Rule 13 history, Rule 17 stage inputs, joint multi-target review and synthetic regression fixtures ([notes](p52_colregs_encounter_assessment.md)).
+- [ ] P5.3 oriented hull and uncertain, profile-dependent dynamic ship domain.
+- [ ] Independent traffic/encounter validation, inland/channel-specific applicability, candidate trajectory feasibility and integrated dynamic multi-vessel simulations.
+
+No full P5 acceptance or operational collision-safety claim is made.
 
 ### P6 — MMG-based MPC/NMPC
 

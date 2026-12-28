@@ -1,0 +1,190 @@
+{
+  "status": "synthetic_fixture_checks_not_real_navigation_validation",
+  "configuration": {
+    "max_observation_age_s": 10,
+    "min_ground_speed_mps": 0.2,
+    "min_closing_speed_mps": 0.05,
+    "head_on_ahead_deg": 10,
+    "reciprocal_course_tolerance_deg": 10,
+    "parallel_course_tolerance_deg": 10,
+    "max_heading_course_difference_deg": 20,
+    "bearing_uncertainty_deg": 2,
+    "course_uncertainty_deg": 2
+  },
+  "cases": [
+    {
+      "scenario": "head_on",
+      "screen_status": "potential_conflict",
+      "expected": "head_on",
+      "actual": "head_on",
+      "responsibility": "mutual_head_on",
+      "rules": [
+        7,
+        14
+      ],
+      "reason": "reciprocal_courses_mutual_ahead",
+      "review_required": false,
+      "matches": true
+    },
+    {
+      "scenario": "cross_starboard",
+      "screen_status": "potential_conflict",
+      "expected": "crossing_give_way",
+      "actual": "crossing_give_way",
+      "responsibility": "give_way",
+      "rules": [
+        7,
+        15,
+        16,
+        17
+      ],
+      "reason": "target_on_own_starboard_side",
+      "review_required": false,
+      "matches": true
+    },
+    {
+      "scenario": "cross_port",
+      "screen_status": "potential_conflict",
+      "expected": "crossing_stand_on",
+      "actual": "crossing_stand_on",
+      "responsibility": "stand_on",
+      "rules": [
+        7,
+        15,
+        16,
+        17
+      ],
+      "reason": "target_on_own_port_side",
+      "review_required": false,
+      "matches": true
+    },
+    {
+      "scenario": "own_overtakes",
+      "screen_status": "potential_conflict",
+      "expected": "overtaking",
+      "actual": "overtaking",
+      "responsibility": "give_way",
+      "rules": [
+        7,
+        13,
+        16,
+        17
+      ],
+      "reason": "own_approaching_from_target_stern_sector",
+      "review_required": false,
+      "matches": true
+    },
+    {
+      "scenario": "target_overtakes",
+      "screen_status": "potential_conflict",
+      "expected": "overtaking",
+      "actual": "overtaking",
+      "responsibility": "stand_on",
+      "rules": [
+        7,
+        13,
+        16,
+        17
+      ],
+      "reason": "target_approaching_from_own_stern_sector",
+      "review_required": false,
+      "matches": true
+    },
+    {
+      "scenario": "missing_heading",
+      "screen_status": "potential_conflict",
+      "expected": "unclassified",
+      "actual": "unclassified",
+      "responsibility": "unresolved",
+      "rules": [
+        7
+      ],
+      "reason": "heading_unavailable_never_substituted_with_course",
+      "review_required": true,
+      "matches": true
+    },
+    {
+      "scenario": "stale",
+      "screen_status": "unknown",
+      "expected": "unclassified",
+      "actual": "unclassified",
+      "responsibility": "unresolved",
+      "rules": [
+        7
+      ],
+      "reason": "stale_or_future_observation",
+      "review_required": true,
+      "matches": true
+    },
+    {
+      "scenario": "nominal_clear",
+      "screen_status": "no_nominal_conflict_in_window",
+      "expected": "unclassified",
+      "actual": "unclassified",
+      "responsibility": "unresolved",
+      "rules": [
+        7
+      ],
+      "reason": "nominal_screen_does_not_establish_rule7_no_risk",
+      "review_required": true,
+      "matches": true
+    },
+    {
+      "scenario": "missing_envelope_doubt",
+      "screen_status": "unknown",
+      "expected": "head_on",
+      "actual": "head_on",
+      "responsibility": "mutual_head_on",
+      "rules": [
+        7,
+        14
+      ],
+      "reason": "reciprocal_courses_mutual_ahead",
+      "review_required": true,
+      "matches": true
+    },
+    {
+      "scenario": "restricted_visibility",
+      "screen_status": "potential_conflict",
+      "expected": "unclassified",
+      "actual": "unclassified",
+      "responsibility": "unresolved",
+      "rules": [
+        7,
+        19
+      ],
+      "reason": "in_sight_rules_not_established",
+      "review_required": true,
+      "matches": true
+    },
+    {
+      "scenario": "narrow_channel",
+      "screen_status": "potential_conflict",
+      "expected": "unclassified",
+      "actual": "unclassified",
+      "responsibility": "unresolved",
+      "rules": [
+        7,
+        9
+      ],
+      "reason": "navigation_regime_out_of_scope",
+      "review_required": true,
+      "matches": true
+    }
+  ],
+  "matched_cases": 11,
+  "case_count": 11,
+  "multi_target": {
+    "give_way_to": [
+      "cross_starboard"
+    ],
+    "stand_on_against": [
+      "cross_port"
+    ],
+    "mutual_head_on_with": [
+      "head_on"
+    ],
+    "mixed_pairwise_duties": true,
+    "requires_joint_review": true
+  }
+}
