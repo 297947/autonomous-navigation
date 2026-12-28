@@ -34,8 +34,8 @@ from shipnav.local_planner.target_tracking import (
 )
 from shipnav.local_planner.trajectory_planner import (
     Actuators,
-    PlanStatus,
     PlanningContact,
+    PlanStatus,
     RankingWeights,
     ResearchLimits,
     RolloutConfig,
