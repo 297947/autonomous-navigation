@@ -26,7 +26,6 @@ from shipnav.local_planner.traffic_screen import ScreenStatus, TimedTarget, scre
 from shipnav.schemas.navigation import TargetShipState
 from shipnav.schemas.vessel import HullEnvelope
 
-
 NORMAL = VesselStatus.ORDINARY_POWER_DRIVEN_UNDERWAY
 CONFIG = EncounterConfig(
     max_observation_age_s=10,
