@@ -93,6 +93,10 @@ jobs:
         run: |
           ruff check src/shipnav/local_planner/colregs.py tests/test_p52_colregs.py scripts/run_p52_encounter_benchmark.py
           python scripts/run_p52_encounter_benchmark.py --json-out results/p52_encounter_synthetic_summary.json
+      - name: Lint and run P5.3 dynamic domain fixtures
+        run: |
+          ruff check src/shipnav/local_planner/dynamic_domain.py tests/test_p53_dynamic_domain.py scripts/run_p53_domain_benchmark.py
+          python scripts/run_p53_domain_benchmark.py --json-out results/p53_domain_synthetic_summary.json
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
@@ -178,6 +182,7 @@ jobs:
           name: target-vessel-design-and-mmg-prior
           path: |
             results/p52_encounter_synthetic_summary.json
+            results/p53_domain_synthetic_summary.json
             results/target_vessel_design_envelope.json
             results/target_cargo_1000t_empirical_mmg_prior.json
             results/target_cargo_1000t_yoshimura_formula_comparison.json
