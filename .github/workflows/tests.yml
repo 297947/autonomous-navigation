@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, work/enc-enu-navigation-graph]
 
 jobs:
   unit-tests:
