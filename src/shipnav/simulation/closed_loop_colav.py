@@ -365,6 +365,7 @@ class ClosedLoopResult:
     maximum_cross_track_m: float
     final_cross_track_m: float
     final_along_route_m: float
+    servo_diagnostics: tuple[dict, ...] = ()
 
 
 def _track_contacts(
@@ -585,7 +586,8 @@ def _replay_matches(actual: ShipState, expected: ShipState, tolerance: float) ->
 def run_closed_loop(
     setup: SimulationSetup, config: ClosedLoopConfig, tracking: TrackingConfig,
     encounter: EncounterConfig, targets: Sequence[ScriptedVessel], sensor: Sensor,
-    *, envelope: ManeuverEnvelope | None = None,
+    *, envelope: ManeuverEnvelope | None = None, rolling_response=None,
+    require_seed_reserve: bool = True,
 ) -> ClosedLoopResult:
     """Replan on fresh observations, execute only validated prefixes in simulator.
 
@@ -604,6 +606,11 @@ def run_closed_loop(
             or tracking.max_extrapolation_s < setup.rollout_config.horizon_s
             or any(t.legs[0].start_s > setup.now_s for t in targets)):
         raise ValueError("prefix must be strictly shorter than forecast and world must cover start")
+    rolling = None
+    if rolling_response is not None:
+        from shipnav.simulation.rolling_traffic import RollingTraffic
+        rolling = RollingTraffic(setup, rolling_response)
+        rolling.require_seed_reserve = require_seed_reserve
     tracker = TargetTracker(tracking)
     assessor = (EncounterAssessor(encounter) if config.continuation_policy is None else
                 ContinuingEncounterAssessor(encounter, config.continuation_policy))
@@ -684,14 +691,28 @@ def run_closed_loop(
         else:
             prefix = (config.recovery_execution_steps or config.execution_steps
                       if phase in (Phase.RECOVERING, Phase.REJOINED) else config.execution_steps)
+            rollout = chosen.rollout
+            if rolling is not None:
+                try:
+                    snapshot = replace(setup, initial=state, current=current,
+                                       route=route, now_s=now)
+                    chosen, rollout, commands = rolling.track(
+                        snapshot, plan, contacts, envelope, prefix)
+                except (ValueError, RuntimeError, ArithmeticError) as exc:
+                    status, reason = SimulationStatus.REVIEW_HALT, str(exc)
+                    chosen, prefix = None, 0
             for i in range(prefix):
                 previous = executed[-1]
-                prediction = chosen.rollout[i+1]
+                prediction = rollout[i+1]
                 dt = prediction.time_s-now
                 try:
-                    actual = model.step(state.model_copy(deep=True),
-                                        prediction.actuators.rudder_rad,
-                                        prediction.actuators.shaft_rps, dt)
+                    if rolling is not None:
+                        actual = rolling.replay(model, state, current, commands[i],
+                                                prediction.actuators, setup.limits)
+                    else:
+                        actual = model.step(state.model_copy(deep=True),
+                                            prediction.actuators.rudder_rad,
+                                            prediction.actuators.shaft_rps, dt)
                     if dt <= 0 or not _replay_matches(actual, prediction.state,
                                                        config.replay_numeric_tolerance):
                         raise ValueError("replay discrepancy")
@@ -786,4 +807,5 @@ def run_closed_loop(
         status, reason, phase, setup.profile.profile_id, tuple(cycles), tuple(executed),
         tuple(sorted(tid for tid in ids if assessor.active_duty(setup.own_id, tid) is not None)),
         tuple(sorted(pending)), min_gap, max_xte, xte, progress,
+        tuple(rolling.log) if rolling is not None else (),
     )

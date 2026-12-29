@@ -30,6 +30,7 @@ class TrackingExperiment:
         rudder_blend_rad=RUDDER_BLEND_RAD,
         response: ServoResponse | None = None,
         timed_route=False,
+        guided=False,
     ):
         if (
             profile.profile_id != limits.profile_id
@@ -70,6 +71,7 @@ class TrackingExperiment:
         self.previous = o.parameter(2)
         self.controls = o.variable(2, steps)
         self.route = o.parameter(3, steps) if timed_route else None
+        self.guide = o.parameter(2, steps) if guided else None
         x = self.initial
         last = self.previous
         cost = 0
@@ -79,7 +81,8 @@ class TrackingExperiment:
             o.subject_to(o.bounded(-limits.rudder_max_rad, c[0], limits.rudder_max_rad))
             o.subject_to(o.bounded(limits.shaft_min_rps, c[1], limits.shaft_max_rps))
             if response:
-                o.subject_to(o.bounded(-peak, change, peak))
+                if not response.saturated:
+                    o.subject_to(o.bounded(-peak, change, peak))
                 x, c, g = integrate(x, last, c)
                 change = c - last
             else:
@@ -113,6 +116,11 @@ class TrackingExperiment:
             cost += 0.04 * (change[0] / limits.rudder_rate_radps) ** 2
             cost += 0.1 * (change[1] / limits.shaft_rate_rps2) ** 2
             cost += 2 * (c[1] / profile.nominal_shaft_rate_rps - 1) ** 2
+            if guided:
+                if response and response.saturated:
+                    cost += 0.02 * ca.sumsqr((self.controls[:, i] - last) / peak)
+                cost += 10 * ((c[0] - self.guide[0, i]) / limits.rudder_rate_radps) ** 2
+                cost += 10 * ((c[1] - self.guide[1, i]) / limits.shaft_rate_rps2) ** 2
             last = c
         o.subject_to(graph.rhs(x, last, p)[2] >= 0)
         self._positions = ca.horzcat(*positions)
@@ -130,11 +138,18 @@ class TrackingExperiment:
         )
 
     def preview(
-        self, state: ShipState, current: Actuators, *, reference=None
+        self, state: ShipState, current: Actuators, *, reference=None, guide=None
     ) -> tuple[tuple[ShipState, Actuators], ...]:
         """Return the numerically replayed preview. Any failure aborts this offline run."""
         self.preview_error_m = None
         self.commands = ()
+        if self.guide is not None:
+            values = np.asarray(guide, dtype=float)
+            if values.shape != (self.controls.size2(), 2) or not np.isfinite(values).all():
+                raise ValueError("invalid actuator guide")
+            self.opti.set_value(self.guide, values.T)
+        elif guide is not None:
+            raise ValueError("actuator guide disabled")
         if self.route is not None:
             ref = np.asarray(reference, dtype=float)
             if ref.shape != (self.controls.size2(), 3) or not np.isfinite(ref).all():
@@ -164,6 +179,8 @@ class TrackingExperiment:
             self._guess if self._guess is not None else np.tile(prior, (self.controls.size2(), 1)).T
         )
         self._guess = None
+        if self.response and self.response.saturated and guide is not None:
+            guess = values.T
         o.set_initial(self.controls, guess)
         sol = o.solve()
         values = sol.value(self.controls).T

@@ -60,7 +60,8 @@ def observer(agent):
     return sample
 
 
-def independent(name, *, expanded=True):
+def independent(name, *, expanded=True, rolling_response=None, separation_m=140,
+                require_seed_reserve=True):
     a, b = fleet.pair(*fleet.cases()["overtaking"])
     a = enable(a)
     if expanded:
@@ -76,10 +77,13 @@ def independent(name, *, expanded=True):
         legs.append(TruthLeg(35, (2.5*cos(angle), 2.5*sin(angle)), angle))
     elif name != "steady":
         raise ValueError("unknown target behavior")
-    target = ScriptedVessel("B", (140, 0), b.setup.domain.hull, tuple(legs), b.setup.own_status)
+    target = ScriptedVessel("B", (separation_m, 0), b.setup.domain.hull,
+                            tuple(legs), b.setup.own_status)
     r = run_closed_loop(a.setup, a.config, a.tracking, a.encounter, (target,), observer(a),
-                        envelope=ENVELOPE)
+                        envelope=ENVELOPE, rolling_response=rolling_response,
+                        require_seed_reserve=require_seed_reserve)
     return {
+        **({"servo": r.servo_diagnostics} if rolling_response is not None else {}),
         "status": r.status, "reason": r.reason, "end_s": r.executed[-1].time_s,
         "min_gap_m": r.minimum_truth_hull_gap_bound_m, "max_xte_m": r.maximum_cross_track_m,
         "pending": r.pending_clearance_ids, "active": r.active_overtaking_ids,

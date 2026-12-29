@@ -311,3 +311,7 @@ jobs:
         with:
           name: p65-traffic
           path: results/p65_traffic.json
+      - name: Check P6.5 rolling servo replay and monitor halts
+        run: |
+          ruff check src/shipnav/simulation/rolling_traffic.py scripts/run_p652_rolling.py tests/test_p652_rolling.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p652_rolling.py
