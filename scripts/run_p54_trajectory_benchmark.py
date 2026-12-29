@@ -55,15 +55,16 @@ ENCOUNTER_CONFIG = EncounterConfig(5, 0.2, 0.05, 10, 10, 10, 20, 2, 2)
 TARGET_HULL = HullEnvelope(length_overall_m=35, maximum_beam_m=8, reference_offset_bound_m=0)
 
 
-def fixture(root: Path, *, water_domain="seawater", h_over_t=None, horizon_s=100.0):
-    key = "salt_fixture" if water_domain == "seawater" else "fresh_fixture"
+def fixture(root: Path, *, water_domain="seawater", h_over_t=None, horizon_s=100.0,
+            profile_id=None, random_seed=20261210, sample_count=1, sample_index=0):
+    key = profile_id or ("salt_fixture" if water_domain == "seawater" else "fresh_fixture")
     profile = prepare_cargo_profile(
         profile_id=key,
         design_basis=root/"data/reference_vessels/target_cargo_1000t_design_basis"/
         "design_envelope.yaml",
         dataset_path=root/"data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
         propeller_coefficient_path=root/"data/empirical_priors/wageningen_b_series_re2e6.csv",
-        random_seed=20261210, sample_count=1, sample_index=0,
+        random_seed=random_seed, sample_count=sample_count, sample_index=sample_index,
         water_domain=water_domain, h_over_t=h_over_t,
     ).profile
     h = profile.loading

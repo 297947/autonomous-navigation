@@ -196,7 +196,8 @@ Detailed report: [Candidate 14 continuous-curvature and robustness report](mmg_r
 - [x] P5.4 finite MMG candidate rollouts, sampled actuator/motion rechecks, conditional static chart and P5.3 dynamic gates, nominal rule proxies, weighted eligible-only ranking and no-preference handoff ([notes](p54_local_collision_avoidance_trajectory_planner.md)).
 - [x] P5.5 scoped offline recurrent own-ship MMG/traffic simulation, independent synthetic truth and replay gates, pending clearance history and recovery ([notes](p55_closed_loop_colav_simulation.md)).
 - [x] P5.6 opt-in bounded, committed-motion encounter continuation and compatible multiple active-duty candidate intersection; explicit per-pair clearance and review on unsupported cases ([notes](p56_joint_colav_continuity.md)).
-- [ ] Reciprocal multi-vessel dynamics/decision policies, mixed and uncertain duty conflict resolution, broader encounter transition validation. P5.5/P5.6 synthetic halts are not successful operational avoidance.
+- [x] P5.7 synchronous reciprocal multi-vessel MMG research simulation; independent per-vessel profiles, decisions and state, bilateral encounter consistency and all-pair atomic execution checks ([notes](p57_reciprocal_colav_simulation.md)).
+- [ ] P5.8 full multi-vessel encounter completion/recovery, mixed and uncertain duty conflict resolution and bounded forecast adaptation. Validate with additional vessel geometries/loading and independently sourced manoeuvring data. P5.5–P5.7 synthetic halts and short budget-complete prefixes are not successful operational avoidance.
 - [ ] Calibrate and independently validate domain parameters, manoeuvring bounds and uncertainty coverage using source-compatible data.
 - [ ] Independent traffic/encounter validation, inland/channel-specific applicability, candidate trajectory feasibility and integrated dynamic multi-vessel simulations.
 
