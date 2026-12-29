@@ -39,6 +39,11 @@ from shipnav.local_planner.encounter_continuity import (
     ContinuationPolicy,
     ContinuingEncounterAssessor,
 )
+from shipnav.local_planner.noncooperative import (
+    ManeuverEnvelope,
+    hold_clear,
+    select_independent,
+)
 from shipnav.local_planner.target_tracking import (
     IngestStatus,
     MotionModel,
@@ -580,6 +585,7 @@ def _replay_matches(actual: ShipState, expected: ShipState, tolerance: float) ->
 def run_closed_loop(
     setup: SimulationSetup, config: ClosedLoopConfig, tracking: TrackingConfig,
     encounter: EncounterConfig, targets: Sequence[ScriptedVessel], sensor: Sensor,
+    *, envelope: ManeuverEnvelope | None = None,
 ) -> ClosedLoopResult:
     """Replan on fresh observations, execute only validated prefixes in simulator.
 
@@ -587,6 +593,8 @@ def run_closed_loop(
     replay discrepancy, or synthetic truth/residual monitor violation. A new
     candidate is always required; never reuse an expired previous trajectory.
     """
+    if envelope is not None and config.prediction_model != MotionModel.CV:
+        raise ValueError("independent branches require a CV baseline")
     targets = tuple(targets)
     ids = {t.vessel_id for t in targets}
     if len(ids) != len(targets) or setup.own_id in ids:
@@ -622,6 +630,10 @@ def run_closed_loop(
         for evidence in snapshot.clearance:
             checked = _clearance_guard(evidence, lookup.get(evidence.target_id), state, setup,
                                        config, assessor, plan, now, complete)
+            if checked.accepted and envelope is not None and not hold_clear(
+                plan, setup, lookup[evidence.target_id], now, envelope
+            ):
+                checked = replace(checked, accepted=False, reason="alternative_hold_not_clear")
             checks.append(checked)
             active_episode = (isinstance(assessor, ContinuingEncounterAssessor)
                               and assessor.has_episode(setup.own_id, evidence.target_id))
@@ -633,6 +645,8 @@ def run_closed_loop(
         if replan_after_release:
             plan = _run_plan(setup, state, current, route, assessor, contacts, now, complete,
                          config.joint_mode)
+        if envelope is not None:
+            plan = select_independent(plan, setup, contacts, now, envelope)
         cleared = {c.target_id for c in checks if c.accepted}
         roles = {a.target_id: a for a in plan.encounters.assessments}
         for tid, a in roles.items():
@@ -662,7 +676,9 @@ def run_closed_loop(
         if not complete or pending_without_duty or plan.status == PlanStatus.REVIEW:
             status, reason = SimulationStatus.REVIEW_HALT, "fresh_plan_or_clearance_requires_review"
         elif plan.status != PlanStatus.RANKED or chosen is None:
-            status, reason = SimulationStatus.NO_ELIGIBLE, "no_fresh_preferred_candidate"
+            status = SimulationStatus.NO_ELIGIBLE
+            reason = (plan.reason if plan.reason == "no_robust_candidate"
+                      else "no_fresh_preferred_candidate")
         elif chosen.status != CandidateStatus.ELIGIBLE:
             status, reason = SimulationStatus.REVIEW_HALT, "preferred_candidate_not_eligible"
         else:

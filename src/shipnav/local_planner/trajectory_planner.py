@@ -716,6 +716,9 @@ def _rule_gate(
                        for c, speed in early_ref):
                 return result(GateStatus.BLOCK, "episode_give_way_deadline_not_met")
             return RuleGate(assessment.target_id, _crossing_proxy(rollout, target, cfg))
+        if (assessment.encounter == EncounterType.OVERTAKING
+                and assessment.own_responsibility == Responsibility.GIVE_WAY):
+            return result(GateStatus.PASS, "episode_overtaking_keep_clear_duty_retained")
         return result(GateStatus.REVIEW, "unsupported_episode_responsibility")
     early = tuple(i for i, p in enumerate(rollout)
                   if p.time_s-rollout[0].time_s <= cfg.action_window_s+1e-9)

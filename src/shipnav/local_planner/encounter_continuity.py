@@ -41,8 +41,11 @@ class ContinuationPolicy:
     max_target_innovation_m: float
     max_own_course_change_rad: float
     max_committed_samples: int
+    continue_overtaking: bool = False
 
     def __post_init__(self) -> None:
+        if type(self.continue_overtaking) is not bool:
+            raise ValueError("overtaking continuation needs explicit boolean opt-in")
         if not all(isfinite(v) and v > 0 for v in (
             self.max_episode_age_s, self.max_observation_gap_s,
             self.max_target_heading_change_rad, self.max_target_course_change_rad,
@@ -153,8 +156,24 @@ class ContinuingEncounterAssessor(EncounterAssessor):
             return "episode_or_observation_gap_budget_exceeded"
         if gap == 0 and target != e.target_latest:
             return "same_timestamp_target_observation_changed"
+        overtaking = e.initial.encounter == EncounterType.OVERTAKING
+        if overtaking:
+            duty = self.active_duty(own.vessel_id, target.vessel_id)
+            if (duty is None or duty.conservative_assumption
+                    or duty.overtaking_vessel_id != e.initial.overtaking_vessel_id):
+                return "overtaking_history_mismatch"
+        # Crossing the stern-sector boundary cannot cancel a confirmed own
+        # give-way duty. Never infer stand-on privileges from sector doubt.
+        same_own_duty = (
+            overtaking and e.initial.overtaking_vessel_id == own.vessel_id
+            and raw.overtaking_vessel_id == own.vessel_id
+            and raw.reason == "rule13_c_conservative_own_overtaking_assumption"
+        )
         if (raw.geometry is None or raw.reason == "heading_and_ground_course_inconsistent"
-                or raw.conservative_assumption or raw.encounter == EncounterType.OVERTAKING
+                or (raw.conservative_assumption and not same_own_duty)
+                or (raw.encounter == EncounterType.OVERTAKING and (
+                    not overtaking or raw.overtaking_vessel_id != e.initial.overtaking_vessel_id
+                ))
                 or context.risk == RiskEvidence.DOUBT):
             return "instantaneous_evidence_unresolved_or_possible_rule13"
         if (e.initial.own_responsibility == Responsibility.STAND_ON
@@ -184,8 +203,12 @@ class ContinuingEncounterAssessor(EncounterAssessor):
         episode = self._episodes.get(key)
         if episode is None:
             raw = super().assess(own, target, context, now_s=now_s)
-            if (raw.encounter in (EncounterType.HEAD_ON, EncounterType.CROSSING_GIVE_WAY,
-                                  EncounterType.CROSSING_STAND_ON)
+            acquire = raw.encounter in (
+                EncounterType.HEAD_ON, EncounterType.CROSSING_GIVE_WAY,
+                EncounterType.CROSSING_STAND_ON,
+            ) or (self.policy.continue_overtaking and raw.encounter == EncounterType.OVERTAKING
+                  and not raw.retained_overtaking_duty and not raw.conservative_assumption)
+            if (acquire
                     and not raw.review_required and context.risk == RiskEvidence.POTENTIAL
                     and own.observed_at_s == target.observed_at_s == now_s):
                 episode = _Episode(raw, own, target, target, own, [_motion(own)])
@@ -209,6 +232,7 @@ class ContinuingEncounterAssessor(EncounterAssessor):
         self._last_time[self._key(*key)] = now_s
         return replace(
             episode.initial, risk=context.risk, geometry=raw.geometry,
+            retained_overtaking_duty=episode.initial.encounter == EncounterType.OVERTAKING,
             reason="bounded_committed_encounter_continuation",
             continuation=self._reference(episode, raw, True),
         )

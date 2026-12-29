@@ -253,3 +253,22 @@ jobs:
             results/target_cargo_1000t_water_domain_mmg_comparison.json
             results/target_cargo_1000t_ybeta_model_form_comparison.json
           if-no-files-found: ignore
+
+  overtaking-scenarios:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install simulation dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Check P5.14 independent scenarios and overtaking continuity
+        run: |
+          ruff check src/shipnav/local_planner/noncooperative.py scripts/run_p514_overtaking.py tests/test_p514_overtaking.py
+          python -m scripts.run_p514_overtaking --json-out results/p514_overtaking.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p514-overtaking
+          path: results/p514_overtaking.json
+          if-no-files-found: error
