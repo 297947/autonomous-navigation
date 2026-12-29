@@ -78,3 +78,23 @@ Both trajectories initially move slightly farther from the line and remain
 offset at 20 s. No obstacle, encounter, finite route, chart, continuous servo,
 fallback or timing guarantee is represented. Never dispatch these previews
 to a vessel or substitute this motion replay for P5 safety screening.
+
+### Extended run and open convergence issue
+
+[60 s local results](../results/p63_tracking_60s.json), Python 3.12 and CasADi
+3.7.2, one OpenBLAS thread. Reproduce with the same run function.
+
+    from scripts.run_p63_tracking import run
+    cases = [run(cycles=60), run("large", -5., cycles=60)]
+
+The reference stopped before applying sample 42 (IPOPT iteration limit).
+Replaying the first 41 recorded samples and resetting the initial guess to
+the current actuators reproduced the limit. The last unsuccessful cold-start
+iterate was inspected for diagnosis only. At the 12 predicted endpoints,
+midship speed was about 0.00010–0.00035 m/s below the 4.5 m/s drag knot.
+Rudder beta changed from -0.000736 to +0.000737 rad between predicted
+seconds 7 and 8, crossing the gamma switch (0.306 to 0.605). This does not
+identify the cause. Check intermediate RK stages and directional derivatives
+before changing the optimizer. Keep the exact numeric model for replay.
+The large hull finished 60 samples with a final signed offset of +0.069 m.
+Do not count the interrupted run as a completed tracking experiment.
