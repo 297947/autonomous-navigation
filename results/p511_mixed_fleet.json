@@ -1,0 +1,374 @@
+{
+  "config": {
+    "execution_steps": 10,
+    "max_cycles": 55,
+    "max_vessels": 2,
+    "minimum_truth_hull_gap_m": 10,
+    "residual_replan_fraction": 0.6
+  },
+  "completed": 2,
+  "total": 4,
+  "completion_fraction": 0.5,
+  "cases": {
+    "mixed": {
+      "encounter": "head_on",
+      "status": "route_rejoined_in_simulation",
+      "end_s": 228.0,
+      "event": null,
+      "synchronized": true,
+      "minimum_committed_gap_m": 42.32882012459453,
+      "passed_at_s": 82.0,
+      "bilateral_clearance_s": 100.0,
+      "initial_decisions": [
+        {
+          "id": "A",
+          "encounters": [
+            [
+              "B",
+              "head_on",
+              "mutual_head_on"
+            ]
+          ],
+          "candidate_count": 11,
+          "motion_static_rule_pass": 4,
+          "traffic_conflicts_after_rules": 0,
+          "chosen": "route_01_00"
+        },
+        {
+          "id": "B",
+          "encounters": [
+            [
+              "A",
+              "head_on",
+              "mutual_head_on"
+            ]
+          ],
+          "candidate_count": 11,
+          "motion_static_rule_pass": 5,
+          "traffic_conflicts_after_rules": 0,
+          "chosen": "route_01_00"
+        }
+      ],
+      "agents": [
+        {
+          "id": "A",
+          "profile": "A_small",
+          "vessel": "small",
+          "loading": "reference",
+          "mass_kg": 800000.0,
+          "draft_m": 2.75,
+          "length_m": 48.5,
+          "nominal_speed_mps": 4.5,
+          "rpm": 171.81801325735378,
+          "turn_proxy_m": 197.8819377570711,
+          "peak_cross_track_m": 73.85127076373101,
+          "final_cross_track_m": 2.3762095282530225,
+          "padded_margin_m": 98.52912322804863,
+          "phase": "route_rejoined",
+          "pending": [],
+          "final_position_m": [
+            983.5090711857183,
+            2.3762095282530225
+          ]
+        },
+        {
+          "id": "B",
+          "profile": "B_large",
+          "vessel": "large",
+          "loading": "reference",
+          "mass_kg": 1250000.0,
+          "draft_m": 3.2,
+          "length_m": 56.5,
+          "nominal_speed_mps": 4.5,
+          "rpm": 137.53890302819184,
+          "turn_proxy_m": 291.75017721081474,
+          "peak_cross_track_m": 73.30886874100483,
+          "final_cross_track_m": 3.5167172598700898,
+          "padded_margin_m": 95.03624511369702,
+          "phase": "route_rejoined",
+          "pending": [],
+          "final_position_m": [
+            -272.1937726497012,
+            -3.5167172598700898
+          ]
+        }
+      ],
+      "matches": true
+    },
+    "loading": {
+      "encounter": "head_on",
+      "status": "route_rejoined_in_simulation",
+      "end_s": 212.0,
+      "event": null,
+      "synchronized": true,
+      "minimum_committed_gap_m": 34.276480987720774,
+      "passed_at_s": 82.0,
+      "bilateral_clearance_s": 100.0,
+      "initial_decisions": [
+        {
+          "id": "A",
+          "encounters": [
+            [
+              "B",
+              "head_on",
+              "mutual_head_on"
+            ]
+          ],
+          "candidate_count": 11,
+          "motion_static_rule_pass": 5,
+          "traffic_conflicts_after_rules": 0,
+          "chosen": "route_01_00"
+        },
+        {
+          "id": "B",
+          "encounters": [
+            [
+              "A",
+              "head_on",
+              "mutual_head_on"
+            ]
+          ],
+          "candidate_count": 11,
+          "motion_static_rule_pass": 5,
+          "traffic_conflicts_after_rules": 0,
+          "chosen": "route_01_00"
+        }
+      ],
+      "agents": [
+        {
+          "id": "A",
+          "profile": "A_cargo_48",
+          "vessel": "cargo_48",
+          "loading": "light",
+          "mass_kg": 900000.0,
+          "draft_m": 2.6999999999999993,
+          "length_m": 51.5,
+          "nominal_speed_mps": 4.5,
+          "rpm": 147.79508108342156,
+          "turn_proxy_m": 246.12883594523836,
+          "peak_cross_track_m": 69.61986863785795,
+          "final_cross_track_m": 8.15867538869351,
+          "padded_margin_m": 101.23988461502812,
+          "phase": "route_rejoined",
+          "pending": [],
+          "final_position_m": [
+            916.9765527850236,
+            8.15867538869351
+          ]
+        },
+        {
+          "id": "B",
+          "profile": "B_cargo_48",
+          "vessel": "cargo_48",
+          "loading": "reference",
+          "mass_kg": 1000000.0,
+          "draft_m": 3.0,
+          "length_m": 51.5,
+          "nominal_speed_mps": 4.5,
+          "rpm": 150.25716919537552,
+          "turn_proxy_m": 250.48544610520347,
+          "peak_cross_track_m": 70.26826941102225,
+          "final_cross_track_m": 0.07679984838116216,
+          "padded_margin_m": 100.59148384186385,
+          "phase": "route_rejoined",
+          "pending": [],
+          "final_position_m": [
+            -201.73335156900708,
+            -0.07679984838116216
+          ]
+        }
+      ],
+      "matches": true
+    },
+    "crossing": {
+      "encounter": "crossing",
+      "status": "no_conditionally_eligible_candidate",
+      "end_s": 0.0,
+      "event": {
+        "time_s": 0.0,
+        "reason": "no_local_preference",
+        "vessel_id": "B",
+        "peer_id": null,
+        "value": null
+      },
+      "synchronized": true,
+      "minimum_committed_gap_m": null,
+      "passed_at_s": null,
+      "bilateral_clearance_s": null,
+      "initial_decisions": [
+        {
+          "id": "A",
+          "encounters": [
+            [
+              "B",
+              "crossing_give_way",
+              "give_way"
+            ]
+          ],
+          "candidate_count": 11,
+          "motion_static_rule_pass": 9,
+          "traffic_conflicts_after_rules": 4,
+          "chosen": "route_02_01"
+        },
+        {
+          "id": "B",
+          "encounters": [
+            [
+              "A",
+              "crossing_stand_on",
+              "stand_on"
+            ]
+          ],
+          "candidate_count": 11,
+          "motion_static_rule_pass": 2,
+          "traffic_conflicts_after_rules": 2,
+          "chosen": null
+        }
+      ],
+      "agents": [
+        {
+          "id": "A",
+          "profile": "A_small",
+          "vessel": "small",
+          "loading": "reference",
+          "mass_kg": 800000.0,
+          "draft_m": 2.75,
+          "length_m": 48.5,
+          "nominal_speed_mps": 4.5,
+          "rpm": 171.81801325735378,
+          "turn_proxy_m": 197.8819377570711,
+          "peak_cross_track_m": 0.0,
+          "final_cross_track_m": 0.0,
+          "padded_margin_m": null,
+          "phase": "avoidance_pending_clearance",
+          "pending": [
+            "B"
+          ],
+          "final_position_m": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "B",
+          "profile": "B_large",
+          "vessel": "large",
+          "loading": "reference",
+          "mass_kg": 1250000.0,
+          "draft_m": 3.2,
+          "length_m": 56.5,
+          "nominal_speed_mps": 4.5,
+          "rpm": 137.53890302819184,
+          "turn_proxy_m": 291.75017721081474,
+          "peak_cross_track_m": 0.0,
+          "final_cross_track_m": 0.0,
+          "padded_margin_m": null,
+          "phase": "avoidance_pending_clearance",
+          "pending": [
+            "A"
+          ],
+          "final_position_m": [
+            360.0,
+            -360.0
+          ]
+        }
+      ],
+      "matches": true
+    },
+    "overtaking": {
+      "encounter": "overtaking",
+      "status": "no_conditionally_eligible_candidate",
+      "end_s": 0.0,
+      "event": {
+        "time_s": 0.0,
+        "reason": "no_local_preference",
+        "vessel_id": "B",
+        "peer_id": null,
+        "value": null
+      },
+      "synchronized": true,
+      "minimum_committed_gap_m": null,
+      "passed_at_s": null,
+      "bilateral_clearance_s": null,
+      "initial_decisions": [
+        {
+          "id": "A",
+          "encounters": [
+            [
+              "B",
+              "overtaking",
+              "give_way"
+            ]
+          ],
+          "candidate_count": 11,
+          "motion_static_rule_pass": 11,
+          "traffic_conflicts_after_rules": 7,
+          "chosen": "route_03_00"
+        },
+        {
+          "id": "B",
+          "encounters": [
+            [
+              "A",
+              "overtaking",
+              "stand_on"
+            ]
+          ],
+          "candidate_count": 11,
+          "motion_static_rule_pass": 3,
+          "traffic_conflicts_after_rules": 3,
+          "chosen": null
+        }
+      ],
+      "agents": [
+        {
+          "id": "A",
+          "profile": "A_small",
+          "vessel": "small",
+          "loading": "reference",
+          "mass_kg": 800000.0,
+          "draft_m": 2.75,
+          "length_m": 48.5,
+          "nominal_speed_mps": 4.5,
+          "rpm": 171.81801325735378,
+          "turn_proxy_m": 197.8819377570711,
+          "peak_cross_track_m": 0.0,
+          "final_cross_track_m": 0.0,
+          "padded_margin_m": null,
+          "phase": "avoidance_pending_clearance",
+          "pending": [
+            "B"
+          ],
+          "final_position_m": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "B",
+          "profile": "B_large",
+          "vessel": "large",
+          "loading": "reference",
+          "mass_kg": 1250000.0,
+          "draft_m": 3.2,
+          "length_m": 56.5,
+          "nominal_speed_mps": 2.5,
+          "rpm": 72.9516893500165,
+          "turn_proxy_m": 440.8102756957802,
+          "peak_cross_track_m": 0.0,
+          "final_cross_track_m": 0.0,
+          "padded_margin_m": null,
+          "phase": "avoidance_pending_clearance",
+          "pending": [
+            "A"
+          ],
+          "final_position_m": [
+            140.0,
+            0.0
+          ]
+        }
+      ],
+      "matches": true
+    }
+  }
+}

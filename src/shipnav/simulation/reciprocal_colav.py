@@ -27,6 +27,7 @@ from shipnav.local_planner.dynamic_domain import (
 )
 from shipnav.local_planner.encounter_continuity import ContinuingEncounterAssessor
 from shipnav.local_planner.target_tracking import TargetTracker, TrackingConfig
+from shipnav.local_planner.traffic_screen import ScreenStatus
 from shipnav.local_planner.trajectory_planner import (
     Actuators,
     CandidateEvaluation,
@@ -122,6 +123,9 @@ class AgentCycle:
     traffic_gates: tuple[tuple[str, str], ...]
     cross_track_m: float
     course_error_rad: float | None
+    candidate_count: int = 0
+    rule_compatible_count: int = 0
+    traffic_conflicts_after_rules: int = 0
 
 
 @dataclass(frozen=True)
@@ -423,6 +427,10 @@ def _monitor(
 
 def _agent_cycle(a: _Agent, d: _Decision) -> AgentCycle:
     chosen = d.chosen
+    compatible = [c for c in d.plan.candidates
+                  if c.motion_gate.status == c.static_gate.status == GateStatus.PASS
+                  and len(c.rule_gates) == len(d.contacts)
+                  and all(g.result.status == GateStatus.PASS for g in c.rule_gates)]
     return AgentCycle(
         a.id, a.spec.setup.profile.profile_id, d.plan.status, d.plan.preferred_candidate_id,
         a.phase, d.tracks, tuple((r.target_id, str(r.encounter), str(r.own_responsibility))
@@ -437,7 +445,9 @@ def _agent_cycle(a: _Agent, d: _Decision) -> AgentCycle:
         () if chosen is None else tuple((g.target_id, str(g.result.status), g.result.reason)
                                         for g in chosen.rule_gates),
         () if chosen is None else tuple((g.target_id, str(g.status)) for g in chosen.traffic),
-        a.cross_track, a.course_error,
+        a.cross_track, a.course_error, len(d.plan.candidates), len(compatible),
+        sum(any(g.status == ScreenStatus.POTENTIAL_CONFLICT for g in c.traffic)
+            for c in compatible),
     )
 
 

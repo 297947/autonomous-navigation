@@ -200,7 +200,9 @@ Detailed report: [Candidate 14 continuous-curvature and robustness report](mmg_r
 - [x] [P5.8](p58_adaptive_replan.md) residual-triggered replanning and sustained reciprocal head-on recovery in two synthetic two-vessel scenarios with external clearance evidence.
 - [x] [P5.9](p59_corridor.md) oriented straight corridor with asymmetric widths, hull padding and an expanded set of heading offsets. Reproduce a 400 m synthetic passage and preserve the 200 m infeasibility case.
 - [x] [P5.10](p510_cargo.md) explicit cargo hull, loading, hardware and speed inputs. Rebuild conditional MMG profiles and compare six synthetic scenarios.
-- [ ] Calibrate against independent loading curves, propulsion records and manoeuvring trials. Exercise mixed-size vessels throughout reciprocal passage and route recovery.
+- [x] [P5.11](p511_mixed_fleet.md) mixed-size and mixed-loading reciprocal head-on simulations, finite-window MMG turn probes, and stand-on conflict diagnostics for crossing and overtaking.
+- [ ] Investigate joint feasibility when every stand-on-compatible action conflicts with a constant-velocity forecast. Retain independent replay, role and domain checks.
+- [ ] Calibrate against independent loading curves, propulsion records and manoeuvring trials.
 - [ ] Investigate trade-offs between lateral excursion and peer separation, clearance without a timed fixture and recovery in tighter corridors.
 - [ ] Extend to three or more active vessels, mixed and uncertain duties, independent clearance evidence and improved turning forecasts. Validate with additional vessel geometries/loading and independently sourced manoeuvring data. P5.5–P5.7 synthetic halts and short budget-complete prefixes are not successful operational avoidance.
 - [ ] Calibrate and independently validate domain parameters, manoeuvring bounds and uncertainty coverage using source-compatible data.
