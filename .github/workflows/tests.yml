@@ -301,3 +301,13 @@ jobs:
         run: |
           ruff check src/shipnav/ship_model/servo_mmg.py src/shipnav/local_planner/nmpc_tracking.py scripts/run_p64_servo.py tests/test_p64_servo.py
           OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p64_servo.py
+      - name: Check P6.5 robust traffic refinement
+        run: |
+          ruff check src/shipnav/local_planner/nmpc_traffic.py scripts/run_p65_traffic.py tests/test_p65_traffic.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p65_traffic.py
+          OPENBLAS_NUM_THREADS=1 python -m scripts.run_p65_traffic > results/p65_traffic.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p65-traffic
+          path: results/p65_traffic.json

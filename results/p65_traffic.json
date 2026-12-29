@@ -1,0 +1,94 @@
+{
+  "casadi": "3.7.2",
+  "horizon_s": 100,
+  "cases": {
+    "head": {
+      "status": "verified_preview",
+      "encounter": "head_on",
+      "seed": "route_02_00",
+      "hold_first_possible_s": 71.0,
+      "seed_gaps_m": [
+        68.91989043288946,
+        99.82431935348362,
+        37.825325178864375,
+        83.16780409312898
+      ],
+      "iterations": 41,
+      "gaps_m": [
+        69.28505795851996,
+        98.89154185788671,
+        39.38640245348916,
+        89.44557705866423
+      ],
+      "seed_peak_m": 121.57580319761792,
+      "peak_m": 115.55609081563222,
+      "end_xy_m": [
+        414.6813678506616,
+        -115.55609081563222
+      ],
+      "elapsed_s": 8.108882822999988
+    },
+    "cross": {
+      "status": "verified_preview",
+      "encounter": "crossing_give_way",
+      "seed": "route_03_01",
+      "hold_first_possible_s": 66.0,
+      "seed_gaps_m": [
+        51.23525015822984,
+        70.43815593903757,
+        32.21952122850037,
+        29.070039588865868
+      ],
+      "iterations": 28,
+      "gaps_m": [
+        66.6641163183044,
+        86.05547695108912,
+        47.11923701861016,
+        37.063132242450564
+      ],
+      "seed_peak_m": 167.44058592500105,
+      "peak_m": 125.71879646201631,
+      "end_xy_m": [
+        341.0584587714758,
+        -125.71879646201631
+      ],
+      "elapsed_s": 5.936670792000001
+    },
+    "slow": {
+      "status": "verified_preview",
+      "encounter": "overtaking",
+      "seed": "route_01_00",
+      "hold_first_possible_s": 61.0,
+      "seed_gaps_m": [
+        25.92650485405776,
+        19.126788772466064,
+        31.810241528198297,
+        20.127931806716976
+      ],
+      "iterations": 82,
+      "gaps_m": [
+        27.0060977600129,
+        19.733200836106732,
+        33.90650479195958,
+        22.339285110656192
+      ],
+      "seed_peak_m": 64.07682645167264,
+      "peak_m": 58.08253748997895,
+      "end_xy_m": [
+        435.3442914945586,
+        -58.08253748997895
+      ],
+      "elapsed_s": 10.094277468000001
+    },
+    "intrusion": {
+      "status": "review",
+      "reason": "no_candidate_passed_all_gates",
+      "elapsed_s": 0.9189690040000187
+    },
+    "missing": {
+      "status": "review",
+      "reason": "no_preference_without_external_review",
+      "elapsed_s": 0.7268726939999794
+    }
+  }
+}
