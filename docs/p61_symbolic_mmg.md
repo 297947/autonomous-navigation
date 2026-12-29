@@ -98,3 +98,34 @@ identify the cause. Check intermediate RK stages and directional derivatives
 before changing the optimizer. Keep the exact numeric model for replay.
 The large hull finished 60 samples with a final signed offset of +0.069 m.
 Do not count the interrupted run as a completed tracking experiment.
+
+### P6.3 convergence follow-up
+
+    OPENBLAS_NUM_THREADS=1 python -m scripts.run_p63_convergence > results/p63_convergence.json
+
+[Paired results and restart diagnostics](../results/p63_convergence.json).
+Keep the previous reports as the unmodified baseline. Pass
+`rudder_blend_rad=0.0` to the tracking experiment to reproduce that formulation.
+The default symbolic MMG remains exact. Only TrackingExperiment opts into
+a C2 transition in the rudder inflow coefficient. With half-width w = 0.001
+rad, clamp t = (beta_R / w + 1) / 2 to [0, 1] and interpolate from gamma
+minus to gamma plus with weight t³(10 − 15t + 6t²). This preserves zero lateral
+inflow at zero beta_R and both outer branches. The width is an experimental
+choice, not a calibrated physical parameter. Drag interpolation is unchanged.
+
+The script reconstructs the cycle 42 initial state from the archived numeric
+history. The last rejected cold-start iterate had opposite signs at RK4
+stages 2 and 3 in prediction step 8. All 48 stage speeds were below the
+4.5 m/s knot. Changing only the rudder transition made all four nonzero
+widths converge in 11 iterations in this probe. This supports sensitivity to
+the switch without establishing a unique cause for every failure.
+
+The paired experiment holds offsets, solver tolerances, iteration budget,
+weights, limits and independent numeric replay fixed. Exact runs stopped
+before cycles 42 and 14 for reference and light respectively. The blended
+runs finished 60 cycles each across all six designs. The worst Euclidean
+position difference between optimizer and exact replay over the 12 predicted
+samples per solve was below 0.000046 m. This measures model discrepancy for
+the same controls, not route error or real-world precision. Only the first
+exact replay sample advances the simulation. Failed solves never advance it.
+Six synthetic straight-line cases cannot establish general convergence.

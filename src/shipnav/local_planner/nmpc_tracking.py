@@ -11,6 +11,9 @@ from shipnav.ship_model.mmg_symbolic import build_symbolic_mmg
 from shipnav.ship_model.model_factory import create_dynamics_model
 from shipnav.ship_model.vessel_profile import VesselProfile
 
+# Optimizer only. Independent replay always uses the unmodified numeric backend.
+RUDDER_BLEND_RAD = 1e-3
+
 
 class TrackingExperiment:
     """Single shooting with actual actuator samples, held for one second as in P5."""
@@ -22,6 +25,8 @@ class TrackingExperiment:
         origin=(0.0, 0.0),
         heading=0.0,
         steps=12,
+        *,
+        rudder_blend_rad=RUDDER_BLEND_RAD,
     ):
         if (
             profile.profile_id != limits.profile_id
@@ -45,9 +50,12 @@ class TrackingExperiment:
         ):
             raise ValueError("invalid tracking case")
         self.model = create_dynamics_model(profile)
-        graph = build_symbolic_mmg(self.model)
+        graph = build_symbolic_mmg(self.model, rudder_blend_rad=rudder_blend_rad)
         p = graph.parameters(self.model)
         self.limits = limits
+        self.rudder_blend_rad = rudder_blend_rad
+        self.preview_error_m = None
+        positions = []
         self._guess = None
         self.opti = o = ca.Opti()
         self.initial = o.parameter(6)
@@ -64,6 +72,7 @@ class TrackingExperiment:
             o.subject_to(o.bounded(-limits.rudder_rate_radps, change[0], limits.rudder_rate_radps))
             o.subject_to(o.bounded(-limits.shaft_rate_rps2, change[1], limits.shaft_rate_rps2))
             x, g = graph.step(x, c, p, 1.0)
+            positions.append(x[:2])
             o.subject_to(g >= 0)
             speed2 = x[3] ** 2 + x[4] ** 2
             o.subject_to(
@@ -82,6 +91,7 @@ class TrackingExperiment:
             cost += 2 * (c[1] / profile.nominal_shaft_rate_rps - 1) ** 2
             last = c
         o.subject_to(graph.rhs(x, last, p)[2] >= 0)
+        self._positions = ca.horzcat(*positions)
         o.minimize(cost)
         o.solver(
             "ipopt",
@@ -99,6 +109,7 @@ class TrackingExperiment:
         self, state: ShipState, current: Actuators
     ) -> tuple[tuple[ShipState, Actuators], ...]:
         """Return the numerically replayed preview. Any failure aborts this offline run."""
+        self.preview_error_m = None
         reason = _motion_reason(state, current, self.limits)
         if reason:
             raise ValueError(reason)
@@ -127,6 +138,11 @@ class TrackingExperiment:
         if not sol.stats()["success"] or not np.isfinite(values).all():
             raise RuntimeError("invalid IPOPT solution")
         replayed = self.replay(state, current, values)
+        xy = np.array([(s.x_m, s.y_m) for s, _ in replayed])
+        difference = sol.value(self._positions).T - xy
+        if not np.isfinite(difference).all():
+            raise RuntimeError("nonfinite tracking prediction")
+        self.preview_error_m = float(np.max(np.linalg.norm(difference, axis=1)))
         self._guess = np.vstack((values[1:], values[-1])).T
         return replayed
 

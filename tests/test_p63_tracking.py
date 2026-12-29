@@ -41,3 +41,47 @@ def test_preview_and_invalid_state(case):
     assert abs(preview[-1][0].y_m) < 5
     with pytest.raises(ValueError):
         solver.preview(state.model_copy(update={"surge_mps": 8.0}), case["current"])
+
+
+def test_cycle_42_restart_and_exact_replay():
+    from scripts.run_p63_convergence import restart_case
+
+    profile, limits, state, current = restart_case()
+    assert state.y_m == pytest.approx(-0.02604858, abs=1e-6)
+    solver = TrackingExperiment(profile, limits)
+    preview = solver.preview(state, current)
+    assert len(preview) == 12
+    assert solver.preview_error_m < 0.01
+    for replayed, c in preview:
+        state = solver.model.step(state, c.rudder_rad, c.shaft_rps, 1.0)
+        assert replayed == state
+
+
+def test_switch_derivatives_and_unchanged_outer_branches(case):
+    import numpy as np
+
+    from shipnav.ship_model.mmg_symbolic import build_symbolic_mmg
+    from shipnav.ship_model.model_factory import create_dynamics_model
+
+    model = create_dynamics_model(case["profile"])
+    raw = build_symbolic_mmg(model)
+    blend = build_symbolic_mmg(model, rudder_blend_rad=0.001)
+    p = raw.parameters(model)
+    c = [0.1, 2.5]
+    for v in (-0.1, 0.1, 0.0):
+        x = [0, 0, 0, 4.17, v, 0]
+        np.testing.assert_allclose(
+            blend.rhs(x, c, p)[0], raw.rhs(x, c, p)[0], rtol=1e-12, atol=1e-13
+        )
+
+    x = [0, 0, 0, 4.17, 0, 0]
+
+    def slope(dv):
+        return (blend.rhs([0, 0, 0, 4.17, dv, 0], c, p)[0] - blend.rhs(x, c, p)[0]) / dv
+
+    jac = blend.jacobian(x, c, p)[0][:, 4]
+    for h in (-1e-8, 1e-8):
+        np.testing.assert_allclose(slope(h), jac, atol=1e-7)
+    for bad in (-1.0, float("nan"), float("inf")):
+        with pytest.raises(ValueError):
+            build_symbolic_mmg(model, rudder_blend_rad=bad)

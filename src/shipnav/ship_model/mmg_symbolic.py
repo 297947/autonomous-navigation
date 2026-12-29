@@ -101,9 +101,16 @@ def _wake(p, kind, b):
     return 1 - (1 - p.w_p0) * (1 + (1 - ca.exp(-c1 * ca.fabs(b))) * (c2 - 1))
 
 
-def _rudder(p, beta, q, speed, delta, advance_speed, j, kt):
+def _rudder(p, beta, q, speed, delta, advance_speed, j, kt, width):
     br = beta + p.l_r_over_lpp * q
-    vr = speed * ca.if_else(br >= 0, p.gamma_r_plus, p.gamma_r_minus) * br
+    if width:
+        # Quintic smoothstep has zero first and second derivatives at both ends.
+        t = ca.fmin(1, ca.fmax(0, (br / width + 1) / 2))
+        weight = t**3 * (10 + t * (-15 + 6 * t))
+        gamma = p.gamma_r_minus + weight * (p.gamma_r_plus - p.gamma_r_minus)
+    else:
+        gamma = ca.if_else(br >= 0, p.gamma_r_plus, p.gamma_r_minus)
+    vr = speed * gamma * br
     root = ca.sqrt(ca.fmax(0, 1 + 8 * kt / (pi * j**2)))
     slip = 1 + p.kappa * (root - 1)
     ur = (
@@ -130,8 +137,13 @@ def _rudder(p, beta, q, speed, delta, advance_speed, j, kt):
     )
 
 
-def build_symbolic_mmg(model: Model) -> SymbolicMMG:
-    """Build once per structure. Wrench columns are hull, propeller, rudder."""
+def build_symbolic_mmg(model: Model, *, rudder_blend_rad: float = 0.0) -> SymbolicMMG:
+    """Exact by default. Positive half-width smooths rudder inflow for optimization.
+
+    Rebuild when changing the width. Load columns are hull, propeller, rudder.
+    """
+    if not isfinite(rudder_blend_rad) or rudder_blend_rad < 0:
+        raise ValueError("invalid rudder blend half-width")
     count, order, kind, basis = structure = _structure(model)
     names = tuple(_values(model))
     params = ca.SX.sym("p", len(names))
@@ -169,7 +181,7 @@ def build_symbolic_mmg(model: Model) -> SymbolicMMG:
     kt = OpenWaterPolynomial._evaluate(tuple(getattr(p, f"kt{i}") for i in range(order)), j)
     thrust = (1 - p.deduction) * p.rho * n**2 * p.diameter_m**4 * kt
     prop = ca.vertcat(thrust, 0, -p.y_over_lpp * p.length * thrust)
-    rudder = _rudder(p, beta, q, speed, delta, advance_speed, j, kt)
+    rudder = _rudder(p, beta, q, speed, delta, advance_speed, j, kt, rudder_blend_rad)
     fx, fy, moment = ca.vertsplit(hull + prop + rudder)
     mx = p.mass_kg + p.added_mass_x_kg
     my = p.mass_kg + p.added_mass_y_kg

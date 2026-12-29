@@ -1,0 +1,197 @@
+{
+  "casadi": "3.7.2",
+  "cycles_requested": 60,
+  "cold_restart": [
+    {
+      "width_rad": 0.0,
+      "failed_iterate": {
+        "closest_rudder_switch": [
+          {
+            "step": 8,
+            "stage": 3,
+            "beta_r_rad": 5.005545400282429e-06,
+            "speed_delta_mps": -0.0003396590994855231
+          },
+          {
+            "step": 8,
+            "stage": 2,
+            "beta_r_rad": -5.38245497402846e-06,
+            "speed_delta_mps": -0.0003401295336509236
+          }
+        ],
+        "max_speed_minus_knot_mps": -6.75282176842984e-06
+      },
+      "status": "Maximum_Iterations_Exceeded",
+      "iterations": 100,
+      "max_preview_error_m": null
+    },
+    {
+      "width_rad": 0.0001,
+      "failed_iterate": null,
+      "status": "Solve_Succeeded",
+      "iterations": 11,
+      "max_preview_error_m": 4.1994246942424856e-08
+    },
+    {
+      "width_rad": 0.0005,
+      "failed_iterate": null,
+      "status": "Solve_Succeeded",
+      "iterations": 11,
+      "max_preview_error_m": 6.879410276185317e-08
+    },
+    {
+      "width_rad": 0.001,
+      "failed_iterate": null,
+      "status": "Solve_Succeeded",
+      "iterations": 11,
+      "max_preview_error_m": 2.3384387610793679e-07
+    },
+    {
+      "width_rad": 0.002,
+      "failed_iterate": null,
+      "status": "Solve_Succeeded",
+      "iterations": 11,
+      "max_preview_error_m": 2.1517932034542543e-06
+    }
+  ],
+  "cases": [
+    {
+      "profile": "reference",
+      "initial_y_m": 5,
+      "width_rad": 0.0,
+      "completed_s": 41,
+      "failure": {
+        "cycle": 42,
+        "reason": "Error in Opti::solve [OptiNode] at .../casadi/core/optistack.cpp:217:\n.../casadi/core/optistack_internal.cpp:1338: Assertion \"return_success(accept_limit)\" failed:\nSolver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+      },
+      "last_y_m": -0.026048584325290492,
+      "peak_abs_y_m": 5.019317373988159,
+      "max_preview_error_m": 2.6645352591003757e-14,
+      "max_success_iterations": 17
+    },
+    {
+      "profile": "large",
+      "initial_y_m": -5,
+      "width_rad": 0.0,
+      "completed_s": 60,
+      "failure": null,
+      "last_y_m": 0.06889860162355477,
+      "peak_abs_y_m": 5.020968370313719,
+      "max_preview_error_m": 4.821143484434742e-14,
+      "max_success_iterations": 15
+    },
+    {
+      "profile": "light",
+      "initial_y_m": -5,
+      "width_rad": 0.0,
+      "completed_s": 13,
+      "failure": {
+        "cycle": 14,
+        "reason": "Error in Opti::solve [OptiNode] at .../casadi/core/optistack.cpp:217:\n.../casadi/core/optistack_internal.cpp:1338: Assertion \"return_success(accept_limit)\" failed:\nSolver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+      },
+      "last_y_m": -4.34827616002571,
+      "peak_abs_y_m": 5.021970148737839,
+      "max_preview_error_m": 8.881784197001252e-16,
+      "max_success_iterations": 18
+    },
+    {
+      "profile": "fresh",
+      "initial_y_m": 5,
+      "width_rad": 0.0,
+      "completed_s": 60,
+      "failure": null,
+      "last_y_m": -0.06013095437688422,
+      "peak_abs_y_m": 5.019357755349635,
+      "max_preview_error_m": 1.777744618181032e-14,
+      "max_success_iterations": 17
+    },
+    {
+      "profile": "small",
+      "initial_y_m": 5,
+      "width_rad": 0.0,
+      "completed_s": 60,
+      "failure": null,
+      "last_y_m": -0.031623357880676425,
+      "peak_abs_y_m": 5.02015792377045,
+      "max_preview_error_m": 2.3439583607398617e-14,
+      "max_success_iterations": 18
+    },
+    {
+      "profile": "speed",
+      "initial_y_m": -5,
+      "width_rad": 0.0,
+      "completed_s": 60,
+      "failure": null,
+      "last_y_m": 0.05191963535901955,
+      "peak_abs_y_m": 5.018625452901731,
+      "max_preview_error_m": 1.725009024511337e-14,
+      "max_success_iterations": 15
+    },
+    {
+      "profile": "reference",
+      "initial_y_m": 5,
+      "width_rad": 0.001,
+      "completed_s": 60,
+      "failure": null,
+      "last_y_m": -0.060252280367820696,
+      "peak_abs_y_m": 5.019317337037052,
+      "max_preview_error_m": 3.866236027786737e-05,
+      "max_success_iterations": 19
+    },
+    {
+      "profile": "large",
+      "initial_y_m": -5,
+      "width_rad": 0.001,
+      "completed_s": 60,
+      "failure": null,
+      "last_y_m": 0.06890875331684822,
+      "peak_abs_y_m": 5.020968370313719,
+      "max_preview_error_m": 4.257066694926946e-05,
+      "max_success_iterations": 15
+    },
+    {
+      "profile": "light",
+      "initial_y_m": -5,
+      "width_rad": 0.001,
+      "completed_s": 60,
+      "failure": null,
+      "last_y_m": 0.06158800042377661,
+      "peak_abs_y_m": 5.021970295418268,
+      "max_preview_error_m": 3.5715979350315714e-05,
+      "max_success_iterations": 18
+    },
+    {
+      "profile": "fresh",
+      "initial_y_m": 5,
+      "width_rad": 0.001,
+      "completed_s": 60,
+      "failure": null,
+      "last_y_m": -0.06011087770361781,
+      "peak_abs_y_m": 5.019357725599184,
+      "max_preview_error_m": 3.788426598209143e-05,
+      "max_success_iterations": 17
+    },
+    {
+      "profile": "small",
+      "initial_y_m": 5,
+      "width_rad": 0.001,
+      "completed_s": 60,
+      "failure": null,
+      "last_y_m": -0.03160552123923663,
+      "peak_abs_y_m": 5.020157923771053,
+      "max_preview_error_m": 2.060787531470225e-05,
+      "max_success_iterations": 19
+    },
+    {
+      "profile": "speed",
+      "initial_y_m": -5,
+      "width_rad": 0.001,
+      "completed_s": 60,
+      "failure": null,
+      "last_y_m": 0.051903999886267926,
+      "peak_abs_y_m": 5.018625459958882,
+      "max_preview_error_m": 4.5759487824818125e-05,
+      "max_success_iterations": 16
+    }
+  ]
+}
