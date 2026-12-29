@@ -212,6 +212,8 @@ No full P5 acceptance or operational collision-safety claim is made.
 
 ### P6 — MMG-based MPC/NMPC
 
+[P6.1–2 symbolic single-screw MMG and parity benchmark](p61_symbolic_mmg.md)
+
 **Work**
 - Implement a symbolic three-DOF MMG model for CasADi; do not assume NumPy upstream functions are CasADi-compatible.
 - Match symbolic derivatives to the selected real backend over a grid of valid states/controls.

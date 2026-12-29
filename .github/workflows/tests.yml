@@ -272,3 +272,20 @@ jobs:
           name: p514-overtaking
           path: results/p514_overtaking.json
           if-no-files-found: error
+
+  symbolic-mmg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[dev,mpc-casadi]"
+      - run: ruff check src/shipnav/ship_model/mmg_symbolic.py scripts/run_p62_mmg.py tests/test_p61_symbolic.py
+      - run: python -m pytest -q tests/test_p61_symbolic.py
+      - run: python -m scripts.run_p62_mmg --json-out results/p62_mmg.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p62-mmg
+          path: results/p62_mmg.json
+          if-no-files-found: error
