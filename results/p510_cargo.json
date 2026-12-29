@@ -1,0 +1,320 @@
+{
+  "reference": {
+    "design": {
+      "geometry": {
+        "vessel_id": "cargo_48",
+        "loading_id": "reference",
+        "source_reference": "P5.10 synthetic 48.41 m Lpp reference loading",
+        "basis": "synthetic_test",
+        "length_between_perpendiculars_m": 48.41,
+        "length_overall_m": 51.5,
+        "maximum_beam_m": 9.0,
+        "hydrostatic_beam_m": 9.0,
+        "draft_m": 3.0,
+        "displacement_mass_kg": 1000000.0,
+        "water_density_kg_m3": 1025.0
+      },
+      "hardware": {
+        "source_reference": "P5.10 assumed fixed hardware for sensitivity only",
+        "diameter_m": 2.0,
+        "blade_count": 4,
+        "pitch_diameter_ratio": 0.942,
+        "expanded_area_ratio": 0.673,
+        "rudder_area_m2": 4.0,
+        "rudder_height_m": 2.45,
+        "rudder_max_deg": 35.0,
+        "rudder_rate_deg_s": 2.5
+      },
+      "speed_mps": 4.5
+    },
+    "cb": 0.7464097225837646,
+    "prior_case": "S13",
+    "mass_properties": {
+      "mass_kg": 1000000.0,
+      "added_mass_x_kg": 43111.09158233757,
+      "added_mass_y_kg": 881396.3431706534,
+      "inertia_zg_kgm2": 139405684.80527535,
+      "added_inertia_z_kgm2": 86522119.34389658,
+      "x_g_m": -0.27987277185643505
+    },
+    "resistance_n": 23916.599097859733,
+    "shaft_rpm": 150.25716919537552,
+    "shaft_power_kw": 147.61895708021646,
+    "surge_residual_n": -1.6356352716684341e-07,
+    "straight_speed_error_mps": -5.850431250564725e-12,
+    "turn_60s": {
+      "x_m": 204.30336024871886,
+      "y_m": 94.74238613741188,
+      "heading_rad": 1.5688962055557376,
+      "surge_mps": 3.2152771669424514,
+      "sway_mps": -0.8418941805814515,
+      "yaw_rate_radps": 0.033657336476717745
+    },
+    "heading_deg_mod_360": 89.89113107243303
+  },
+  "light": {
+    "design": {
+      "geometry": {
+        "vessel_id": "cargo_48",
+        "loading_id": "light",
+        "source_reference": "constant-Cb approximation from reference, Cb=0.746409722584, P5.10 synthetic 48.41 m Lpp reference loading",
+        "basis": "empirical_scenario",
+        "length_between_perpendiculars_m": 48.41,
+        "length_overall_m": 51.5,
+        "maximum_beam_m": 9.0,
+        "hydrostatic_beam_m": 9.0,
+        "draft_m": 2.6999999999999993,
+        "displacement_mass_kg": 900000.0,
+        "water_density_kg_m3": 1025.0
+      },
+      "hardware": {
+        "source_reference": "P5.10 assumed fixed hardware for sensitivity only",
+        "diameter_m": 2.0,
+        "blade_count": 4,
+        "pitch_diameter_ratio": 0.942,
+        "expanded_area_ratio": 0.673,
+        "rudder_area_m2": 4.0,
+        "rudder_height_m": 2.45,
+        "rudder_max_deg": 35.0,
+        "rudder_rate_deg_s": 2.5
+      },
+      "speed_mps": 4.5
+    },
+    "cb": 0.7464097225837647,
+    "prior_case": "S13",
+    "mass_properties": {
+      "mass_kg": 900000.0,
+      "added_mass_x_kg": 38799.982424103815,
+      "added_mass_y_kg": 793256.7088535881,
+      "inertia_zg_kgm2": 125465116.3247478,
+      "added_inertia_z_kgm2": 77869907.40950692,
+      "x_g_m": -0.27987277185643505
+    },
+    "resistance_n": 22952.014103759742,
+    "shaft_rpm": 147.79508108342156,
+    "shaft_power_kw": 139.5393763665537,
+    "surge_residual_n": 2.8080794436391443e-06,
+    "straight_speed_error_mps": 1.0181988585600266e-10,
+    "turn_60s": {
+      "x_m": 200.62631310640595,
+      "y_m": 96.95907548057042,
+      "heading_rad": 1.6102124945950547,
+      "surge_mps": 3.1819507122492166,
+      "sway_mps": -0.846249454273016,
+      "yaw_rate_radps": 0.033794416024753755
+    },
+    "heading_deg_mod_360": 92.25838005952852
+  },
+  "fresh": {
+    "design": {
+      "geometry": {
+        "vessel_id": "cargo_48",
+        "loading_id": "fresh",
+        "source_reference": "constant-Cb approximation from reference, Cb=0.746409722584, P5.10 synthetic 48.41 m Lpp reference loading",
+        "basis": "empirical_scenario",
+        "length_between_perpendiculars_m": 48.41,
+        "length_overall_m": 51.5,
+        "maximum_beam_m": 9.0,
+        "hydrostatic_beam_m": 9.0,
+        "draft_m": 3.0749999999999997,
+        "displacement_mass_kg": 1000000.0,
+        "water_density_kg_m3": 1000.0
+      },
+      "hardware": {
+        "source_reference": "P5.10 assumed fixed hardware for sensitivity only",
+        "diameter_m": 2.0,
+        "blade_count": 4,
+        "pitch_diameter_ratio": 0.942,
+        "expanded_area_ratio": 0.673,
+        "rudder_area_m2": 4.0,
+        "rudder_height_m": 2.45,
+        "rudder_max_deg": 35.0,
+        "rudder_rate_deg_s": 2.5
+      },
+      "speed_mps": 4.5
+    },
+    "cb": 0.7464097225837646,
+    "prior_case": "S13",
+    "mass_properties": {
+      "mass_kg": 1000000.0,
+      "added_mass_x_kg": 43111.09158233757,
+      "added_mass_y_kg": 881396.3431706534,
+      "inertia_zg_kgm2": 139405684.80527535,
+      "added_inertia_z_kgm2": 86522119.34389658,
+      "x_g_m": -0.27987277185643505
+    },
+    "resistance_n": 24422.45332064154,
+    "shaft_rpm": 153.05042402255245,
+    "shaft_power_kw": 153.3117565784078,
+    "surge_residual_n": 5.756010068580508e-08,
+    "straight_speed_error_mps": 1.9539925233402755e-12,
+    "turn_60s": {
+      "x_m": 203.8654124297518,
+      "y_m": 94.74381651383149,
+      "heading_rad": 1.5749894868905372,
+      "surge_mps": 3.199706076869399,
+      "sway_mps": -0.8439184485090547,
+      "yaw_rate_radps": 0.033761750946813586
+    },
+    "heading_deg_mod_360": 90.24025037630288
+  },
+  "small": {
+    "design": {
+      "geometry": {
+        "vessel_id": "small",
+        "loading_id": "reference",
+        "source_reference": "P5.10 synthetic small hull",
+        "basis": "synthetic_test",
+        "length_between_perpendiculars_m": 45.0,
+        "length_overall_m": 48.5,
+        "maximum_beam_m": 8.5,
+        "hydrostatic_beam_m": 8.5,
+        "draft_m": 2.75,
+        "displacement_mass_kg": 800000.0,
+        "water_density_kg_m3": 1025.0
+      },
+      "hardware": {
+        "source_reference": "P5.10 assumed fixed hardware for sensitivity only",
+        "diameter_m": 1.85,
+        "blade_count": 4,
+        "pitch_diameter_ratio": 0.942,
+        "expanded_area_ratio": 0.673,
+        "rudder_area_m2": 3.5,
+        "rudder_height_m": 2.3,
+        "rudder_max_deg": 35.0,
+        "rudder_rate_deg_s": 2.5
+      },
+      "speed_mps": 4.5
+    },
+    "cb": 0.741996724780082,
+    "prior_case": "S11",
+    "mass_properties": {
+      "mass_kg": 800000.0,
+      "added_mass_x_kg": 34488.873265870054,
+      "added_mass_y_kg": 705117.0745365227,
+      "inertia_zg_kgm2": 96366333.04484214,
+      "added_inertia_z_kgm2": 59809751.51828241,
+      "x_g_m": -0.2601585361193881
+    },
+    "resistance_n": 21829.688965148023,
+    "shaft_rpm": 171.81801325735378,
+    "shaft_power_kw": 143.54962758080254,
+    "surge_residual_n": 1.2295749911572784e-06,
+    "straight_speed_error_mps": 4.6997072900012427e-11,
+    "turn_60s": {
+      "x_m": 188.60678547903458,
+      "y_m": 98.83604968454392,
+      "heading_rad": 1.7438897609378978,
+      "surge_mps": 2.961958732080612,
+      "sway_mps": -0.8072652600619449,
+      "yaw_rate_radps": 0.03546625724012504
+    },
+    "heading_deg_mod_360": 99.91752323781964
+  },
+  "large": {
+    "design": {
+      "geometry": {
+        "vessel_id": "large",
+        "loading_id": "reference",
+        "source_reference": "P5.10 synthetic large hull",
+        "basis": "synthetic_test",
+        "length_between_perpendiculars_m": 53.0,
+        "length_overall_m": 56.5,
+        "maximum_beam_m": 9.6,
+        "hydrostatic_beam_m": 9.6,
+        "draft_m": 3.2,
+        "displacement_mass_kg": 1250000.0,
+        "water_density_kg_m3": 1025.0
+      },
+      "hardware": {
+        "source_reference": "P5.10 assumed fixed hardware for sensitivity only",
+        "diameter_m": 2.15,
+        "blade_count": 4,
+        "pitch_diameter_ratio": 0.942,
+        "expanded_area_ratio": 0.673,
+        "rudder_area_m2": 4.6,
+        "rudder_height_m": 2.6,
+        "rudder_max_deg": 35.0,
+        "rudder_rate_deg_s": 2.5
+      },
+      "speed_mps": 4.5
+    },
+    "cb": 0.749012501917472,
+    "prior_case": "S13",
+    "mass_properties": {
+      "mass_kg": 1250000.0,
+      "added_mass_x_kg": 53888.86447792196,
+      "added_mass_y_kg": 1101745.4289633168,
+      "inertia_zg_kgm2": 208868078.3356185,
+      "added_inertia_z_kgm2": 129633944.45590685,
+      "x_g_m": -0.3064089425406126
+    },
+    "resistance_n": 26510.442302198484,
+    "shaft_rpm": 137.53890302819184,
+    "shaft_power_kw": 161.3162390007973,
+    "surge_residual_n": -4.260622517904267e-06,
+    "straight_speed_error_mps": -1.3040413193721179e-10,
+    "turn_60s": {
+      "x_m": 217.9116697508041,
+      "y_m": 85.45024696276256,
+      "heading_rad": 1.3720255074720475,
+      "surge_mps": 3.386822564101676,
+      "sway_mps": -0.822141108705343,
+      "yaw_rate_radps": 0.03070895530060337
+    },
+    "heading_deg_mod_360": 78.61127096244331
+  },
+  "speed": {
+    "design": {
+      "geometry": {
+        "vessel_id": "cargo_48",
+        "loading_id": "reference",
+        "source_reference": "P5.10 synthetic 48.41 m Lpp reference loading",
+        "basis": "synthetic_test",
+        "length_between_perpendiculars_m": 48.41,
+        "length_overall_m": 51.5,
+        "maximum_beam_m": 9.0,
+        "hydrostatic_beam_m": 9.0,
+        "draft_m": 3.0,
+        "displacement_mass_kg": 1000000.0,
+        "water_density_kg_m3": 1025.0
+      },
+      "hardware": {
+        "source_reference": "P5.10 assumed fixed hardware for sensitivity only",
+        "diameter_m": 2.0,
+        "blade_count": 4,
+        "pitch_diameter_ratio": 0.942,
+        "expanded_area_ratio": 0.673,
+        "rudder_area_m2": 4.0,
+        "rudder_height_m": 2.45,
+        "rudder_max_deg": 35.0,
+        "rudder_rate_deg_s": 2.5
+      },
+      "speed_mps": 4.25
+    },
+    "cb": 0.7464097225837646,
+    "prior_case": "S13",
+    "mass_properties": {
+      "mass_kg": 1000000.0,
+      "added_mass_x_kg": 43111.09158233757,
+      "added_mass_y_kg": 881396.3431706534,
+      "inertia_zg_kgm2": 139405684.80527535,
+      "added_inertia_z_kgm2": 86522119.34389658,
+      "x_g_m": -0.27987277185643505
+    },
+    "resistance_n": 20081.890022450876,
+    "shaft_rpm": 138.51342370836835,
+    "shaft_power_kw": 114.49930270214756,
+    "surge_residual_n": -3.267210558988154e-06,
+    "straight_speed_error_mps": -1.2428902351757642e-10,
+    "turn_60s": {
+      "x_m": 202.0196232925788,
+      "y_m": 83.19479471809528,
+      "heading_rad": 1.4345121376987557,
+      "surge_mps": 3.1305189562124753,
+      "sway_mps": -0.7901268615272102,
+      "yaw_rate_radps": 0.03172487581389106
+    },
+    "heading_deg_mod_360": 82.19149115042829
+  }
+}

@@ -76,8 +76,15 @@ def fixture(root: Path, *, water_domain="seawater", h_over_t=None, horizon_s=100
         displacement_mass_kg=h.displacement_mass_kg, water_density_kg_m3=h.water_density_kg_m3,
     )
     profile = replace(profile, navigation_geometry=geometry)
+    return profile_fixture(profile, horizon_s)
+
+
+def profile_fixture(profile, horizon_s):
+    """Apply P5 synthetic water and controller assumptions to a prepared profile."""
+    key = profile.profile_id
+    loading = profile.navigation_geometry.loading_id
     manoeuvre = ManoeuvringScenario(
-        key, key, key, "synthetic illustrative deceleration and radius",
+        key, loading, key, "synthetic illustrative deceleration and radius",
         "synthetic_test", 6, 0.5, 50,
     )
     domain = DynamicDomainProfile.from_vessel_profile(
@@ -85,8 +92,9 @@ def fixture(root: Path, *, water_domain="seawater", h_over_t=None, horizon_s=100
         policy=DomainPolicy(0.10, 0.05, 0.2, 0.2, 1, 0.02),
     )
     limits = ResearchLimits(
-        key, key, key, "synthetic additional scenario limits; profile rudder upper bounds",
-        radians(35), radians(2.5), 0.5*profile.nominal_shaft_rate_rps,
+        key, loading, key, "synthetic additional scenario limits; profile rudder upper bounds",
+        radians(profile.rudder_max_deg), radians(profile.rudder_rate_deg_s),
+        0.5*profile.nominal_shaft_rate_rps,
         1.1*profile.nominal_shaft_rate_rps, 0.2, 0.5, 6, 3, 0.5,
     )
     config = RolloutConfig(
@@ -103,7 +111,7 @@ def fixture(root: Path, *, water_domain="seawater", h_over_t=None, horizon_s=100
         rule_config=RuleProxyConfig(min(40, horizon_s), radians(8), 0.25, radians(3),
                                     0.2, 0.2, 2, radians(5), 10),
         weights=RankingWeights(100, 1, 1, 1, 0.2, 0.2, 0.2),
-        water=StaticWater(key, key, key, "synthetic water box only", 2,
+        water=StaticWater(key, loading, key, "synthetic water box only", 2,
                           raw_box_m=(-150, -450, 1800, 450)),
         now_s=0.0, traffic_snapshot_complete=True, zero_current_no_wind=True,
         navigation_regime=SCOPE, visibility=VISIBILITY, own_status=NORMAL,

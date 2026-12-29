@@ -1,0 +1,27 @@
+{
+  "geometry": {
+    "vessel_id": "cargo_48",
+    "loading_id": "reference",
+    "basis": "synthetic_test",
+    "source_reference": "P5.10 synthetic 48.41 m Lpp reference loading",
+    "length_between_perpendiculars_m": 48.41,
+    "length_overall_m": 51.5,
+    "maximum_beam_m": 9.0,
+    "hydrostatic_beam_m": 9.0,
+    "draft_m": 3.0,
+    "displacement_mass_kg": 1000000.0,
+    "water_density_kg_m3": 1025.0
+  },
+  "hardware": {
+    "source_reference": "P5.10 assumed fixed hardware for sensitivity only",
+    "diameter_m": 2.0,
+    "blade_count": 4,
+    "pitch_diameter_ratio": 0.942,
+    "expanded_area_ratio": 0.673,
+    "rudder_area_m2": 4.0,
+    "rudder_height_m": 2.45,
+    "rudder_max_deg": 35.0,
+    "rudder_rate_deg_s": 2.5
+  },
+  "speed_mps": 4.5
+}

@@ -16,6 +16,7 @@ import numpy as np
 
 from shipnav.schemas.navigation import ShipState
 from shipnav.schemas.vessel import VesselGeometry
+from shipnav.ship_model.cargo_design import CargoDesign, CargoHardware
 from shipnav.ship_model.holtrop_mennen_1984 import (
     build_holtrop_mennen_resistance_envelope,
     build_mmg_resistance_curve,
@@ -139,18 +140,25 @@ def build_conditional_model(
     hardware_reference_geometry: dict[str, float] | None = None,
     h_over_t: float | None = None,
     operating_mode: OperatingMode = "constant_speed",
+    *,
+    hardware: CargoHardware | None = None,
+    speed_mps: float = NOMINAL_SPEED_MPS,
 ) -> tuple[MMGSingleScrewSingleRudderModel, dict[str, Any]]:
     """Build one single-screw/FPP candidate with an explicit Y_beta model form."""
     hardware_geometry = hardware_reference_geometry or geometry
-    propeller_diameter = (
-        float(sample["auxiliary_geometry_ratios"]["D_p_over_d"])
-        * float(hardware_geometry["draft_m"])
-    )
-    propeller_geometry = WageningenBSeriesGeometry(
-        blade_count=BLADE_COUNT,
-        pitch_diameter_ratio=PITCH_DIAMETER_RATIO,
-        expanded_area_ratio=EXPANDED_AREA_RATIO,
-    )
+    if hardware is not None:
+        propeller_diameter = hardware.diameter_m
+        propeller_geometry = hardware.propeller
+    else:
+        propeller_diameter = (
+            float(sample["auxiliary_geometry_ratios"]["D_p_over_d"])
+            * float(hardware_geometry["draft_m"])
+        )
+        propeller_geometry = WageningenBSeriesGeometry(
+            blade_count=BLADE_COUNT,
+            pitch_diameter_ratio=PITCH_DIAMETER_RATIO,
+            expanded_area_ratio=EXPANDED_AREA_RATIO,
+        )
     open_water_curve = build_open_water_polynomial(
         propeller_geometry,
         coefficients=coefficient_set,
@@ -168,12 +176,12 @@ def build_conditional_model(
     selected_t_p = float(median(thrust_deduction_scenarios.values()))
 
     deep_water_point = estimate_holtrop_mennen_1984(
-        NOMINAL_SPEED_MPS,
+        speed_mps,
         resistance_parameters,
     )
     shallow_water_point = (
         estimate_shallow_water_resistance(
-            NOMINAL_SPEED_MPS,
+            speed_mps,
             resistance_parameters,
             h_over_t,
         )
@@ -183,7 +191,7 @@ def build_conditional_model(
     if operating_mode not in ("constant_speed", "fixed_deep_water_rpm"):
         raise ValueError("unsupported operating_mode")
     deep_water_powering = solve_single_screw_propeller_operating_point(
-        ship_speed_mps=NOMINAL_SPEED_MPS,
+        ship_speed_mps=speed_mps,
         resistance_total_n=deep_water_point.resistance_total_n,
         propeller_diameter_m=propeller_diameter,
         water_density_kg_m3=geometry["water_density_kg_m3"],
@@ -199,7 +207,7 @@ def build_conditional_model(
         else deep_water_point.resistance_total_n
     )
     constant_speed_powering = solve_single_screw_propeller_operating_point(
-        ship_speed_mps=NOMINAL_SPEED_MPS,
+        ship_speed_mps=speed_mps,
         resistance_total_n=shallow_operating_resistance,
         propeller_diameter_m=propeller_diameter,
         water_density_kg_m3=geometry["water_density_kg_m3"],
@@ -227,12 +235,12 @@ def build_conditional_model(
 
     fixed_rpm_equilibrium = None
     if operating_mode == "constant_speed":
-        operating_speed_mps = NOMINAL_SPEED_MPS
+        operating_speed_mps = speed_mps
         operating_shaft_rate_rps = constant_speed_powering.shaft_rate_rps
         operating_shaft_power_w = constant_speed_powering.shaft_power_w
         operating_powering = constant_speed_powering
     elif shallow_water_point is None:
-        operating_speed_mps = NOMINAL_SPEED_MPS
+        operating_speed_mps = speed_mps
         operating_shaft_rate_rps = deep_water_powering.shaft_rate_rps
         operating_shaft_power_w = deep_water_powering.shaft_power_w
         operating_powering = deep_water_powering
@@ -277,14 +285,12 @@ def build_conditional_model(
         operating_shaft_rate_rps = deep_water_powering.shaft_rate_rps
         operating_shaft_power_w = fixed_rpm_equilibrium.shaft_power_w
         operating_powering = fixed_rpm_equilibrium
-    # Scale the published N7 rudder area ratio to the provisional target geometry.
-    # N7 is a research-vessel cross-reference; this is not target rudder data.
-    rudder_area = (
-        RUDDER_AREA_REFERENCE_RATIO
-        * geometry["Lpp_m"]
-        * hardware_geometry["draft_m"]
-    )
-    rudder_height = math.sqrt(RUDDER_ASPECT_RATIO_ASSUMPTION * rudder_area)
+    if hardware is not None:
+        rudder_area, rudder_height = hardware.rudder_area_m2, hardware.rudder_height_m
+    else:
+        # The reference area ratio is a scenario assumption for legacy inputs.
+        rudder_area = RUDDER_AREA_REFERENCE_RATIO * geometry["Lpp_m"] * hardware_geometry["draft_m"]
+        rudder_height = math.sqrt(RUDDER_ASPECT_RATIO_ASSUMPTION * rudder_area)
     propeller_station = PropellerStation(
         station_id="conditional_FPP_P1",
         x_over_lpp=PROP_X_OVER_LPP,
@@ -376,9 +382,9 @@ def build_conditional_model(
         "propeller": {
             "diameter_m": propeller_diameter,
             "x_over_lpp": PROP_X_OVER_LPP,
-            "blade_count": BLADE_COUNT,
-            "expanded_area_ratio": EXPANDED_AREA_RATIO,
-            "pitch_diameter_ratio": PITCH_DIAMETER_RATIO,
+            "blade_count": propeller_geometry.blade_count,
+            "expanded_area_ratio": propeller_geometry.expanded_area_ratio,
+            "pitch_diameter_ratio": propeller_geometry.pitch_diameter_ratio,
             "wake_fraction": wake.w_p0,
             "thrust_deduction_t_P": selected_t_p,
             "thrust_deduction_scenarios": thrust_deduction_scenarios,
@@ -387,7 +393,7 @@ def build_conditional_model(
             "nominal_shaft_power_w": operating_shaft_power_w,
             "nominal_open_water_efficiency": operating_powering.open_water_efficiency,
             "operating_mode": operating_mode,
-            "nominal_speed_mps": NOMINAL_SPEED_MPS,
+            "nominal_speed_mps": speed_mps,
             "operating_speed_mps": operating_speed_mps,
             "deep_water_shaft_rate_rpm": deep_water_powering.shaft_rate_rpm,
             "deep_water_shaft_power_w": deep_water_powering.shaft_power_w,
@@ -462,6 +468,13 @@ def build_conditional_model(
         ),
         "nominal_speed_power_balance_mode": operating_mode,
     }
+    if hardware is not None:
+        metadata["rudder"].update(
+            aspect_ratio_assumption=rudder_height**2/rudder_area,
+            area_ratio_source=hardware.source_reference,
+            rate_deg_s=hardware.rudder_rate_deg_s, max_angle_deg=hardware.rudder_max_deg,
+        )
+        metadata["propeller"]["hardware_source"] = hardware.source_reference
     return model, metadata
 
 
@@ -474,7 +487,7 @@ class PreparedCargoProfile:
 def prepare_cargo_profile(
     *,
     profile_id: str,
-    design_basis: Path,
+    design_basis: Path | CargoDesign,
     dataset_path: Path,
     propeller_coefficient_path: Path,
     random_seed: int,
@@ -500,13 +513,34 @@ def prepare_cargo_profile(
         lower, upper = VALIDATED_H_OVER_T_RANGE
         if not lower <= h_over_t <= upper:
             raise ValueError("h_over_t is outside the published resistance-correction range")
-    reference = load_target_geometry(design_basis)
-    if water_domain == "seawater":
-        geometry = reference
-    elif water_domain == "freshwater":
-        geometry = derive_density_loading_condition(reference, 1000.0)
-    else:
+    if water_domain not in ("seawater", "freshwater"):
         raise ValueError("water_domain must be seawater or freshwater")
+    design = design_basis if isinstance(design_basis, CargoDesign) else None
+    speed = NOMINAL_SPEED_MPS
+    vessel_id = "conditional_cargo_design"
+    if design is not None:
+        if navigation_geometry is not None:
+            raise ValueError("explicit design already defines navigation geometry")
+        navigation_geometry = g = design.geometry
+        vessel_id = g.vessel_id
+        source = g.source_reference
+        density = 1025.0 if water_domain == "seawater" else 1000.0
+        if g.water_density_kg_m3 != density:
+            raise ValueError("explicit geometry density must match selected water domain")
+        speed = design.speed_mps
+        if not RESISTANCE_SPEED_GRID_MPS[0] <= speed <= RESISTANCE_SPEED_GRID_MPS[-1]:
+            raise ValueError("speed outside resistance grid")
+        reference = geometry = {
+            "Lpp_m": g.length_between_perpendiculars_m, "B_m": g.hydrostatic_beam_m,
+            "draft_m": g.draft_m, "displacement_mass_kg": g.displacement_mass_kg,
+            "water_density_kg_m3": density, "displacement_volume_m3": g.displacement_volume_m3,
+            "Cb": g.implied_block_coefficient,
+        }
+    else:
+        source = str(design_basis)
+        reference = load_target_geometry(design_basis)
+        geometry = (reference if water_domain == "seawater"
+                    else derive_density_loading_condition(reference, 1000.0))
     loading = HydrostaticCondition(
         geometry["Lpp_m"], geometry["B_m"], geometry["draft_m"],
         geometry["displacement_mass_kg"], geometry["water_density_kg_m3"],
@@ -521,10 +555,12 @@ def prepare_cargo_profile(
     )
     sample = ensemble["samples"][sample_index]
     resistance_parameters, selection = _median_resistance_parameters(geometry)
+    # Include the requested operating point exactly in the MMG interpolation grid.
+    grid = tuple(sorted(set(RESISTANCE_SPEED_GRID_MPS) | {speed}))
     curve = (
-        build_mmg_resistance_curve(RESISTANCE_SPEED_GRID_MPS, resistance_parameters)
+        build_mmg_resistance_curve(grid, resistance_parameters)
         if h_over_t is None else build_mmg_shallow_water_resistance_curve(
-            RESISTANCE_SPEED_GRID_MPS, resistance_parameters, h_over_t
+            grid, resistance_parameters, h_over_t
         )
     )
     model, metadata = build_conditional_model(
@@ -532,20 +568,25 @@ def prepare_cargo_profile(
         load_wageningen_b_series_coefficients(propeller_coefficient_path),
         y_beta_source=y_beta_source, hardware_reference_geometry=reference,
         h_over_t=h_over_t, operating_mode=operating_mode,
+        hardware=design.hardware if design else None, speed_mps=speed,
     )
     metadata["profile_preparation"] = {
-        "design_basis": str(design_basis),
+        "design_basis": source,
         "dataset_path": str(dataset_path),
         "propeller_coefficient_path": str(propeller_coefficient_path),
         "random_seed": random_seed, "sample_count": sample_count,
         "sample_index": sample_index, "water_domain": water_domain,
         "resistance_selection": selection["scenario_id"],
     }
+    if design:
+        metadata["profile_preparation"]["explicit_design"] = design.model_dump()
+    sources = (source, design.hardware.source_reference) if design else (source,)
     profile = VesselProfile(
-        profile_id=profile_id, vessel_id="conditional_cargo_design",
+        profile_id=profile_id, vessel_id=vessel_id,
         scale_basis="design_scenario", evidence_status="empirical_scenario",
         source_references=(
-            str(design_basis), str(dataset_path), str(propeller_coefficient_path),
+            *sources,
+            str(dataset_path), str(propeller_coefficient_path),
             f"prior seed={random_seed}; count={sample_count}; index={sample_index}; "
             f"sample={metadata['sample_id']}; case={metadata['source_case_id']}",
             f"resistance={selection['scenario_id']}; Y_beta={y_beta_source}; "
@@ -563,7 +604,8 @@ def prepare_cargo_profile(
         navigation_geometry=navigation_geometry,
         nominal_speed_mps=metadata["propeller"]["operating_speed_mps"],
         nominal_shaft_rate_rps=metadata["propeller"]["nominal_shaft_rate_rps"],
-        rudder_max_deg=RUDDER_MAX_DEG, rudder_rate_deg_s=RUDDER_RATE_DEG_S_REFERENCE,
+        rudder_max_deg=metadata["rudder"]["max_angle_deg"],
+        rudder_rate_deg_s=metadata["rudder"]["rate_deg_s"],
         resistance_h_over_t=h_over_t,
     )
     return PreparedCargoProfile(profile, metadata)
