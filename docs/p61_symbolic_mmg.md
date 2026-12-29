@@ -51,3 +51,30 @@ Any domain failure, nonfinite error or tolerance violation aborts the run.
 
 This tests implementation agreement on synthetic cases. It does not calibrate
 the ship, demonstrate avoidance or establish differentiability at switches.
+
+## P6.3 initial IPOPT tracking experiment
+
+    OPENBLAS_NUM_THREADS=1 python -m scripts.run_p63_tracking > results/p63_tracking.json
+
+[Sample histories](../results/p63_tracking.json). The P5.10 reference and
+large hulls start parallel to an infinite eastbound line at +5 and -5 m
+respectively. The baseline at nominal shaft speed and zero rudder has zero
+sway/yaw and keeps its offset. Use the P5.4 profile fixture's limits. Optimize
+12 one-second pairs of actual rudder and shaft speed by single shooting.
+Replay all 12 with the numeric MMG, reject invalid transitions, then advance
+only the first second. Repeat 20 times. The previous shifted sequence only
+initializes IPOPT. A failure ends that case and the script returns nonzero.
+
+The exploratory objective penalizes cross-track error, periodic heading
+error, speed error, rudder effort, actuator changes and departure from
+equilibrium shaft rate. Terminal tracking weight is four. All weights are
+illustrative. The initial cold-start formulation without shaft departure
+cost exhausted 100 iterations at solve 4 on the large hull. Shifted starts
+alone also failed, and adaptive barrier updates with shifted starts failed
+at solve 5. Adding 2*(n/n_nominal - 1)^2 with shifted starts and the default
+barrier strategy completed both local runs without changing constraints.
+This is a tuning observation on these same cases, not a robustness test.
+Both trajectories initially move slightly farther from the line and remain
+offset at 20 s. No obstacle, encounter, finite route, chart, continuous servo,
+fallback or timing guarantee is represented. Never dispatch these previews
+to a vessel or substitute this motion replay for P5 safety screening.

@@ -1,0 +1,151 @@
+"""Offline single-line tracking experiment. No traffic, chart or execution interface."""
+
+from math import cos, isfinite, radians, sin
+
+import casadi as ca
+import numpy as np
+
+from shipnav.local_planner.trajectory_planner import Actuators, ResearchLimits, _motion_reason
+from shipnav.schemas.navigation import ShipState
+from shipnav.ship_model.mmg_symbolic import build_symbolic_mmg
+from shipnav.ship_model.model_factory import create_dynamics_model
+from shipnav.ship_model.vessel_profile import VesselProfile
+
+
+class TrackingExperiment:
+    """Single shooting with actual actuator samples, held for one second as in P5."""
+
+    def __init__(
+        self,
+        profile: VesselProfile,
+        limits: ResearchLimits,
+        origin=(0.0, 0.0),
+        heading=0.0,
+        steps=12,
+    ):
+        if (
+            profile.profile_id != limits.profile_id
+            or profile.navigation_geometry is None
+            or not profile.rudder_max_deg
+            or not profile.rudder_rate_deg_s
+            or limits.rudder_max_rad > radians(profile.rudder_max_deg)
+            or limits.rudder_rate_radps > radians(profile.rudder_rate_deg_s)
+            or profile.navigation_geometry.loading_id != limits.loading_id
+            or limits.shaft_min_rps <= 0
+            or not profile.nominal_speed_mps
+            or not profile.nominal_shaft_rate_rps
+            or not limits.shaft_min_rps <= profile.nominal_shaft_rate_rps <= limits.shaft_max_rps
+            or not limits.ground_speed_min_mps
+            <= profile.nominal_speed_mps
+            <= limits.ground_speed_max_mps
+            or not all(isfinite(t) for t in (*origin, heading))
+            or len(origin) != 2
+            or type(steps) is not int
+            or steps < 2
+        ):
+            raise ValueError("invalid tracking case")
+        self.model = create_dynamics_model(profile)
+        graph = build_symbolic_mmg(self.model)
+        p = graph.parameters(self.model)
+        self.limits = limits
+        self._guess = None
+        self.opti = o = ca.Opti()
+        self.initial = o.parameter(6)
+        self.previous = o.parameter(2)
+        self.controls = o.variable(2, steps)
+        x = self.initial
+        last = self.previous
+        cost = 0
+        for i in range(steps):
+            c = self.controls[:, i]
+            change = c - last
+            o.subject_to(o.bounded(-limits.rudder_max_rad, c[0], limits.rudder_max_rad))
+            o.subject_to(o.bounded(limits.shaft_min_rps, c[1], limits.shaft_max_rps))
+            o.subject_to(o.bounded(-limits.rudder_rate_radps, change[0], limits.rudder_rate_radps))
+            o.subject_to(o.bounded(-limits.shaft_rate_rps2, change[1], limits.shaft_rate_rps2))
+            x, g = graph.step(x, c, p, 1.0)
+            o.subject_to(g >= 0)
+            speed2 = x[3] ** 2 + x[4] ** 2
+            o.subject_to(
+                o.bounded(limits.ground_speed_min_mps**2, speed2, limits.ground_speed_max_mps**2)
+            )
+            o.subject_to(o.bounded(-limits.max_abs_sway_mps, x[4], limits.max_abs_sway_mps))
+            o.subject_to(
+                o.bounded(-limits.max_abs_yaw_rate_radps, x[5], limits.max_abs_yaw_rate_radps)
+            )
+            cross = (x[1] - origin[1]) * cos(heading) - (x[0] - origin[0]) * sin(heading)
+            tracking = (cross / 5) ** 2 + 40 * (1 - ca.cos(x[2] - heading))
+            tracking += 2 * (ca.sqrt(speed2) - profile.nominal_speed_mps) ** 2
+            cost += (4 if i == steps - 1 else 1) * tracking + 0.5 * c[0] ** 2
+            cost += 0.04 * (change[0] / limits.rudder_rate_radps) ** 2
+            cost += 0.1 * (change[1] / limits.shaft_rate_rps2) ** 2
+            cost += 2 * (c[1] / profile.nominal_shaft_rate_rps - 1) ** 2
+            last = c
+        o.subject_to(graph.rhs(x, last, p)[2] >= 0)
+        o.minimize(cost)
+        o.solver(
+            "ipopt",
+            {"print_time": False},
+            {
+                "print_level": 0,
+                "sb": "yes",
+                "max_iter": 100,
+                "tol": 1e-8,
+                "bound_relax_factor": 0.0,
+            },
+        )
+
+    def preview(
+        self, state: ShipState, current: Actuators
+    ) -> tuple[tuple[ShipState, Actuators], ...]:
+        """Return the numerically replayed preview. Any failure aborts this offline run."""
+        reason = _motion_reason(state, current, self.limits)
+        if reason:
+            raise ValueError(reason)
+        self.model.force_breakdown(state, current.rudder_rad, current.shaft_rps)
+        o = self.opti
+        o.set_value(
+            self.initial,
+            [
+                state.x_m,
+                state.y_m,
+                state.heading_rad,
+                state.surge_mps,
+                state.sway_mps,
+                state.yaw_rate_radps,
+            ],
+        )
+        prior = [current.rudder_rad, current.shaft_rps]
+        o.set_value(self.previous, prior)
+        guess = (
+            self._guess if self._guess is not None else np.tile(prior, (self.controls.size2(), 1)).T
+        )
+        self._guess = None
+        o.set_initial(self.controls, guess)
+        sol = o.solve()
+        values = sol.value(self.controls).T
+        if not sol.stats()["success"] or not np.isfinite(values).all():
+            raise RuntimeError("invalid IPOPT solution")
+        replayed = self.replay(state, current, values)
+        self._guess = np.vstack((values[1:], values[-1])).T
+        return replayed
+
+    def replay(self, state, current, values):
+        states = []
+        limits = self.limits
+        for delta, n in values:
+            c = Actuators(float(delta), float(n))
+            if (
+                abs(c.rudder_rad - current.rudder_rad) > limits.rudder_rate_radps
+                or abs(c.shaft_rps - current.shaft_rps) > limits.shaft_rate_rps2
+                or _motion_reason(state, c, limits)
+            ):
+                raise ValueError("invalid actuator transition or state")
+            state = self.model.step(state, c.rudder_rad, c.shaft_rps, 1.0)
+            reason = _motion_reason(state, c, limits)
+            if reason:
+                raise ValueError(reason)
+            self.model.force_breakdown(state, c.rudder_rad, c.shaft_rps)
+            states.append((state, c))
+            current = c
+        return tuple(states)
