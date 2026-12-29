@@ -1,4 +1,4 @@
-"""Offline single-line tracking experiment. No traffic, chart or execution interface."""
+"""Offline line and timed route tracking experiment. No traffic, chart or execution interface."""
 
 from math import cos, isfinite, radians, sin
 
@@ -9,6 +9,7 @@ from shipnav.local_planner.trajectory_planner import Actuators, ResearchLimits, 
 from shipnav.schemas.navigation import ShipState
 from shipnav.ship_model.mmg_symbolic import build_symbolic_mmg
 from shipnav.ship_model.model_factory import create_dynamics_model
+from shipnav.ship_model.servo_mmg import ServoResponse, numeric_step, servo_graph
 from shipnav.ship_model.vessel_profile import VesselProfile
 
 # Optimizer only. Independent replay always uses the unmodified numeric backend.
@@ -16,7 +17,7 @@ RUDDER_BLEND_RAD = 1e-3
 
 
 class TrackingExperiment:
-    """Single shooting with actual actuator samples, held for one second as in P5."""
+    """Single shooting with one-second holds on actual values or servo setpoints."""
 
     def __init__(
         self,
@@ -27,6 +28,8 @@ class TrackingExperiment:
         steps=12,
         *,
         rudder_blend_rad=RUDDER_BLEND_RAD,
+        response: ServoResponse | None = None,
+        timed_route=False,
     ):
         if (
             profile.profile_id != limits.profile_id
@@ -53,6 +56,11 @@ class TrackingExperiment:
         graph = build_symbolic_mmg(self.model, rudder_blend_rad=rudder_blend_rad)
         p = graph.parameters(self.model)
         self.limits = limits
+        self.response = response
+        self.commands = ()
+        if response:
+            integrate = servo_graph(graph, p, response, limits)
+            peak = response.peak_change(limits)
         self.rudder_blend_rad = rudder_blend_rad
         self.preview_error_m = None
         positions = []
@@ -61,6 +69,7 @@ class TrackingExperiment:
         self.initial = o.parameter(6)
         self.previous = o.parameter(2)
         self.controls = o.variable(2, steps)
+        self.route = o.parameter(3, steps) if timed_route else None
         x = self.initial
         last = self.previous
         cost = 0
@@ -69,9 +78,16 @@ class TrackingExperiment:
             change = c - last
             o.subject_to(o.bounded(-limits.rudder_max_rad, c[0], limits.rudder_max_rad))
             o.subject_to(o.bounded(limits.shaft_min_rps, c[1], limits.shaft_max_rps))
-            o.subject_to(o.bounded(-limits.rudder_rate_radps, change[0], limits.rudder_rate_radps))
-            o.subject_to(o.bounded(-limits.shaft_rate_rps2, change[1], limits.shaft_rate_rps2))
-            x, g = graph.step(x, c, p, 1.0)
+            if response:
+                o.subject_to(o.bounded(-peak, change, peak))
+                x, c, g = integrate(x, last, c)
+                change = c - last
+            else:
+                o.subject_to(
+                    o.bounded(-limits.rudder_rate_radps, change[0], limits.rudder_rate_radps)
+                )
+                o.subject_to(o.bounded(-limits.shaft_rate_rps2, change[1], limits.shaft_rate_rps2))
+                x, g = graph.step(x, c, p, 1.0)
             positions.append(x[:2])
             o.subject_to(g >= 0)
             speed2 = x[3] ** 2 + x[4] ** 2
@@ -82,8 +98,16 @@ class TrackingExperiment:
             o.subject_to(
                 o.bounded(-limits.max_abs_yaw_rate_radps, x[5], limits.max_abs_yaw_rate_radps)
             )
-            cross = (x[1] - origin[1]) * cos(heading) - (x[0] - origin[0]) * sin(heading)
+            if timed_route:
+                east, north, heading = ca.vertsplit(self.route[:, i])
+                dx, dy = x[0] - east, x[1] - north
+                cross = dy * ca.cos(heading) - dx * ca.sin(heading)
+                along = dx * ca.cos(heading) + dy * ca.sin(heading)
+            else:
+                cross = (x[1] - origin[1]) * cos(heading) - (x[0] - origin[0]) * sin(heading)
             tracking = (cross / 5) ** 2 + 40 * (1 - ca.cos(x[2] - heading))
+            if timed_route:
+                tracking += (along / 10) ** 2
             tracking += 2 * (ca.sqrt(speed2) - profile.nominal_speed_mps) ** 2
             cost += (4 if i == steps - 1 else 1) * tracking + 0.5 * c[0] ** 2
             cost += 0.04 * (change[0] / limits.rudder_rate_radps) ** 2
@@ -106,10 +130,18 @@ class TrackingExperiment:
         )
 
     def preview(
-        self, state: ShipState, current: Actuators
+        self, state: ShipState, current: Actuators, *, reference=None
     ) -> tuple[tuple[ShipState, Actuators], ...]:
         """Return the numerically replayed preview. Any failure aborts this offline run."""
         self.preview_error_m = None
+        self.commands = ()
+        if self.route is not None:
+            ref = np.asarray(reference, dtype=float)
+            if ref.shape != (self.controls.size2(), 3) or not np.isfinite(ref).all():
+                raise ValueError("expected finite east, north, heading rows for entire horizon")
+            self.opti.set_value(self.route, ref.T)
+        elif reference is not None:
+            raise ValueError("timed route disabled")
         reason = _motion_reason(state, current, self.limits)
         if reason:
             raise ValueError(reason)
@@ -144,6 +176,7 @@ class TrackingExperiment:
             raise RuntimeError("nonfinite tracking prediction")
         self.preview_error_m = float(np.max(np.linalg.norm(difference, axis=1)))
         self._guess = np.vstack((values[1:], values[-1])).T
+        self.commands = tuple(Actuators(float(d), float(n)) for d, n in values)
         return replayed
 
     def replay(self, state, current, values):
@@ -151,13 +184,24 @@ class TrackingExperiment:
         limits = self.limits
         for delta, n in values:
             c = Actuators(float(delta), float(n))
-            if (
-                abs(c.rudder_rad - current.rudder_rad) > limits.rudder_rate_radps
-                or abs(c.shaft_rps - current.shaft_rps) > limits.shaft_rate_rps2
-                or _motion_reason(state, c, limits)
-            ):
-                raise ValueError("invalid actuator transition or state")
-            state = self.model.step(state, c.rudder_rad, c.shaft_rps, 1.0)
+            if self.response:
+                state, actual = numeric_step(
+                    self.model,
+                    state,
+                    [current.rudder_rad, current.shaft_rps],
+                    [delta, n],
+                    self.response,
+                    limits,
+                )
+                c = Actuators(*actual)
+            else:
+                if (
+                    abs(c.rudder_rad - current.rudder_rad) > limits.rudder_rate_radps
+                    or abs(c.shaft_rps - current.shaft_rps) > limits.shaft_rate_rps2
+                    or _motion_reason(state, c, limits)
+                ):
+                    raise ValueError("invalid actuator transition or state")
+                state = self.model.step(state, c.rudder_rad, c.shaft_rps, 1.0)
             reason = _motion_reason(state, c, limits)
             if reason:
                 raise ValueError(reason)
