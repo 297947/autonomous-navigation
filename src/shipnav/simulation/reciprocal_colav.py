@@ -82,8 +82,11 @@ class FleetConfig:
     max_cycles: int
     max_vessels: int
     minimum_truth_hull_gap_m: float
+    residual_replan_fraction: float | None = None
 
     def __post_init__(self) -> None:
+        if self.residual_replan_fraction is not None and not 0 < self.residual_replan_fraction < 1:
+            raise ValueError("residual refresh fraction must lie strictly between zero and one")
         if any(type(x) is not int or x < 1 for x in (
             self.execution_steps, self.max_cycles, self.max_vessels
         )):
@@ -131,6 +134,7 @@ class FleetCycle:
     maximum_position_residual_m: float | None
     maximum_heading_residual_rad: float | None
     event: FleetEvent | None
+    refresh: FleetEvent | None = None
 
 
 @dataclass(frozen=True)
@@ -355,6 +359,7 @@ def _pair_gap(a: _Agent, b: _Agent, proposed: dict[str, RolloutPoint] | None) ->
 def _monitor(
     agents: Sequence[_Agent], decisions: dict[str, _Decision],
     proposed: dict[str, RolloutPoint], i: int, fleet: FleetConfig,
+    refreshes: list[FleetEvent],
 ) -> tuple[FleetEvent | None, float | None, float, float]:
     """Independent all-pair chord, actual domain, and directed residual checks."""
     now = agents[0].executed[-1].time_s
@@ -396,6 +401,10 @@ def _monitor(
                 if bound is None or error > bound+cfg.replay_numeric_tolerance:
                     return FleetEvent(actual.time_s, "peer_position_bound_exceeded",
                                       a.id, b.id, error), gap, error, max_heading
+                threshold = fleet.residual_replan_fraction
+                if threshold is not None and bound > 0 and error >= threshold*bound:
+                    refreshes.append(FleetEvent(actual.time_s, "position_refresh",
+                                                a.id, b.id, error/bound))
                 if (actual.heading_rad is None or expected.heading_rad is None
                         or expected.heading_error_bound_rad is None):
                     return FleetEvent(end, "peer_heading_bound_unavailable",
@@ -405,6 +414,10 @@ def _monitor(
                 if error > expected.heading_error_bound_rad+cfg.replay_numeric_tolerance:
                     return FleetEvent(actual.time_s, "peer_heading_bound_exceeded",
                                       a.id, b.id, error), gap, max_position, error
+                limit = expected.heading_error_bound_rad
+                if threshold is not None and limit > 0 and error >= threshold*limit:
+                    refreshes.append(FleetEvent(actual.time_s, "heading_refresh",
+                                                a.id, b.id, error/limit))
     return None, gap, max_position, max_heading
 
 
@@ -428,14 +441,15 @@ def _agent_cycle(a: _Agent, d: _Decision) -> AgentCycle:
     )
 
 
-def _update_rejoin(a: _Agent) -> None:
+def _update_rejoin(a: _Agent, samples_per_cycle: int = 1) -> None:
     cfg = a.spec.config
     if a.pending or not a.ever_avoided:
         return
     if (a.cross_track <= cfg.rejoin_cross_track_m and a.course_error is not None
             and a.course_error <= cfg.rejoin_course_error_rad):
         a.stable_rejoin += 1
-        a.phase = Phase.REJOINED if a.stable_rejoin >= cfg.rejoin_cycles else Phase.RECOVERING
+        stable = a.stable_rejoin >= cfg.rejoin_cycles*samples_per_cycle
+        a.phase = Phase.REJOINED if stable else Phase.RECOVERING
     else:
         a.stable_rejoin, a.phase = 0, Phase.RECOVERING
 
@@ -465,6 +479,7 @@ def run_reciprocal_colav(
         # A common immutable observation epoch. No model is stepped here.
         poses = tuple(a.pose(now) for a in agents)
         decisions = {a.id: _decide(a, poses, now) for a in agents}
+        refresh = None
         failure = _decisions_event(agents, decisions, now)
         committed, cycle_gap, max_position, max_heading = 0, None, None, None
         if failure is not None:
@@ -507,7 +522,9 @@ def run_reciprocal_colav(
                             break
                 if event is not None:
                     break
-                event, gap, pos, heading = _monitor(agents, decisions, proposed, i, fleet)
+                requests: list[FleetEvent] = []
+                event, gap, pos, heading = _monitor(agents, decisions, proposed, i, fleet,
+                                                    requests)
                 if event is not None:
                     status = SimulationStatus.MONITOR_HALT
                     break
@@ -528,9 +545,17 @@ def run_reciprocal_colav(
                 global_gap = gap if global_gap is None else min(global_gap, gap)
                 max_position = pos if max_position is None else max(max_position, pos)
                 max_heading = heading if max_heading is None else max(max_heading, heading)
+                if fleet.residual_replan_fraction is not None:
+                    # Short prefixes cannot shorten the required stable recovery time.
+                    for a in agents:
+                        _update_rejoin(a, fleet.execution_steps)
+                if requests and committed < fleet.execution_steps:
+                    refresh = max(requests, key=lambda request: request.value)
+                    break
         if event is None:
-            for a in agents:
-                _update_rejoin(a)
+            if fleet.residual_replan_fraction is None:
+                for a in agents:
+                    _update_rejoin(a)
             if (any(a.ever_avoided for a in agents)
                     and all(not a.pending and (not a.ever_avoided or a.phase == Phase.REJOINED)
                             for a in agents)
@@ -538,7 +563,7 @@ def run_reciprocal_colav(
                 status = SimulationStatus.ROUTE_REJOINED
         cycles.append(FleetCycle(start, now, committed,
                                  tuple(_agent_cycle(a, decisions[a.id]) for a in agents),
-                                 cycle_gap, max_position, max_heading, event))
+                                 cycle_gap, max_position, max_heading, event, refresh))
         if status != SimulationStatus.BUDGET_COMPLETE:
             break
     return FleetResult(
