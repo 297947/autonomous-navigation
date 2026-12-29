@@ -2,7 +2,8 @@
 
 Every participant plans from a current local observation, not other actors'
 future commands. A separate fleet supervisor checks proposed replay steps
-atomically. A simulator halt is not an operational emergency manoeuvre.
+atomically. Optional P5.13 coordination shares proposals only in the supervisor.
+A simulator halt is not an operational emergency manoeuvre.
 """
 
 from __future__ import annotations
@@ -62,6 +63,7 @@ from shipnav.simulation.closed_loop_colav import (
     _run_plan,
     _track_contacts,
 )
+from shipnav.simulation.scenario_mpc import Contract, negotiate
 
 
 @dataclass(frozen=True)
@@ -84,8 +86,11 @@ class FleetConfig:
     max_vessels: int
     minimum_truth_hull_gap_m: float
     residual_replan_fraction: float | None = None
+    cooperative_mpc: bool = False
 
     def __post_init__(self) -> None:
+        if type(self.cooperative_mpc) is not bool:
+            raise ValueError("cooperation requires explicit boolean opt-in")
         if self.residual_replan_fraction is not None and not 0 < self.residual_replan_fraction < 1:
             raise ValueError("residual refresh fraction must lie strictly between zero and one")
         if any(type(x) is not int or x < 1 for x in (
@@ -126,6 +131,7 @@ class AgentCycle:
     candidate_count: int = 0
     rule_compatible_count: int = 0
     traffic_conflicts_after_rules: int = 0
+    contract: Contract | None = None
 
 
 @dataclass(frozen=True)
@@ -200,6 +206,7 @@ class _Decision:
     clearance: tuple[ClearanceCheck, ...]
     complete: bool
     pending_without_duty: bool
+    contract: Contract | None = None
 
 
 def _initialize(spec: FleetParticipant) -> _Agent:
@@ -302,10 +309,24 @@ def _decide(a: _Agent, poses: tuple[TruthPose, ...], now: float) -> _Decision:
 def _decisions_event(
     agents: Sequence[_Agent], decisions: dict[str, _Decision], now: float,
 ) -> tuple[SimulationStatus, FleetEvent] | None:
+    contracts = [getattr(decisions[a.id], "contract", None) for a in agents]
+    if any(contracts):
+        contract = contracts[0]
+        if (len(agents) != 2 or contract is None or contracts[1] != contract
+                or {contract.give_way_id, contract.stand_on_id} != {a.id for a in agents}
+                or any(decisions[a.id].chosen is None for a in agents)
+                or decisions[contract.give_way_id].chosen.intent.candidate_id != contract.offers[0]
+                or decisions[contract.stand_on_id].chosen.intent.candidate_id
+                != contract.stand_on_candidate):
+            return SimulationStatus.REVIEW_HALT, FleetEvent(now, "inconsistent_contract")
     for a in agents:
         d = decisions[a.id]
         if not d.complete or d.pending_without_duty or d.plan.status == PlanStatus.REVIEW:
             return SimulationStatus.REVIEW_HALT, FleetEvent(now, "local_review_required", a.id)
+        if (any(contracts) and d.contract.stand_on_id == a.id
+                and d.plan.status == PlanStatus.NO_ELIGIBLE
+                and d.chosen.status == CandidateStatus.BLOCKED):
+            continue
         if d.plan.status != PlanStatus.RANKED or d.chosen is None:
             return SimulationStatus.NO_ELIGIBLE, FleetEvent(now, "no_local_preference", a.id)
         if d.chosen.status != CandidateStatus.ELIGIBLE:
@@ -447,7 +468,7 @@ def _agent_cycle(a: _Agent, d: _Decision) -> AgentCycle:
         () if chosen is None else tuple((g.target_id, str(g.status)) for g in chosen.traffic),
         a.cross_track, a.course_error, len(d.plan.candidates), len(compatible),
         sum(any(g.status == ScreenStatus.POTENTIAL_CONFLICT for g in c.traffic)
-            for c in compatible),
+            for c in compatible), d.contract,
     )
 
 
@@ -467,7 +488,7 @@ def _update_rejoin(a: _Agent, samples_per_cycle: int = 1) -> None:
 def run_reciprocal_colav(
     participants: Sequence[FleetParticipant], fleet: FleetConfig,
 ) -> FleetResult:
-    """Offline synchronized observe/plan/propose/check/commit, no negotiation."""
+    """Offline synchronized observe/plan/propose/check/commit, optional central contract."""
     specs = tuple(sorted(participants, key=lambda s: s.setup.own_id))
     _validate_specs(specs, fleet)
     agents = tuple(_initialize(s) for s in specs)
@@ -490,6 +511,10 @@ def run_reciprocal_colav(
         poses = tuple(a.pose(now) for a in agents)
         decisions = {a.id: _decide(a, poses, now) for a in agents}
         refresh = None
+        if fleet.cooperative_mpc:
+            agreement = negotiate(agents, decisions, now, fleet.execution_steps)
+            if agreement is not None:
+                decisions = agreement
         failure = _decisions_event(agents, decisions, now)
         committed, cycle_gap, max_position, max_heading = 0, None, None, None
         if failure is not None:

@@ -125,6 +125,10 @@ jobs:
         run: |
           ruff check src/shipnav/ship_model/cargo_design.py src/shipnav/ship_model/cargo_profiles.py scripts/run_p510_cargo.py tests/test_p510_cargo.py
           python -m scripts.run_p510_cargo --json-out results/p510_cargo.json
+      - name: Check P5.13 cooperative scenario MPC
+        run: |
+          ruff check src/shipnav/simulation/scenario_mpc.py scripts/run_p513_scenario_mpc.py tests/test_p513_scenario_mpc.py
+          python -m scripts.run_p513_scenario_mpc --json-out results/p513_scenario_mpc.json
       - name: Check P5.12 motion hypotheses and shadow replay
         run: |
           ruff check src/shipnav/local_planner/motion_ensemble.py scripts/run_p512_motion.py tests/test_p512_motion.py
@@ -232,6 +236,7 @@ jobs:
             results/p510_cargo.json
             results/p511_mixed_fleet.json
             results/p512_motion.json
+            results/p513_scenario_mpc.json
             results/target_vessel_design_envelope.json
             results/target_cargo_1000t_empirical_mmg_prior.json
             results/target_cargo_1000t_yoshimura_formula_comparison.json

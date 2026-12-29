@@ -1,0 +1,675 @@
+{
+  "overtaking": {
+    "independent": {
+      "status": "no_conditionally_eligible_candidate",
+      "end_s": 0.0,
+      "event": {
+        "time_s": 0.0,
+        "reason": "no_local_preference",
+        "vessel_id": "B",
+        "peer_id": null,
+        "value": null
+      },
+      "route_rejoined": false,
+      "min_committed_gap_m": null,
+      "cycles": [
+        {
+          "start_s": 0.0,
+          "end_s": 0.0,
+          "local_status": [
+            "conditional_research_preference",
+            "no_conditionally_eligible_candidate"
+          ],
+          "local_preference": [
+            "route_03_00",
+            null
+          ],
+          "agreement": null,
+          "min_gap_m": null,
+          "refresh": null
+        }
+      ]
+    },
+    "cooperative": {
+      "status": "review_halt",
+      "end_s": 15.0,
+      "event": {
+        "time_s": 15.0,
+        "reason": "local_review_required",
+        "vessel_id": "A",
+        "peer_id": null,
+        "value": null
+      },
+      "route_rejoined": false,
+      "min_committed_gap_m": 57.40349903423993,
+      "cycles": [
+        {
+          "start_s": 0.0,
+          "end_s": 10.0,
+          "local_status": [
+            "conditional_research_preference",
+            "no_conditionally_eligible_candidate"
+          ],
+          "local_preference": [
+            "route_03_00",
+            null
+          ],
+          "agreement": {
+            "give_way_id": "A",
+            "offers": [
+              "route_03_00",
+              "route_03_01"
+            ],
+            "stand_on_id": "B",
+            "stand_on_candidate": "hold",
+            "worst_score": 3.9993358504602057,
+            "prefix_s": 10
+          },
+          "min_gap_m": 66.86862421054825,
+          "refresh": null
+        },
+        {
+          "start_s": 10.0,
+          "end_s": 15.0,
+          "local_status": [
+            "conditional_research_preference",
+            "no_conditionally_eligible_candidate"
+          ],
+          "local_preference": [
+            "route_03_00",
+            null
+          ],
+          "agreement": {
+            "give_way_id": "A",
+            "offers": [
+              "route_03_00",
+              "route_03_01"
+            ],
+            "stand_on_id": "B",
+            "stand_on_candidate": "hold",
+            "worst_score": 5.021326042924371,
+            "prefix_s": 10
+          },
+          "min_gap_m": 57.40349903423993,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 15.0,
+          "end_s": 15.0,
+          "local_status": [
+            "external_review_required",
+            "no_conditionally_eligible_candidate"
+          ],
+          "local_preference": [
+            null,
+            null
+          ],
+          "agreement": null,
+          "min_gap_m": null,
+          "refresh": null
+        }
+      ]
+    }
+  },
+  "crossing": {
+    "independent": {
+      "status": "no_conditionally_eligible_candidate",
+      "end_s": 0.0,
+      "event": {
+        "time_s": 0.0,
+        "reason": "no_local_preference",
+        "vessel_id": "B",
+        "peer_id": null,
+        "value": null
+      },
+      "route_rejoined": false,
+      "min_committed_gap_m": null,
+      "cycles": [
+        {
+          "start_s": 0.0,
+          "end_s": 0.0,
+          "local_status": [
+            "conditional_research_preference",
+            "no_conditionally_eligible_candidate"
+          ],
+          "local_preference": [
+            "route_02_01",
+            null
+          ],
+          "agreement": null,
+          "min_gap_m": null,
+          "refresh": null
+        }
+      ]
+    },
+    "cooperative": {
+      "status": "route_rejoined_in_simulation",
+      "end_s": 242.0,
+      "event": null,
+      "route_rejoined": true,
+      "min_committed_gap_m": 25.51247885670905,
+      "cycles": [
+        {
+          "start_s": 0.0,
+          "end_s": 10.0,
+          "local_status": [
+            "conditional_research_preference",
+            "no_conditionally_eligible_candidate"
+          ],
+          "local_preference": [
+            "route_02_01",
+            null
+          ],
+          "agreement": {
+            "give_way_id": "A",
+            "offers": [
+              "route_02_01",
+              "route_03_00"
+            ],
+            "stand_on_id": "B",
+            "stand_on_candidate": "hold",
+            "worst_score": 3.845669317813488,
+            "prefix_s": 10
+          },
+          "min_gap_m": 392.4829853689271,
+          "refresh": null
+        },
+        {
+          "start_s": 10.0,
+          "end_s": 20.0,
+          "local_status": [
+            "conditional_research_preference",
+            "no_conditionally_eligible_candidate"
+          ],
+          "local_preference": [
+            "route_02_01",
+            null
+          ],
+          "agreement": {
+            "give_way_id": "A",
+            "offers": [
+              "route_02_01",
+              "route_03_00"
+            ],
+            "stand_on_id": "B",
+            "stand_on_candidate": "hold",
+            "worst_score": 4.237026133727158,
+            "prefix_s": 10
+          },
+          "min_gap_m": 328.27428305779927,
+          "refresh": null
+        },
+        {
+          "start_s": 20.0,
+          "end_s": 30.0,
+          "local_status": [
+            "conditional_research_preference",
+            "no_conditionally_eligible_candidate"
+          ],
+          "local_preference": [
+            "route_02_01",
+            null
+          ],
+          "agreement": {
+            "give_way_id": "A",
+            "offers": [
+              "route_02_01",
+              "route_03_00"
+            ],
+            "stand_on_id": "B",
+            "stand_on_candidate": "hold",
+            "worst_score": 4.549759935547525,
+            "prefix_s": 10
+          },
+          "min_gap_m": 262.26974298382845,
+          "refresh": null
+        },
+        {
+          "start_s": 30.0,
+          "end_s": 40.0,
+          "local_status": [
+            "conditional_research_preference",
+            "no_conditionally_eligible_candidate"
+          ],
+          "local_preference": [
+            "route_02_00",
+            null
+          ],
+          "agreement": {
+            "give_way_id": "A",
+            "offers": [
+              "route_02_00",
+              "hold"
+            ],
+            "stand_on_id": "B",
+            "stand_on_candidate": "hold",
+            "worst_score": 3.4035120039950075,
+            "prefix_s": 10
+          },
+          "min_gap_m": 195.0227289520998,
+          "refresh": null
+        },
+        {
+          "start_s": 40.0,
+          "end_s": 50.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_02_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 128.20726917807724,
+          "refresh": null
+        },
+        {
+          "start_s": 50.0,
+          "end_s": 60.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_02_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 66.80097544408807,
+          "refresh": null
+        },
+        {
+          "start_s": 60.0,
+          "end_s": 70.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_01_01",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 27.63655254676304,
+          "refresh": null
+        },
+        {
+          "start_s": 70.0,
+          "end_s": 78.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 25.51247885670905,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 78.0,
+          "end_s": 82.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 33.888617971545685,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 82.0,
+          "end_s": 85.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "hold",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 47.99972125259549,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 85.0,
+          "end_s": 88.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "hold",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 60.61470187148217,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 88.0,
+          "end_s": 92.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "hold",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 73.75391128358204,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 92.0,
+          "end_s": 96.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 91.066086600028,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 96.0,
+          "end_s": 100.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 107.5963686387204,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 100.0,
+          "end_s": 105.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 123.08009388410176,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 105.0,
+          "end_s": 114.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 140.84227048802435,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 114.0,
+          "end_s": 124.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 168.94142882401803,
+          "refresh": null
+        },
+        {
+          "start_s": 124.0,
+          "end_s": 131.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 196.49157228538067,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 131.0,
+          "end_s": 136.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 215.62407309703457,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 136.0,
+          "end_s": 141.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_03_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 230.41555684101743,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 141.0,
+          "end_s": 145.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 246.91827366670148,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 145.0,
+          "end_s": 150.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_02_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 261.6888673614344,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 150.0,
+          "end_s": 156.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_01_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 282.29283601406917,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 156.0,
+          "end_s": 164.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_01_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 309.9925858009061,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 164.0,
+          "end_s": 174.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "hold",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 350.8933070622729,
+          "refresh": null
+        },
+        {
+          "start_s": 174.0,
+          "end_s": 184.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 407.0825830504549,
+          "refresh": null
+        },
+        {
+          "start_s": 184.0,
+          "end_s": 194.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 467.20539483590085,
+          "refresh": null
+        },
+        {
+          "start_s": 194.0,
+          "end_s": 204.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 530.5387593212328,
+          "refresh": null
+        },
+        {
+          "start_s": 204.0,
+          "end_s": 214.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 595.9716545513888,
+          "refresh": null
+        },
+        {
+          "start_s": 214.0,
+          "end_s": 222.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 661.5166434607615,
+          "refresh": "heading_refresh"
+        },
+        {
+          "start_s": 222.0,
+          "end_s": 232.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "hold",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 712.3049985273356,
+          "refresh": null
+        },
+        {
+          "start_s": 232.0,
+          "end_s": 242.0,
+          "local_status": [
+            "conditional_research_preference",
+            "conditional_research_preference"
+          ],
+          "local_preference": [
+            "route_00_00",
+            "hold"
+          ],
+          "agreement": null,
+          "min_gap_m": 772.0843792724124,
+          "refresh": null
+        }
+      ]
+    }
+  }
+}
