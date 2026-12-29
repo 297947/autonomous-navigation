@@ -198,6 +198,8 @@ Detailed report: [Candidate 14 continuous-curvature and robustness report](mmg_r
 - [x] P5.6 opt-in bounded, committed-motion encounter continuation and compatible multiple active-duty candidate intersection; explicit per-pair clearance and review on unsupported cases ([notes](p56_joint_colav_continuity.md)).
 - [x] P5.7 synchronous reciprocal multi-vessel MMG research simulation; independent per-vessel profiles, decisions and state, bilateral encounter consistency and all-pair atomic execution checks ([notes](p57_reciprocal_colav_simulation.md)).
 - [x] [P5.8](p58_adaptive_replan.md) residual-triggered replanning and sustained reciprocal head-on recovery in two synthetic two-vessel scenarios with external clearance evidence.
+- [x] [P5.9](p59_corridor.md) oriented straight corridor with asymmetric widths, hull padding and an expanded set of heading offsets. Reproduce a 400 m synthetic passage and preserve the 200 m infeasibility case.
+- [ ] Investigate trade-offs between lateral excursion and peer separation, clearance without a timed fixture and recovery in tighter corridors.
 - [ ] Extend to three or more active vessels, mixed and uncertain duties, independent clearance evidence and improved turning forecasts. Validate with additional vessel geometries/loading and independently sourced manoeuvring data. P5.5–P5.7 synthetic halts and short budget-complete prefixes are not successful operational avoidance.
 - [ ] Calibrate and independently validate domain parameters, manoeuvring bounds and uncertainty coverage using source-compatible data.
 - [ ] Independent traffic/encounter validation, inland/channel-specific applicability, candidate trajectory feasibility and integrated dynamic multi-vessel simulations.

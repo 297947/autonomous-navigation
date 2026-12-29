@@ -117,6 +117,10 @@ jobs:
         run: |
           ruff check tests/test_p58_adaptive_replan.py scripts/run_p58_adaptive_replan.py
           python -m scripts.run_p58_adaptive_replan --json-out results/p58_adaptive_replan.json
+      - name: Check P5.9 straight corridor comparison
+        run: |
+          ruff check tests/test_p59_corridor.py scripts/run_p59_corridor.py
+          python -m scripts.run_p59_corridor --json-out results/p59_corridor.json
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
@@ -212,6 +216,7 @@ jobs:
             results/p56_joint_colav_synthetic_summary.json
             results/p57_reciprocal_colav_synthetic_summary.json
             results/p58_adaptive_replan.json
+            results/p59_corridor.json
             results/target_vessel_design_envelope.json
             results/target_cargo_1000t_empirical_mmg_prior.json
             results/target_cargo_1000t_yoshimura_formula_comparison.json

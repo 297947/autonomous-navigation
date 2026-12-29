@@ -238,6 +238,45 @@ class RankingWeights:
 
 
 @dataclass(frozen=True)
+class StraightCorridor:
+    """Finite ENU centreline with independent left/right widths in metres."""
+
+    start_m: Pair
+    end_m: Pair
+    left_m: float
+    right_m: float
+
+    def __post_init__(self) -> None:
+        for name in ("start_m", "end_m"):
+            point = tuple(getattr(self, name))
+            if len(point) != 2 or not all(isfinite(x) for x in point):
+                raise ValueError("finite ENU endpoints required")
+            object.__setattr__(self, name, point)
+        if not all(isfinite(x) and x > 0 for x in (self.left_m, self.right_m, self.length_m)):
+            raise ValueError("positive finite corridor length and widths required")
+
+    @property
+    def length_m(self) -> float:
+        return hypot(self.end_m[0]-self.start_m[0], self.end_m[1]-self.start_m[1])
+
+    def margin_m(self, points: Sequence[Pair], radius_m: float) -> float:
+        """Minimum signed clearance to either bank or end cap after padding."""
+        if not points or not isfinite(radius_m) or radius_m < 0:
+            raise ValueError("nonempty path and finite nonnegative padding required")
+        length = self.length_m
+        ux = (self.end_m[0]-self.start_m[0])/length
+        uy = (self.end_m[1]-self.start_m[1])/length
+        margin = float("inf")
+        for x, y in points:
+            dx, dy = x-self.start_m[0], y-self.start_m[1]
+            along, left = ux*dx+uy*dy, ux*dy-uy*dx
+            if not isfinite(along) or not isfinite(left):
+                raise ValueError("invalid corridor projection")
+            margin = min(margin, along, length-along, self.left_m-left, self.right_m+left)
+        return margin-radius_m
+
+
+@dataclass(frozen=True)
 class StaticWater:
     """Explicit profile/condition-bound *scenario* chart coverage.
 
@@ -255,6 +294,7 @@ class StaticWater:
     raw_box_m: tuple[float, float, float, float] | None = None
     buffered_geometry: Any = None
     declared_buffer_m: float | None = None
+    corridor: StraightCorridor | None = None
 
     def __post_init__(self) -> None:
         if not all(s.strip() for s in (
@@ -515,6 +555,15 @@ def _static_gate(
     if not isfinite(radius):
         return GateResult(GateStatus.REVIEW, "invalid_static_padding")
     points = tuple(p.position_m for p in path.states)
+    # An optional corridor further constrains either source of chart coverage.
+    # Its padded interior is convex, so endpoint checks cover each linear chord.
+    if water.corridor is not None:
+        try:
+            margin = water.corridor.margin_m(points, radius)
+        except ValueError:
+            return GateResult(GateStatus.REVIEW, "invalid_corridor_projection")
+        if margin <= 0:
+            return GateResult(GateStatus.BLOCK, "padded_hull_outside_corridor")
     if water.raw_box_m is not None:
         xmin, ymin, xmax, ymax = water.raw_box_m
         # Convex shrunken box contains every centre chord if endpoints inside.
