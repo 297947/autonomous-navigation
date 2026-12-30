@@ -25,6 +25,8 @@ class RollingTraffic:
         )
         self.log = []
         self.follow_only = False
+        self.hybrid_width_m = None
+        self.lateral_started = False
 
     def replay(self, model, state, current, command, expected, limits):
         x, actual = numeric_step(model, state, pair(current), pair(command), self.response, limits)
@@ -49,6 +51,10 @@ class RollingTraffic:
         paths = (path, *alternatives(path, envelope))
         row = dict(time_s=a.now_s, rejected=[])
         self.log.append(row)
+        if self.hybrid_width_m is not None:
+            from shipnav.simulation.hybrid_traffic import select
+
+            return select(self, a, plan, paths, row)
         if self.follow_only:
             from shipnav.simulation.following import follow
 
