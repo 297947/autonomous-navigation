@@ -1,0 +1,281 @@
+{
+  "baseline": "p666_axes.json",
+  "identical_trace": true,
+  "casadi": "3.7.2",
+  "preview_time_s": 90.0,
+  "speed_padding_mps": 0.1,
+  "uncertainty": [
+    {
+      "extra_m": 0.0,
+      "bank_m": 0.010225331083788092,
+      "reserve_m": 28.05875536115275,
+      "gap_m": 28.06105167142855,
+      "surplus_m": 0.002296310275802682,
+      "passed": true
+    },
+    {
+      "extra_m": 0.002,
+      "bank_m": 0.008225331083792753,
+      "reserve_m": 28.05875536115275,
+      "gap_m": 28.059051671428556,
+      "surplus_m": 0.00029631027580734326,
+      "passed": true
+    },
+    {
+      "extra_m": 0.003,
+      "bank_m": 0.007225331083787978,
+      "reserve_m": 28.05875536115275,
+      "gap_m": 28.05805167142855,
+      "surplus_m": -0.0007036897241974316,
+      "passed": false
+    },
+    {
+      "extra_m": 0.01,
+      "bank_m": 0.00022533108378297584,
+      "reserve_m": 28.05875536115275,
+      "gap_m": 28.051051671428553,
+      "surplus_m": -0.007703689724195328,
+      "passed": false
+    },
+    {
+      "extra_m": 0.02,
+      "bank_m": -0.00977466891620793,
+      "reserve_m": 28.05875536115275,
+      "gap_m": 28.041051671428555,
+      "surplus_m": -0.01770368972419334,
+      "passed": false
+    },
+    {
+      "extra_m": 0.1,
+      "bank_m": -0.08977466891620622,
+      "reserve_m": 28.05875536115275,
+      "gap_m": 27.961051671428557,
+      "surplus_m": -0.09770368972419163,
+      "passed": false
+    }
+  ],
+  "halted": [
+    {
+      "time_s": 110.0,
+      "block_s": 8,
+      "negative_turn_tail": [
+        {
+          "start_s": 204.0,
+          "angle_deg": 80.11426713442779
+        },
+        {
+          "start_s": 205.0,
+          "angle_deg": 80.11194860928528
+        },
+        {
+          "start_s": 206.0,
+          "angle_deg": 80.10924304704247
+        },
+        {
+          "start_s": 207.0,
+          "angle_deg": 80.20359922773712
+        },
+        {
+          "start_s": 208.0,
+          "angle_deg": 84.99999999999999
+        },
+        {
+          "start_s": 209.0,
+          "angle_deg": 84.99999999999999
+        }
+      ],
+      "original_centered": false,
+      "phase_one": [
+        {
+          "horizon_s": 100,
+          "block_s": 8,
+          "reserve_m": 29.948721813062832,
+          "status": "diagnostic_only",
+          "lp_lower_m": 0.0,
+          "slack_m": 2.2742111268508873,
+          "iterations": 84,
+          "peak_start_s": 209.0,
+          "branch": "negative_turn",
+          "peak_m": 2.2742109517652214
+        }
+      ],
+      "strict": [
+        {
+          "mode": "alternate",
+          "block_s": 8,
+          "reserve_m": 29.948721813062832,
+          "verified": false,
+          "centered": true,
+          "reason": "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+        },
+        {
+          "mode": "shifted",
+          "block_s": 8,
+          "reserve_m": 29.948721813062832,
+          "verified": false,
+          "centered": false,
+          "reason": "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+        }
+      ]
+    },
+    {
+      "time_s": 110.0,
+      "block_s": 4,
+      "negative_turn_tail": [
+        {
+          "start_s": 204.0,
+          "angle_deg": 80.11426713442779
+        },
+        {
+          "start_s": 205.0,
+          "angle_deg": 80.11194860928528
+        },
+        {
+          "start_s": 206.0,
+          "angle_deg": 80.10924304704247
+        },
+        {
+          "start_s": 207.0,
+          "angle_deg": 80.20359922773712
+        },
+        {
+          "start_s": 208.0,
+          "angle_deg": 84.99999999999999
+        },
+        {
+          "start_s": 209.0,
+          "angle_deg": 84.99999999999999
+        }
+      ],
+      "original_centered": true,
+      "phase_one": [
+        {
+          "horizon_s": 60,
+          "block_s": 4,
+          "reserve_m": 29.948721813062832,
+          "status": "diagnostic_only",
+          "lp_lower_m": 0.0,
+          "slack_m": 9.093494422710174e-08,
+          "iterations": 43,
+          "peak_start_s": 147.0,
+          "branch": "slowdown",
+          "peak_m": -0.0008203390705006086
+        },
+        {
+          "horizon_s": 80,
+          "block_s": 4,
+          "reserve_m": 29.948721813062832,
+          "status": "diagnostic_only",
+          "lp_lower_m": 0.0,
+          "slack_m": 9.10149493816458e-08,
+          "iterations": 259,
+          "peak_start_s": 153.0,
+          "branch": "negative_turn",
+          "peak_m": -0.0005474064577697391
+        },
+        {
+          "horizon_s": 90,
+          "block_s": 4,
+          "reserve_m": 29.948721813062832,
+          "status": "diagnostic_only",
+          "lp_lower_m": 0.0,
+          "slack_m": 9.11058071302983e-08,
+          "iterations": 215,
+          "peak_start_s": 193.0,
+          "branch": "negative_turn",
+          "peak_m": -0.0006325170065224484
+        },
+        {
+          "horizon_s": 95,
+          "block_s": 4,
+          "reserve_m": 29.948721813062832,
+          "status": "diagnostic_only",
+          "lp_lower_m": 0.0,
+          "slack_m": 9.116091716147343e-08,
+          "iterations": 177,
+          "peak_start_s": 199.0,
+          "branch": "negative_turn",
+          "peak_m": -0.00019898164738663127
+        },
+        {
+          "horizon_s": 96,
+          "block_s": 4,
+          "reserve_m": 29.948721813062832,
+          "status": "diagnostic_only",
+          "lp_lower_m": 0.0,
+          "slack_m": 9.117979154430145e-08,
+          "iterations": 174,
+          "peak_start_s": 199.0,
+          "branch": "negative_turn",
+          "peak_m": -0.00014890038586656829
+        },
+        {
+          "horizon_s": 97,
+          "block_s": 4,
+          "reserve_m": 29.948721813062832,
+          "status": "diagnostic_only",
+          "lp_lower_m": 0.0,
+          "slack_m": 9.124157461928031e-08,
+          "iterations": 193,
+          "peak_start_s": 196.0,
+          "branch": "slowdown",
+          "peak_m": -0.00010572939763875411
+        },
+        {
+          "horizon_s": 98,
+          "block_s": 4,
+          "reserve_m": 29.948721813062832,
+          "status": "diagnostic_only",
+          "lp_lower_m": 0.0,
+          "slack_m": 9.126120396149175e-08,
+          "iterations": 106,
+          "peak_start_s": 200.0,
+          "branch": "negative_turn",
+          "peak_m": -7.450776779194257e-05
+        },
+        {
+          "horizon_s": 99,
+          "block_s": 4,
+          "reserve_m": 29.948721813062832,
+          "status": "diagnostic_only",
+          "lp_lower_m": 0.0,
+          "slack_m": 1.6730289726438181,
+          "iterations": 93,
+          "peak_start_s": 208.0,
+          "branch": "negative_turn",
+          "peak_m": 1.6730287922550655
+        },
+        {
+          "horizon_s": 100,
+          "block_s": 4,
+          "reserve_m": 29.948721813062832,
+          "status": "diagnostic_only",
+          "lp_lower_m": 0.0,
+          "slack_m": 1.912507541985438,
+          "iterations": 75,
+          "peak_start_s": 209.0,
+          "branch": "negative_turn",
+          "peak_m": 1.9125074126212045
+        }
+      ],
+      "strict": [
+        {
+          "mode": "alternate",
+          "block_s": 4,
+          "reserve_m": 29.948721813062832,
+          "verified": false,
+          "centered": false,
+          "reason": "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+        },
+        {
+          "mode": "shifted",
+          "block_s": 4,
+          "reserve_m": 29.948721813062832,
+          "verified": false,
+          "centered": false,
+          "reason": "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+        }
+      ]
+    }
+  ]
+}
