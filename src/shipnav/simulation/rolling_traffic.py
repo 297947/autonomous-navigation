@@ -31,6 +31,7 @@ class RollingTraffic:
         )
         self.log = []
         self.follow_only = False
+        self.long_preview = False
         self.hybrid_width_m = None
         self.channel = channel
         self.lateral_started = False

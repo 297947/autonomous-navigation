@@ -1,5 +1,6 @@
 """Offline single-contact refinement of a robust P5 candidate. No dispatch."""
 
+from dataclasses import replace
 from math import atan2, cos, hypot, pi, sin
 from types import SimpleNamespace
 
@@ -7,6 +8,7 @@ import casadi as ca
 import numpy as np
 
 from shipnav.local_planner import trajectory_planner as tp
+from shipnav.local_planner.channel import Channel
 from shipnav.local_planner.colregs import EncounterType
 from shipnav.local_planner.dynamic_domain import BodyExtents, _segment_body, screen_dynamic_domains
 from shipnav.local_planner.nmpc_tracking import RUDDER_BLEND_RAD
@@ -82,18 +84,46 @@ def plane(own, target, i, shape, config):
     return axis, bound - guide.padding_m - config.separation_tolerance_m
 
 
+def move_indices(count, tail_block):
+    """One-second holds through the near field, then shared setpoints."""
+    if type(tail_block) is not int or tail_block < 1 or count < 1:
+        raise ValueError("invalid control grid")
+    return [i if i < 12 else 12 + (i - 12) // tail_block for i in range(count)]
+
+
 def optimize(a, guide, paths, assessment, response, reserve):
+    points, iterations, _ = _solve(a, guide, paths, assessment, response, reserve)
+    return points, iterations
+
+
+def _solve(
+    a,
+    guide,
+    paths,
+    assessment,
+    response,
+    reserve,
+    *,
+    channel=None,
+    tail_block=1,
+    center_guess=False,
+):
     """Direct multiple shooting. States include both actual actuator values."""
     model = create_dynamics_model(a.profile)
     graph = build_symbolic_mmg(model, rudder_blend_rad=RUDDER_BLEND_RAD)
     lim = a.limits
-    step = servo_graph(graph, graph.parameters(model), response, lim)
+    # The peak-change constraints keep every hold in the exponential regime.
+    # Avoid differentiating the saturation switch. Numeric replay uses the original servo.
+    smooth_response = replace(response, saturated=False) if channel else response
+    step = servo_graph(graph, graph.parameters(model), smooth_response, lim)
     shape = a.domain.extents(lim.ground_speed_max_mps, condition_id=a.condition_id)
     own = path_for(a, guide)
     count = len(guide) - 1
     o = ca.Opti()
     z = o.variable(8, count + 1)
-    cmd = o.variable(2, count)
+    indices = move_indices(count, tail_block)
+    moves = o.variable(2, indices[-1] + 1)
+    cmd = moves[:, indices]
     initial = np.array(
         [
             [
@@ -110,11 +140,25 @@ def optimize(a, guide, paths, assessment, response, reserve):
         ]
     ).T
     initial[2] = np.unwrap(initial[2])
-    o.set_initial(z, initial)
-    o.set_initial(cmd, initial[6:, 1:])
+    if channel and center_guess:
+        # Shrink cross-track deviations of the starting guess only.
+        # Keep guide costs, dynamics constraints and actual initial state unchanged.
+        guess = initial.copy()
+        normal = np.array([-sin(channel.heading), cos(channel.heading)])
+        cross = channel.cross(initial[0], initial[1])
+        peak = max(abs(cross))
+        if peak > channel.disk_limit:
+            guess[:2, 1:] -= np.outer(normal, cross[1:] - cross[0]) * (
+                1 - 0.9 * channel.disk_limit / peak
+            )
+        o.set_initial(z, guess)
+    else:
+        o.set_initial(z, initial)
+    starts = [i for i, b in enumerate(indices) if not i or b != indices[i - 1]]
+    o.set_initial(moves, initial[6:, np.array(starts) + 1])
     o.subject_to(z[:, 0] == initial[:, 0])
-    o.subject_to(o.bounded(-lim.rudder_max_rad, cmd[0, :], lim.rudder_max_rad))
-    o.subject_to(o.bounded(lim.shaft_min_rps, cmd[1, :], lim.shaft_max_rps))
+    o.subject_to(o.bounded(-lim.rudder_max_rad, moves[0, :], lim.rudder_max_rad))
+    o.subject_to(o.bounded(lim.shaft_min_rps, moves[1, :], lim.shaft_max_rps))
     peak = response.peak_change(lim)
     nominal = a.profile.nominal_shaft_rate_rps
     start, end = a.route.points_m
@@ -126,6 +170,8 @@ def optimize(a, guide, paths, assessment, response, reserve):
 
     for i in range(count):
         x, y = z[:, i], z[:, i + 1]
+        if channel:
+            channel.constrain(o, y, ca)
         diff = cmd[:, i] - x[6:]
         o.subject_to(o.bounded(-peak, diff, peak))
         xf, actual, g = step(x[:6], x[6:], cmd[:, i])
@@ -180,7 +226,52 @@ def optimize(a, guide, paths, assessment, response, reserve):
         points.append(
             tp.RolloutPoint(a.now_s + i + 1, state, tp._ground(state), tp.Actuators(*actual))
         )
-    return tuple(points), solution.stats()["iter_count"]
+    return tuple(points), solution.stats()["iter_count"], tuple(tp.Actuators(*c) for c in commands)
+
+
+def channel_preview(
+    a, guide, paths, assessment, response, channel, *, tail_block=8, floor=0.0, center_guess=False
+):
+    """Verify a fresh P5 seed and independently replay every second."""
+    if (
+        a.rollout_config.step_s != 1
+        or len(guide) != 101
+        or len(a.route.points_m) != 2
+        or not np.isfinite(floor)
+        or floor < 0
+    ):
+        raise ValueError("requires 100 s straight channel and nonnegative reserve")
+    if channel != Channel.from_setup(a, channel.width_m):
+        raise ValueError("channel does not match setup")
+    if not channel.margin(a.initial) >= 0:
+        raise ValueError("initial channel violation")
+    reserve = max(floor, min(verify(a, guide, assessment, paths)))
+    points, it, commands = _solve(
+        a,
+        guide,
+        paths,
+        assessment,
+        response,
+        reserve,
+        channel=channel,
+        tail_block=tail_block,
+        center_guess=center_guess,
+    )
+    gaps = verify(a, points, assessment, paths)
+    margin = min(channel.margin(p.state) for p in points)
+    if not margin >= 0 or not min(gaps) >= reserve:
+        raise ValueError("channel or reserve veto")
+    return (
+        points,
+        commands,
+        dict(
+            iterations=it,
+            bank_m=margin,
+            min_gap_m=min(gaps),
+            reserve_m=reserve,
+            moves=move_indices(100, tail_block)[-1] + 1,
+        ),
+    )
 
 
 def refine(setup, contact, assessor, envelope, response):

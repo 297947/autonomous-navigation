@@ -6,7 +6,7 @@ from dataclasses import replace
 import numpy as np
 
 from shipnav.local_planner.colregs import EncounterType, Responsibility
-from shipnav.local_planner.nmpc_traffic import verify
+from shipnav.local_planner.nmpc_traffic import channel_preview, verify
 from shipnav.ship_model.servo_mmg import numeric_step
 from shipnav.simulation.following import follow
 
@@ -148,6 +148,31 @@ def select(ctrl, a, plan, paths, row):
             bank_m=margin,
         )
         return guide, points, commands
+    # One full-horizon attempt after the short tracker exhausts its guides.
+    if ctrl.channel and ctrl.long_preview:
+        key = next(
+            (
+                k
+                for k in plan.ranked_candidate_ids
+                if ctrl.lateral_started or candidates[k].intent.heading_offset_rad
+            ),
+            None,
+        )
+        if key is not None:
+            guide = candidates[key]
+            try:
+                points, commands, metrics = channel_preview(
+                    a, guide.rollout, paths, assessment, ctrl.response, ctrl.channel, floor=floor
+                )
+                margin = checked_margin(ctrl, a, points, width)
+                if not margin >= 0:
+                    raise ValueError("bank veto")
+            except (ValueError, RuntimeError, ArithmeticError) as exc:
+                row["rejected"].append([key + "@100s", str(exc).splitlines()[-1]])
+            else:
+                ctrl.lateral_started = True
+                row.update(metrics, mode="long_preview", guide=key)
+                return guide, points, commands
     # A failed long-range speed match does not forbid a verified temporary prefix.
     if ctrl.channel and not ctrl.lateral_started and "mode" not in trial:
         temporary = {}

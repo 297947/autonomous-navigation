@@ -79,6 +79,7 @@ def test_temporary_reuses_verified_following_and_bank_gate(monkeypatch):
     )
     ctrl = SimpleNamespace(
         channel=Channel.from_setup(a, 200),
+        long_preview=False,
         hybrid_width_m=200,
         lateral_started=False,
         solver=SimpleNamespace(model=None),
