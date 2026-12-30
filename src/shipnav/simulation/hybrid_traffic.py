@@ -5,6 +5,7 @@ from dataclasses import replace
 
 import numpy as np
 
+from shipnav.local_planner.adaptive_preview import PreviousPreview, schedule
 from shipnav.local_planner.colregs import EncounterType, Responsibility
 from shipnav.local_planner.nmpc_traffic import channel_preview, verify
 from shipnav.ship_model.servo_mmg import numeric_step
@@ -71,7 +72,7 @@ def checked_margin(ctrl, a, points, width):
     return margin
 
 
-def select(ctrl, a, plan, paths, row):
+def select(ctrl, a, plan, paths, row, *, prefix=10):
     (assessment,) = plan.encounters.assessments
     if (
         assessment.encounter != EncounterType.OVERTAKING
@@ -148,7 +149,7 @@ def select(ctrl, a, plan, paths, row):
             bank_m=margin,
         )
         return guide, points, commands
-    # One full-horizon attempt after the short tracker exhausts its guides.
+    # Full-horizon fallback after the short tracker exhausts its guides.
     if ctrl.channel and ctrl.long_preview:
         key = next(
             (
@@ -160,17 +161,49 @@ def select(ctrl, a, plan, paths, row):
         )
         if key is not None:
             guide = candidates[key]
-            try:
-                points, commands, metrics = channel_preview(
-                    a, guide.rollout, paths, assessment, ctrl.response, ctrl.channel, floor=floor
-                )
-                margin = checked_margin(ctrl, a, points, width)
-                if not margin >= 0:
-                    raise ValueError("bank veto")
-            except (ValueError, RuntimeError, ArithmeticError) as exc:
-                row["rejected"].append([key + "@100s", str(exc).splitlines()[-1]])
-            else:
+            previous = ctrl.previous_preview
+            ctrl.previous_preview = None
+            warm = previous is not None and previous.matches(a, assessment.target_id)
+            blocks = (
+                schedule(floor, a.domain.hull.bounding_radius_m, warm)
+                if ctrl.adaptive_preview
+                else (8,)
+            )
+            for index, block in enumerate(blocks):
+                use_warm = warm and index == 0
+                if ctrl.adaptive_preview:
+                    attempt = dict(block_s=block, warm=use_warm)
+                    row.setdefault("attempts", []).append(attempt)
+                try:
+                    points, commands, metrics = channel_preview(
+                        a,
+                        guide.rollout,
+                        paths,
+                        assessment,
+                        ctrl.response,
+                        ctrl.channel,
+                        floor=floor,
+                        tail_block=block,
+                        center_guess=ctrl.adaptive_preview
+                        and not use_warm
+                        and (index > 0 or block < 8),
+                        warm_commands=previous.shifted if use_warm else None,
+                    )
+                    margin = checked_margin(ctrl, a, points, width)
+                    if not margin >= 0:
+                        raise ValueError("bank veto")
+                except (ValueError, RuntimeError, ArithmeticError) as exc:
+                    reason = str(exc).splitlines()[-1]
+                    row["rejected"].append([key + "@100s", reason])
+                    if ctrl.adaptive_preview:
+                        attempt["reason"] = reason
+                    continue
                 ctrl.lateral_started = True
+                if ctrl.adaptive_preview:
+                    ctrl.previous_preview = PreviousPreview.after(
+                        assessment.target_id, points, commands, prefix
+                    )
+                    attempt["iterations"] = metrics["iterations"]
                 row.update(metrics, mode="long_preview", guide=key)
                 return guide, points, commands
     # A failed long-range speed match does not forbid a verified temporary prefix.

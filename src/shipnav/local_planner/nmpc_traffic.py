@@ -8,6 +8,7 @@ import casadi as ca
 import numpy as np
 
 from shipnav.local_planner import trajectory_planner as tp
+from shipnav.local_planner.adaptive_preview import shooting_guess
 from shipnav.local_planner.channel import Channel
 from shipnav.local_planner.colregs import EncounterType
 from shipnav.local_planner.dynamic_domain import BodyExtents, _segment_body, screen_dynamic_domains
@@ -107,6 +108,7 @@ def _solve(
     channel=None,
     tail_block=1,
     center_guess=False,
+    warm_commands=None,
 ):
     """Direct multiple shooting. States include both actual actuator values."""
     model = create_dynamics_model(a.profile)
@@ -140,7 +142,12 @@ def _solve(
         ]
     ).T
     initial[2] = np.unwrap(initial[2])
-    if channel and center_guess:
+    starts = [i for i, b in enumerate(indices) if not i or b != indices[i - 1]]
+    move_guess = initial[6:, np.array(starts) + 1]
+    if warm_commands is not None:
+        guess, move_guess = shooting_guess(a, model, response, warm_commands, indices)
+        o.set_initial(z, guess)
+    elif channel and center_guess:
         # Shrink cross-track deviations of the starting guess only.
         # Keep guide costs, dynamics constraints and actual initial state unchanged.
         guess = initial.copy()
@@ -154,8 +161,7 @@ def _solve(
         o.set_initial(z, guess)
     else:
         o.set_initial(z, initial)
-    starts = [i for i, b in enumerate(indices) if not i or b != indices[i - 1]]
-    o.set_initial(moves, initial[6:, np.array(starts) + 1])
+    o.set_initial(moves, move_guess)
     o.subject_to(z[:, 0] == initial[:, 0])
     o.subject_to(o.bounded(-lim.rudder_max_rad, moves[0, :], lim.rudder_max_rad))
     o.subject_to(o.bounded(lim.shaft_min_rps, moves[1, :], lim.shaft_max_rps))
@@ -230,7 +236,17 @@ def _solve(
 
 
 def channel_preview(
-    a, guide, paths, assessment, response, channel, *, tail_block=8, floor=0.0, center_guess=False
+    a,
+    guide,
+    paths,
+    assessment,
+    response,
+    channel,
+    *,
+    tail_block=8,
+    floor=0.0,
+    center_guess=False,
+    warm_commands=None,
 ):
     """Verify a fresh P5 seed and independently replay every second."""
     if (
@@ -256,6 +272,7 @@ def channel_preview(
         channel=channel,
         tail_block=tail_block,
         center_guess=center_guess,
+        warm_commands=warm_commands,
     )
     gaps = verify(a, points, assessment, paths)
     margin = min(channel.margin(p.state) for p in points)

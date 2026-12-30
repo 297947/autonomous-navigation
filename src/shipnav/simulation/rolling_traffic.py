@@ -32,6 +32,8 @@ class RollingTraffic:
         self.log = []
         self.follow_only = False
         self.long_preview = False
+        self.adaptive_preview = False
+        self.previous_preview = None
         self.hybrid_width_m = None
         self.channel = channel
         self.lateral_started = False
@@ -62,7 +64,7 @@ class RollingTraffic:
         if self.hybrid_width_m is not None:
             from shipnav.simulation.hybrid_traffic import select
 
-            return select(self, a, plan, paths, row)
+            return select(self, a, plan, paths, row, prefix=prefix)
         if self.follow_only:
             from shipnav.simulation.following import follow
 

@@ -331,3 +331,7 @@ jobs:
         run: |
           ruff check src/shipnav/local_planner/nmpc_traffic.py scripts/run_p662_blocking.py tests/test_p662_blocking.py
           OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p662_blocking.py
+      - name: Check P6.6 adaptive holds and shifted MMG initialization
+        run: |
+          ruff check src/shipnav/local_planner/adaptive_preview.py scripts/run_p663_adaptive.py tests/test_p663_adaptive.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p663_adaptive.py
