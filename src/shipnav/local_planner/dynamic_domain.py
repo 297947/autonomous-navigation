@@ -434,8 +434,7 @@ def _segment_gap(a: _SegmentBody, b: _SegmentBody) -> float:
     return max(gap for gap, _ in _segment_axis_gaps(a, b))
 
 
-def _segment_axis_gaps(a: _SegmentBody, b: _SegmentBody) -> list[tuple[float, Pair]]:
-    """Expose the unchanged screen directions for offline replay diagnostics."""
+def _segment_directions(a: _SegmentBody, b: _SegmentBody) -> tuple[Pair, Pair, list[Pair]]:
     start = _sub(b.start.position_m, a.start.position_m)
     end = _sub(b.end.position_m, a.end.position_m)
     delta = _sub(end, start)
@@ -456,6 +455,12 @@ def _segment_axis_gaps(a: _SegmentBody, b: _SegmentBody) -> list[tuple[float, Pa
     # Only the coincident-centre/no-heading case has no intrinsic axis.
     if not candidates:
         candidates.append((1.0, 0.0))
+    return start, end, candidates
+
+
+def _segment_axis_gaps(a: _SegmentBody, b: _SegmentBody) -> list[tuple[float, Pair]]:
+    """Expose the unchanged screen directions for offline replay diagnostics."""
+    start, end, candidates = _segment_directions(a, b)
     gaps = []
     for direction in candidates:
         for axis in (direction, _neg(direction)):
@@ -467,7 +472,80 @@ def _segment_axis_gaps(a: _SegmentBody, b: _SegmentBody) -> list[tuple[float, Pa
     return gaps
 
 
+def _batch_gaps(left: list[_SegmentBody], right: list[_SegmentBody]) -> np.ndarray:
+    """Same signed axes and arithmetic as _segment_gap, across complete chords."""
+    starts, ends, directions = [], [], []
+    for a, b in zip(left, right, strict=True):
+        start, end, axes = _segment_directions(a, b)
+        starts.append(start)
+        ends.append(end)
+        # Eight endpoint axes plus up to three nonzero centre directions.
+        directions.append(axes + [axes[0]] * (11 - len(axes)))
+    basis = np.asarray(directions, dtype=float)
+    signed = np.concatenate((basis, -basis), axis=1)
+
+    def dot(vectors, axes):
+        return vectors[:, None, 0] * axes[:, :, 0] + vectors[:, None, 1] * axes[:, :, 1]
+
+    def support(bodies, offset, axes):
+        fore, aft, port, starboard, radius, margin, padding = np.asarray([
+            (b.extents.fore_m, b.extents.aft_m, b.extents.port_m, b.extents.starboard_m,
+             b.extents.radius_m, b.angle_margin_rad, b.padding_m) for b in bodies
+        ], dtype=float).T[:, :, None]
+
+        def endpoint(i):
+            x = dot(basis[:, i], axes)
+            y = dot(basis[:, i+1], axes)
+            return np.maximum(fore*x, -aft*x) + np.maximum(port*y, -starboard*y)
+
+        bound = np.maximum(endpoint(offset), endpoint(offset+2))
+        return np.minimum(radius, bound + radius*margin) + padding
+
+    with np.errstate(over="raise", invalid="raise"):
+        centre = np.minimum(dot(np.asarray(starts), signed), dot(np.asarray(ends), signed))
+        gaps = centre - support(left, 0, signed) - support(right, 4, -signed)
+    if not np.isfinite(gaps).all():
+        raise ValueError("nonfinite separating-axis bound")
+    return gaps.max(axis=1)
+
+
 def _screen_layer(
+    own: VesselPath, target: VesselPath, own_segment_shapes: Sequence[BodyExtents],
+    config: DomainScreenConfig, *, expanded: bool,
+) -> LayerScreen:
+    """Batch long rectangular layers only. Replay exceptional layers in full."""
+    def scalar():
+        return _scalar_screen_layer(own, target, own_segment_shapes, config, expanded=expanded)
+
+    if len(own.states) < 9:
+        return scalar()
+    assert own.hull is not None and target.hull is not None
+    target_shape = BodyExtents.hull(target.hull)
+    left, right = [], []
+    for i in range(len(own.states)-1):
+        a = _segment_body(own.states[i], own.states[i+1], own_segment_shapes[i],
+                          own.hull, config, expanded=expanded)
+        b = _segment_body(target.states[i], target.states[i+1], target_shape,
+                          target.hull, config, expanded=expanded)
+        if a is None or b is None or a.circumscribed or b.circumscribed:
+            return scalar()
+        left.append(a)
+        right.append(b)
+    try:
+        gaps = _batch_gaps(left, right)
+    except (ValueError, OverflowError, FloatingPointError):
+        return scalar()
+    conflicts = np.flatnonzero(gaps <= config.separation_tolerance_m)
+    minimum = float(gaps.min())
+    if conflicts.size:
+        return LayerScreen(ScreenStatus.POTENTIAL_CONFLICT,
+                           "continuous_axis_separation_not_established",
+                           minimum, own.states[int(conflicts[0])].time_s, 0)
+    return LayerScreen(ScreenStatus.NO_NOMINAL_CONFLICT, "conditional_chord_separation",
+                       minimum, circular_fallback_segments=0)
+
+
+def _scalar_screen_layer(
     own: VesselPath, target: VesselPath, own_segment_shapes: Sequence[BodyExtents],
     config: DomainScreenConfig, *, expanded: bool,
 ) -> LayerScreen:
