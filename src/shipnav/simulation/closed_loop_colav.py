@@ -588,7 +588,7 @@ def run_closed_loop(
     encounter: EncounterConfig, targets: Sequence[ScriptedVessel], sensor: Sensor,
     *, envelope: ManeuverEnvelope | None = None, rolling_response=None,
     require_seed_reserve: bool = True, follow_only: bool = False,
-    hybrid_width_m: float | None = None,
+    hybrid_width_m: float | None = None, channel_nmpc: bool = False,
 ) -> ClosedLoopResult:
     """Replan on fresh observations, execute only validated prefixes in simulator.
 
@@ -613,10 +613,16 @@ def run_closed_loop(
             or not require_seed_reserve or envelope is None or not rolling_response.saturated
             or not 0 < hybrid_width_m < float("inf")):
         raise ValueError("hybrid requires positive width, strict reserve and saturated replay")
+    channel = None
+    if channel_nmpc:
+        from shipnav.local_planner.channel import Channel
+        if hybrid_width_m is None:
+            raise ValueError("channel NMPC requires hybrid width")
+        channel = Channel.from_setup(setup, hybrid_width_m)
     rolling = None
     if rolling_response is not None:
         from shipnav.simulation.rolling_traffic import RollingTraffic
-        rolling = RollingTraffic(setup, rolling_response)
+        rolling = RollingTraffic(setup, rolling_response, channel=channel)
         rolling.require_seed_reserve = require_seed_reserve
         rolling.follow_only = follow_only
         rolling.hybrid_width_m = hybrid_width_m

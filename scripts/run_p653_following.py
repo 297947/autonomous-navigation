@@ -21,7 +21,7 @@ from shipnav.ship_model.model_factory import create_dynamics_model
 from shipnav.ship_model.servo_mmg import numeric_step
 
 
-def run(distance, slow=False, cycles=24, *, hybrid_width_m=None):
+def run(distance, slow=False, cycles=24, *, hybrid_width_m=None, channel_nmpc=False):
     a, b = fleet.pair(*fleet.cases()["overtaking"])
     a = enable(a)
     cfg = replace(
@@ -61,6 +61,7 @@ def run(distance, slow=False, cycles=24, *, hybrid_width_m=None):
         rolling_response=SAT,
         follow_only=hybrid_width_m is None,
         hybrid_width_m=hybrid_width_m,
+        channel_nmpc=channel_nmpc,
     )
     last = r.executed[-1]
     return dict(

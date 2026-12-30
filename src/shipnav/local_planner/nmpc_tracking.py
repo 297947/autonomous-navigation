@@ -5,6 +5,7 @@ from math import cos, isfinite, radians, sin
 import casadi as ca
 import numpy as np
 
+from shipnav.local_planner.channel import Channel
 from shipnav.local_planner.trajectory_planner import Actuators, ResearchLimits, _motion_reason
 from shipnav.schemas.navigation import ShipState
 from shipnav.ship_model.mmg_symbolic import build_symbolic_mmg
@@ -31,6 +32,7 @@ class TrackingExperiment:
         response: ServoResponse | None = None,
         timed_route=False,
         guided=False,
+        channel: Channel | None = None,
     ):
         if (
             profile.profile_id != limits.profile_id
@@ -53,6 +55,9 @@ class TrackingExperiment:
             or steps < 2
         ):
             raise ValueError("invalid tracking case")
+        self.channel = channel
+        if channel and channel.speed_bound_mps < limits.ground_speed_max_mps:
+            raise ValueError("channel speed buffer too small")
         self.model = create_dynamics_model(profile)
         graph = build_symbolic_mmg(self.model, rudder_blend_rad=rudder_blend_rad)
         p = graph.parameters(self.model)
@@ -91,6 +96,8 @@ class TrackingExperiment:
                 )
                 o.subject_to(o.bounded(-limits.shaft_rate_rps2, change[1], limits.shaft_rate_rps2))
                 x, g = graph.step(x, c, p, 1.0)
+            if channel:
+                channel.constrain(o, x, ca)
             positions.append(x[:2])
             o.subject_to(g >= 0)
             speed2 = x[3] ** 2 + x[4] ** 2
@@ -143,6 +150,8 @@ class TrackingExperiment:
         """Return the numerically replayed preview. Any failure aborts this offline run."""
         self.preview_error_m = None
         self.commands = ()
+        if self.channel and not self.channel.margin(state) >= 0:
+            raise ValueError("initial channel violation")
         if self.guide is not None:
             values = np.asarray(guide, dtype=float)
             if values.shape != (self.controls.size2(), 2) or not np.isfinite(values).all():
@@ -223,6 +232,8 @@ class TrackingExperiment:
             if reason:
                 raise ValueError(reason)
             self.model.force_breakdown(state, c.rudder_rad, c.shaft_rps)
+            if self.channel and not self.channel.margin(state) >= 0:
+                raise ValueError("numeric channel violation")
             states.append((state, c))
             current = c
         return tuple(states)

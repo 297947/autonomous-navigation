@@ -323,3 +323,7 @@ jobs:
         run: |
           ruff check src/shipnav/simulation/hybrid_traffic.py scripts/run_p654_hybrid.py tests/test_p654_hybrid.py
           OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p654_hybrid.py
+      - name: Check P6.6 channel constraints and numeric replay
+        run: |
+          ruff check src/shipnav/local_planner/channel.py src/shipnav/local_planner/nmpc_tracking.py scripts/run_p661_channel.py tests/test_p661_channel.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p661_channel.py

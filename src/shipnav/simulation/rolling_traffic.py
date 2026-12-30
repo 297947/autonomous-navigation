@@ -17,15 +17,22 @@ def pair(c):
 
 
 class RollingTraffic:
-    def __init__(self, setup, response):
+    def __init__(self, setup, response, *, channel=None):
         self.require_seed_reserve = True
         self.response = response
         self.solver = TrackingExperiment(
-            setup.profile, setup.limits, steps=12, timed_route=True, guided=True, response=response
+            setup.profile,
+            setup.limits,
+            steps=12,
+            timed_route=True,
+            guided=True,
+            response=response,
+            channel=channel,
         )
         self.log = []
         self.follow_only = False
         self.hybrid_width_m = None
+        self.channel = channel
         self.lateral_started = False
 
     def replay(self, model, state, current, command, expected, limits):

@@ -70,7 +70,7 @@ def test_retry_keeps_original_reserve(monkeypatch):
         seen.append(ref[-1].actuators.shaft_rps)
         return (ref[0], ref[-1]), ()
 
-    ctrl = SimpleNamespace(hybrid_width_m=200, lateral_started=True, propose=propose)
+    ctrl = SimpleNamespace(channel=None, hybrid_width_m=200, lateral_started=True, propose=propose)
 
     def verify(setup, points, *args):
         if points is guide.rollout:

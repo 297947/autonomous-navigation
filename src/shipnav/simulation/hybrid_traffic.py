@@ -63,6 +63,14 @@ def match_screen(a, model, response, path, row):
     raise ValueError("speed match beyond diagnostic horizon")
 
 
+def checked_margin(ctrl, a, points, width):
+    margin = bank_margin(a, points, width)
+    if ctrl.channel:
+        oriented = min(ctrl.channel.margin(p.state) for p in points)
+        return min(margin, oriented) if np.isfinite(oriented) else -np.inf
+    return margin
+
+
 def select(ctrl, a, plan, paths, row):
     (assessment,) = plan.encounters.assessments
     if (
@@ -77,7 +85,7 @@ def select(ctrl, a, plan, paths, row):
         try:
             match_screen(a, ctrl.solver.model, ctrl.response, paths[0], trial)
             result = follow(a, ctrl.solver.model, ctrl.response, plan, paths, trial)
-            margin = bank_margin(a, result[1], width)
+            margin = checked_margin(ctrl, a, result[1], width)
             if not margin >= 0:
                 raise ValueError("bank veto")
             row.update(
@@ -114,7 +122,7 @@ def select(ctrl, a, plan, paths, row):
                     for p in reference[1:]
                 )
             points, commands = ctrl.propose(a, reference)
-            margin = bank_margin(a, points, width)
+            margin = checked_margin(ctrl, a, points, width)
             # Exhaust nominal options before retrying near-boundary guides.
             if factor == 1 and margin >= -10 and retries_left:
                 retries_left -= 1
@@ -140,4 +148,23 @@ def select(ctrl, a, plan, paths, row):
             bank_m=margin,
         )
         return guide, points, commands
+    # A failed long-range speed match does not forbid a verified temporary prefix.
+    if ctrl.channel and not ctrl.lateral_started and "mode" not in trial:
+        temporary = {}
+        row["temporary"] = temporary
+        try:
+            result = follow(a, ctrl.solver.model, ctrl.response, plan, paths, temporary)
+            margin = checked_margin(ctrl, a, result[1], width)
+            if not margin >= 0:
+                raise ValueError("bank veto")
+        except ValueError as exc:
+            temporary["veto"] = str(exc)
+        else:
+            row.update(
+                mode="temporary",
+                bank_m=margin,
+                min_gap_m=temporary["min_gap_m"],
+                reserve_m=temporary["reserve_m"],
+            )
+            return result
     raise ValueError("no verified lateral preview")
