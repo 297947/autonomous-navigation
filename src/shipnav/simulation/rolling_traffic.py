@@ -24,6 +24,7 @@ class RollingTraffic:
             setup.profile, setup.limits, steps=12, timed_route=True, guided=True, response=response
         )
         self.log = []
+        self.follow_only = False
 
     def replay(self, model, state, current, command, expected, limits):
         x, actual = numeric_step(model, state, pair(current), pair(command), self.response, limits)
@@ -48,6 +49,10 @@ class RollingTraffic:
         paths = (path, *alternatives(path, envelope))
         row = dict(time_s=a.now_s, rejected=[])
         self.log.append(row)
+        if self.follow_only:
+            from shipnav.simulation.following import follow
+
+            return follow(a, self.solver.model, self.response, plan, paths, row)
         for key in plan.ranked_candidate_ids:
             candidate = next(c for c in plan.candidates if c.intent.candidate_id == key)
             try:

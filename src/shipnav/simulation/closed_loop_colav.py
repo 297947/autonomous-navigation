@@ -587,7 +587,7 @@ def run_closed_loop(
     setup: SimulationSetup, config: ClosedLoopConfig, tracking: TrackingConfig,
     encounter: EncounterConfig, targets: Sequence[ScriptedVessel], sensor: Sensor,
     *, envelope: ManeuverEnvelope | None = None, rolling_response=None,
-    require_seed_reserve: bool = True,
+    require_seed_reserve: bool = True, follow_only: bool = False,
 ) -> ClosedLoopResult:
     """Replan on fresh observations, execute only validated prefixes in simulator.
 
@@ -606,11 +606,14 @@ def run_closed_loop(
             or tracking.max_extrapolation_s < setup.rollout_config.horizon_s
             or any(t.legs[0].start_s > setup.now_s for t in targets)):
         raise ValueError("prefix must be strictly shorter than forecast and world must cover start")
+    if follow_only and (rolling_response is None or not require_seed_reserve):
+        raise ValueError("following requires servo replay and strict reserve")
     rolling = None
     if rolling_response is not None:
         from shipnav.simulation.rolling_traffic import RollingTraffic
         rolling = RollingTraffic(setup, rolling_response)
         rolling.require_seed_reserve = require_seed_reserve
+        rolling.follow_only = follow_only
     tracker = TargetTracker(tracking)
     assessor = (EncounterAssessor(encounter) if config.continuation_policy is None else
                 ContinuingEncounterAssessor(encounter, config.continuation_policy))
