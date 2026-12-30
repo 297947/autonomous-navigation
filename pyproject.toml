@@ -31,6 +31,7 @@ colav = [
   "seacharts==2.2.0 ; python_version < '3.12'",
 ]
 mpc-casadi = ["casadi==3.7.2; python_version < '3.12'"]
+feasibility = ["scipy>=1.11"]
 
 [tool.hatch.metadata]
 allow-direct-references = true

@@ -97,7 +97,7 @@ def optimize(a, guide, paths, assessment, response, reserve):
     return points, iterations
 
 
-def _solve(
+def _build_problem(
     a,
     guide,
     paths,
@@ -109,6 +109,7 @@ def _solve(
     tail_block=1,
     center_guess=False,
     warm_commands=None,
+    diagnostic=False,
 ):
     """Direct multiple shooting. States include both actual actuator values."""
     model = create_dynamics_model(a.profile)
@@ -123,6 +124,12 @@ def _solve(
     count = len(guide) - 1
     o = ca.Opti()
     z = o.variable(8, count + 1)
+    excess = []
+    slack = 0
+    if diagnostic:
+        slack = o.variable()
+        o.subject_to(slack >= 0)
+        o.set_initial(slack, 10.0)
     indices = move_indices(count, tail_block)
     moves = o.variable(2, indices[-1] + 1)
     cmd = moves[:, indices]
@@ -200,7 +207,13 @@ def _solve(
                     + (shape.port_m - shape.starboard_m) * lateral
                     + (shape.port_m + shape.starboard_m) * smooth(lateral)
                 ) / 2
-                o.subject_to(centre + support + margin <= bound - 0.1 - reserve)
+                required = bound - 0.1 - reserve
+                lhs = centre + support + margin
+                if diagnostic:
+                    excess.append(lhs - required)
+                    o.subject_to(lhs - required <= slack)
+                else:
+                    o.subject_to(lhs <= required)
         cross = (y[1] - start[1]) * cos(theta) - (y[0] - start[0]) * sin(theta)
         cost += (
             (cross / 40) ** 2
@@ -214,12 +227,50 @@ def _solve(
         course = z[2, j] + ca.atan2(z[4, j], z[3, j])
         base = initial[2, 0] + atan2(initial[4, 0], initial[3, 0])
         o.subject_to(course <= base - a.rule_config.min_course_change_rad - 0.002)
-    o.minimize(cost)
+    o.minimize(slack + 1e-4 * cost if diagnostic else cost)
     o.solver(
         "ipopt",
         {"print_time": False},
-        {"print_level": 0, "sb": "yes", "max_iter": 100, "tol": 1e-8, "bound_relax_factor": 0.0},
+        {
+            "print_level": 0,
+            "sb": "yes",
+            "max_iter": 300 if diagnostic else 100,
+            "tol": 1e-6 if diagnostic else 1e-8,
+            "bound_relax_factor": 0.0,
+        },
     )
+    return SimpleNamespace(
+        opti=o, states=z, commands=cmd, model=model, initial=initial, excess=excess, slack=slack
+    )
+
+
+def _solve(
+    a,
+    guide,
+    paths,
+    assessment,
+    response,
+    reserve,
+    *,
+    channel=None,
+    tail_block=1,
+    center_guess=False,
+    warm_commands=None,
+):
+    problem = _build_problem(
+        a,
+        guide,
+        paths,
+        assessment,
+        response,
+        reserve,
+        channel=channel,
+        tail_block=tail_block,
+        center_guess=center_guess,
+        warm_commands=warm_commands,
+    )
+    o, cmd, model, initial = problem.opti, problem.commands, problem.model, problem.initial
+    lim = a.limits
     solution = o.solve()
     commands = solution.value(cmd).T
     if not solution.stats()["success"] or not np.isfinite(commands).all():
