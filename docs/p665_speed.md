@@ -70,3 +70,23 @@ no evidence of an improvement. All three retain overtaking responsibility.
 Keep maximum-speed sizing as default. A follow-up should report both
 veto components and compare the optimizer and verifier axes on the same
 replayed segments before changing any acceptance rule.
+
+## Follow-up veto replay
+
+    OPENBLAS_NUM_THREADS=1 python -m scripts.audit_p665_veto > results/p665_veto.json
+
+The [read-only replay](../results/p665_veto.json) repeated the full 400 m
+run and compared every output field and trace entry with the archived
+segment-speed run. They matched. The gap vector order is CV, negative
+turn, positive turn and slowdown. Both solves converged at simulation
+time 90 s. Both failed on the negative-turn prediction, even though the
+scripted truth case involved slowing.
+
+| Tail hold | Iterations | Bank margin (m) | Required (m) | Worst gap (m) | Shortfall (m) |
+|---|---:|---:|---:|---:|---:|
+| 8 s | 42 | 0.010145 | 28.059 | 27.417 | 0.642 |
+| 4 s | 43 | 0.010276 | 28.059 | 27.408 | 0.650 |
+
+The bank margins are positive but tiny. These are preview bounds, not
+observed physical clearances. The next comparison should isolate the
+separating directions at the limiting segment of the negative-turn branch.
