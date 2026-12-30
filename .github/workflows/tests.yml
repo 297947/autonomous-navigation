@@ -340,3 +340,7 @@ jobs:
           python -m pip install -e ".[feasibility]"
           ruff check src/shipnav/local_planner/feasibility.py scripts/run_p664_feasibility.py tests/test_p664_feasibility.py
           OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p664_feasibility.py
+      - name: Check P6.6 interpolated speed bounds and replay veto
+        run: |
+          ruff check scripts/run_p665_speed.py tests/test_p665_speed.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p665_speed.py

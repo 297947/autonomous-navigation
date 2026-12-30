@@ -97,6 +97,52 @@ def optimize(a, guide, paths, assessment, response, reserve):
     return points, iterations
 
 
+def _ground_vector(x):
+    c, s = ca.cos(x[2]), ca.sin(x[2])
+    return ca.vertcat(c * x[3] - s * x[4], s * x[3] + c * x[4])
+
+
+def _velocity_controls(v0, v1, chord):
+    """Quadratic Bezier derivative of a cubic Hermite position interpolant."""
+    return v0, 3 * chord - v0 - v1, v1
+
+
+def _speed_shape(domain, condition, speed):
+    base = domain.extents(0.0, condition_id=condition)
+    fore = (
+        base.fore_m
+        + domain.policy.response_time_s * speed
+        + speed**2 / (2 * domain.manoeuvre.scenario_braking_deceleration_mps2)
+    )
+    # Smooth upper maximum also covers profiles with the longer aft extent.
+    longitudinal = (fore + base.aft_m + ca.sqrt((fore - base.aft_m) ** 2 + 1e-8)) / 2
+    return SimpleNamespace(
+        fore_m=fore,
+        aft_m=base.aft_m,
+        port_m=base.port_m,
+        starboard_m=base.starboard_m,
+        radius_m=ca.sqrt(longitudinal**2 + max(base.port_m, base.starboard_m) ** 2),
+    )
+
+
+def _audit_speeds(points, bounds, padding, limit):
+    """Reject even a successful NLP if numeric replay exceeds its sizing budget."""
+    if len(bounds) != len(points) - 1:
+        raise ValueError("missing segment bounds")
+    for x, y, bound in zip(points[:-1], points[1:], bounds, strict=True):
+        a, b = x.state, y.state
+        controls = _velocity_controls(
+            np.array(tp._ground(a)),
+            np.array(tp._ground(b)),
+            np.array([b.x_m - a.x_m, b.y_m - a.y_m]),
+        )
+        if not (
+            padding <= bound <= limit
+            and all(np.linalg.norm(v) + padding <= bound for v in controls)
+        ):
+            raise ValueError("segment speed replay veto")
+
+
 def _build_problem(
     a,
     guide,
@@ -109,6 +155,7 @@ def _build_problem(
     tail_block=1,
     center_guess=False,
     warm_commands=None,
+    speed_padding_mps=None,
     diagnostic=False,
 ):
     """Direct multiple shooting. States include both actual actuator values."""
@@ -124,6 +171,20 @@ def _build_problem(
     count = len(guide) - 1
     o = ca.Opti()
     z = o.variable(8, count + 1)
+    speeds = None
+    if speed_padding_mps is not None:
+        if (
+            not channel
+            or a.rollout_config.step_s != 1
+            or diagnostic
+            or not 0 <= speed_padding_mps < lim.ground_speed_max_mps - 0.005
+        ):
+            raise ValueError("invalid segment speed configuration")
+        speeds = o.variable(count)
+        o.set_initial(speeds, lim.ground_speed_max_mps)
+        # Leave 5 mm/s of room for symbolic versus numeric replay discrepancies.
+        offset = speed_padding_mps + 0.005
+        o.subject_to(o.bounded(offset, speeds, lim.ground_speed_max_mps))
     excess = []
     slack = 0
     if diagnostic:
@@ -193,7 +254,13 @@ def _build_problem(
         o.subject_to(ca.sumsqr(y[:2] - x[:2]) <= lim.ground_speed_max_mps**2)
         turn = smooth(y[2] - x[2])
         o.subject_to(turn <= a.screen_config.max_heading_change_rad)
-        margin = shape.radius_m * (turn / 2 + a.rollout_config.heading_error_bound_rad)
+        segment = shape
+        if speeds is not None:
+            controls = _velocity_controls(_ground_vector(x), _ground_vector(y), y[:2] - x[:2])
+            for v in controls:
+                o.subject_to(ca.sumsqr(v) <= (speeds[i] - offset) ** 2)
+            segment = _speed_shape(a.domain, a.condition_id, speeds[i])
+        margin = segment.radius_m * (turn / 2 + a.rollout_config.heading_error_bound_rad)
         for path in paths:
             axis, bound = plane(own, path, i, shape, a.screen_config)
             # Both endpoints must clear the worst support at either heading.
@@ -202,10 +269,10 @@ def _build_problem(
                 f = axis[0] * ca.cos(psi) + axis[1] * ca.sin(psi)
                 lateral = axis[1] * ca.cos(psi) - axis[0] * ca.sin(psi)
                 support = (
-                    (shape.fore_m - shape.aft_m) * f
-                    + (shape.fore_m + shape.aft_m) * smooth(f)
-                    + (shape.port_m - shape.starboard_m) * lateral
-                    + (shape.port_m + shape.starboard_m) * smooth(lateral)
+                    (segment.fore_m - segment.aft_m) * f
+                    + (segment.fore_m + segment.aft_m) * smooth(f)
+                    + (segment.port_m - segment.starboard_m) * lateral
+                    + (segment.port_m + segment.starboard_m) * smooth(lateral)
                 ) / 2
                 required = bound - 0.1 - reserve
                 lhs = centre + support + margin
@@ -240,7 +307,14 @@ def _build_problem(
         },
     )
     return SimpleNamespace(
-        opti=o, states=z, commands=cmd, model=model, initial=initial, excess=excess, slack=slack
+        speeds=speeds,
+        opti=o,
+        states=z,
+        commands=cmd,
+        model=model,
+        initial=initial,
+        excess=excess,
+        slack=slack,
     )
 
 
@@ -256,6 +330,7 @@ def _solve(
     tail_block=1,
     center_guess=False,
     warm_commands=None,
+    speed_padding_mps=None,
 ):
     problem = _build_problem(
         a,
@@ -268,6 +343,7 @@ def _solve(
         tail_block=tail_block,
         center_guess=center_guess,
         warm_commands=warm_commands,
+        speed_padding_mps=speed_padding_mps,
     )
     o, cmd, model, initial = problem.opti, problem.commands, problem.model, problem.initial
     lim = a.limits
@@ -282,6 +358,13 @@ def _solve(
         state, actual = numeric_step(model, state, actual, c, response, lim)
         points.append(
             tp.RolloutPoint(a.now_s + i + 1, state, tp._ground(state), tp.Actuators(*actual))
+        )
+    if problem.speeds is not None:
+        _audit_speeds(
+            points,
+            np.atleast_1d(solution.value(problem.speeds)),
+            speed_padding_mps,
+            lim.ground_speed_max_mps,
         )
     return tuple(points), solution.stats()["iter_count"], tuple(tp.Actuators(*c) for c in commands)
 
@@ -298,6 +381,7 @@ def channel_preview(
     floor=0.0,
     center_guess=False,
     warm_commands=None,
+    speed_padding_mps=None,
 ):
     """Verify a fresh P5 seed and independently replay every second."""
     if (
@@ -324,6 +408,7 @@ def channel_preview(
         tail_block=tail_block,
         center_guess=center_guess,
         warm_commands=warm_commands,
+        speed_padding_mps=speed_padding_mps,
     )
     gaps = verify(a, points, assessment, paths)
     margin = min(channel.margin(p.state) for p in points)
