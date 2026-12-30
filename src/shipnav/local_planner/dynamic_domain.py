@@ -431,6 +431,11 @@ def _segment_gap(a: _SegmentBody, b: _SegmentBody) -> float:
     A positive gap on any fixed axis proves conditional separation during
     this whole chord. Nonpositive is possible intrusion, not proven overlap.
     """
+    return max(gap for gap, _ in _segment_axis_gaps(a, b))
+
+
+def _segment_axis_gaps(a: _SegmentBody, b: _SegmentBody) -> list[tuple[float, Pair]]:
+    """Expose the unchanged screen directions for offline replay diagnostics."""
     start = _sub(b.start.position_m, a.start.position_m)
     end = _sub(b.end.position_m, a.end.position_m)
     delta = _sub(end, start)
@@ -454,11 +459,12 @@ def _segment_gap(a: _SegmentBody, b: _SegmentBody) -> float:
     gaps = []
     for direction in candidates:
         for axis in (direction, _neg(direction)):
-            gaps.append(min(_dot(start, axis), _dot(end, axis))
+            gap = (min(_dot(start, axis), _dot(end, axis))
                         - a.support_m(axis) - b.support_m(_neg(axis)))
-    if not all(isfinite(x) for x in gaps):
+            gaps.append((gap, axis))
+    if not all(isfinite(x) for x, _ in gaps):
         raise ValueError("nonfinite separating-axis bound")
-    return max(gaps)
+    return gaps
 
 
 def _screen_layer(

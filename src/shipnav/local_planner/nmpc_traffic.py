@@ -56,7 +56,7 @@ def verify(a, points, assessment, paths):
     return gaps
 
 
-def plane(own, target, i, shape, config):
+def plane(own, target, i, shape, config, *, direction=None):
     """Pick a fixed separating direction from guide and target body axes."""
     u, v = own.states[i : i + 2]
     b, c = target.states[i : i + 2]
@@ -79,8 +79,13 @@ def plane(own, target, i, shape, config):
             - peer.support_m((-axis[0], -axis[1]))
         )
 
-    angle = max(angles, key=score)
-    axis = np.array([cos(angle), sin(angle)])
+    if direction is None:
+        angle = max(angles, key=score)
+        axis = np.array([cos(angle), sin(angle)])
+    else:
+        axis = np.asarray(direction, dtype=float)
+        if axis.shape != (2,) or not abs(hypot(*axis) - 1) < 1e-10:
+            raise ValueError("expected unit direction")
     bound = min(axis @ b.position_m, axis @ c.position_m) - peer.support_m(tuple(-axis))
     return axis, bound - guide.padding_m - config.separation_tolerance_m
 
@@ -156,6 +161,7 @@ def _build_problem(
     center_guess=False,
     warm_commands=None,
     speed_padding_mps=None,
+    extra_axes=None,
     diagnostic=False,
 ):
     """Direct multiple shooting. States include both actual actuator values."""
@@ -261,8 +267,15 @@ def _build_problem(
                 o.subject_to(ca.sumsqr(v) <= (speeds[i] - offset) ** 2)
             segment = _speed_shape(a.domain, a.condition_id, speeds[i])
         margin = segment.radius_m * (turn / 2 + a.rollout_config.heading_error_bound_rad)
-        for path in paths:
-            axis, bound = plane(own, path, i, shape, a.screen_config)
+        # A replay cut supplements the original direction, never replaces it.
+        planes = [plane(own, path, i, shape, a.screen_config) for path in paths]
+        if extra_axes:
+            for j, path in enumerate(paths):
+                if (j, i) in extra_axes:
+                    planes.append(
+                        plane(own, path, i, shape, a.screen_config, direction=extra_axes[j, i])
+                    )
+        for axis, bound in planes:
             # Both endpoints must clear the worst support at either heading.
             centre = ca.dot(axis, (x[:2] + y[:2]) / 2) + smooth(ca.dot(axis, y[:2] - x[:2])) / 2
             for psi in (x[2], y[2]):
@@ -331,6 +344,7 @@ def _solve(
     center_guess=False,
     warm_commands=None,
     speed_padding_mps=None,
+    extra_axes=None,
 ):
     problem = _build_problem(
         a,
@@ -344,6 +358,7 @@ def _solve(
         center_guess=center_guess,
         warm_commands=warm_commands,
         speed_padding_mps=speed_padding_mps,
+        extra_axes=extra_axes,
     )
     o, cmd, model, initial = problem.opti, problem.commands, problem.model, problem.initial
     lim = a.limits

@@ -344,3 +344,7 @@ jobs:
         run: |
           ruff check scripts/run_p665_speed.py tests/test_p665_speed.py
           OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p665_speed.py
+      - name: Check P6.6 fixed directions and independent reserve replay
+        run: |
+          ruff check src/shipnav/local_planner/axis_audit.py scripts/run_p666_axes.py scripts/audit_p666_axes.py tests/test_p666_axes.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p666_axes.py
