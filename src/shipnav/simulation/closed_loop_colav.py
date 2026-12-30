@@ -589,7 +589,7 @@ def run_closed_loop(
     *, envelope: ManeuverEnvelope | None = None, rolling_response=None,
     require_seed_reserve: bool = True, follow_only: bool = False,
     hybrid_width_m: float | None = None, channel_nmpc: bool = False,
-    long_preview: bool = False, adaptive_preview: bool = False,
+    long_preview: bool = False, adaptive_preview: bool = False, protection=None,
 ) -> ClosedLoopResult:
     """Replan on fresh observations, execute only validated prefixes in simulator.
 
@@ -624,10 +624,16 @@ def run_closed_loop(
         if hybrid_width_m is None:
             raise ValueError("channel NMPC requires hybrid width")
         channel = Channel.from_setup(setup, hybrid_width_m)
+    if protection is not None:
+        from shipnav.simulation.fallback import Protection, observation_fault
+        if (not isinstance(protection, Protection) or channel is None or long_preview
+                or len(targets) != 1 or setup.rollout_config.step_s != 1
+                or setup.rollout_config.horizon_s != 100):
+            raise ValueError("protection requires single-contact 100 s channel tracking")
     rolling = None
     if rolling_response is not None:
         from shipnav.simulation.rolling_traffic import RollingTraffic
-        rolling = RollingTraffic(setup, rolling_response, channel=channel)
+        rolling = RollingTraffic(setup, rolling_response, channel=channel, protection=protection)
         rolling.long_preview = long_preview
         rolling.adaptive_preview = adaptive_preview
         rolling.require_seed_reserve = require_seed_reserve
@@ -651,6 +657,11 @@ def run_closed_loop(
         start = now
         snapshot = sensor(now, state.model_copy(deep=True), tuple(t.at(now) for t in targets))
         contacts, records, complete = _track_contacts(tracker, snapshot, setup, config, now, ids)
+        fault = None
+        if protection is not None:
+            fault = observation_fault(rolling, contacts, complete)
+            if fault:
+                complete = False
         plan = _run_plan(setup, state, current, route, assessor, contacts, now, complete,
                          config.joint_mode)
         lookup = {c.path.vessel_id: c for c in contacts}
@@ -702,7 +713,9 @@ def run_closed_loop(
         event = None
         steps = 0
         cycle_gap, cycle_error = None, None
-        if not complete or pending_without_duty or plan.status == PlanStatus.REVIEW:
+        if fault:
+            status, reason = SimulationStatus.REVIEW_HALT, fault
+        elif not complete or pending_without_duty or plan.status == PlanStatus.REVIEW:
             status, reason = SimulationStatus.REVIEW_HALT, "fresh_plan_or_clearance_requires_review"
         elif plan.status != PlanStatus.RANKED or chosen is None:
             status = SimulationStatus.NO_ELIGIBLE
@@ -713,6 +726,8 @@ def run_closed_loop(
         else:
             prefix = (config.recovery_execution_steps or config.execution_steps
                       if phase in (Phase.RECOVERING, Phase.REJOINED) else config.execution_steps)
+            if protection is not None:
+                prefix = 1
             rollout = chosen.rollout
             if rolling is not None:
                 try:
@@ -801,6 +816,10 @@ def run_closed_loop(
             else:
                 stable_rejoin = 0
                 phase = Phase.RECOVERING
+        if protection is not None:
+            if not rolling.log or rolling.log[-1]["time_s"] != start:
+                rolling.log.append(dict(time_s=start, mode="review", rejected=[]))
+            rolling.log[-1].update(committed_steps=steps, outcome=str(status), reason=reason)
         cycles.append(CycleRecord(
             start, now, phase, records, plan.status, plan.ranked_candidate_ids,
             None if chosen is None else chosen.intent.candidate_id,

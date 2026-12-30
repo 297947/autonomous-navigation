@@ -17,7 +17,10 @@ def pair(c):
 
 
 class RollingTraffic:
-    def __init__(self, setup, response, *, channel=None):
+    def __init__(self, setup, response, *, channel=None, protection=None):
+        self.protection = protection
+        self.last_observation = None
+        self.degraded = False
         self.require_seed_reserve = True
         self.response = response
         self.solver = TrackingExperiment(
@@ -28,6 +31,7 @@ class RollingTraffic:
             guided=True,
             response=response,
             channel=channel,
+            timeout_s=protection.primary_timeout_s if protection else None,
         )
         self.log = []
         self.follow_only = False
@@ -61,6 +65,12 @@ class RollingTraffic:
         paths = (path, *alternatives(path, envelope))
         row = dict(time_s=a.now_s, rejected=[])
         self.log.append(row)
+        if self.protection:
+            from shipnav.simulation.fallback import select as guarded_select
+
+            if prefix != 1:
+                raise ValueError("protected simulation requires a single step")
+            return guarded_select(self, a, plan, paths, row)
         if self.hybrid_width_m is not None:
             from shipnav.simulation.hybrid_traffic import select
 

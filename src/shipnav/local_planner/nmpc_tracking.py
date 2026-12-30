@@ -33,6 +33,7 @@ class TrackingExperiment:
         timed_route=False,
         guided=False,
         channel: Channel | None = None,
+        timeout_s=None,
     ):
         if (
             profile.profile_id != limits.profile_id
@@ -55,6 +56,8 @@ class TrackingExperiment:
             or steps < 2
         ):
             raise ValueError("invalid tracking case")
+        if timeout_s is not None and not (isfinite(timeout_s) and timeout_s > 0):
+            raise ValueError("invalid solver timeout")
         self.channel = channel
         if channel and channel.speed_bound_mps < limits.ground_speed_max_mps:
             raise ValueError("channel speed buffer too small")
@@ -139,6 +142,7 @@ class TrackingExperiment:
                 "print_level": 0,
                 "sb": "yes",
                 "max_iter": 100,
+                **({"max_wall_time": float(timeout_s)} if timeout_s is not None else {}),
                 "tol": 1e-8,
                 "bound_relax_factor": 0.0,
             },

@@ -1,0 +1,525 @@
+{
+  "casadi": "3.7.2",
+  "servo": {
+    "rudder_tau_s": 2.0,
+    "shaft_tau_s": 4.0,
+    "source": "P6.4 synthetic lag sensitivity, not vessel measurements",
+    "saturated": true
+  },
+  "runs": [
+    {
+      "fault": "normal",
+      "width_m": 200,
+      "cycles": 2,
+      "policy": {
+        "primary_timeout_s": 10.0,
+        "velocity_jump_mps": 0.4
+      },
+      "distance_m": 400,
+      "slow": false,
+      "status": "cycle_budget_completed",
+      "reason": "cycle_budget",
+      "end_s": 2.0,
+      "final_speed_mps": 4.500000000002524,
+      "min_hull_gap_m": 342.7255078464789,
+      "peak_m": 1.102191819508407e-15,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [],
+          "mode": "nmpc",
+          "recovering": false,
+          "preferred_m": 56.091266444847236,
+          "bank_m": 71.38039399177958,
+          "reserve_m": 56.091266444847236,
+          "min_gap_m": 56.09126644519708,
+          "guide": "hold",
+          "committed_steps": 1,
+          "outcome": "cycle_budget_completed",
+          "reason": "cycle_budget"
+        },
+        {
+          "time_s": 1.0,
+          "rejected": [],
+          "mode": "nmpc",
+          "recovering": false,
+          "preferred_m": 54.0912664447946,
+          "bank_m": 71.38039399177961,
+          "reserve_m": 54.0912664447946,
+          "min_gap_m": 54.09126644514876,
+          "guide": "route_00_00",
+          "committed_steps": 1,
+          "outcome": "cycle_budget_completed",
+          "reason": "cycle_budget"
+        }
+      ]
+    },
+    {
+      "fault": "timeout",
+      "width_m": 200,
+      "cycles": 2,
+      "policy": {
+        "primary_timeout_s": 10.0,
+        "velocity_jump_mps": 0.4
+      },
+      "distance_m": 400,
+      "slow": false,
+      "status": "cycle_budget_completed",
+      "reason": "cycle_budget",
+      "end_s": 2.0,
+      "final_speed_mps": 4.494528575797028,
+      "min_hull_gap_m": 342.7303479751439,
+      "peak_m": 2.0217977957461237e-31,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [
+            {
+              "source": "nmpc",
+              "reason": "timeout",
+              "detail": "synthetic timeout"
+            }
+          ],
+          "mode": "follow",
+          "recovering": false,
+          "preferred_m": 56.091266444847236,
+          "bank_m": 71.38039399177964,
+          "reserve_m": 56.091266444847236,
+          "min_gap_m": 136.66183817763184,
+          "guide": null,
+          "committed_steps": 1,
+          "outcome": "cycle_budget_completed",
+          "reason": "cycle_budget"
+        },
+        {
+          "time_s": 1.0,
+          "rejected": [],
+          "mode": "nmpc",
+          "recovering": true,
+          "preferred_m": 54.190494953900995,
+          "bank_m": 71.38039399177964,
+          "reserve_m": 54.190494953900995,
+          "min_gap_m": 54.38586337685351,
+          "guide": "route_00_00",
+          "committed_steps": 1,
+          "outcome": "cycle_budget_completed",
+          "reason": "cycle_budget"
+        }
+      ]
+    },
+    {
+      "fault": "infeasible",
+      "width_m": 200,
+      "cycles": 1,
+      "policy": {
+        "primary_timeout_s": 10.0,
+        "velocity_jump_mps": 0.4
+      },
+      "distance_m": 400,
+      "slow": false,
+      "status": "cycle_budget_completed",
+      "reason": "cycle_budget",
+      "end_s": 1.0,
+      "final_speed_mps": 4.497727245905983,
+      "min_hull_gap_m": 344.72627203392307,
+      "peak_m": 0.0,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [
+            {
+              "source": "nmpc",
+              "reason": "infeasible",
+              "detail": "Infeasible_Problem_Detected"
+            }
+          ],
+          "mode": "follow",
+          "recovering": false,
+          "preferred_m": 56.091266444847236,
+          "bank_m": 71.38039399177964,
+          "reserve_m": 56.091266444847236,
+          "min_gap_m": 136.66183817763184,
+          "guide": null,
+          "committed_steps": 1,
+          "outcome": "cycle_budget_completed",
+          "reason": "cycle_budget"
+        }
+      ]
+    },
+    {
+      "fault": "numerical",
+      "width_m": 200,
+      "cycles": 1,
+      "policy": {
+        "primary_timeout_s": 10.0,
+        "velocity_jump_mps": 0.4
+      },
+      "distance_m": 400,
+      "slow": false,
+      "status": "cycle_budget_completed",
+      "reason": "cycle_budget",
+      "end_s": 1.0,
+      "final_speed_mps": 4.497727245905983,
+      "min_hull_gap_m": 344.72627203392307,
+      "peak_m": 0.0,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [
+            {
+              "source": "nmpc",
+              "reason": "numerical_failure",
+              "detail": "nonfinite optimizer output"
+            }
+          ],
+          "mode": "follow",
+          "recovering": false,
+          "preferred_m": 56.091266444847236,
+          "bank_m": 71.38039399177964,
+          "reserve_m": 56.091266444847236,
+          "min_gap_m": 136.66183817763184,
+          "guide": null,
+          "committed_steps": 1,
+          "outcome": "cycle_budget_completed",
+          "reason": "cycle_budget"
+        }
+      ]
+    },
+    {
+      "fault": "physical",
+      "width_m": 200,
+      "cycles": 1,
+      "policy": {
+        "primary_timeout_s": 10.0,
+        "velocity_jump_mps": 0.4
+      },
+      "distance_m": 400,
+      "slow": false,
+      "status": "cycle_budget_completed",
+      "reason": "cycle_budget",
+      "end_s": 1.0,
+      "final_speed_mps": 4.497727245905983,
+      "min_hull_gap_m": 344.72627203392307,
+      "peak_m": 0.0,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [
+            {
+              "source": "nmpc",
+              "reason": "physical_veto",
+              "detail": "actuator bound"
+            }
+          ],
+          "mode": "follow",
+          "recovering": false,
+          "preferred_m": 56.091266444847236,
+          "bank_m": 71.38039399177964,
+          "reserve_m": 56.091266444847236,
+          "min_gap_m": 136.66183817763184,
+          "guide": null,
+          "committed_steps": 1,
+          "outcome": "cycle_budget_completed",
+          "reason": "cycle_budget"
+        }
+      ]
+    },
+    {
+      "fault": "p5_only",
+      "width_m": 200,
+      "cycles": 1,
+      "policy": {
+        "primary_timeout_s": 10.0,
+        "velocity_jump_mps": 0.4
+      },
+      "distance_m": 400,
+      "slow": false,
+      "status": "cycle_budget_completed",
+      "reason": "cycle_budget",
+      "end_s": 1.0,
+      "final_speed_mps": 4.500000000001456,
+      "min_hull_gap_m": 344.72550784648075,
+      "peak_m": 0.0,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [
+            {
+              "source": "nmpc",
+              "reason": "timeout",
+              "detail": "synthetic timeout"
+            },
+            {
+              "source": "follow",
+              "reason": "validation_veto",
+              "detail": "injected follow rejection"
+            }
+          ],
+          "mode": "p5",
+          "recovering": false,
+          "preferred_m": 56.091266444847236,
+          "bank_m": 71.38039399177964,
+          "reserve_m": 56.091266444847236,
+          "min_gap_m": 56.091266444847236,
+          "guide": "hold",
+          "committed_steps": 1,
+          "outcome": "cycle_budget_completed",
+          "reason": "cycle_budget"
+        }
+      ]
+    },
+    {
+      "fault": "deadline",
+      "width_m": 200,
+      "cycles": 1,
+      "policy": {
+        "primary_timeout_s": 1e-06,
+        "velocity_jump_mps": 0.4
+      },
+      "distance_m": 400,
+      "slow": false,
+      "status": "cycle_budget_completed",
+      "reason": "cycle_budget",
+      "end_s": 1.0,
+      "final_speed_mps": 4.497727245905983,
+      "min_hull_gap_m": 344.72627203392307,
+      "peak_m": 0.0,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [
+            {
+              "source": "nmpc",
+              "reason": "timeout",
+              "detail": "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_WallTime_Exceeded'"
+            }
+          ],
+          "mode": "follow",
+          "recovering": false,
+          "preferred_m": 56.091266444847236,
+          "bank_m": 71.38039399177964,
+          "reserve_m": 56.091266444847236,
+          "min_gap_m": 136.66183817763184,
+          "guide": null,
+          "committed_steps": 1,
+          "outcome": "cycle_budget_completed",
+          "reason": "cycle_budget"
+        }
+      ]
+    },
+    {
+      "fault": "normal",
+      "width_m": 200,
+      "cycles": 1,
+      "policy": {
+        "primary_timeout_s": 10.0,
+        "velocity_jump_mps": 0.4
+      },
+      "distance_m": 300,
+      "slow": false,
+      "status": "cycle_budget_completed",
+      "reason": "cycle_budget",
+      "end_s": 1.0,
+      "final_speed_mps": 4.497727245905983,
+      "min_hull_gap_m": 244.72627203392307,
+      "peak_m": 0.0,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [
+            {
+              "source": "nmpc",
+              "reason": "traffic_veto",
+              "detail": "reserve veto"
+            }
+          ],
+          "mode": "follow",
+          "recovering": false,
+          "preferred_m": 25.097459576932984,
+          "bank_m": 71.38039399177964,
+          "reserve_m": 25.097459576932984,
+          "min_gap_m": 36.661838177631836,
+          "guide": null,
+          "committed_steps": 1,
+          "outcome": "cycle_budget_completed",
+          "reason": "cycle_budget"
+        }
+      ]
+    },
+    {
+      "fault": "normal",
+      "width_m": 200,
+      "cycles": 1,
+      "policy": {
+        "primary_timeout_s": 10.0,
+        "velocity_jump_mps": 0.4
+      },
+      "distance_m": 140,
+      "slow": false,
+      "status": "review_halt",
+      "reason": "no independently verified fallback",
+      "end_s": 0.0,
+      "final_speed_mps": 4.5,
+      "min_hull_gap_m": null,
+      "peak_m": 0.0,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [
+            {
+              "source": "nmpc",
+              "reason": "traffic_veto",
+              "detail": "reserve veto"
+            },
+            {
+              "source": "follow",
+              "reason": "validation_veto",
+              "detail": "insufficient room before speed match"
+            },
+            {
+              "source": "route_06_00",
+              "reason": "traffic_veto",
+              "detail": "traffic veto: potential_conflict"
+            },
+            {
+              "source": "route_08_01",
+              "reason": "traffic_veto",
+              "detail": "traffic veto: potential_conflict"
+            },
+            {
+              "source": "route_07_00",
+              "reason": "traffic_veto",
+              "detail": "traffic veto: potential_conflict"
+            },
+            {
+              "source": "route_08_00",
+              "reason": "traffic_veto",
+              "detail": "traffic veto: potential_conflict"
+            }
+          ],
+          "mode": "review",
+          "recovering": false,
+          "preferred_m": 1.142012727715155,
+          "committed_steps": 0,
+          "outcome": "review_halt",
+          "reason": "no independently verified fallback"
+        }
+      ]
+    },
+    {
+      "fault": "missing",
+      "width_m": 200,
+      "cycles": 2,
+      "policy": {
+        "primary_timeout_s": 10.0,
+        "velocity_jump_mps": 0.4
+      },
+      "distance_m": 400,
+      "slow": false,
+      "status": "review_halt",
+      "reason": "missing_or_invalid_observation",
+      "end_s": 1.0,
+      "final_speed_mps": 4.500000000001334,
+      "min_hull_gap_m": 344.7255078464808,
+      "peak_m": 1.7327955605022312e-30,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [],
+          "mode": "nmpc",
+          "recovering": false,
+          "preferred_m": 56.091266444847236,
+          "bank_m": 71.38039399177958,
+          "reserve_m": 56.091266444847236,
+          "min_gap_m": 56.09126644519708,
+          "guide": "hold",
+          "committed_steps": 1,
+          "outcome": "cycle_budget_completed",
+          "reason": "cycle_budget"
+        },
+        {
+          "time_s": 1.0,
+          "mode": "review",
+          "rejected": [],
+          "committed_steps": 0,
+          "outcome": "review_halt",
+          "reason": "missing_or_invalid_observation"
+        }
+      ]
+    },
+    {
+      "fault": "jump",
+      "width_m": 200,
+      "cycles": 2,
+      "policy": {
+        "primary_timeout_s": 10.0,
+        "velocity_jump_mps": 0.4
+      },
+      "distance_m": 400,
+      "slow": false,
+      "status": "review_halt",
+      "reason": "target_velocity_jump",
+      "end_s": 1.0,
+      "final_speed_mps": 4.500000000001334,
+      "min_hull_gap_m": 344.7255078464808,
+      "peak_m": 1.7327955605022312e-30,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [],
+          "mode": "nmpc",
+          "recovering": false,
+          "preferred_m": 56.091266444847236,
+          "bank_m": 71.38039399177958,
+          "reserve_m": 56.091266444847236,
+          "min_gap_m": 56.09126644519708,
+          "guide": "hold",
+          "committed_steps": 1,
+          "outcome": "cycle_budget_completed",
+          "reason": "cycle_budget"
+        },
+        {
+          "time_s": 1.0,
+          "mode": "review",
+          "rejected": [],
+          "committed_steps": 0,
+          "outcome": "review_halt",
+          "reason": "target_velocity_jump"
+        }
+      ]
+    }
+  ]
+}
