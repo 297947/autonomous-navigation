@@ -2,8 +2,27 @@
 
 - Repository: `297947/autonomous-navigation`
 - Baseline: `main`, project version `0.8.3`
-- Last updated: 2026-12-08
+- Baseline roadmap date: 2026-12-08
 - Purpose: turn the current research codebase into a reproducible, end-to-end large-ship autonomous-navigation simulation and experimentation platform.
+
+<a id="active-stage"></a>
+
+## 当前开发主线
+
+执行前阅读[开发约束](../AGENTS.md)和[开发 SOP](development_sop.md)。本节是当前阶段和下一项工作的统一入口。上方的基线日期及下方早期批次用于追溯历史。
+
+**当前进入 P6.7：求解失败保护与自主决策退化。** P6.6 已保留实验原型和[未解决问题](development_sop.md#5-暂缓研究记录)。暂缓 P6.6.8，不要求先解决单个追越样例。P6 整体仍待验收。
+
+本阶段交付一个可从闭环仿真调用的确定性失败处理流程。优先复用 P5 候选规划及独立验证，按当前态势评估减速跟航、放弃追越、重新规划等可用方案。跟航或放弃追越不自动解除既有避碰责任。
+
+**P6.7 转段检查**
+
+- [ ] 覆盖无解、超时、数值异常、物理或碰撞约束未通过、目标突变和观测缺失，分别记录触发原因。
+- [ ] 有可用备选时，基于当前有效观测重新验证动力学、执行器、航道、交通和规则约束，只执行通过验证的首个控制动作。
+- [ ] 无有效备选或缺少必要证据时，明确拒绝执行，保留复核或重规划状态并输出原因。不得复用过期指令。
+- [ ] 用自动化测试和闭环用例覆盖正常控制、成功回退、全部拒绝和恢复评估。保留失败样例，分别报告保护结果和航行结果。
+
+后续顺序为 **P6.8 统一对照实验 → P6.9 基础实时性能评估与优化 → P7 航线恢复与事件触发重规划 → P8 三智能体协同 → P9 综合仿真与论文验证**。转段时更新本节并链接验收证据。下方各阶段原有验收条件继续适用。
 
 ## Guiding architecture
 
@@ -297,6 +316,8 @@ No full P5 acceptance or operational collision-safety claim is made.
 Use fixed seeds for paired comparisons and enough independent seeds for stochastic claims. Save configs, metadata, raw CSV/JSON, logs and plotting scripts.
 
 ## Current first execution batch
+
+Historical baseline checklist. See [current development stage](#active-stage) for scheduling.
 
 1. [x] Complete P0 docs/lockfile and locked CI.
 2. [x] Complete P1 real COLAV Simulator + MMG integration, including positive/negative rudder and yaw signs.
@@ -679,3 +700,4 @@ No single public reference ship found in this audit meets all target requirement
 - [ ] Add squat/UKC and bank effects as separate coupled models and validate against inland free-running data.
 
 **Boundary:** the current Millward correction changes only frictional resistance. It does not make the 3-DOF MMG model a validated shallow-water manoeuvring model.
+

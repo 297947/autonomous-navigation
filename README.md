@@ -6,6 +6,8 @@
 
 > **研究软件，不是实船控制软件。** 所有输出仅用于离线研究仿真。LLM 不直接输出舵角或推进器控制指令；所有航线、轨迹和控制量都必须经过确定性约束与安全检查。
 
+开发前请阅读[开发约束](AGENTS.md)、[当前主线与验收条件](docs/implementation_roadmap.md#active-stage)和[开发 SOP](docs/development_sop.md)。
+
 ## 1. 当前实现状态
 
 | 模块 | 当前状态 | 尚未完成的关键工作 |
@@ -223,9 +225,9 @@ uv run --locked python scripts/run_speed_planning.py \
 
 **研究边界：** 曲率、加速度和艏摇限制是明确记录的规划假设，尚未用论文目标船参数标定。ETA 使用航点速度间的分段恒加速度近似。相对能耗代理基于积分 v² ds，仅在阻力/推进效率系数近似恒定时用于相对比较，不是轴功率、燃油或 kWh。当前未加入流速对地速换算、潮位、squat 和推进器功率曲线。完整报告：[分段航速规划报告](docs/speed_planning_report.md)。
 
-## 12. 接下来实施顺序
+## 12. 开发主线与早期实施记录
 
-详见 [完整实现路线图](docs/implementation_roadmap.md)。近期顺序为：
+本轮开发以[路线图顶部的当前主线](docs/implementation_roadmap.md#active-stage)为准。以下为早期计划和完成记录，仅供追溯。
 
 1. 工程基线、依赖锁定和状态文档统一（已完成）；
 2. COLAV Simulator 真实端到端运行与双方向舵角响应验证（已完成）；
@@ -335,3 +337,4 @@ Pareto 第一层只表示多目标非支配，不等于航线通过安全验收�
 **算力说明：** 原 270 次 OFAT、32 次交互和 6 次边界细化均未重跑。候选 13 的 26 次鲁棒性运行中有一次与此前名义筛选完全重复，已核验两次原始结果一致，不作为独立工况证据；原始三轮矩阵中另一条完全重复的 fine nominal 也已排除。共同矩阵比较工作流没有执行 MMG。
 
 详细报告：[候选 13 的共同 26 工况对比报告](docs/mmg_route13_common_matrix_comparison_report.md)。实验记录：[26 工况验证](https://github.com/297947/autonomous-navigation/actions/runs/47259764821)、[共同矩阵离线比较](https://github.com/297947/autonomous-navigation/actions/runs/47261114903)。
+
