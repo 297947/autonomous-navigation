@@ -91,7 +91,7 @@ def minimum_gap(gaps):
     return min(gaps)
 
 
-def select(ctrl, a, plan, paths, row):
+def select(ctrl, a, plan, paths, row, *, method="protected", cv_key=None):
     (assessment,) = plan.encounters.assessments
     eligible = {
         c.intent.candidate_id: c for c in plan.candidates if c.status == tp.CandidateStatus.ELIGIBLE
@@ -118,7 +118,7 @@ def select(ctrl, a, plan, paths, row):
         )
         if state != first.state:
             raise ValueError("first action replay discrepancy")
-        ctrl.degraded = mode != "nmpc"
+        ctrl.degraded = mode in ("follow", "p5")
         row.update(
             mode=mode,
             bank_m=bank,
@@ -137,6 +137,33 @@ def select(ctrl, a, plan, paths, row):
             )
         )
 
+    # Benchmark arms restrict candidate selection only. All use the same gates.
+    if method in ("route", "p5_cv", "p5_multi"):
+        key = cv_key if method == "p5_cv" else plan.preferred_candidate_id
+        if method == "route":
+            key = next(
+                (
+                    c.intent.candidate_id
+                    for c in plan.candidates
+                    if not c.intent.hold_current
+                    and c.intent.heading_offset_rad == 0
+                    and c.intent.shaft_factor == 1
+                ),
+                None,
+            )
+        try:
+            if key not in plan.ranked_candidate_ids or key not in eligible:
+                raise ValueError("requested candidate not independently eligible")
+            candidate = eligible[key]
+            reserve = max(floor, minimum_gap(verify(a, candidate.rollout, assessment, paths)))
+            points, commands = replay_guide(ctrl, a, candidate.rollout)
+            return accept(method, candidate, points, commands, reserve)
+        except ERRORS as exc:
+            reject(method, exc)
+            raise
+    if method not in ("nmpc", "protected"):
+        raise ValueError("unknown comparison method")
+
     started = monotonic()
     try:
         points, commands = ctrl.propose(a, seed.rollout)
@@ -148,6 +175,8 @@ def select(ctrl, a, plan, paths, row):
         ctrl.previous_preview = None
         ctrl.solver.commands = ()
         ctrl.solver._guess = None
+        if method == "nmpc":
+            raise
 
     # Abandon the pass when straight following is independently supported.
     try:

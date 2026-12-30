@@ -1,0 +1,520 @@
+{
+  "version": "P6.8",
+  "base_commit": "0025e9875fcb23a76534b15d10a846039f1c25bf",
+  "casadi": "3.7.2",
+  "python": "3.12.16",
+  "cases": [
+    {
+      "name": "tight",
+      "distance_m": 140,
+      "cycles": 3,
+      "event": "steady",
+      "width_m": 200
+    },
+    {
+      "name": "reserve",
+      "distance_m": 300,
+      "cycles": 5,
+      "event": "steady",
+      "width_m": 200
+    },
+    {
+      "name": "missing",
+      "distance_m": 400,
+      "cycles": 3,
+      "event": "missing",
+      "width_m": 200
+    },
+    {
+      "name": "slowdown",
+      "distance_m": 400,
+      "cycles": 3,
+      "event": "slowdown",
+      "width_m": 200
+    },
+    {
+      "name": "turn",
+      "distance_m": 400,
+      "cycles": 3,
+      "event": "turn",
+      "width_m": 200
+    },
+    {
+      "name": "approach",
+      "distance_m": 400,
+      "cycles": 10,
+      "event": "steady",
+      "width_m": 200
+    }
+  ],
+  "policy": {
+    "primary_timeout_s": 10.0,
+    "velocity_jump_mps": 0.4
+  },
+  "envelope": {
+    "turn_rad": 0.08726646259971647,
+    "ramp_s": 10,
+    "speed_loss_fraction": 0.2
+  },
+  "servo": {
+    "rudder_tau_s": 2.0,
+    "shaft_tau_s": 4.0,
+    "source": "P6.4 synthetic lag sensitivity, not vessel measurements",
+    "saturated": true
+  },
+  "profile": "A_small",
+  "loading": "reference",
+  "peer_profile": "B_large",
+  "own_hull": {
+    "length_overall_m": 48.5,
+    "maximum_beam_m": 8.5,
+    "reference_offset_bound_m": 0.0
+  },
+  "peer_hull": {
+    "length_overall_m": 56.5,
+    "maximum_beam_m": 9.6,
+    "reference_offset_bound_m": 0.0
+  },
+  "peer_initial_velocity_mps": [
+    2.5,
+    0
+  ],
+  "peer_event_time_s": 1,
+  "slow_velocity_mps": [
+    2,
+    0
+  ],
+  "turn_degrees": 20,
+  "limits": {
+    "profile_id": "A_small",
+    "loading_id": "reference",
+    "condition_id": "A_small",
+    "source_reference": "synthetic additional scenario limits; profile rudder upper bounds",
+    "rudder_max_rad": 0.6108652381980153,
+    "rudder_rate_radps": 0.04363323129985824,
+    "shaft_min_rps": 1.4318167771446149,
+    "shaft_max_rps": 3.149996909718153,
+    "shaft_rate_rps2": 0.2,
+    "ground_speed_min_mps": 0.5,
+    "ground_speed_max_mps": 6,
+    "max_abs_sway_mps": 3,
+    "max_abs_yaw_rate_radps": 0.5
+  },
+  "screen": {
+    "horizon_s": 100,
+    "max_segment_s": 1,
+    "max_observation_age_s": 5,
+    "covariance_scale": 2,
+    "max_heading_change_rad": 1,
+    "separation_tolerance_m": 1e-08
+  },
+  "domain_policy": {
+    "fore_length_factor": 0.1,
+    "aft_length_factor": 0.05,
+    "port_beam_factor": 0.2,
+    "starboard_beam_factor": 0.2,
+    "response_time_s": 1,
+    "turn_radius_factor": 0.02
+  },
+  "manoeuvre": {
+    "profile_id": "A_small",
+    "loading_id": "reference",
+    "condition_id": "A_small",
+    "source_reference": "60 s MMG turn proxy, synthetic braking assumption retained",
+    "evidence_basis": "conditional_simulation",
+    "max_ground_speed_mps": 6,
+    "scenario_braking_deceleration_mps2": 0.5,
+    "scenario_turn_radius_m": 197.8819377570711
+  },
+  "initial_actuators": {
+    "rudder_rad": 0,
+    "shaft_rps": 2.8636335542892297
+  },
+  "initial": {
+    "x_m": 0.0,
+    "y_m": 0.0,
+    "heading_rad": 0.0,
+    "surge_mps": 4.5,
+    "sway_mps": 0.0,
+    "yaw_rate_radps": 0.0
+  },
+  "rollout": {
+    "horizon_s": 100,
+    "step_s": 1,
+    "avoidance_hold_s": 100,
+    "lookahead_m": 90,
+    "heading_kp": 0.8,
+    "yaw_rate_kd": 1.5,
+    "heading_offsets_rad": [
+      0.0,
+      -0.17453292519943295,
+      -0.3490658503988659,
+      -0.6108652381980153,
+      0.6108652381980153,
+      -0.9599310885968813,
+      0.9599310885968813,
+      -1.1344640137963142,
+      1.1344640137963142
+    ],
+    "shaft_factors": [
+      1,
+      0.8
+    ],
+    "position_error_bound_m": 1,
+    "heading_error_bound_rad": 0.017453292519943295,
+    "max_steps": 200,
+    "max_candidates": 20
+  },
+  "route": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      1500.0,
+      0.0
+    ]
+  ],
+  "task_completion_assessed": false,
+  "totals": {
+    "route": {
+      "statuses": {
+        "review_halt": 4,
+        "truth_or_execution_monitor_halt": 1,
+        "cycle_budget_completed": 1
+      },
+      "steps": 12,
+      "end_to_end_ms_per_attempt": 6269.588247588237,
+      "committed_modes": {
+        "route": 12
+      },
+      "fallback_steps": 0,
+      "solve_calls": 0,
+      "solve_failures": 0,
+      "solve_median_ms": null,
+      "decision_median_ms": 812.852399999997,
+      "primary_vetoes": 0
+    },
+    "p5_cv": {
+      "statuses": {
+        "review_halt": 4,
+        "truth_or_execution_monitor_halt": 1,
+        "cycle_budget_completed": 1
+      },
+      "steps": 12,
+      "end_to_end_ms_per_attempt": 6441.716162058823,
+      "committed_modes": {
+        "p5_cv": 12
+      },
+      "fallback_steps": 0,
+      "solve_calls": 0,
+      "solve_failures": 0,
+      "solve_median_ms": null,
+      "decision_median_ms": 904.7495540000909,
+      "primary_vetoes": 0
+    },
+    "p5_multi": {
+      "statuses": {
+        "review_halt": 4,
+        "truth_or_execution_monitor_halt": 1,
+        "cycle_budget_completed": 1
+      },
+      "steps": 12,
+      "end_to_end_ms_per_attempt": 6673.525186588236,
+      "committed_modes": {
+        "p5_multi": 12
+      },
+      "fallback_steps": 0,
+      "solve_calls": 0,
+      "solve_failures": 0,
+      "solve_median_ms": null,
+      "decision_median_ms": 920.949667000059,
+      "primary_vetoes": 0
+    },
+    "nmpc": {
+      "statuses": {
+        "review_halt": 4,
+        "truth_or_execution_monitor_halt": 1,
+        "cycle_budget_completed": 1
+      },
+      "steps": 12,
+      "end_to_end_ms_per_attempt": 6202.86018229412,
+      "committed_modes": {
+        "nmpc": 12
+      },
+      "fallback_steps": 0,
+      "solve_calls": 15,
+      "solve_failures": 0,
+      "solve_median_ms": 260.758360000068,
+      "decision_median_ms": 937.9577900000413,
+      "primary_vetoes": 2
+    },
+    "protected": {
+      "statuses": {
+        "review_halt": 3,
+        "cycle_budget_completed": 2,
+        "truth_or_execution_monitor_halt": 1
+      },
+      "steps": 17,
+      "end_to_end_ms_per_attempt": 7256.5189138571395,
+      "committed_modes": {
+        "follow": 5,
+        "nmpc": 12
+      },
+      "fallback_steps": 5,
+      "solve_calls": 19,
+      "solve_failures": 0,
+      "solve_median_ms": 331.4665340000147,
+      "decision_median_ms": 1105.7561849999047,
+      "primary_vetoes": 6
+    }
+  },
+  "pairs": [
+    {
+      "case": "tight",
+      "common_s": 0,
+      "arms": [
+        {
+          "method": "route",
+          "duration_s": 0.0,
+          "status": "review_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        },
+        {
+          "method": "p5_cv",
+          "duration_s": 0.0,
+          "status": "review_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        },
+        {
+          "method": "p5_multi",
+          "duration_s": 0.0,
+          "status": "review_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        },
+        {
+          "method": "nmpc",
+          "duration_s": 0.0,
+          "status": "review_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        },
+        {
+          "method": "protected",
+          "duration_s": 0.0,
+          "status": "review_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        }
+      ]
+    },
+    {
+      "case": "reserve",
+      "common_s": 0,
+      "arms": [
+        {
+          "method": "route",
+          "duration_s": 0.0,
+          "status": "review_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        },
+        {
+          "method": "p5_cv",
+          "duration_s": 0.0,
+          "status": "review_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        },
+        {
+          "method": "p5_multi",
+          "duration_s": 0.0,
+          "status": "review_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        },
+        {
+          "method": "nmpc",
+          "duration_s": 0.0,
+          "status": "review_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        },
+        {
+          "method": "protected",
+          "duration_s": 5.0,
+          "status": "cycle_budget_completed",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        }
+      ]
+    },
+    {
+      "case": "missing",
+      "common_s": 1,
+      "arms": [
+        {
+          "method": "route",
+          "duration_s": 1.0,
+          "status": "review_halt",
+          "common_min_gap_m": 344.72550784648075,
+          "common_peak_m": 0.0
+        },
+        {
+          "method": "p5_cv",
+          "duration_s": 1.0,
+          "status": "review_halt",
+          "common_min_gap_m": 344.72550784648075,
+          "common_peak_m": 0.0
+        },
+        {
+          "method": "p5_multi",
+          "duration_s": 1.0,
+          "status": "review_halt",
+          "common_min_gap_m": 344.72550784648075,
+          "common_peak_m": 0.0
+        },
+        {
+          "method": "nmpc",
+          "duration_s": 1.0,
+          "status": "review_halt",
+          "common_min_gap_m": 344.7255078464808,
+          "common_peak_m": 1.7327955605022312e-30
+        },
+        {
+          "method": "protected",
+          "duration_s": 1.0,
+          "status": "review_halt",
+          "common_min_gap_m": 344.7255078464808,
+          "common_peak_m": 1.7327955605022312e-30
+        }
+      ]
+    },
+    {
+      "case": "slowdown",
+      "common_s": 1,
+      "arms": [
+        {
+          "method": "route",
+          "duration_s": 1.0,
+          "status": "review_halt",
+          "common_min_gap_m": 344.72550784648075,
+          "common_peak_m": 0.0
+        },
+        {
+          "method": "p5_cv",
+          "duration_s": 1.0,
+          "status": "review_halt",
+          "common_min_gap_m": 344.72550784648075,
+          "common_peak_m": 0.0
+        },
+        {
+          "method": "p5_multi",
+          "duration_s": 1.0,
+          "status": "review_halt",
+          "common_min_gap_m": 344.72550784648075,
+          "common_peak_m": 0.0
+        },
+        {
+          "method": "nmpc",
+          "duration_s": 1.0,
+          "status": "review_halt",
+          "common_min_gap_m": 344.7255078464808,
+          "common_peak_m": 1.7327955605022312e-30
+        },
+        {
+          "method": "protected",
+          "duration_s": 1.0,
+          "status": "review_halt",
+          "common_min_gap_m": 344.7255078464808,
+          "common_peak_m": 1.7327955605022312e-30
+        }
+      ]
+    },
+    {
+      "case": "turn",
+      "common_s": 0,
+      "arms": [
+        {
+          "method": "route",
+          "duration_s": 0.0,
+          "status": "truth_or_execution_monitor_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        },
+        {
+          "method": "p5_cv",
+          "duration_s": 0.0,
+          "status": "truth_or_execution_monitor_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        },
+        {
+          "method": "p5_multi",
+          "duration_s": 0.0,
+          "status": "truth_or_execution_monitor_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        },
+        {
+          "method": "nmpc",
+          "duration_s": 0.0,
+          "status": "truth_or_execution_monitor_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        },
+        {
+          "method": "protected",
+          "duration_s": 0.0,
+          "status": "truth_or_execution_monitor_halt",
+          "common_min_gap_m": null,
+          "common_peak_m": null
+        }
+      ]
+    },
+    {
+      "case": "approach",
+      "common_s": 10,
+      "arms": [
+        {
+          "method": "route",
+          "duration_s": 10.0,
+          "status": "cycle_budget_completed",
+          "common_min_gap_m": 326.72550784641334,
+          "common_peak_m": 3.552713678800501e-15
+        },
+        {
+          "method": "p5_cv",
+          "duration_s": 10.0,
+          "status": "cycle_budget_completed",
+          "common_min_gap_m": 326.72550784641334,
+          "common_peak_m": 3.552713678800501e-15
+        },
+        {
+          "method": "p5_multi",
+          "duration_s": 10.0,
+          "status": "cycle_budget_completed",
+          "common_min_gap_m": 326.72550784641334,
+          "common_peak_m": 3.552713678800501e-15
+        },
+        {
+          "method": "nmpc",
+          "duration_s": 10.0,
+          "status": "cycle_budget_completed",
+          "common_min_gap_m": 326.7255078464234,
+          "common_peak_m": 7.190361690756448e-15
+        },
+        {
+          "method": "protected",
+          "duration_s": 10.0,
+          "status": "cycle_budget_completed",
+          "common_min_gap_m": 326.7255078464234,
+          "common_peak_m": 7.190361690756448e-15
+        }
+      ]
+    }
+  ]
+}
