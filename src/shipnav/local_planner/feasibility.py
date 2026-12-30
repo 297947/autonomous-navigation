@@ -123,15 +123,18 @@ def diagnose(
     return row
 
 
-def geometric_bound(a, guide, paths, channel, reserve):
+def geometric_bound(a, guide, paths, channel, reserve, *, segment_speed=False):
     """LP outer relaxation. A positive optimum rules out the fixed planes."""
     from scipy.optimize import linprog
     from scipy.sparse import coo_matrix
 
     own = nt.path_for(a, guide)
     shape = a.domain.extents(a.limits.ground_speed_max_mps, condition_id=a.condition_id)
-    radius = min(shape.fore_m, shape.aft_m, shape.port_m, shape.starboard_m)
-    minimum = radius + shape.radius_m * a.rollout_config.heading_error_bound_rad
+    # Keep guide axes at the limit. For variable sizing, zero speed gives
+    # a lower support and angular radius for every admissible speed.
+    lower = a.domain.extents(0.0, condition_id=a.condition_id) if segment_speed else shape
+    radius = min(lower.fore_m, lower.aft_m, lower.port_m, lower.starboard_m)
+    minimum = radius + lower.radius_m * a.rollout_config.heading_error_bound_rad
     count = len(guide)
     normal = np.array([-np.sin(channel.heading), np.cos(channel.heading)])
     x0 = np.array([a.initial.x_m, a.initial.y_m])

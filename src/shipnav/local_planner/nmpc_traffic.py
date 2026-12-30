@@ -182,7 +182,6 @@ def _build_problem(
         if (
             not channel
             or a.rollout_config.step_s != 1
-            or diagnostic
             or not 0 <= speed_padding_mps < lim.ground_speed_max_mps - 0.005
         ):
             raise ValueError("invalid segment speed configuration")
