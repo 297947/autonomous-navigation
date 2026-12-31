@@ -17,7 +17,7 @@
 | 动态风险 | CPA/TCPA、CORALL 风险评分适配 | 目标船跟踪预测、完整 COLREGs 分类与规则约束 |
 | 仿真 | COLAV Simulator 1.0.0 真实 `Simulator.run()` 双船/ENC 场景已通过；KVLCC2_L64 MMG 本船正、负舵角及艏摇响应均已验证 | 动态避碰、MPC、COLREGs、风流扰动闭环尚未完成 |
 | MPC | MPCPlanner 接口 | CasADi + MMG 的真实 NMPC 求解器与独立安全验证 |
-| 智能体 | 三个 Agent 骨架、共享状态和 LangGraph 路由代码 | 真实 LLM provider、工具调用、LangGraph 图编译与端到端场景 |
+| 智能体 | [P8 离线三角色流程](docs/p8_coordination.md)、LangGraph、版本校验、P7 工具与失败回传 | 真实模型选型、中文语义增益与多智能体对照 |
 | 航速决策 | 10 条 ENC 航线的分段速度规划；30 个 time/balanced/energy 计划已接入完整 27 条件鲁棒性与几何诊断 | 目标船速度/加速度标定、流速对地速耦合、推进功率/能耗物理模型 |
 | 实验 | 270 次 OFAT + 32 次新交互仿真；398,173 个状态点几何后处理；30 个速度计划；三种 Pareto 排序；32 次交互结果矩阵；CSV/JSON/GeoJSON/PNG 输出 | 少量边界确认、目标船校准、推进能耗标定、全系统对照与消融实验 |
 

@@ -3,7 +3,6 @@ from typing import Any, Literal, TypedDict
 from .navigation import PathCandidate, ShipState
 from .task import TaskConfig
 
-
 ReplanningAction = Literal[
     "continue_local_avoidance",
     "restore_original_route",
@@ -35,3 +34,7 @@ class WorkflowState(TypedDict, total=False):
     errors: list[str]
     task_version: int
     environment_snapshot: dict[str, Any]
+    # Versioned P8 data crossing the optional LangGraph boundary.
+    mission_json: str
+    route_json: str
+    review_json: str
