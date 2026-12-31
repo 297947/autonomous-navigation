@@ -1,0 +1,757 @@
+{
+  "baseline": "p663_adaptive.json",
+  "casadi": "3.7.2",
+  "scipy": "1.17.0",
+  "cases": [
+    {
+      "initial_m": 140,
+      "slow": false,
+      "halt_s": 0.0,
+      "original_width_m": 200,
+      "diagnostics": [
+        {
+          "width_m": 140,
+          "block_s": 2,
+          "reserve_m": 1.142012727715155,
+          "guide_bank_margin_m": -201.156886162987,
+          "status": "diagnostic_only",
+          "branches": {
+            "cv": {
+              "segment_start_s": 81,
+              "peak_excess_m": 44.93001767615593,
+              "violated_segments": 89
+            },
+            "negative_turn": {
+              "segment_start_s": 51,
+              "peak_excess_m": 34.806937133356314,
+              "violated_segments": 89
+            },
+            "positive_turn": {
+              "segment_start_s": 82,
+              "peak_excess_m": 59.487723804330585,
+              "violated_segments": 89
+            },
+            "slowdown": {
+              "segment_start_s": 51,
+              "peak_excess_m": 59.4877252601957,
+              "violated_segments": 90
+            }
+          },
+          "worst_excess_m": 59.4877252601957,
+          "excess_without_reserve_m": 58.34571253248055,
+          "excess_without_reserve_or_buffer_m": 58.245712532480546,
+          "iterations": 198,
+          "slack_m": 59.48772535914329,
+          "bank_margin_m": 0.010000120707573501,
+          "bank_buffer_m": 0.01,
+          "replay_veto": "traffic veto: potential_conflict",
+          "guide_planes": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 17,
+                "peak_excess_m": 12.592073853316322,
+                "violated_segments": 11
+              },
+              "negative_turn": {
+                "segment_start_s": 17,
+                "peak_excess_m": 12.19626705553469,
+                "violated_segments": 11
+              },
+              "positive_turn": {
+                "segment_start_s": 17,
+                "peak_excess_m": 13.076403085825376,
+                "violated_segments": 12
+              },
+              "slowdown": {
+                "segment_start_s": 16,
+                "peak_excess_m": 17.025562702976146,
+                "violated_segments": 14
+              }
+            },
+            "worst_excess_m": 17.025562702976146,
+            "excess_without_reserve_m": 15.88354997526099,
+            "excess_without_reserve_or_buffer_m": 15.783549975260991
+          },
+          "lp_lower_m": 0.0
+        },
+        {
+          "width_m": 200,
+          "block_s": 2,
+          "reserve_m": 1.142012727715155,
+          "guide_bank_margin_m": -171.156886162987,
+          "status": "diagnostic_only",
+          "branches": {
+            "cv": {
+              "segment_start_s": 18,
+              "peak_excess_m": 22.609959190173058,
+              "violated_segments": 81
+            },
+            "negative_turn": {
+              "segment_start_s": 18,
+              "peak_excess_m": 22.098796240419112,
+              "violated_segments": 43
+            },
+            "positive_turn": {
+              "segment_start_s": 94,
+              "peak_excess_m": 33.58653047580819,
+              "violated_segments": 89
+            },
+            "slowdown": {
+              "segment_start_s": 51,
+              "peak_excess_m": 33.58653099760741,
+              "violated_segments": 90
+            }
+          },
+          "worst_excess_m": 33.58653099760741,
+          "excess_without_reserve_m": 32.44451826989226,
+          "excess_without_reserve_or_buffer_m": 32.344518269892255,
+          "iterations": 220,
+          "slack_m": 33.58653110390339,
+          "bank_margin_m": 0.010000100648824173,
+          "bank_buffer_m": 0.01,
+          "replay_veto": "traffic veto: potential_conflict",
+          "guide_planes": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 17,
+                "peak_excess_m": 12.592073853316322,
+                "violated_segments": 11
+              },
+              "negative_turn": {
+                "segment_start_s": 17,
+                "peak_excess_m": 12.19626705553469,
+                "violated_segments": 11
+              },
+              "positive_turn": {
+                "segment_start_s": 17,
+                "peak_excess_m": 13.076403085825376,
+                "violated_segments": 12
+              },
+              "slowdown": {
+                "segment_start_s": 16,
+                "peak_excess_m": 17.025562702976146,
+                "violated_segments": 14
+              }
+            },
+            "worst_excess_m": 17.025562702976146,
+            "excess_without_reserve_m": 15.88354997526099,
+            "excess_without_reserve_or_buffer_m": 15.783549975260991
+          },
+          "lp_lower_m": 0.0
+        },
+        {
+          "width_m": 300,
+          "block_s": 2,
+          "reserve_m": 1.142012727715155,
+          "guide_bank_margin_m": -121.156886162987,
+          "status": "diagnostic_only",
+          "branches": {
+            "cv": {
+              "segment_start_s": 17,
+              "peak_excess_m": 13.800810813776394,
+              "violated_segments": 15
+            },
+            "negative_turn": {
+              "segment_start_s": 17,
+              "peak_excess_m": 13.533054028259585,
+              "violated_segments": 14
+            },
+            "positive_turn": {
+              "segment_start_s": 17,
+              "peak_excess_m": 14.156319938442039,
+              "violated_segments": 17
+            },
+            "slowdown": {
+              "segment_start_s": 16,
+              "peak_excess_m": 17.873173077527895,
+              "violated_segments": 25
+            }
+          },
+          "worst_excess_m": 17.873173077527895,
+          "excess_without_reserve_m": 16.73116034981274,
+          "excess_without_reserve_or_buffer_m": 16.63116034981274,
+          "iterations": 250,
+          "slack_m": 17.873173195695745,
+          "bank_margin_m": 9.336757852107723,
+          "bank_buffer_m": 0.01,
+          "replay_veto": "traffic veto: potential_conflict",
+          "guide_planes": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 17,
+                "peak_excess_m": 12.592073853316322,
+                "violated_segments": 11
+              },
+              "negative_turn": {
+                "segment_start_s": 17,
+                "peak_excess_m": 12.19626705553469,
+                "violated_segments": 11
+              },
+              "positive_turn": {
+                "segment_start_s": 17,
+                "peak_excess_m": 13.076403085825376,
+                "violated_segments": 12
+              },
+              "slowdown": {
+                "segment_start_s": 16,
+                "peak_excess_m": 17.025562702976146,
+                "violated_segments": 14
+              }
+            },
+            "worst_excess_m": 17.025562702976146,
+            "excess_without_reserve_m": 15.88354997526099,
+            "excess_without_reserve_or_buffer_m": 15.783549975260991
+          },
+          "lp_lower_m": 0.0
+        }
+      ]
+    },
+    {
+      "initial_m": 300,
+      "slow": false,
+      "halt_s": 110.0,
+      "original_width_m": 200,
+      "diagnostics": [
+        {
+          "width_m": 140,
+          "block_s": 2,
+          "reserve_m": 14.64671495520917,
+          "guide_bank_margin_m": -43.473477618314675,
+          "status": "diagnostic_only",
+          "guide_planes": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 24,
+                "peak_excess_m": 2.941918393525043,
+                "violated_segments": 6
+              },
+              "negative_turn": {
+                "segment_start_s": 25,
+                "peak_excess_m": 5.817102061869946,
+                "violated_segments": 23
+              },
+              "positive_turn": {
+                "segment_start_s": 24,
+                "peak_excess_m": 1.2741720335227456,
+                "violated_segments": 2
+              },
+              "slowdown": {
+                "segment_start_s": 20,
+                "peak_excess_m": 6.198095988654018,
+                "violated_segments": 19
+              }
+            },
+            "worst_excess_m": 6.198095988654018,
+            "excess_without_reserve_m": -8.448618966555152,
+            "excess_without_reserve_or_buffer_m": -8.548618966555152
+          },
+          "branches": {
+            "cv": {
+              "segment_start_s": 45,
+              "peak_excess_m": 16.218222118685034,
+              "violated_segments": 75
+            },
+            "negative_turn": {
+              "segment_start_s": 52,
+              "peak_excess_m": 23.039985805400555,
+              "violated_segments": 77
+            },
+            "positive_turn": {
+              "segment_start_s": 39,
+              "peak_excess_m": 10.680819442575938,
+              "violated_segments": 45
+            },
+            "slowdown": {
+              "segment_start_s": 46,
+              "peak_excess_m": 19.531357868316334,
+              "violated_segments": 83
+            }
+          },
+          "worst_excess_m": 23.039985805400555,
+          "excess_without_reserve_m": 8.393270850191385,
+          "excess_without_reserve_or_buffer_m": 8.293270850191385,
+          "iterations": 172,
+          "slack_m": 23.039986285015644,
+          "bank_margin_m": 0.010000097381158923,
+          "bank_buffer_m": 0.01,
+          "replay_gap_m": 0.5484750930429243,
+          "reserve_shortfall_m": 14.098239862166245,
+          "lp_lower_m": 8.338344308114017
+        },
+        {
+          "width_m": 200,
+          "block_s": 2,
+          "reserve_m": 14.64671495520917,
+          "guide_bank_margin_m": -13.473477618314675,
+          "status": "diagnostic_only",
+          "guide_planes": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 24,
+                "peak_excess_m": 2.941918393525043,
+                "violated_segments": 6
+              },
+              "negative_turn": {
+                "segment_start_s": 25,
+                "peak_excess_m": 5.817102061869946,
+                "violated_segments": 23
+              },
+              "positive_turn": {
+                "segment_start_s": 24,
+                "peak_excess_m": 1.2741720335227456,
+                "violated_segments": 2
+              },
+              "slowdown": {
+                "segment_start_s": 20,
+                "peak_excess_m": 6.198095988654018,
+                "violated_segments": 19
+              }
+            },
+            "worst_excess_m": 6.198095988654018,
+            "excess_without_reserve_m": -8.448618966555152,
+            "excess_without_reserve_or_buffer_m": -8.548618966555152
+          },
+          "branches": {
+            "cv": {
+              "segment_start_s": 25,
+              "peak_excess_m": 0.6156417262969427,
+              "violated_segments": 4
+            },
+            "negative_turn": {
+              "segment_start_s": 93,
+              "peak_excess_m": 2.7510317824383748,
+              "violated_segments": 70
+            },
+            "positive_turn": {
+              "segment_start_s": 25,
+              "peak_excess_m": -1.3301670081953176,
+              "violated_segments": 0
+            },
+            "slowdown": {
+              "segment_start_s": 21,
+              "peak_excess_m": 2.7519262901916335,
+              "violated_segments": 26
+            }
+          },
+          "worst_excess_m": 2.7519262901916335,
+          "excess_without_reserve_m": -11.894788665017536,
+          "excess_without_reserve_or_buffer_m": -11.994788665017536,
+          "iterations": 72,
+          "slack_m": 2.75192640728648,
+          "bank_margin_m": 0.010342439518495894,
+          "bank_buffer_m": 0.01,
+          "replay_gap_m": 12.854548255173455,
+          "reserve_shortfall_m": 1.7921667000357147,
+          "lp_lower_m": 0.0
+        },
+        {
+          "width_m": 300,
+          "block_s": 2,
+          "reserve_m": 14.64671495520917,
+          "guide_bank_margin_m": 36.526522381685325,
+          "status": "diagnostic_only",
+          "guide_planes": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 24,
+                "peak_excess_m": 2.941918393525043,
+                "violated_segments": 6
+              },
+              "negative_turn": {
+                "segment_start_s": 25,
+                "peak_excess_m": 5.817102061869946,
+                "violated_segments": 23
+              },
+              "positive_turn": {
+                "segment_start_s": 24,
+                "peak_excess_m": 1.2741720335227456,
+                "violated_segments": 2
+              },
+              "slowdown": {
+                "segment_start_s": 20,
+                "peak_excess_m": 6.198095988654018,
+                "violated_segments": 19
+              }
+            },
+            "worst_excess_m": 6.198095988654018,
+            "excess_without_reserve_m": -8.448618966555152,
+            "excess_without_reserve_or_buffer_m": -8.548618966555152
+          },
+          "branches": {
+            "cv": {
+              "segment_start_s": 25,
+              "peak_excess_m": 0.6189097355345297,
+              "violated_segments": 4
+            },
+            "negative_turn": {
+              "segment_start_s": 31,
+              "peak_excess_m": 2.743300775343755,
+              "violated_segments": 70
+            },
+            "positive_turn": {
+              "segment_start_s": 25,
+              "peak_excess_m": -1.3268989989577307,
+              "violated_segments": 0
+            },
+            "slowdown": {
+              "segment_start_s": 21,
+              "peak_excess_m": 2.7521621508624605,
+              "violated_segments": 26
+            }
+          },
+          "worst_excess_m": 2.7521621508624605,
+          "excess_without_reserve_m": -11.89455280434671,
+          "excess_without_reserve_or_buffer_m": -11.994552804346709,
+          "iterations": 75,
+          "slack_m": 2.752162267821085,
+          "bank_margin_m": 48.718839137204725,
+          "bank_buffer_m": 0.01,
+          "replay_gap_m": 12.841027718074049,
+          "reserve_shortfall_m": 1.8056872371351211,
+          "lp_lower_m": 0.0
+        }
+      ]
+    },
+    {
+      "initial_m": 400,
+      "slow": true,
+      "halt_s": 100.0,
+      "original_width_m": 200,
+      "diagnostics": [
+        {
+          "width_m": 140,
+          "block_s": 2,
+          "reserve_m": 31.13313969416268,
+          "guide_bank_margin_m": -47.765158062412,
+          "status": "diagnostic_only",
+          "guide_planes": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 48,
+                "peak_excess_m": -0.9003569823919406,
+                "violated_segments": 0
+              },
+              "negative_turn": {
+                "segment_start_s": 49,
+                "peak_excess_m": 4.8855328542215375,
+                "violated_segments": 17
+              },
+              "positive_turn": {
+                "segment_start_s": 48,
+                "peak_excess_m": -4.996111200855125,
+                "violated_segments": 0
+              },
+              "slowdown": {
+                "segment_start_s": 42,
+                "peak_excess_m": 3.4968521400837744,
+                "violated_segments": 7
+              }
+            },
+            "worst_excess_m": 4.8855328542215375,
+            "excess_without_reserve_m": -26.24760683994114,
+            "excess_without_reserve_or_buffer_m": -26.347606839941143
+          },
+          "branches": {
+            "cv": {
+              "segment_start_s": 49,
+              "peak_excess_m": 25.46348105636578,
+              "violated_segments": 51
+            },
+            "negative_turn": {
+              "segment_start_s": 54,
+              "peak_excess_m": 31.04472381001426,
+              "violated_segments": 50
+            },
+            "positive_turn": {
+              "segment_start_s": 49,
+              "peak_excess_m": 20.27842032255407,
+              "violated_segments": 51
+            },
+            "slowdown": {
+              "segment_start_s": 92,
+              "peak_excess_m": 29.839609763983916,
+              "violated_segments": 57
+            }
+          },
+          "worst_excess_m": 31.04472381001426,
+          "excess_without_reserve_m": -0.08841588414841794,
+          "excess_without_reserve_or_buffer_m": -0.18841588414841795,
+          "iterations": 272,
+          "slack_m": 31.044724157281745,
+          "bank_margin_m": 0.01010253029784991,
+          "bank_buffer_m": 0.01,
+          "replay_gap_m": 8.714943928323521,
+          "reserve_shortfall_m": 22.418195765839158,
+          "lp_lower_m": 24.82476904706754
+        },
+        {
+          "width_m": 200,
+          "block_s": 2,
+          "reserve_m": 31.13313969416268,
+          "guide_bank_margin_m": -17.765158062412,
+          "status": "diagnostic_only",
+          "guide_planes": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 48,
+                "peak_excess_m": -0.9003569823919406,
+                "violated_segments": 0
+              },
+              "negative_turn": {
+                "segment_start_s": 49,
+                "peak_excess_m": 4.8855328542215375,
+                "violated_segments": 17
+              },
+              "positive_turn": {
+                "segment_start_s": 48,
+                "peak_excess_m": -4.996111200855125,
+                "violated_segments": 0
+              },
+              "slowdown": {
+                "segment_start_s": 42,
+                "peak_excess_m": 3.4968521400837744,
+                "violated_segments": 7
+              }
+            },
+            "worst_excess_m": 4.8855328542215375,
+            "excess_without_reserve_m": -26.24760683994114,
+            "excess_without_reserve_or_buffer_m": -26.347606839941143
+          },
+          "branches": {
+            "cv": {
+              "segment_start_s": 51,
+              "peak_excess_m": -4.652264747901803,
+              "violated_segments": 0
+            },
+            "negative_turn": {
+              "segment_start_s": 92,
+              "peak_excess_m": 1.263835659508203,
+              "violated_segments": 50
+            },
+            "positive_turn": {
+              "segment_start_s": 49,
+              "peak_excess_m": -9.902917989039764,
+              "violated_segments": 0
+            },
+            "slowdown": {
+              "segment_start_s": 92,
+              "peak_excess_m": 0.051471939457250926,
+              "violated_segments": 1
+            }
+          },
+          "worst_excess_m": 1.263835659508203,
+          "excess_without_reserve_m": -29.869304034654476,
+          "excess_without_reserve_or_buffer_m": -29.969304034654478,
+          "iterations": 212,
+          "slack_m": 1.2638360342744015,
+          "original_axes_replay": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 51,
+                "peak_excess_m": -4.652264747902315,
+                "violated_segments": 0
+              },
+              "negative_turn": {
+                "segment_start_s": 92,
+                "peak_excess_m": 1.263915581828698,
+                "violated_segments": 50
+              },
+              "positive_turn": {
+                "segment_start_s": 49,
+                "peak_excess_m": -9.902917989040269,
+                "violated_segments": 0
+              },
+              "slowdown": {
+                "segment_start_s": 92,
+                "peak_excess_m": 0.05146349812129358,
+                "violated_segments": 1
+              }
+            },
+            "worst_excess_m": 1.263915581828698,
+            "excess_without_reserve_m": -29.86922411233398,
+            "excess_without_reserve_or_buffer_m": -29.969224112333983
+          },
+          "updated_axes_replay": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 72,
+                "peak_excess_m": -4.282877976639952,
+                "violated_segments": 0
+              },
+              "negative_turn": {
+                "segment_start_s": 75,
+                "peak_excess_m": 5.150479050182639,
+                "violated_segments": 31
+              },
+              "positive_turn": {
+                "segment_start_s": 70,
+                "peak_excess_m": -12.358031590357541,
+                "violated_segments": 0
+              },
+              "slowdown": {
+                "segment_start_s": 56,
+                "peak_excess_m": 1.9086606667628985,
+                "violated_segments": 2
+              }
+            },
+            "worst_excess_m": 5.150479050182639,
+            "excess_without_reserve_m": -25.98266064398004,
+            "excess_without_reserve_or_buffer_m": -26.08266064398004
+          },
+          "segment_scan_replay": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 82,
+                "peak_excess_m": -10.49033519539239,
+                "violated_segments": 0
+              },
+              "negative_turn": {
+                "segment_start_s": 92,
+                "peak_excess_m": 1.2540568964993355,
+                "violated_segments": 18
+              },
+              "positive_turn": {
+                "segment_start_s": 71,
+                "peak_excess_m": -19.685635921933397,
+                "violated_segments": 0
+              },
+              "slowdown": {
+                "segment_start_s": 66,
+                "peak_excess_m": -3.0412840401545367,
+                "violated_segments": 0
+              }
+            },
+            "worst_excess_m": 1.2540568964993355,
+            "excess_without_reserve_m": -29.879082797663344,
+            "excess_without_reserve_or_buffer_m": -29.979082797663345
+          },
+          "sized_original_replay": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 49,
+                "peak_excess_m": -7.102443662765872,
+                "violated_segments": 0
+              },
+              "negative_turn": {
+                "segment_start_s": 72,
+                "peak_excess_m": -1.3077867710679811,
+                "violated_segments": 0
+              },
+              "positive_turn": {
+                "segment_start_s": 49,
+                "peak_excess_m": -12.287504396577582,
+                "violated_segments": 0
+              },
+              "slowdown": {
+                "segment_start_s": 92,
+                "peak_excess_m": -0.48764316392311713,
+                "violated_segments": 0
+              }
+            },
+            "worst_excess_m": -0.48764316392311713,
+            "excess_without_reserve_m": -31.620782858085796,
+            "excess_without_reserve_or_buffer_m": -31.720782858085798
+          },
+          "sized_scan_replay": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 99,
+                "peak_excess_m": -19.38158583910132,
+                "violated_segments": 0
+              },
+              "negative_turn": {
+                "segment_start_s": 99,
+                "peak_excess_m": -7.016317925879889,
+                "violated_segments": 0
+              },
+              "positive_turn": {
+                "segment_start_s": 93,
+                "peak_excess_m": -31.29012650104437,
+                "violated_segments": 0
+              },
+              "slowdown": {
+                "segment_start_s": 86,
+                "peak_excess_m": -7.606622995811335,
+                "violated_segments": 0
+              }
+            },
+            "worst_excess_m": -7.016317925879889,
+            "excess_without_reserve_m": -38.14945762004257,
+            "excess_without_reserve_or_buffer_m": -38.24945762004257
+          },
+          "bank_margin_m": 0.010033121754787544,
+          "bank_buffer_m": 0.01,
+          "replay_gap_m": 36.67018571165795,
+          "reserve_shortfall_m": 0.0,
+          "lp_lower_m": 0.0
+        },
+        {
+          "width_m": 300,
+          "block_s": 2,
+          "reserve_m": 31.13313969416268,
+          "guide_bank_margin_m": 32.234841937588,
+          "status": "diagnostic_only",
+          "guide_planes": {
+            "branches": {
+              "cv": {
+                "segment_start_s": 48,
+                "peak_excess_m": -0.9003569823919406,
+                "violated_segments": 0
+              },
+              "negative_turn": {
+                "segment_start_s": 49,
+                "peak_excess_m": 4.8855328542215375,
+                "violated_segments": 17
+              },
+              "positive_turn": {
+                "segment_start_s": 48,
+                "peak_excess_m": -4.996111200855125,
+                "violated_segments": 0
+              },
+              "slowdown": {
+                "segment_start_s": 42,
+                "peak_excess_m": 3.4968521400837744,
+                "violated_segments": 7
+              }
+            },
+            "worst_excess_m": 4.8855328542215375,
+            "excess_without_reserve_m": -26.24760683994114,
+            "excess_without_reserve_or_buffer_m": -26.347606839941143
+          },
+          "branches": {
+            "cv": {
+              "segment_start_s": 49,
+              "peak_excess_m": -5.048691366357758,
+              "violated_segments": 0
+            },
+            "negative_turn": {
+              "segment_start_s": 50,
+              "peak_excess_m": -0.0006140846002864464,
+              "violated_segments": 0
+            },
+            "positive_turn": {
+              "segment_start_s": 48,
+              "peak_excess_m": -9.740007584177079,
+              "violated_segments": 0
+            },
+            "slowdown": {
+              "segment_start_s": 43,
+              "peak_excess_m": -0.005644660033446769,
+              "violated_segments": 0
+            }
+          },
+          "worst_excess_m": -0.0006140846002864464,
+          "excess_without_reserve_m": -31.133753778762966,
+          "excess_without_reserve_or_buffer_m": -31.233753778762967,
+          "iterations": 93,
+          "slack_m": 9.096484615881179e-08,
+          "bank_margin_m": 36.36682906301098,
+          "bank_buffer_m": 0.01,
+          "replay_gap_m": 31.632751735952628,
+          "reserve_shortfall_m": 0.0,
+          "lp_lower_m": 0.0
+        }
+      ]
+    }
+  ]
+}

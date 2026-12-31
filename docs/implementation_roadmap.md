@@ -2,8 +2,48 @@
 
 - Repository: `297947/autonomous-navigation`
 - Baseline: `main`, project version `0.8.3`
-- Last updated: 2026-12-08
+- Baseline roadmap date: 2026-12-08
 - Purpose: turn the current research codebase into a reproducible, end-to-end large-ship autonomous-navigation simulation and experimentation platform.
+
+<a id="active-stage"></a>
+
+## 当前开发主线
+
+执行前阅读[开发约束](../AGENTS.md)和[开发 SOP](development_sop.md)。本节是当前阶段和下一项工作的统一入口。上方的基线日期及下方早期批次用于追溯历史。
+
+**当前主线为 P8 三智能体协同。** [离线接口与评测](p8_coordination.md)已运行三种模式、七类输入，模型响应由脚本提供。下一步建立独立标注的中文任务与异常反馈测试集，在明确可用的模型和数据授权范围后进行真实调用对照。需区分语义提取、工具选择和协同的贡献。尚未进入 P9。
+
+- [x] 共享任务、环境、交通版本，严格工具输入输出，超时回退与过期拒绝。
+- [x] [LangGraph 工作流与确定性工具对照](../results/p8_coordination.json)保留 P7 伺服拒绝，历史回放仅作失败传播测试。
+- [ ] 真实模型接入实测、非模板指令泛化、同条件单智能体与三智能体能力和成本比较。
+
+### P7 离线验收记录
+
+- [x] [恢复评估与闭环](p7_recovery.md)覆盖四项条件、全部 16 种布尔组合及缺失、过期、风险复现和预算不足。P5 数值 MMG 对遇场景 255 秒稳定回归。
+- [x] [重规划与复核](../results/p7_recovery.json)使用当前船位、观测和环境，验证有限备选航线、冷却、版本失效与无解升级。范围限于固定终点的合成场景。
+- [x] [测试](../tests/test_p7_recovery.py)与[伺服对照](../results/p7_servo.json)保留失败分支。NMPC 回归在 120 秒因间距保留要求暂停，备选也未通过。P8 仅可用该结果验证失败传播，不能认定连续控制全程成功。实船、全程 NMPC、复杂 ENC 及多目标验证仍待完成。
+
+### P6.9 验收记录
+
+[实验报告](p69_timing.md) · [逐周期数据](../results/p69_timing.json) · [复现](../scripts/run_p69_timing.py)。六场景 21 对尝试与 P6.8 保护组一致。一秒实时性未达标，保留主方案超时保护，仅推进离线工作。保留 [P6.6.7 失败样例](p667_halt.md)，暂缓 P6.6.8。
+
+- [x] 复用 P6.8 配对输入，分段计量观测、候选规划、交通筛选、求解、独立验证和监视耗时。区分初始化与连续运行，报告分位数和超期次数。
+- [x] 优先处理实测主要耗时，保留原方法作为对照。比较优化前后的决策、间距、拒绝原因和执行时间。不得删减安全检查或使用过期结果。
+- [x] 保存配置、运行环境、时延及行为回归证据。说明一秒周期的适用性和剩余限制，未满足时保留超时保护，不以单个求解器时延代表系统实时性。
+
+### P6.8 验收记录
+
+- [x] [6 个场景、5 种方法](../results/p68_summary.json)采用统一船型、载荷、航道、观测规则、步长和同场景终止条件，保留突变、缺失和全拒绝样例。
+- [x] [方法说明](p68_comparison.md)明确原路线、P5 单预测和多场景、NMPC 及保护组可用信息和比较范围。
+- [x] [原始记录](../results/p68_runs.json)区分回退、暂停、监视否决和周期耗尽，保留间距、偏离、控制变化、时延和失败原因。短窗口不统计任务完成率。
+- [x] 提供[复现脚本](../scripts/run_p68_comparison.py)和[回归测试](../tests/test_p68_comparison.py)，明确后续性能评估及恢复验证所需证据。
+
+### P6.7 验收记录
+
+- [x] 用故障注入和实际限时覆盖无解、超时、数值异常、物理与交通否决、目标突变和观测缺失，分别记录原因。
+- [x] 跟航和 P5 备选均经过当前观测、执行器与数值 MMG、航道、交通和规则复核。每周期最多执行首个验证动作。
+- [x] 缺少证据或全部拒绝时不执行旧指令，保留复核状态和追越责任。
+- [x] [专项测试](../tests/test_p67_protection.py)覆盖正常控制、回退、全部拒绝及故障解除后的控制恢复。保护有效不代表航程完成。
 
 ## Guiding architecture
 
@@ -184,11 +224,35 @@ Detailed report: [Candidate 14 continuous-curvature and robustness report](mmg_r
 
 **Acceptance**
 - Classification is invariant under equivalent coordinate-frame transforms.
-- Ambiguous/low-confidence cases are explicitly unclassified, not guessed.
+- Ambiguous/low-confidence cases are explicitly unclassified, or marked as conservative Rule 13/14 candidates with mandatory review; no implicit authority to manoeuvre.
 - Rule decisions are explainable and independently validated.
 - CPA/TCPA is treated as screening, not a complete collision-safety certificate.
 
+**Implementation status (2026-12-28; draft P5 branch)**
+- [x] P5.0 parameterized geometry/envelope and nominal multi-target CPA screening.
+- [x] P5.1 CV/CTRV/Kalman tracking, predicted-path screening and vessel model factory ([notes](p51_prediction_and_vessel_profiles.md)).
+- [x] P5.2 scoped encounter/role candidates, Rule 13 history, Rule 17 stage inputs, joint multi-target review and synthetic regression fixtures ([notes](p52_colregs_encounter_assessment.md)).
+- [x] P5.3 profile-dependent asymmetric rectangular research domain, oriented hulls, explicit uncertainty and conditional continuous-chord screening; existing MMG/P5.1 interface fixtures ([notes](p53_parametric_dynamic_ship_domain.md)).
+- [x] P5.4 finite MMG candidate rollouts, sampled actuator/motion rechecks, conditional static chart and P5.3 dynamic gates, nominal rule proxies, weighted eligible-only ranking and no-preference handoff ([notes](p54_local_collision_avoidance_trajectory_planner.md)).
+- [x] P5.5 scoped offline recurrent own-ship MMG/traffic simulation, independent synthetic truth and replay gates, pending clearance history and recovery ([notes](p55_closed_loop_colav_simulation.md)).
+- [x] P5.6 opt-in bounded, committed-motion encounter continuation and compatible multiple active-duty candidate intersection; explicit per-pair clearance and review on unsupported cases ([notes](p56_joint_colav_continuity.md)).
+- [x] P5.7 synchronous reciprocal multi-vessel MMG research simulation; independent per-vessel profiles, decisions and state, bilateral encounter consistency and all-pair atomic execution checks ([notes](p57_reciprocal_colav_simulation.md)).
+- [x] [P5.8](p58_adaptive_replan.md) residual-triggered replanning and sustained reciprocal head-on recovery in two synthetic two-vessel scenarios with external clearance evidence.
+- [x] [P5.9](p59_corridor.md) oriented straight corridor with asymmetric widths, hull padding and an expanded set of heading offsets. Reproduce a 400 m synthetic passage and preserve the 200 m infeasibility case.
+- [x] [P5.10](p510_cargo.md) explicit cargo hull, loading, hardware and speed inputs. Rebuild conditional MMG profiles and compare six synthetic scenarios.
+- [x] [P5.11](p511_mixed_fleet.md) mixed-size and mixed-loading reciprocal head-on simulations, finite-window MMG turn probes, and stand-on conflict diagnostics for crossing and overtaking.
+- [ ] Investigate joint feasibility when every stand-on-compatible action conflicts with a constant-velocity forecast. Retain independent replay, role and domain checks.
+- [ ] Calibrate against independent loading curves, propulsion records and manoeuvring trials.
+- [ ] Investigate trade-offs between lateral excursion and peer separation, clearance without a timed fixture and recovery in tighter corridors.
+- [ ] Extend to three or more active vessels, mixed and uncertain duties, independent clearance evidence and improved turning forecasts. Validate with additional vessel geometries/loading and independently sourced manoeuvring data. P5.5–P5.7 synthetic halts and short budget-complete prefixes are not successful operational avoidance.
+- [ ] Calibrate and independently validate domain parameters, manoeuvring bounds and uncertainty coverage using source-compatible data.
+- [ ] Independent traffic/encounter validation, inland/channel-specific applicability, candidate trajectory feasibility and integrated dynamic multi-vessel simulations.
+
+No full P5 acceptance or operational collision-safety claim is made.
+
 ### P6 — MMG-based MPC/NMPC
+
+[P6.1–2 symbolic single-screw MMG and parity benchmark](p61_symbolic_mmg.md)
 
 **Work**
 - Implement a symbolic three-DOF MMG model for CasADi; do not assume NumPy upstream functions are CasADi-compatible.
@@ -273,6 +337,8 @@ Detailed report: [Candidate 14 continuous-curvature and robustness report](mmg_r
 Use fixed seeds for paired comparisons and enough independent seeds for stochastic claims. Save configs, metadata, raw CSV/JSON, logs and plotting scripts.
 
 ## Current first execution batch
+
+Historical baseline checklist. See [current development stage](#active-stage) for scheduling.
 
 1. [x] Complete P0 docs/lockfile and locked CI.
 2. [x] Complete P1 real COLAV Simulator + MMG integration, including positive/negative rudder and yaw signs.

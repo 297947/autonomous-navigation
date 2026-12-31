@@ -5,9 +5,21 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, work/enc-enu-navigation-graph]
 
 jobs:
+  coordination:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run offline P8 coordination and rejection tests
+        run: |
+          python -m pip install -e ".[dev,agents]"
+          ruff check src/shipnav/agents/coordination.py src/shipnav/llm/structured.py src/shipnav/schemas/coordination.py scripts/run_p8_coordination.py tests/test_p8_coordination.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_workflow_routing.py tests/test_p8_coordination.py
   unit-tests:
     runs-on: ubuntu-latest
     steps:
@@ -89,6 +101,54 @@ jobs:
             scripts/build_target_shallow_water_resistance_envelope.py \
             tests/test_mmg_shallow_water.py \
             tests/test_target_shallow_water_resistance_envelope.py
+      - name: Lint and run P5.2 encounter fixtures
+        run: |
+          ruff check src/shipnav/local_planner/colregs.py tests/test_p52_colregs.py scripts/run_p52_encounter_benchmark.py
+          python scripts/run_p52_encounter_benchmark.py --json-out results/p52_encounter_synthetic_summary.json
+      - name: Lint and run P5.3 dynamic domain fixtures
+        run: |
+          ruff check src/shipnav/local_planner/dynamic_domain.py tests/test_p53_dynamic_domain.py scripts/run_p53_domain_benchmark.py
+          python scripts/run_p53_domain_benchmark.py --json-out results/p53_domain_synthetic_summary.json
+      - name: Lint and run P5.4 local trajectory fixtures
+        run: |
+          ruff check src/shipnav/local_planner/trajectory_planner.py tests/test_p54_trajectory_planner.py scripts/run_p54_trajectory_benchmark.py
+          python scripts/run_p54_trajectory_benchmark.py --json-out results/p54_trajectory_synthetic_summary.json
+      - name: Lint and run P5.5 closed-loop fixtures
+        run: |
+          ruff check src/shipnav/simulation/closed_loop_colav.py tests/test_p55_closed_loop_colav.py scripts/run_p55_closed_loop_benchmark.py
+          python -m scripts.run_p55_closed_loop_benchmark --json-out results/p55_closed_loop_synthetic_summary.json
+      - name: Lint and run P5.6 joint COLAV fixtures
+        run: |
+          ruff check src/shipnav/local_planner/encounter_continuity.py tests/test_p56_joint_colav.py scripts/run_p56_joint_colav_benchmark.py
+          python -m scripts.run_p56_joint_colav_benchmark --json-out results/p56_joint_colav_synthetic_summary.json
+      - name: Lint and run P5.7 reciprocal COLAV fixtures
+        run: |
+          ruff check src/shipnav/simulation/reciprocal_colav.py tests/test_p57_reciprocal_colav.py scripts/run_p57_reciprocal_colav_benchmark.py
+          python -m scripts.run_p57_reciprocal_colav_benchmark --json-out results/p57_reciprocal_colav_synthetic_summary.json
+      - name: Verify P5.8 adaptive reciprocal passage and stable recovery
+        run: |
+          ruff check tests/test_p58_adaptive_replan.py scripts/run_p58_adaptive_replan.py
+          python -m scripts.run_p58_adaptive_replan --json-out results/p58_adaptive_replan.json
+      - name: Check P5.9 straight corridor comparison
+        run: |
+          ruff check tests/test_p59_corridor.py scripts/run_p59_corridor.py
+          python -m scripts.run_p59_corridor --json-out results/p59_corridor.json
+      - name: Check P5.10 parameterized cargo profiles and response
+        run: |
+          ruff check src/shipnav/ship_model/cargo_design.py src/shipnav/ship_model/cargo_profiles.py scripts/run_p510_cargo.py tests/test_p510_cargo.py
+          python -m scripts.run_p510_cargo --json-out results/p510_cargo.json
+      - name: Check P5.13 cooperative scenario MPC
+        run: |
+          ruff check src/shipnav/simulation/scenario_mpc.py scripts/run_p513_scenario_mpc.py tests/test_p513_scenario_mpc.py
+          python -m scripts.run_p513_scenario_mpc --json-out results/p513_scenario_mpc.json
+      - name: Check P5.12 motion hypotheses and shadow replay
+        run: |
+          ruff check src/shipnav/local_planner/motion_ensemble.py scripts/run_p512_motion.py tests/test_p512_motion.py
+          python -m scripts.run_p512_motion --json-out results/p512_motion.json
+      - name: Check P5.11 mixed fleet MMG encounters
+        run: |
+          ruff check src/shipnav/simulation/turn_response.py scripts/run_p511_mixed_fleet.py tests/test_p511_mixed_fleet.py
+          python -m scripts.run_p511_mixed_fleet --json-out results/p511_mixed_fleet.json
       - name: Run demo smoke test
         run: python scripts/run_demo.py
       - name: Check MMG benchmark runner CLI
@@ -167,12 +227,28 @@ jobs:
         run: python scripts/compare_target_water_domain_mmg_sensitivity.py --seawater-json results/target_cargo_1000t_conditional_mmg_sensitivity.json --freshwater-json results/target_cargo_1000t_conditional_mmg_sensitivity_freshwater.json --json-out results/target_cargo_1000t_water_domain_mmg_comparison.json
       - name: Compare paired Y-beta model-form sensitivity
         run: python scripts/compare_target_mmg_ybeta_branches.py --knn-report results/target_cargo_1000t_conditional_mmg_sensitivity.json --formula-report results/target_cargo_1000t_conditional_mmg_sensitivity_formula_ybeta.json --require-invariants --json-out results/target_cargo_1000t_ybeta_model_form_comparison.json
+      - name: Exercise optional P5.4 buffered chart polygon gate
+        run: |
+          python -m pip install "shapely>=2,<3"
+          python -m pytest -q tests/test_p54_trajectory_planner.py -k chart_polygon_hole_chord_gate
       - name: Upload target-vessel design and empirical-prior reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: target-vessel-design-and-mmg-prior
           path: |
+            results/p52_encounter_synthetic_summary.json
+            results/p53_domain_synthetic_summary.json
+            results/p54_trajectory_synthetic_summary.json
+            results/p55_closed_loop_synthetic_summary.json
+            results/p56_joint_colav_synthetic_summary.json
+            results/p57_reciprocal_colav_synthetic_summary.json
+            results/p58_adaptive_replan.json
+            results/p59_corridor.json
+            results/p510_cargo.json
+            results/p511_mixed_fleet.json
+            results/p512_motion.json
+            results/p513_scenario_mpc.json
             results/target_vessel_design_envelope.json
             results/target_cargo_1000t_empirical_mmg_prior.json
             results/target_cargo_1000t_yoshimura_formula_comparison.json
@@ -189,3 +265,118 @@ jobs:
             results/target_cargo_1000t_water_domain_mmg_comparison.json
             results/target_cargo_1000t_ybeta_model_form_comparison.json
           if-no-files-found: ignore
+
+  overtaking-scenarios:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install simulation dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Check P5.14 independent scenarios and overtaking continuity
+        run: |
+          ruff check src/shipnav/local_planner/noncooperative.py scripts/run_p514_overtaking.py tests/test_p514_overtaking.py
+          python -m scripts.run_p514_overtaking --json-out results/p514_overtaking.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p514-overtaking
+          path: results/p514_overtaking.json
+          if-no-files-found: error
+
+  symbolic-mmg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[dev,mpc-casadi]"
+      - run: ruff check src/shipnav/ship_model/mmg_symbolic.py scripts/run_p62_mmg.py tests/test_p61_symbolic.py
+      - run: python -m pytest -q tests/test_p61_symbolic.py
+      - run: python -m scripts.run_p62_mmg --json-out results/p62_mmg.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p62-mmg
+          path: results/p62_mmg.json
+          if-no-files-found: error
+      - run: ruff check src/shipnav/local_planner/nmpc_tracking.py scripts/run_p63_tracking.py tests/test_p63_tracking.py
+      - run: python -m pytest -q tests/test_p63_tracking.py
+      - run: OPENBLAS_NUM_THREADS=1 python -m scripts.run_p63_tracking > results/p63_tracking.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p63-tracking
+          path: results/p63_tracking.json
+      - name: Check P6.4 actuator dynamics and timed route replay
+        run: |
+          ruff check src/shipnav/ship_model/servo_mmg.py src/shipnav/local_planner/nmpc_tracking.py scripts/run_p64_servo.py tests/test_p64_servo.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p64_servo.py
+      - name: Check P6.5 robust traffic refinement
+        run: |
+          ruff check src/shipnav/local_planner/nmpc_traffic.py scripts/run_p65_traffic.py tests/test_p65_traffic.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p65_traffic.py
+          OPENBLAS_NUM_THREADS=1 python -m scripts.run_p65_traffic > results/p65_traffic.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p65-traffic
+          path: results/p65_traffic.json
+      - name: Check P6.5 rolling servo replay and monitor halts
+        run: |
+          ruff check src/shipnav/simulation/rolling_traffic.py scripts/run_p652_rolling.py tests/test_p652_rolling.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p652_rolling.py
+      - name: Check P6.5 straight following and speed limits
+        run: |
+          ruff check src/shipnav/simulation/following.py scripts/run_p653_following.py tests/test_p653_following.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p653_following.py
+      - name: Check P6.5 hybrid decisions and channel width
+        run: |
+          ruff check src/shipnav/simulation/hybrid_traffic.py scripts/run_p654_hybrid.py tests/test_p654_hybrid.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p654_hybrid.py
+      - name: Check P6.6 channel constraints and numeric replay
+        run: |
+          ruff check src/shipnav/local_planner/channel.py src/shipnav/local_planner/nmpc_tracking.py scripts/run_p661_channel.py tests/test_p661_channel.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p661_channel.py
+      - name: Check P6.6 blocked controls and full horizon replay
+        run: |
+          ruff check src/shipnav/local_planner/nmpc_traffic.py scripts/run_p662_blocking.py tests/test_p662_blocking.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p662_blocking.py
+      - name: Check P6.6 adaptive holds and shifted MMG initialization
+        run: |
+          ruff check src/shipnav/local_planner/adaptive_preview.py scripts/run_p663_adaptive.py tests/test_p663_adaptive.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p663_adaptive.py
+      - name: Check P6.6 offline feasibility diagnostics
+        run: |
+          python -m pip install -e ".[feasibility]"
+          ruff check src/shipnav/local_planner/feasibility.py scripts/run_p664_feasibility.py tests/test_p664_feasibility.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p664_feasibility.py
+      - name: Check P6.6 interpolated speed bounds and replay veto
+        run: |
+          ruff check scripts/run_p665_speed.py tests/test_p665_speed.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p665_speed.py
+      - name: Check P6.6 fixed directions and independent reserve replay
+        run: |
+          ruff check src/shipnav/local_planner/axis_audit.py scripts/run_p666_axes.py scripts/audit_p666_axes.py tests/test_p666_axes.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p666_axes.py
+      - name: Check P6.6 horizon and uncertainty probes
+        run: |
+          ruff check src/shipnav/local_planner/halt_probe.py scripts/run_p667_halt.py tests/test_p667_halt.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p667_halt.py
+      - name: Check P6.7 one-step protection and fault recovery
+        run: |
+          ruff check src/shipnav/simulation/fallback.py src/shipnav/simulation/rolling_traffic.py src/shipnav/local_planner/nmpc_tracking.py scripts/run_p67_protection.py tests/test_p67_protection.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p67_protection.py
+      - name: Check P6.8 paired matrix and live controller decisions
+        run: |
+          ruff check scripts/run_p68_comparison.py tests/test_p68_comparison.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p68_comparison.py
+      - name: Check P6.9 batch geometry and paired cycle timing
+        run: |
+          ruff check src/shipnav/local_planner/dynamic_domain.py scripts/run_p69_timing.py tests/test_p69_timing.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p69_timing.py
+      - name: Check P7 recovery decisions, replanning and one-step servo
+        run: |
+          ruff check src/shipnav/simulation/recovery.py src/shipnav/simulation/closed_loop_colav.py scripts/run_p7_recovery.py tests/test_p7_recovery.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p7_recovery.py

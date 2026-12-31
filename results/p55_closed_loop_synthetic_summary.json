@@ -1,0 +1,2291 @@
+{
+  "route_tracking": {
+    "status": "cycle_budget_completed",
+    "reason": "cycle_budget",
+    "phase": "route_tracking",
+    "profile_id": "salt_fixture",
+    "committed_steps": 20,
+    "end_s": 20.0,
+    "minimum_truth_hull_gap_bound_m": null,
+    "maximum_cross_track_m": 1.4210854715202004e-14,
+    "final_cross_track_m": 1.4210854715202004e-14,
+    "final_along_route_m": 89.99999999956283,
+    "pending_clearance_ids": [],
+    "active_overtaking_ids": [],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 5.0,
+        "phase": "route_tracking",
+        "tracks": [],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 5,
+        "cross_track_m": 0.0,
+        "along_route_m": 22.499999999970417,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      },
+      {
+        "start_s": 5.0,
+        "end_s": 10.0,
+        "phase": "route_tracking",
+        "tracks": [],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 5,
+        "cross_track_m": 0.0,
+        "along_route_m": 44.9999999998848,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      },
+      {
+        "start_s": 10.0,
+        "end_s": 15.0,
+        "phase": "route_tracking",
+        "tracks": [],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 5,
+        "cross_track_m": 0.0,
+        "along_route_m": 67.49999999974757,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      },
+      {
+        "start_s": 15.0,
+        "end_s": 20.0,
+        "phase": "route_tracking",
+        "tracks": [],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 5,
+        "cross_track_m": 1.4210854715202004e-14,
+        "along_route_m": 89.99999999956283,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      }
+    ],
+    "expected": "cycle_budget_completed",
+    "matches": true
+  },
+  "freshwater_route_tracking": {
+    "status": "cycle_budget_completed",
+    "reason": "cycle_budget",
+    "phase": "route_tracking",
+    "profile_id": "fresh_fixture",
+    "committed_steps": 20,
+    "end_s": 20.0,
+    "minimum_truth_hull_gap_bound_m": null,
+    "maximum_cross_track_m": 3.552713678800501e-15,
+    "final_cross_track_m": 0.0,
+    "final_along_route_m": 90.00000000050788,
+    "pending_clearance_ids": [],
+    "active_overtaking_ids": [],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 5.0,
+        "phase": "route_tracking",
+        "tracks": [],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 5,
+        "cross_track_m": 3.552713678800501e-15,
+        "along_route_m": 22.500000000034962,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      },
+      {
+        "start_s": 5.0,
+        "end_s": 10.0,
+        "phase": "route_tracking",
+        "tracks": [],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 5,
+        "cross_track_m": 0.0,
+        "along_route_m": 45.000000000135344,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      },
+      {
+        "start_s": 10.0,
+        "end_s": 15.0,
+        "phase": "route_tracking",
+        "tracks": [],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 5,
+        "cross_track_m": 0.0,
+        "along_route_m": 67.50000000029488,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      },
+      {
+        "start_s": 15.0,
+        "end_s": 20.0,
+        "phase": "route_tracking",
+        "tracks": [],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 5,
+        "cross_track_m": 0.0,
+        "along_route_m": 90.00000000050788,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      }
+    ],
+    "expected": "cycle_budget_completed",
+    "matches": true
+  },
+  "head_on_short_prefix": {
+    "status": "review_halt",
+    "reason": "fresh_plan_or_clearance_requires_review",
+    "phase": "avoidance_pending_clearance",
+    "profile_id": "salt_fixture",
+    "committed_steps": 30,
+    "end_s": 30.0,
+    "minimum_truth_hull_gap_bound_m": 413.6502175726019,
+    "maximum_cross_track_m": 13.934343864006863,
+    "final_cross_track_m": 13.934343864006863,
+    "final_along_route_m": 127.47035288984632,
+    "pending_clearance_ids": [
+      "head"
+    ],
+    "active_overtaking_ids": [],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 30.0,
+        "phase": "avoidance_pending_clearance",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_01_01",
+          "route_01_00"
+        ],
+        "selected_candidate_id": "route_01_01",
+        "encounters": [
+          [
+            "head",
+            "head_on",
+            "mutual_head_on"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [
+          "head"
+        ],
+        "committed_steps": 30,
+        "cross_track_m": 13.934343864006863,
+        "along_route_m": 127.47035288984632,
+        "course_error_rad": 0.34293767254393304,
+        "minimum_truth_hull_gap_bound_m": 413.6502175726019,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 30.0,
+        "end_s": 30.0,
+        "phase": "avoidance_pending_clearance",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "external_review_required",
+        "ranked_candidate_ids": [],
+        "selected_candidate_id": null,
+        "encounters": [
+          [
+            "head",
+            "unclassified",
+            "unresolved"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [
+          "head"
+        ],
+        "committed_steps": 0,
+        "cross_track_m": 13.934343864006863,
+        "along_route_m": 127.47035288984632,
+        "course_error_rad": 0.34293767254393304,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      }
+    ],
+    "expected": "review_halt",
+    "matches": true
+  },
+  "head_on_with_clearance": {
+    "status": "route_rejoined_in_simulation",
+    "reason": "stable_simulated_route_rejoin",
+    "phase": "route_rejoined",
+    "profile_id": "salt_fixture",
+    "committed_steps": 255,
+    "end_s": 255.0,
+    "minimum_truth_hull_gap_bound_m": 95.54081155730121,
+    "maximum_cross_track_m": 198.899513244971,
+    "final_cross_track_m": 3.212438884478572,
+    "final_along_route_m": 804.1484118193437,
+    "pending_clearance_ids": [],
+    "active_overtaking_ids": [],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 90.0,
+        "phase": "avoidance_pending_clearance",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_01_01",
+          "route_01_00"
+        ],
+        "selected_candidate_id": "route_01_01",
+        "encounters": [
+          [
+            "head",
+            "head_on",
+            "mutual_head_on"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [
+          "head"
+        ],
+        "committed_steps": 90,
+        "cross_track_m": 146.96935365930926,
+        "along_route_m": 316.54324148095236,
+        "course_error_rad": 0.6621516212105494,
+        "minimum_truth_hull_gap_bound_m": 95.54081155730121,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 90.0,
+        "end_s": 105.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_02_00",
+          "route_00_00",
+          "route_02_01",
+          "route_00_01",
+          "hold"
+        ],
+        "selected_candidate_id": "route_02_00",
+        "encounters": [
+          [
+            "head",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "head",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 180.31055676232316,
+        "along_route_m": 363.30325543200445,
+        "course_error_rad": 0.5197485402601916,
+        "minimum_truth_hull_gap_bound_m": 102.88588596779523,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 105.0,
+        "end_s": 120.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_02_00",
+          "route_02_01",
+          "route_00_00",
+          "route_00_01",
+          "hold",
+          "route_01_01",
+          "route_01_00"
+        ],
+        "selected_candidate_id": "route_02_00",
+        "encounters": [
+          [
+            "head",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "head",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 198.07426449852613,
+        "along_route_m": 414.9660171389093,
+        "course_error_rad": 0.11255672204666611,
+        "minimum_truth_hull_gap_bound_m": 170.20329910921726,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 120.0,
+        "end_s": 135.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_02_00",
+          "route_02_01",
+          "route_00_00",
+          "hold",
+          "route_00_01",
+          "route_01_01",
+          "route_01_00"
+        ],
+        "selected_candidate_id": "route_02_00",
+        "encounters": [
+          [
+            "head",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "head",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 193.50947352085547,
+        "along_route_m": 464.98109695682405,
+        "course_error_rad": 0.3171564419948991,
+        "minimum_truth_hull_gap_bound_m": 263.2233231935075,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 135.0,
+        "end_s": 150.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_01_01",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [
+          [
+            "head",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "head",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 170.63122469034974,
+        "along_route_m": 505.9647792397641,
+        "course_error_rad": 0.6538264874105248,
+        "minimum_truth_hull_gap_bound_m": 358.01393879149424,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 150.0,
+        "end_s": 165.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_00_00",
+          "route_01_00",
+          "route_01_01",
+          "route_00_01",
+          "hold",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_00_00",
+        "encounters": [
+          [
+            "head",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "head",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 138.71297303684568,
+        "along_route_m": 542.0496445514016,
+        "course_error_rad": 0.8088797689957268,
+        "minimum_truth_hull_gap_bound_m": 447.4402628630229,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 165.0,
+        "end_s": 180.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_01_00",
+          "route_00_00",
+          "route_01_01",
+          "route_00_01",
+          "hold",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_01_00",
+        "encounters": [
+          [
+            "head",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "head",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 99.71722625645855,
+        "along_route_m": 572.9402910656974,
+        "course_error_rad": 0.9375951903822477,
+        "minimum_truth_hull_gap_bound_m": 537.2496295233877,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 180.0,
+        "end_s": 195.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_00_00",
+          "route_01_00",
+          "route_00_01",
+          "route_01_01",
+          "hold",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_00_00",
+        "encounters": [
+          [
+            "head",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "head",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 61.68399921123202,
+        "along_route_m": 606.8576875407089,
+        "course_error_rad": 0.7434574785685983,
+        "minimum_truth_hull_gap_bound_m": 626.3063379430391,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 195.0,
+        "end_s": 210.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_01_00",
+          "route_00_00",
+          "route_01_01",
+          "route_00_01",
+          "hold",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_01_00",
+        "encounters": [
+          [
+            "head",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "head",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 29.49994402267747,
+        "along_route_m": 648.2240783936513,
+        "course_error_rad": 0.5412109389826734,
+        "minimum_truth_hull_gap_bound_m": 722.75104132269,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 210.0,
+        "end_s": 225.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_01_01",
+          "hold",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_00_00",
+        "encounters": [
+          [
+            "head",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "head",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 9.479117809267773,
+        "along_route_m": 696.4545141470305,
+        "course_error_rad": 0.2738865367416108,
+        "minimum_truth_hull_gap_bound_m": 829.6306616626664,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 225.0,
+        "end_s": 240.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_00_00",
+          "route_00_01",
+          "hold",
+          "route_01_00",
+          "route_01_01",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_00_00",
+        "encounters": [
+          [
+            "head",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "head",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 0.475775372710342,
+        "along_route_m": 748.9557533880107,
+        "course_error_rad": 0.11062627686861637,
+        "minimum_truth_hull_gap_bound_m": 944.9083719039263,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 240.0,
+        "end_s": 255.0,
+        "phase": "route_rejoined",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_00_00",
+          "hold",
+          "route_00_01",
+          "route_01_00",
+          "route_01_01",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_00_00",
+        "encounters": [
+          [
+            "head",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "head",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 3.212438884478572,
+        "along_route_m": 804.1484118193437,
+        "course_error_rad": 0.002001442665733766,
+        "minimum_truth_hull_gap_bound_m": 1064.8642856308481,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      }
+    ],
+    "expected": "route_rejoined_in_simulation",
+    "matches": true
+  },
+  "multi_contact_tracking": {
+    "status": "cycle_budget_completed",
+    "reason": "cycle_budget",
+    "phase": "route_tracking",
+    "profile_id": "salt_fixture",
+    "committed_steps": 15,
+    "end_s": 15.0,
+    "minimum_truth_hull_gap_bound_m": 999.9390810729249,
+    "maximum_cross_track_m": 7.105427357601002e-15,
+    "final_cross_track_m": 0.0,
+    "final_along_route_m": 67.49999999974757,
+    "pending_clearance_ids": [],
+    "active_overtaking_ids": [],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 5.0,
+        "phase": "route_tracking",
+        "tracks": [
+          {
+            "target_id": "distant",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          },
+          {
+            "target_id": "other",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [
+          [
+            "distant",
+            "none",
+            "none"
+          ],
+          [
+            "other",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 5,
+        "cross_track_m": 0.0,
+        "along_route_m": 22.499999999970417,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": 999.9390810729249,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 5.0,
+        "end_s": 10.0,
+        "phase": "route_tracking",
+        "tracks": [
+          {
+            "target_id": "distant",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          },
+          {
+            "target_id": "other",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [
+          [
+            "distant",
+            "none",
+            "none"
+          ],
+          [
+            "other",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 5,
+        "cross_track_m": 0.0,
+        "along_route_m": 44.9999999998848,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": 1002.3338933659702,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 10.0,
+        "end_s": 15.0,
+        "phase": "route_tracking",
+        "tracks": [
+          {
+            "target_id": "distant",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          },
+          {
+            "target_id": "other",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [
+          [
+            "distant",
+            "none",
+            "none"
+          ],
+          [
+            "other",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 5,
+        "cross_track_m": 0.0,
+        "along_route_m": 67.49999999974757,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": 1004.7291965667805,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      }
+    ],
+    "expected": "cycle_budget_completed",
+    "matches": true
+  },
+  "multi_active_requires_review": {
+    "status": "review_halt",
+    "reason": "fresh_plan_or_clearance_requires_review",
+    "phase": "avoidance_pending_clearance",
+    "profile_id": "salt_fixture",
+    "committed_steps": 0,
+    "end_s": 0.0,
+    "minimum_truth_hull_gap_bound_m": null,
+    "maximum_cross_track_m": 0.0,
+    "final_cross_track_m": 0.0,
+    "final_along_route_m": 0.0,
+    "pending_clearance_ids": [
+      "head",
+      "other_head"
+    ],
+    "active_overtaking_ids": [],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.0,
+        "phase": "avoidance_pending_clearance",
+        "tracks": [
+          {
+            "target_id": "head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          },
+          {
+            "target_id": "other_head",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "external_review_required",
+        "ranked_candidate_ids": [
+          "route_01_01",
+          "route_01_00"
+        ],
+        "selected_candidate_id": null,
+        "encounters": [
+          [
+            "head",
+            "head_on",
+            "mutual_head_on"
+          ],
+          [
+            "other_head",
+            "head_on",
+            "mutual_head_on"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [
+          "head",
+          "other_head"
+        ],
+        "committed_steps": 0,
+        "cross_track_m": 0.0,
+        "along_route_m": 0.0,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      }
+    ],
+    "expected": "review_halt",
+    "matches": true
+  },
+  "missing_contact": {
+    "status": "review_halt",
+    "reason": "fresh_plan_or_clearance_requires_review",
+    "phase": "route_tracking",
+    "profile_id": "salt_fixture",
+    "committed_steps": 5,
+    "end_s": 5.0,
+    "minimum_truth_hull_gap_bound_m": 999.9390810729249,
+    "maximum_cross_track_m": 1.7763568394002505e-15,
+    "final_cross_track_m": 0.0,
+    "final_along_route_m": 22.499999999970417,
+    "pending_clearance_ids": [],
+    "active_overtaking_ids": [],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 5.0,
+        "phase": "route_tracking",
+        "tracks": [
+          {
+            "target_id": "distant",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [
+          [
+            "distant",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 5,
+        "cross_track_m": 0.0,
+        "along_route_m": 22.499999999970417,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": 999.9390810729249,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 5.0,
+        "end_s": 5.0,
+        "phase": "route_tracking",
+        "tracks": [
+          {
+            "target_id": "distant",
+            "ingest": "missing",
+            "prediction_status": "unknown",
+            "used_model": null,
+            "reason": "missing_snapshot_contact"
+          }
+        ],
+        "plan_status": "external_review_required",
+        "ranked_candidate_ids": [],
+        "selected_candidate_id": null,
+        "encounters": [],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 0,
+        "cross_track_m": 0.0,
+        "along_route_m": 22.499999999970417,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      }
+    ],
+    "expected": "review_halt",
+    "matches": true
+  },
+  "stale_contact": {
+    "status": "review_halt",
+    "reason": "fresh_plan_or_clearance_requires_review",
+    "phase": "route_tracking",
+    "profile_id": "salt_fixture",
+    "committed_steps": 5,
+    "end_s": 5.0,
+    "minimum_truth_hull_gap_bound_m": 999.9390810729249,
+    "maximum_cross_track_m": 1.7763568394002505e-15,
+    "final_cross_track_m": 0.0,
+    "final_along_route_m": 22.499999999970417,
+    "pending_clearance_ids": [],
+    "active_overtaking_ids": [],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 5.0,
+        "phase": "route_tracking",
+        "tracks": [
+          {
+            "target_id": "distant",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [
+          [
+            "distant",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 5,
+        "cross_track_m": 0.0,
+        "along_route_m": 22.499999999970417,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": 999.9390810729249,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 5.0,
+        "end_s": 5.0,
+        "phase": "route_tracking",
+        "tracks": [
+          {
+            "target_id": "distant",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "external_review_required",
+        "ranked_candidate_ids": [],
+        "selected_candidate_id": null,
+        "encounters": [],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 0,
+        "cross_track_m": 0.0,
+        "along_route_m": 22.499999999970417,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      }
+    ],
+    "expected": "review_halt",
+    "matches": true
+  },
+  "target_turn": {
+    "status": "truth_or_execution_monitor_halt",
+    "reason": "target_heading_bound_exceeded",
+    "phase": "route_tracking",
+    "profile_id": "salt_fixture",
+    "committed_steps": 2,
+    "end_s": 2.0,
+    "minimum_truth_hull_gap_bound_m": 999.9390810729249,
+    "maximum_cross_track_m": 0.0,
+    "final_cross_track_m": 0.0,
+    "final_along_route_m": 8.99999999999519,
+    "pending_clearance_ids": [],
+    "active_overtaking_ids": [],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 2.0,
+        "phase": "route_tracking",
+        "tracks": [
+          {
+            "target_id": "turn",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [
+          [
+            "turn",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 2,
+        "cross_track_m": 0.0,
+        "along_route_m": 8.99999999999519,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": 999.9390810729249,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": {
+          "time_s": 2.5,
+          "reason": "target_heading_bound_exceeded",
+          "target_id": "turn",
+          "attempted_hull_gap_bound_m": null,
+          "prediction_error_m": null
+        }
+      }
+    ],
+    "expected": "truth_or_execution_monitor_halt",
+    "matches": true
+  },
+  "prediction_residual": {
+    "status": "truth_or_execution_monitor_halt",
+    "reason": "target_prediction_bound_exceeded",
+    "phase": "route_tracking",
+    "profile_id": "salt_fixture",
+    "committed_steps": 0,
+    "end_s": 0.0,
+    "minimum_truth_hull_gap_bound_m": null,
+    "maximum_cross_track_m": 0.0,
+    "final_cross_track_m": 0.0,
+    "final_along_route_m": 0.0,
+    "pending_clearance_ids": [],
+    "active_overtaking_ids": [],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.0,
+        "phase": "route_tracking",
+        "tracks": [
+          {
+            "target_id": "distant",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_02_00",
+          "route_01_01",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [
+          [
+            "distant",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [],
+        "committed_steps": 0,
+        "cross_track_m": 0.0,
+        "along_route_m": 0.0,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": {
+          "time_s": 0.0,
+          "reason": "target_prediction_bound_exceeded",
+          "target_id": "distant",
+          "attempted_hull_gap_bound_m": null,
+          "prediction_error_m": 20.0
+        }
+      }
+    ],
+    "expected": "truth_or_execution_monitor_halt",
+    "matches": true
+  },
+  "initial_overlap": {
+    "status": "no_conditionally_eligible_candidate",
+    "reason": "no_fresh_preferred_candidate",
+    "phase": "avoidance_pending_clearance",
+    "profile_id": "salt_fixture",
+    "committed_steps": 0,
+    "end_s": 0.0,
+    "minimum_truth_hull_gap_bound_m": null,
+    "maximum_cross_track_m": 0.0,
+    "final_cross_track_m": 0.0,
+    "final_along_route_m": 0.0,
+    "pending_clearance_ids": [
+      "close"
+    ],
+    "active_overtaking_ids": [],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.0,
+        "phase": "avoidance_pending_clearance",
+        "tracks": [
+          {
+            "target_id": "close",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "no_conditionally_eligible_candidate",
+        "ranked_candidate_ids": [],
+        "selected_candidate_id": null,
+        "encounters": [
+          [
+            "close",
+            "head_on",
+            "mutual_head_on"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [
+          "close"
+        ],
+        "committed_steps": 0,
+        "cross_track_m": 0.0,
+        "along_route_m": 0.0,
+        "course_error_rad": 0.0,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      }
+    ],
+    "expected": "no_conditionally_eligible_candidate",
+    "matches": true
+  },
+  "overtaking_premature_clearance": {
+    "status": "review_halt",
+    "reason": "fresh_plan_or_clearance_requires_review",
+    "phase": "avoidance_pending_clearance",
+    "profile_id": "salt_fixture",
+    "committed_steps": 90,
+    "end_s": 90.0,
+    "minimum_truth_hull_gap_bound_m": 43.650006067273395,
+    "maximum_cross_track_m": 146.96935365930926,
+    "final_cross_track_m": 146.96935365930926,
+    "final_along_route_m": 316.54324148095236,
+    "pending_clearance_ids": [
+      "slow"
+    ],
+    "active_overtaking_ids": [
+      "slow"
+    ],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 90.0,
+        "phase": "avoidance_pending_clearance",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_01_01",
+          "route_01_00",
+          "route_02_00",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "route_01_01",
+        "encounters": [
+          [
+            "slow",
+            "overtaking",
+            "give_way"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [
+          "slow"
+        ],
+        "committed_steps": 90,
+        "cross_track_m": 146.96935365930926,
+        "along_route_m": 316.54324148095236,
+        "course_error_rad": 0.6621516212105494,
+        "minimum_truth_hull_gap_bound_m": 43.650006067273395,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 90.0,
+        "end_s": 90.0,
+        "phase": "avoidance_pending_clearance",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "external_review_required",
+        "ranked_candidate_ids": [],
+        "selected_candidate_id": null,
+        "encounters": [
+          [
+            "slow",
+            "overtaking",
+            "give_way"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "slow",
+            "accepted": false,
+            "reason": "overtaker_not_demonstrably_ahead",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [
+          "slow"
+        ],
+        "committed_steps": 0,
+        "cross_track_m": 146.96935365930926,
+        "along_route_m": 316.54324148095236,
+        "course_error_rad": 0.6621516212105494,
+        "minimum_truth_hull_gap_bound_m": null,
+        "maximum_truth_prediction_error_m": null,
+        "monitor": null
+      }
+    ],
+    "expected": "review_halt",
+    "matches": true
+  },
+  "overtaking_circular_hull_monitor": {
+    "status": "truth_or_execution_monitor_halt",
+    "reason": "truth_circular_hull_not_separated",
+    "phase": "avoidance_pending_clearance",
+    "profile_id": "salt_fixture",
+    "committed_steps": 31,
+    "end_s": 31.0,
+    "minimum_truth_hull_gap_bound_m": 2.0591803340428427,
+    "maximum_cross_track_m": 15.32855656127283,
+    "final_cross_track_m": 15.32855656127283,
+    "final_along_route_m": 131.26923968782356,
+    "pending_clearance_ids": [
+      "slow"
+    ],
+    "active_overtaking_ids": [
+      "slow"
+    ],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 31.0,
+        "phase": "avoidance_pending_clearance",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_01_01",
+          "route_01_00",
+          "route_02_00",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "route_01_01",
+        "encounters": [
+          [
+            "slow",
+            "overtaking",
+            "give_way"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [
+          "slow"
+        ],
+        "committed_steps": 31,
+        "cross_track_m": 15.32855656127283,
+        "along_route_m": 131.26923968782356,
+        "course_error_rad": 0.36047687279215257,
+        "minimum_truth_hull_gap_bound_m": 2.0591803340428427,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": {
+          "time_s": 32.0,
+          "reason": "truth_circular_hull_not_separated",
+          "target_id": "slow",
+          "attempted_hull_gap_bound_m": -0.18702409500856731,
+          "prediction_error_m": null
+        }
+      }
+    ],
+    "expected": "truth_or_execution_monitor_halt",
+    "matches": true
+  },
+  "overtaking_confirmation": {
+    "status": "route_rejoined_in_simulation",
+    "reason": "stable_simulated_route_rejoin",
+    "phase": "route_rejoined",
+    "profile_id": "salt_fixture",
+    "committed_steps": 255,
+    "end_s": 255.0,
+    "minimum_truth_hull_gap_bound_m": 9.523456174871072,
+    "maximum_cross_track_m": 198.899513244971,
+    "final_cross_track_m": 3.212438884478572,
+    "final_along_route_m": 804.1484118193437,
+    "pending_clearance_ids": [],
+    "active_overtaking_ids": [],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 90.0,
+        "phase": "avoidance_pending_clearance",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_01_01",
+          "route_01_00",
+          "route_02_00",
+          "route_02_01"
+        ],
+        "selected_candidate_id": "route_01_01",
+        "encounters": [
+          [
+            "slow",
+            "overtaking",
+            "give_way"
+          ]
+        ],
+        "clearance": [],
+        "pending_clearance_ids": [
+          "slow"
+        ],
+        "committed_steps": 90,
+        "cross_track_m": 146.96935365930926,
+        "along_route_m": 316.54324148095236,
+        "course_error_rad": 0.6621516212105494,
+        "minimum_truth_hull_gap_bound_m": 9.523456174871072,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 90.0,
+        "end_s": 105.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_02_00",
+          "route_00_00",
+          "route_02_01",
+          "route_00_01",
+          "hold"
+        ],
+        "selected_candidate_id": "route_02_00",
+        "encounters": [
+          [
+            "slow",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "slow",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 180.31055676232316,
+        "along_route_m": 363.30325543200445,
+        "course_error_rad": 0.5197485402601916,
+        "minimum_truth_hull_gap_bound_m": 116.42578418418215,
+        "maximum_truth_prediction_error_m": 2.842170943040401e-14,
+        "monitor": null
+      },
+      {
+        "start_s": 105.0,
+        "end_s": 120.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_02_00",
+          "route_02_01",
+          "route_00_00",
+          "route_00_01",
+          "hold",
+          "route_01_01",
+          "route_01_00"
+        ],
+        "selected_candidate_id": "route_02_00",
+        "encounters": [
+          [
+            "slow",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "slow",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 198.07426449852613,
+        "along_route_m": 414.9660171389093,
+        "course_error_rad": 0.11255672204666611,
+        "minimum_truth_hull_gap_bound_m": 161.75554194040984,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 120.0,
+        "end_s": 135.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_02_00",
+          "route_02_01",
+          "route_00_00",
+          "hold",
+          "route_00_01",
+          "route_01_01",
+          "route_01_00"
+        ],
+        "selected_candidate_id": "route_02_00",
+        "encounters": [
+          [
+            "slow",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "slow",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 193.50947352085547,
+        "along_route_m": 464.98109695682405,
+        "course_error_rad": 0.3171564419948991,
+        "minimum_truth_hull_gap_bound_m": 197.8691050364497,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 135.0,
+        "end_s": 150.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "hold",
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_01_01",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "hold",
+        "encounters": [
+          [
+            "slow",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "slow",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 170.63122469034974,
+        "along_route_m": 505.9647792397641,
+        "course_error_rad": 0.6538264874105248,
+        "minimum_truth_hull_gap_bound_m": 218.14539367549986,
+        "maximum_truth_prediction_error_m": 0.0,
+        "monitor": null
+      },
+      {
+        "start_s": 150.0,
+        "end_s": 165.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_00_00",
+          "route_01_00",
+          "route_01_01",
+          "route_00_01",
+          "hold",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_00_00",
+        "encounters": [
+          [
+            "slow",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "slow",
+            "accepted": false,
+            "reason": "opening_guard_not_met",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 138.71297303684568,
+        "along_route_m": 542.0496445514016,
+        "course_error_rad": 0.8088797689957268,
+        "minimum_truth_hull_gap_bound_m": 223.3715213301877,
+        "maximum_truth_prediction_error_m": 5.684341886080802e-14,
+        "monitor": null
+      },
+      {
+        "start_s": 165.0,
+        "end_s": 180.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_01_00",
+          "route_00_00",
+          "route_01_01",
+          "route_00_01",
+          "hold",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_01_00",
+        "encounters": [
+          [
+            "slow",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "slow",
+            "accepted": false,
+            "reason": "opening_guard_not_met",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 99.71722625645855,
+        "along_route_m": 572.9402910656974,
+        "course_error_rad": 0.9375951903822477,
+        "minimum_truth_hull_gap_bound_m": 223.98518493715198,
+        "maximum_truth_prediction_error_m": 5.684341886080802e-14,
+        "monitor": null
+      },
+      {
+        "start_s": 180.0,
+        "end_s": 195.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_00_00",
+          "route_01_00",
+          "route_00_01",
+          "route_01_01",
+          "hold",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_00_00",
+        "encounters": [
+          [
+            "slow",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "slow",
+            "accepted": false,
+            "reason": "opening_guard_not_met",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 61.68399921123202,
+        "along_route_m": 606.8576875407089,
+        "course_error_rad": 0.7434574785685983,
+        "minimum_truth_hull_gap_bound_m": 224.07776796707577,
+        "maximum_truth_prediction_error_m": 5.684341886080802e-14,
+        "monitor": null
+      },
+      {
+        "start_s": 195.0,
+        "end_s": 210.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_01_00",
+          "route_00_00",
+          "route_01_01",
+          "route_00_01",
+          "hold",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_01_00",
+        "encounters": [
+          [
+            "slow",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "slow",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 29.49994402267747,
+        "along_route_m": 648.2240783936513,
+        "course_error_rad": 0.5412109389826734,
+        "minimum_truth_hull_gap_bound_m": 233.70116345362328,
+        "maximum_truth_prediction_error_m": 5.684341886080802e-14,
+        "monitor": null
+      },
+      {
+        "start_s": 210.0,
+        "end_s": 225.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_00_00",
+          "route_00_01",
+          "route_01_00",
+          "route_01_01",
+          "hold",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_00_00",
+        "encounters": [
+          [
+            "slow",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "slow",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 9.479117809267773,
+        "along_route_m": 696.4545141470305,
+        "course_error_rad": 0.2738865367416108,
+        "minimum_truth_hull_gap_bound_m": 257.57835567106804,
+        "maximum_truth_prediction_error_m": 5.684341886080802e-14,
+        "monitor": null
+      },
+      {
+        "start_s": 225.0,
+        "end_s": 240.0,
+        "phase": "route_recovery",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_00_00",
+          "route_00_01",
+          "hold",
+          "route_01_00",
+          "route_01_01",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_00_00",
+        "encounters": [
+          [
+            "slow",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "slow",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 0.475775372710342,
+        "along_route_m": 748.9557533880107,
+        "course_error_rad": 0.11062627686861637,
+        "minimum_truth_hull_gap_bound_m": 292.4964480380561,
+        "maximum_truth_prediction_error_m": 5.684341886080802e-14,
+        "monitor": null
+      },
+      {
+        "start_s": 240.0,
+        "end_s": 255.0,
+        "phase": "route_rejoined",
+        "tracks": [
+          {
+            "target_id": "slow",
+            "ingest": "accepted",
+            "prediction_status": "predicted",
+            "used_model": "cv",
+            "reason": "constant_ground_velocity"
+          }
+        ],
+        "plan_status": "conditional_research_preference",
+        "ranked_candidate_ids": [
+          "route_00_00",
+          "hold",
+          "route_00_01",
+          "route_01_00",
+          "route_01_01",
+          "route_02_01",
+          "route_02_00"
+        ],
+        "selected_candidate_id": "route_00_00",
+        "encounters": [
+          [
+            "slow",
+            "none",
+            "none"
+          ]
+        ],
+        "clearance": [
+          {
+            "target_id": "slow",
+            "accepted": true,
+            "reason": "external_confirmation_with_conditional_guards",
+            "source_reference": "explicit synthetic scenario clearance event"
+          }
+        ],
+        "pending_clearance_ids": [],
+        "committed_steps": 15,
+        "cross_track_m": 3.212438884478572,
+        "along_route_m": 804.1484118193437,
+        "course_error_rad": 0.002001442665733766,
+        "minimum_truth_hull_gap_bound_m": 332.8644838201263,
+        "maximum_truth_prediction_error_m": 5.684341886080802e-14,
+        "monitor": null
+      }
+    ],
+    "expected": "route_rejoined_in_simulation",
+    "matches": true
+  }
+}

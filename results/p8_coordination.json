@@ -1,0 +1,1732 @@
+{
+  "metrics": {
+    "deterministic": {
+      "cases": 7,
+      "attempts": 0,
+      "accepted": 0,
+      "fallback": 0,
+      "review": 3,
+      "recovered": 1,
+      "window": 3
+    },
+    "single": {
+      "cases": 7,
+      "attempts": 9,
+      "accepted": 5,
+      "fallback": 2,
+      "review": 3,
+      "recovered": 1,
+      "window": 3
+    },
+    "three": {
+      "cases": 7,
+      "attempts": 20,
+      "accepted": 11,
+      "fallback": 5,
+      "review": 3,
+      "recovered": 1,
+      "window": 3
+    }
+  },
+  "provider": "scripted_only",
+  "versions": {
+    "pydantic": "2.14.4",
+    "networkx": "3.7",
+    "langgraph": "1.3.6",
+    "langchain-core": "1.9.8"
+  },
+  "prompts": {
+    "task": "task-v1 从航行指令提取起点 origin、终点 destination、期限 deadline_s。仅返回字段。",
+    "global": "global-v1 在所给路径中按给定成本最低选择 candidate_id。同长取首个。",
+    "local": "local-v1 分类仿真事件。仅 route_rejoined_in_simulation 为 recovered，cycle_budget_completed 为 window，其余为 review。不得提供控制量。"
+  },
+  "runs": [
+    {
+      "case": "clear",
+      "mode": "deterministic",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "window",
+      "reason": "cycle_budget",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "local",
+          "tool": "p7_window",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "cycle_budget_completed",
+        "reason": "cycle_budget",
+        "end_s": 10.0,
+        "events": []
+      }
+    },
+    {
+      "case": "clear",
+      "mode": "single",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "window",
+      "reason": "cycle_budget",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "local",
+          "tool": "p7_window",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "cycle_budget_completed",
+        "reason": "cycle_budget",
+        "end_s": 10.0,
+        "events": []
+      }
+    },
+    {
+      "case": "clear",
+      "mode": "three",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "window",
+      "reason": "cycle_budget",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "local",
+          "tool": "p7_window",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "cycle_budget_completed",
+        "reason": "cycle_budget",
+        "end_s": 10.0,
+        "events": []
+      }
+    },
+    {
+      "case": "head_on",
+      "mode": "deterministic",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "recovered",
+      "reason": "stable_simulated_route_rejoin",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "local",
+          "tool": "p7_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "route_rejoined_in_simulation",
+        "reason": "stable_simulated_route_rejoin",
+        "end_s": 255.0,
+        "events": [
+          "recover"
+        ]
+      }
+    },
+    {
+      "case": "head_on",
+      "mode": "single",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "recovered",
+      "reason": "stable_simulated_route_rejoin",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "local",
+          "tool": "p7_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "route_rejoined_in_simulation",
+        "reason": "stable_simulated_route_rejoin",
+        "end_s": 255.0,
+        "events": [
+          "recover"
+        ]
+      }
+    },
+    {
+      "case": "head_on",
+      "mode": "three",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "recovered",
+      "reason": "stable_simulated_route_rejoin",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "local",
+          "tool": "p7_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "route_rejoined_in_simulation",
+        "reason": "stable_simulated_route_rejoin",
+        "end_s": 255.0,
+        "events": [
+          "recover"
+        ]
+      }
+    },
+    {
+      "case": "deadline",
+      "mode": "deterministic",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "review",
+      "reason": "task_constraint_failed",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "local",
+          "tool": "p7_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "review",
+          "tool": "task_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 10
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "review_halt",
+        "reason": "task_constraint_failed",
+        "end_s": 0.0,
+        "events": [
+          "task_review"
+        ]
+      }
+    },
+    {
+      "case": "deadline",
+      "mode": "single",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "review",
+      "reason": "task_constraint_failed",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "local",
+          "tool": "p7_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "review",
+          "tool": "task_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 10
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "review_halt",
+        "reason": "task_constraint_failed",
+        "end_s": 0.0,
+        "events": [
+          "task_review"
+        ]
+      }
+    },
+    {
+      "case": "deadline",
+      "mode": "three",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "review",
+      "reason": "task_constraint_failed",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "local",
+          "tool": "p7_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "review",
+          "tool": "task_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 10
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "review_halt",
+        "reason": "task_constraint_failed",
+        "end_s": 0.0,
+        "events": [
+          "task_review"
+        ]
+      }
+    },
+    {
+      "case": "no_path",
+      "mode": "deterministic",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "review",
+      "reason": "no_route",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": null,
+      "report": null
+    },
+    {
+      "case": "no_path",
+      "mode": "single",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "review",
+      "reason": "no_route",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": null,
+      "report": null
+    },
+    {
+      "case": "no_path",
+      "mode": "three",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "review",
+      "reason": "no_route",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": null,
+      "report": null
+    },
+    {
+      "case": "provider_error",
+      "mode": "deterministic",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "window",
+      "reason": "cycle_budget",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "local",
+          "tool": "p7_window",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "cycle_budget_completed",
+        "reason": "cycle_budget",
+        "end_s": 10.0,
+        "events": []
+      }
+    },
+    {
+      "case": "provider_error",
+      "mode": "single",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "window",
+      "reason": "cycle_budget",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "TimeoutError",
+            "TimeoutError"
+          ],
+          "source": "fallback"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "local",
+          "tool": "p7_window",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "cycle_budget_completed",
+        "reason": "cycle_budget",
+        "end_s": 10.0,
+        "events": []
+      }
+    },
+    {
+      "case": "provider_error",
+      "mode": "three",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "window",
+      "reason": "cycle_budget",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "TimeoutError",
+            "TimeoutError"
+          ],
+          "source": "fallback"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "TimeoutError",
+            "TimeoutError"
+          ],
+          "source": "fallback"
+        },
+        {
+          "role": "local",
+          "tool": "p7_window",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "cycle_budget_completed",
+        "reason": "cycle_budget",
+        "end_s": 10.0,
+        "events": []
+      }
+    },
+    {
+      "case": "unsafe_reply",
+      "mode": "deterministic",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "window",
+      "reason": "cycle_budget",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "local",
+          "tool": "p7_window",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "cycle_budget_completed",
+        "reason": "cycle_budget",
+        "end_s": 10.0,
+        "events": []
+      }
+    },
+    {
+      "case": "unsafe_reply",
+      "mode": "single",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "window",
+      "reason": "cycle_budget",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ValidationError",
+            "ValidationError"
+          ],
+          "source": "fallback"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "local",
+          "tool": "p7_window",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "cycle_budget_completed",
+        "reason": "cycle_budget",
+        "end_s": 10.0,
+        "events": []
+      }
+    },
+    {
+      "case": "unsafe_reply",
+      "mode": "three",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "window",
+      "reason": "cycle_budget",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ValidationError",
+            "ValidationError"
+          ],
+          "source": "fallback"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ValidationError",
+            "ValidationError"
+          ],
+          "source": "fallback"
+        },
+        {
+          "role": "local",
+          "tool": "p7_window",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "cycle_budget_completed",
+        "reason": "cycle_budget",
+        "end_s": 10.0,
+        "events": []
+      }
+    },
+    {
+      "case": "servo_replay",
+      "mode": "deterministic",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "review",
+      "reason": "no verified recovery backup",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "local",
+          "tool": "p7_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "review",
+          "tool": "task_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "review_halt",
+        "reason": "no verified recovery backup",
+        "end_s": 120.0,
+        "events": [
+          "archived_interrupt"
+        ]
+      }
+    },
+    {
+      "case": "servo_replay",
+      "mode": "single",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "review",
+      "reason": "no verified recovery backup",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "local",
+          "tool": "p7_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        },
+        {
+          "role": "review",
+          "tool": "task_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "review_halt",
+        "reason": "no verified recovery backup",
+        "end_s": 120.0,
+        "events": [
+          "archived_interrupt"
+        ]
+      }
+    },
+    {
+      "case": "servo_replay",
+      "mode": "three",
+      "revision": {
+        "task": 1,
+        "environment": 1,
+        "traffic": 1
+      },
+      "category": "review",
+      "reason": "no verified recovery backup",
+      "trace": [
+        {
+          "role": "task",
+          "tool": "parse",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "global",
+          "tool": "route_search",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "validated_advice"
+        },
+        {
+          "role": "local",
+          "tool": "p7_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [
+            "ok"
+          ],
+          "source": "fallback"
+        },
+        {
+          "role": "review",
+          "tool": "task_review",
+          "revision": {
+            "task": 1,
+            "environment": 1,
+            "traffic": 1
+          },
+          "attempts": [],
+          "source": "deterministic"
+        }
+      ],
+      "route": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "mission": {
+          "origin": "起点",
+          "destination": "终点",
+          "deadline_s": 1000
+        },
+        "candidate_id": "global_candidate_1",
+        "points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      },
+      "report": {
+        "revision": {
+          "task": 1,
+          "environment": 1,
+          "traffic": 1
+        },
+        "status": "review_halt",
+        "reason": "no verified recovery backup",
+        "end_s": 120.0,
+        "events": [
+          "archived_interrupt"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,3159 @@
+{
+  "reciprocal_head_on": {
+    "status": "cycle_budget_completed",
+    "reason": "cycle_budget",
+    "end_s": 20.0,
+    "minimum_truth_gap_m": 491.5263209905012,
+    "event": null,
+    "agents": [
+      {
+        "id": "A",
+        "profile_id": "fleet_A",
+        "phase": "avoidance_pending_clearance",
+        "pending_ids": [
+          "B"
+        ],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 4.488061659848955,
+        "executed_steps": 20,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 0.0,
+            "y_m": 0.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0,
+            "shaft_rps": 4.459952365673236
+          },
+          {
+            "time_s": 5.0,
+            "x_m": 22.433715578599834,
+            "y_m": 0.010254043266229551,
+            "heading_rad": 6.270358460455208,
+            "rudder_rad": -0.2181661564992912,
+            "shaft_rps": 3.567961892538589
+          },
+          {
+            "time_s": 10.0,
+            "x_m": 44.62946138132541,
+            "y_m": -0.2089155600116852,
+            "heading_rad": 6.211634695484377,
+            "rudder_rad": -0.42171311595141897,
+            "shaft_rps": 4.459952365673236
+          },
+          {
+            "time_s": 15.0,
+            "x_m": 66.52567716710475,
+            "y_m": -1.4381181892552293,
+            "heading_rad": 6.101200778101415,
+            "rudder_rad": -0.3266707505758938,
+            "shaft_rps": 4.459952365673236
+          },
+          {
+            "time_s": 20.0,
+            "x_m": 87.96038383196333,
+            "y_m": -4.488061659848955,
+            "heading_rad": 5.99059372614666,
+            "rudder_rad": -0.10850459407660257,
+            "shaft_rps": 4.459952365673236
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "profile_id": "fleet_B",
+        "phase": "avoidance_pending_clearance",
+        "pending_ids": [
+          "A"
+        ],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 5.264134069442686,
+        "executed_steps": 20,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 720.0,
+            "y_m": 0.0,
+            "heading_rad": 3.141592653589793,
+            "rudder_rad": 0,
+            "shaft_rps": 6.359947296753899
+          },
+          {
+            "time_s": 5.0,
+            "x_m": 697.511456893327,
+            "y_m": -0.023457999871172853,
+            "heading_rad": 3.125178841112602,
+            "rudder_rad": -0.2181661564992912,
+            "shaft_rps": 6.359947296753899
+          },
+          {
+            "time_s": 10.0,
+            "x_m": 675.143159040829,
+            "y_m": 0.2261388561637679,
+            "heading_rad": 3.0500589447349995,
+            "rudder_rad": -0.4030154179664181,
+            "shaft_rps": 6.359947296753899
+          },
+          {
+            "time_s": 15.0,
+            "x_m": 653.1143881028087,
+            "y_m": 1.7025718477138816,
+            "heading_rad": 2.9220618317831764,
+            "rudder_rad": -0.2941871370117513,
+            "shaft_rps": 6.359947296753899
+          },
+          {
+            "time_s": 20.0,
+            "x_m": 631.6797472525482,
+            "y_m": 5.264134069442686,
+            "heading_rad": 2.7960960952611327,
+            "rudder_rad": -0.07602098051246009,
+            "shaft_rps": 6.359947296753899
+          }
+        ]
+      }
+    ],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 5.0,
+        "committed_steps": 5,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "route_01_01",
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "B",
+                "instantaneous_encounter": "head_on",
+                "instantaneous_reason": "reciprocal_courses_mutual_ahead",
+                "episode_start_s": 0.0,
+                "retained": false,
+                "effective_reason": "reciprocal_courses_mutual_ahead",
+                "reference_heading_rad": 0.0,
+                "reference_course_rad": 0.0,
+                "committed_sample_count": 1
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "B"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "B",
+                "conditional_pass",
+                "episode_starboard_action_proxy"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.010254043266229551,
+            "course_error_rad": 0.0011848047159932484
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "route_01_00",
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "A",
+                "instantaneous_encounter": "head_on",
+                "instantaneous_reason": "reciprocal_courses_mutual_ahead",
+                "episode_start_s": 0.0,
+                "retained": false,
+                "effective_reason": "reciprocal_courses_mutual_ahead",
+                "reference_heading_rad": 3.141592653589793,
+                "reference_course_rad": 3.141592653589793,
+                "committed_sample_count": 1
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "A"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "episode_starboard_action_proxy"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.023457999871172853,
+            "course_error_rad": 9.30077972118859e-05
+          }
+        ],
+        "minimum_truth_gap_m": 622.7972486622557,
+        "maximum_position_residual_m": 0.0670728702506496,
+        "maximum_heading_residual_rad": 0.016413812477191314,
+        "event": null
+      },
+      {
+        "start_s": 5.0,
+        "end_s": 10.0,
+        "committed_steps": 5,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "route_01_00",
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "B",
+                "instantaneous_encounter": "head_on",
+                "instantaneous_reason": "reciprocal_courses_mutual_ahead",
+                "episode_start_s": 0.0,
+                "retained": true,
+                "effective_reason": "bounded_committed_encounter_continuation",
+                "reference_heading_rad": 0.0,
+                "reference_course_rad": 0.0,
+                "committed_sample_count": 6
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "B"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "B",
+                "conditional_pass",
+                "episode_starboard_action_proxy"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.2089155600116852,
+            "course_error_rad": 0.024601900409760624
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "route_01_00",
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "A",
+                "instantaneous_encounter": "head_on",
+                "instantaneous_reason": "reciprocal_courses_mutual_ahead",
+                "episode_start_s": 0.0,
+                "retained": true,
+                "effective_reason": "bounded_committed_encounter_continuation",
+                "reference_heading_rad": 3.141592653589793,
+                "reference_course_rad": 3.141592653589793,
+                "committed_sample_count": 6
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "A"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "episode_starboard_action_proxy"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.2261388561637679,
+            "course_error_rad": 0.02994561722175426
+          }
+        ],
+        "minimum_truth_gap_m": 578.2333542590193,
+        "maximum_position_residual_m": 0.26421682892714865,
+        "maximum_heading_residual_rad": 0.0751198963776023,
+        "event": null
+      },
+      {
+        "start_s": 10.0,
+        "end_s": 15.0,
+        "committed_steps": 5,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "route_01_00",
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "B",
+                "instantaneous_encounter": "unclassified",
+                "instantaneous_reason": "nominal_screen_does_not_establish_rule7_no_risk",
+                "episode_start_s": 0.0,
+                "retained": true,
+                "effective_reason": "bounded_committed_encounter_continuation",
+                "reference_heading_rad": 0.0,
+                "reference_course_rad": 0.0,
+                "committed_sample_count": 11
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "B"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "B",
+                "conditional_pass",
+                "episode_starboard_action_proxy"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 1.4381181892552293,
+            "course_error_rad": 0.09442195143375764
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "route_01_00",
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "A",
+                "instantaneous_encounter": "unclassified",
+                "instantaneous_reason": "nominal_screen_does_not_establish_rule7_no_risk",
+                "episode_start_s": 0.0,
+                "retained": true,
+                "effective_reason": "bounded_committed_encounter_continuation",
+                "reference_heading_rad": 3.141592653589793,
+                "reference_course_rad": 3.141592653589793,
+                "committed_sample_count": 11
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "A"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "episode_starboard_action_proxy"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 1.7025718477138816,
+            "course_error_rad": 0.11116752500960425
+          }
+        ],
+        "minimum_truth_gap_m": 534.3166252603047,
+        "maximum_position_residual_m": 0.8354007381114728,
+        "maximum_heading_residual_rad": 0.12799711295182314,
+        "event": null
+      },
+      {
+        "start_s": 15.0,
+        "end_s": 20.0,
+        "committed_steps": 5,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "B",
+                "instantaneous_encounter": "unclassified",
+                "instantaneous_reason": "nominal_screen_does_not_establish_rule7_no_risk",
+                "episode_start_s": 0.0,
+                "retained": true,
+                "effective_reason": "bounded_committed_encounter_continuation",
+                "reference_heading_rad": 0.0,
+                "reference_course_rad": 0.0,
+                "committed_sample_count": 16
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "B"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "B",
+                "conditional_pass",
+                "episode_starboard_action_proxy"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 4.488061659848955,
+            "course_error_rad": 0.18936433994410118
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "A",
+                "instantaneous_encounter": "unclassified",
+                "instantaneous_reason": "nominal_screen_does_not_establish_rule7_no_risk",
+                "episode_start_s": 0.0,
+                "retained": true,
+                "effective_reason": "bounded_committed_encounter_continuation",
+                "reference_heading_rad": 3.141592653589793,
+                "reference_course_rad": 3.141592653589793,
+                "committed_sample_count": 16
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "A"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "episode_starboard_action_proxy"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 5.264134069442686,
+            "course_error_rad": 0.2195362987346221
+          }
+        ],
+        "minimum_truth_gap_m": 491.5263209905012,
+        "maximum_position_residual_m": 1.1822519884153921,
+        "maximum_heading_residual_rad": 0.12596573652204368,
+        "event": null
+      }
+    ],
+    "expected": "cycle_budget_completed",
+    "matches": true,
+    "profiles": [
+      {
+        "actor": "A",
+        "profile_id": "fleet_A",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 4.459952365673236,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.024,
+          "x_beta_r": -0.03324577743071161,
+          "x_rr": 0.021811728474539046,
+          "x_beta4": 0.467,
+          "y_beta": -0.316,
+          "y_r": 0.08913567010516424,
+          "y_beta3": -0.876,
+          "y_beta2_r": 0.069,
+          "y_beta_r2": -0.244,
+          "y_r3": -0.014,
+          "n_beta": -0.115,
+          "n_r": -0.054,
+          "n_beta3": -0.047,
+          "n_beta2_r": -0.227,
+          "n_beta_r2": 0.012,
+          "n_r3": -0.017
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=0; sample=0; case=S13",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      },
+      {
+        "actor": "B",
+        "profile_id": "fleet_B",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 6.359947296753899,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.037,
+          "x_beta_r": -0.05107696817369056,
+          "x_rr": 0.02781449223714697,
+          "x_beta4": 0.419,
+          "y_beta": -0.29,
+          "y_r": 0.06502780412476612,
+          "y_beta3": -0.852,
+          "y_beta2_r": 0.029,
+          "y_beta_r2": -0.277,
+          "y_r3": -0.047,
+          "n_beta": -0.121,
+          "n_r": -0.05,
+          "n_beta3": -0.007,
+          "n_beta2_r": -0.222,
+          "n_beta_r2": -0.004,
+          "n_r3": -0.012
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=1; sample=1; case=S14",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      }
+    ],
+    "configuration": {
+      "execution_steps": 5,
+      "max_cycles": 4,
+      "max_vessels": 3,
+      "minimum_truth_hull_gap_m": 10
+    }
+  },
+  "long_prefix_heading_residual": {
+    "status": "truth_or_execution_monitor_halt",
+    "reason": "peer_heading_bound_exceeded",
+    "end_s": 19.0,
+    "minimum_truth_gap_m": 500.8444173730202,
+    "event": {
+      "time_s": 20.0,
+      "reason": "peer_heading_bound_exceeded",
+      "vessel_id": "A",
+      "peer_id": "B",
+      "value": 0.2138086679372675
+    },
+    "agents": [
+      {
+        "id": "A",
+        "profile_id": "fleet_A",
+        "phase": "avoidance_pending_clearance",
+        "pending_ids": [
+          "B"
+        ],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 3.3470482448469148,
+        "executed_steps": 19,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 0.0,
+            "y_m": 0.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0,
+            "shaft_rps": 4.459952365673236
+          },
+          {
+            "time_s": 5.0,
+            "x_m": 22.433715578599834,
+            "y_m": 0.010254043266229551,
+            "heading_rad": 6.270358460455208,
+            "rudder_rad": -0.2181661564992912,
+            "shaft_rps": 3.567961892538589
+          },
+          {
+            "time_s": 10.0,
+            "x_m": 44.58721434232559,
+            "y_m": -0.2136561528785525,
+            "heading_rad": 6.217098216722234,
+            "rudder_rad": -0.42716401953455296,
+            "shaft_rps": 3.567961892538589
+          },
+          {
+            "time_s": 15.0,
+            "x_m": 66.34717285134155,
+            "y_m": -1.3217905485241734,
+            "heading_rad": 6.119416445246117,
+            "rudder_rad": -0.3428765450382015,
+            "shaft_rps": 4.459952365673236
+          },
+          {
+            "time_s": 19.0,
+            "x_m": 83.45779883800385,
+            "y_m": -3.3470482448469148,
+            "heading_rad": 6.026409024164855,
+            "rudder_rad": -0.2667725667247022,
+            "shaft_rps": 4.459952365673236
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "profile_id": "fleet_B",
+        "phase": "avoidance_pending_clearance",
+        "pending_ids": [
+          "A"
+        ],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 3.3470482448469836,
+        "executed_steps": 19,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 720.0,
+            "y_m": 0.0,
+            "heading_rad": 3.141592653589793,
+            "rudder_rad": 0,
+            "shaft_rps": 4.459952365673236
+          },
+          {
+            "time_s": 5.0,
+            "x_m": 697.5662844214003,
+            "y_m": -0.010254043266224195,
+            "heading_rad": 3.128765806865414,
+            "rudder_rad": -0.2181661564992912,
+            "shaft_rps": 3.567961892538589
+          },
+          {
+            "time_s": 10.0,
+            "x_m": 675.4127856576745,
+            "y_m": 0.2136561528785722,
+            "heading_rad": 3.07550556313244,
+            "rudder_rad": -0.4271640195345519,
+            "shaft_rps": 3.567961892538589
+          },
+          {
+            "time_s": 15.0,
+            "x_m": 653.6528271486585,
+            "y_m": 1.3217905485242194,
+            "heading_rad": 2.977823791656322,
+            "rudder_rad": -0.3428765450382005,
+            "shaft_rps": 4.459952365673236
+          },
+          {
+            "time_s": 19.0,
+            "x_m": 636.5422011619961,
+            "y_m": 3.3470482448469836,
+            "heading_rad": 2.8848163705750602,
+            "rudder_rad": -0.2667725667247012,
+            "shaft_rps": 4.459952365673236
+          }
+        ]
+      }
+    ],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 10.0,
+        "committed_steps": 10,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "route_01_01",
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "B",
+                "instantaneous_encounter": "head_on",
+                "instantaneous_reason": "reciprocal_courses_mutual_ahead",
+                "episode_start_s": 0.0,
+                "retained": false,
+                "effective_reason": "reciprocal_courses_mutual_ahead",
+                "reference_heading_rad": 0.0,
+                "reference_course_rad": 0.0,
+                "committed_sample_count": 1
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "B"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "B",
+                "conditional_pass",
+                "episode_starboard_action_proxy"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.2136561528785525,
+            "course_error_rad": 0.024297620039023027
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "route_01_01",
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "A",
+                "instantaneous_encounter": "head_on",
+                "instantaneous_reason": "reciprocal_courses_mutual_ahead",
+                "episode_start_s": 0.0,
+                "retained": false,
+                "effective_reason": "reciprocal_courses_mutual_ahead",
+                "reference_heading_rad": 3.141592653589793,
+                "reference_course_rad": 3.141592653589793,
+                "committed_sample_count": 1
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "A"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "episode_starboard_action_proxy"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.2136561528785722,
+            "course_error_rad": 0.02429762003902347
+          }
+        ],
+        "minimum_truth_gap_m": 578.5452225487558,
+        "maximum_position_residual_m": 0.46480205555119836,
+        "maximum_heading_residual_rad": 0.06608709045735317,
+        "event": null
+      },
+      {
+        "start_s": 10.0,
+        "end_s": 19.0,
+        "committed_steps": 9,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "route_01_00",
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "B",
+                "instantaneous_encounter": "unclassified",
+                "instantaneous_reason": "nominal_screen_does_not_establish_rule7_no_risk",
+                "episode_start_s": 0.0,
+                "retained": true,
+                "effective_reason": "bounded_committed_encounter_continuation",
+                "reference_heading_rad": 0.0,
+                "reference_course_rad": 0.0,
+                "committed_sample_count": 11
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "B"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "B",
+                "conditional_pass",
+                "episode_starboard_action_proxy"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 3.3470482448469148,
+            "course_error_rad": 0.15406420123428655
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "route_01_00",
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "A",
+                "instantaneous_encounter": "unclassified",
+                "instantaneous_reason": "nominal_screen_does_not_establish_rule7_no_risk",
+                "episode_start_s": 0.0,
+                "retained": true,
+                "effective_reason": "bounded_committed_encounter_continuation",
+                "reference_heading_rad": 3.141592653589793,
+                "reference_course_rad": 3.141592653589793,
+                "committed_sample_count": 11
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "A"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "episode_starboard_action_proxy"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 3.3470482448469836,
+            "course_error_rad": 0.15406420123428832
+          }
+        ],
+        "minimum_truth_gap_m": 500.8444173730202,
+        "maximum_position_residual_m": 2.267720578061754,
+        "maximum_heading_residual_rad": 0.1906891925573797,
+        "event": {
+          "time_s": 20.0,
+          "reason": "peer_heading_bound_exceeded",
+          "vessel_id": "A",
+          "peer_id": "B",
+          "value": 0.2138086679372675
+        }
+      }
+    ],
+    "expected": "truth_or_execution_monitor_halt",
+    "matches": true,
+    "profiles": [
+      {
+        "actor": "A",
+        "profile_id": "fleet_A",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 4.459952365673236,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.024,
+          "x_beta_r": -0.03324577743071161,
+          "x_rr": 0.021811728474539046,
+          "x_beta4": 0.467,
+          "y_beta": -0.316,
+          "y_r": 0.08913567010516424,
+          "y_beta3": -0.876,
+          "y_beta2_r": 0.069,
+          "y_beta_r2": -0.244,
+          "y_r3": -0.014,
+          "n_beta": -0.115,
+          "n_r": -0.054,
+          "n_beta3": -0.047,
+          "n_beta2_r": -0.227,
+          "n_beta_r2": 0.012,
+          "n_r3": -0.017
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=0; sample=0; case=S13",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      },
+      {
+        "actor": "B",
+        "profile_id": "fleet_B",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 4.459952365673236,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.024,
+          "x_beta_r": -0.03324577743071161,
+          "x_rr": 0.021811728474539046,
+          "x_beta4": 0.467,
+          "y_beta": -0.316,
+          "y_r": 0.08913567010516424,
+          "y_beta3": -0.876,
+          "y_beta2_r": 0.069,
+          "y_beta_r2": -0.244,
+          "y_r3": -0.014,
+          "n_beta": -0.115,
+          "n_r": -0.054,
+          "n_beta3": -0.047,
+          "n_beta2_r": -0.227,
+          "n_beta_r2": 0.012,
+          "n_r3": -0.017
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=0; sample=0; case=S13",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      }
+    ],
+    "configuration": {
+      "execution_steps": 10,
+      "max_cycles": 4,
+      "max_vessels": 3,
+      "minimum_truth_hull_gap_m": 10
+    }
+  },
+  "heterogeneous_three_vessel_tracking": {
+    "status": "cycle_budget_completed",
+    "reason": "cycle_budget",
+    "end_s": 10.0,
+    "minimum_truth_gap_m": 197.71950650577213,
+    "event": null,
+    "agents": [
+      {
+        "id": "A",
+        "profile_id": "fleet_A",
+        "phase": "route_tracking",
+        "pending_ids": [],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 0.0,
+        "executed_steps": 10,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 0.0,
+            "y_m": -250.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0,
+            "shaft_rps": 4.459952365673236
+          },
+          {
+            "time_s": 5.0,
+            "x_m": 22.49999999997082,
+            "y_m": -250.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0.0,
+            "shaft_rps": 4.459952365673236
+          },
+          {
+            "time_s": 10.0,
+            "x_m": 44.99999999988634,
+            "y_m": -250.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0.0,
+            "shaft_rps": 4.459952365673236
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "profile_id": "fleet_B",
+        "phase": "route_tracking",
+        "pending_ids": [],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 0.0,
+        "executed_steps": 10,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 0.0,
+            "y_m": 0.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0,
+            "shaft_rps": 6.359947296753899
+          },
+          {
+            "time_s": 5.0,
+            "x_m": 22.499999999957073,
+            "y_m": 0.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0.0,
+            "shaft_rps": 6.359947296753899
+          },
+          {
+            "time_s": 10.0,
+            "x_m": 44.99999999983294,
+            "y_m": 0.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0.0,
+            "shaft_rps": 6.359947296753899
+          }
+        ]
+      },
+      {
+        "id": "C",
+        "profile_id": "fleet_C",
+        "phase": "route_tracking",
+        "pending_ids": [],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 0.0,
+        "executed_steps": 10,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 0.0,
+            "y_m": 250.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0,
+            "shaft_rps": 4.459952365673236
+          },
+          {
+            "time_s": 5.0,
+            "x_m": 22.49999999997082,
+            "y_m": 250.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0.0,
+            "shaft_rps": 4.459952365673236
+          },
+          {
+            "time_s": 10.0,
+            "x_m": 44.99999999988634,
+            "y_m": 250.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0.0,
+            "shaft_rps": 4.459952365673236
+          }
+        ]
+      }
+    ],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 5.0,
+        "committed_steps": 5,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              },
+              {
+                "target_id": "C",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "none",
+                "none"
+              ],
+              [
+                "C",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "B",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ],
+              [
+                "C",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ],
+              [
+                "C",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 3.552713678800501e-15,
+            "course_error_rad": 0.0
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              },
+              {
+                "target_id": "C",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "none",
+                "none"
+              ],
+              [
+                "C",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ],
+              [
+                "C",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ],
+              [
+                "C",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.0,
+            "course_error_rad": 0.0
+          },
+          {
+            "vessel_id": "C",
+            "profile_id": "fleet_C",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              },
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "none",
+                "none"
+              ],
+              [
+                "B",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ],
+              [
+                "B",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ],
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 3.552713678800501e-15,
+            "course_error_rad": 0.0
+          }
+        ],
+        "minimum_truth_gap_m": 197.71950650577213,
+        "maximum_position_residual_m": 4.292743938094645e-11,
+        "maximum_heading_residual_rad": 0.0,
+        "event": null
+      },
+      {
+        "start_s": 5.0,
+        "end_s": 10.0,
+        "committed_steps": 5,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              },
+              {
+                "target_id": "C",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "none",
+                "none"
+              ],
+              [
+                "C",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "B",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ],
+              [
+                "C",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ],
+              [
+                "C",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.0,
+            "course_error_rad": 0.0
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              },
+              {
+                "target_id": "C",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "none",
+                "none"
+              ],
+              [
+                "C",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ],
+              [
+                "C",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ],
+              [
+                "C",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.0,
+            "course_error_rad": 0.0
+          },
+          {
+            "vessel_id": "C",
+            "profile_id": "fleet_C",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              },
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "none",
+                "none"
+              ],
+              [
+                "B",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ],
+              [
+                "B",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ],
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.0,
+            "course_error_rad": 0.0
+          }
+        ],
+        "minimum_truth_gap_m": 197.71950650577213,
+        "maximum_position_residual_m": 3.9470648971473565e-11,
+        "maximum_heading_residual_rad": 0.0,
+        "event": null
+      }
+    ],
+    "expected": "cycle_budget_completed",
+    "matches": true,
+    "profiles": [
+      {
+        "actor": "A",
+        "profile_id": "fleet_A",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 4.459952365673236,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.024,
+          "x_beta_r": -0.03324577743071161,
+          "x_rr": 0.021811728474539046,
+          "x_beta4": 0.467,
+          "y_beta": -0.316,
+          "y_r": 0.08913567010516424,
+          "y_beta3": -0.876,
+          "y_beta2_r": 0.069,
+          "y_beta_r2": -0.244,
+          "y_r3": -0.014,
+          "n_beta": -0.115,
+          "n_r": -0.054,
+          "n_beta3": -0.047,
+          "n_beta2_r": -0.227,
+          "n_beta_r2": 0.012,
+          "n_r3": -0.017
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=0; sample=0; case=S13",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      },
+      {
+        "actor": "B",
+        "profile_id": "fleet_B",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 6.359947296753899,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.037,
+          "x_beta_r": -0.05107696817369056,
+          "x_rr": 0.02781449223714697,
+          "x_beta4": 0.419,
+          "y_beta": -0.29,
+          "y_r": 0.06502780412476612,
+          "y_beta3": -0.852,
+          "y_beta2_r": 0.029,
+          "y_beta_r2": -0.277,
+          "y_r3": -0.047,
+          "n_beta": -0.121,
+          "n_r": -0.05,
+          "n_beta3": -0.007,
+          "n_beta2_r": -0.222,
+          "n_beta_r2": -0.004,
+          "n_r3": -0.012
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=1; sample=1; case=S14",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      },
+      {
+        "actor": "C",
+        "profile_id": "fleet_C",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 4.459952365673236,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.024,
+          "x_beta_r": -0.03324577743071161,
+          "x_rr": 0.021811728474539046,
+          "x_beta4": 0.467,
+          "y_beta": -0.316,
+          "y_r": 0.08913567010516424,
+          "y_beta3": -0.876,
+          "y_beta2_r": 0.069,
+          "y_beta_r2": -0.244,
+          "y_r3": -0.014,
+          "n_beta": -0.115,
+          "n_r": -0.054,
+          "n_beta3": -0.047,
+          "n_beta2_r": -0.227,
+          "n_beta_r2": 0.012,
+          "n_r3": -0.017
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=0; sample=0; case=S13",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      }
+    ],
+    "configuration": {
+      "execution_steps": 5,
+      "max_cycles": 2,
+      "max_vessels": 3,
+      "minimum_truth_hull_gap_m": 10
+    }
+  },
+  "freshwater_shallow_tracking": {
+    "status": "cycle_budget_completed",
+    "reason": "cycle_budget",
+    "end_s": 10.0,
+    "minimum_truth_gap_m": 197.71950650577213,
+    "event": null,
+    "agents": [
+      {
+        "id": "A",
+        "profile_id": "fleet_A",
+        "phase": "route_tracking",
+        "pending_ids": [],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 7.105427357601002e-15,
+        "executed_steps": 10,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 0.0,
+            "y_m": -250.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0,
+            "shaft_rps": 4.856204091404263
+          },
+          {
+            "time_s": 5.0,
+            "x_m": 22.500000000034483,
+            "y_m": -250.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0.0,
+            "shaft_rps": 4.856204091404263
+          },
+          {
+            "time_s": 10.0,
+            "x_m": 45.000000000133554,
+            "y_m": -250.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0.0,
+            "shaft_rps": 4.856204091404263
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "profile_id": "fleet_B",
+        "phase": "route_tracking",
+        "pending_ids": [],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 7.105427357601002e-15,
+        "executed_steps": 10,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 0.0,
+            "y_m": 0.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0,
+            "shaft_rps": 6.911205187752733
+          },
+          {
+            "time_s": 5.0,
+            "x_m": 22.500000000005986,
+            "y_m": 0.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0.0,
+            "shaft_rps": 6.911205187752733
+          },
+          {
+            "time_s": 10.0,
+            "x_m": 45.000000000023164,
+            "y_m": 0.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0.0,
+            "shaft_rps": 6.911205187752733
+          }
+        ]
+      }
+    ],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 5.0,
+        "committed_steps": 5,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "B",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.0,
+            "course_error_rad": 0.0
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.0,
+            "course_error_rad": 0.0
+          }
+        ],
+        "minimum_truth_gap_m": 197.71950650577213,
+        "maximum_position_residual_m": 3.448263896643766e-11,
+        "maximum_heading_residual_rad": 0.0,
+        "event": null
+      },
+      {
+        "start_s": 5.0,
+        "end_s": 10.0,
+        "committed_steps": 5,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "B",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 7.105427357601002e-15,
+            "course_error_rad": 0.0
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 7.105427357601002e-15,
+            "course_error_rad": 0.0
+          }
+        ],
+        "minimum_truth_gap_m": 197.71950650577213,
+        "maximum_position_residual_m": 3.12283532366564e-11,
+        "maximum_heading_residual_rad": 0.0,
+        "event": null
+      }
+    ],
+    "expected": "cycle_budget_completed",
+    "matches": true,
+    "profiles": [
+      {
+        "actor": "A",
+        "profile_id": "fleet_A",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0749999999999997,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1000.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 4.856204091404263,
+        "resistance_h_over_t": 1.5,
+        "hull_derivatives": {
+          "x_beta_beta": -0.024,
+          "x_beta_r": -0.03324577743071161,
+          "x_rr": 0.021811728474539046,
+          "x_beta4": 0.467,
+          "y_beta": -0.316,
+          "y_r": 0.08913567010516424,
+          "y_beta3": -0.876,
+          "y_beta2_r": 0.069,
+          "y_beta_r2": -0.244,
+          "y_r3": -0.014,
+          "n_beta": -0.115,
+          "n_r": -0.054,
+          "n_beta3": -0.047,
+          "n_beta2_r": -0.227,
+          "n_beta_r2": 0.012,
+          "n_r3": -0.017
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=0; sample=0; case=S13",
+          "resistance=holtrop_1984_067; Y_beta=knn_s1_s20; water_domain=freshwater; operating_mode=constant_speed"
+        ]
+      },
+      {
+        "actor": "B",
+        "profile_id": "fleet_B",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0749999999999997,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1000.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 6.911205187752733,
+        "resistance_h_over_t": 1.5,
+        "hull_derivatives": {
+          "x_beta_beta": -0.037,
+          "x_beta_r": -0.05107696817369056,
+          "x_rr": 0.02781449223714697,
+          "x_beta4": 0.419,
+          "y_beta": -0.29,
+          "y_r": 0.06502780412476612,
+          "y_beta3": -0.852,
+          "y_beta2_r": 0.029,
+          "y_beta_r2": -0.277,
+          "y_r3": -0.047,
+          "n_beta": -0.121,
+          "n_r": -0.05,
+          "n_beta3": -0.007,
+          "n_beta2_r": -0.222,
+          "n_beta_r2": -0.004,
+          "n_r3": -0.012
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=1; sample=1; case=S14",
+          "resistance=holtrop_1984_067; Y_beta=knn_s1_s20; water_domain=freshwater; operating_mode=constant_speed"
+        ]
+      }
+    ],
+    "configuration": {
+      "execution_steps": 5,
+      "max_cycles": 2,
+      "max_vessels": 3,
+      "minimum_truth_hull_gap_m": 10
+    }
+  },
+  "missing_peer_observation": {
+    "status": "review_halt",
+    "reason": "local_review_required",
+    "end_s": 5.0,
+    "minimum_truth_gap_m": 197.71950650577213,
+    "event": {
+      "time_s": 5.0,
+      "reason": "local_review_required",
+      "vessel_id": "B",
+      "peer_id": null,
+      "value": null
+    },
+    "agents": [
+      {
+        "id": "A",
+        "profile_id": "fleet_A",
+        "phase": "route_tracking",
+        "pending_ids": [],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 3.552713678800501e-15,
+        "executed_steps": 5,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 0.0,
+            "y_m": -250.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0,
+            "shaft_rps": 4.459952365673236
+          },
+          {
+            "time_s": 5.0,
+            "x_m": 22.49999999997082,
+            "y_m": -250.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0.0,
+            "shaft_rps": 4.459952365673236
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "profile_id": "fleet_B",
+        "phase": "route_tracking",
+        "pending_ids": [],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 0.0,
+        "executed_steps": 5,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 0.0,
+            "y_m": 0.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0,
+            "shaft_rps": 6.359947296753899
+          },
+          {
+            "time_s": 5.0,
+            "x_m": 22.499999999957073,
+            "y_m": 0.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0.0,
+            "shaft_rps": 6.359947296753899
+          }
+        ]
+      }
+    ],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 5.0,
+        "committed_steps": 5,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "B",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 3.552713678800501e-15,
+            "course_error_rad": 0.0
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.0,
+            "course_error_rad": 0.0
+          }
+        ],
+        "minimum_truth_gap_m": 197.71950650577213,
+        "maximum_position_residual_m": 4.292743938094645e-11,
+        "maximum_heading_residual_rad": 0.0,
+        "event": null
+      },
+      {
+        "start_s": 5.0,
+        "end_s": 5.0,
+        "committed_steps": 0,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "B",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 3.552713678800501e-15,
+            "course_error_rad": 0.0
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "external_review_required",
+            "preferred_candidate_id": null,
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "missing",
+                "prediction_status": "unknown",
+                "used_model": null,
+                "reason": "missing_snapshot_contact"
+              }
+            ],
+            "encounters": [],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [],
+            "traffic_gates": [],
+            "cross_track_m": 0.0,
+            "course_error_rad": 0.0
+          }
+        ],
+        "minimum_truth_gap_m": null,
+        "maximum_position_residual_m": null,
+        "maximum_heading_residual_rad": null,
+        "event": {
+          "time_s": 5.0,
+          "reason": "local_review_required",
+          "vessel_id": "B",
+          "peer_id": null,
+          "value": null
+        }
+      }
+    ],
+    "expected": "review_halt",
+    "matches": true,
+    "profiles": [
+      {
+        "actor": "A",
+        "profile_id": "fleet_A",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 4.459952365673236,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.024,
+          "x_beta_r": -0.03324577743071161,
+          "x_rr": 0.021811728474539046,
+          "x_beta4": 0.467,
+          "y_beta": -0.316,
+          "y_r": 0.08913567010516424,
+          "y_beta3": -0.876,
+          "y_beta2_r": 0.069,
+          "y_beta_r2": -0.244,
+          "y_r3": -0.014,
+          "n_beta": -0.115,
+          "n_r": -0.054,
+          "n_beta3": -0.047,
+          "n_beta2_r": -0.227,
+          "n_beta_r2": 0.012,
+          "n_r3": -0.017
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=0; sample=0; case=S13",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      },
+      {
+        "actor": "B",
+        "profile_id": "fleet_B",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 6.359947296753899,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.037,
+          "x_beta_r": -0.05107696817369056,
+          "x_rr": 0.02781449223714697,
+          "x_beta4": 0.419,
+          "y_beta": -0.29,
+          "y_r": 0.06502780412476612,
+          "y_beta3": -0.852,
+          "y_beta2_r": 0.029,
+          "y_beta_r2": -0.277,
+          "y_r3": -0.047,
+          "n_beta": -0.121,
+          "n_r": -0.05,
+          "n_beta3": -0.007,
+          "n_beta2_r": -0.222,
+          "n_beta_r2": -0.004,
+          "n_r3": -0.012
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=1; sample=1; case=S14",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      }
+    ],
+    "configuration": {
+      "execution_steps": 5,
+      "max_cycles": 2,
+      "max_vessels": 3,
+      "minimum_truth_hull_gap_m": 10
+    }
+  },
+  "biased_peer_forecast": {
+    "status": "truth_or_execution_monitor_halt",
+    "reason": "peer_position_bound_exceeded",
+    "end_s": 0.0,
+    "minimum_truth_gap_m": 197.71950650577213,
+    "event": {
+      "time_s": 0.0,
+      "reason": "peer_position_bound_exceeded",
+      "vessel_id": "B",
+      "peer_id": "A",
+      "value": 20.0
+    },
+    "agents": [
+      {
+        "id": "A",
+        "profile_id": "fleet_A",
+        "phase": "route_tracking",
+        "pending_ids": [],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 0.0,
+        "executed_steps": 0,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 0.0,
+            "y_m": -250.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0,
+            "shaft_rps": 4.459952365673236
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "profile_id": "fleet_B",
+        "phase": "route_tracking",
+        "pending_ids": [],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 0.0,
+        "executed_steps": 0,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 0.0,
+            "y_m": 0.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0,
+            "shaft_rps": 6.359947296753899
+          }
+        ]
+      }
+    ],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.0,
+        "committed_steps": 0,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "B",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "B",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.0,
+            "course_error_rad": 0.0
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "conditional_research_preference",
+            "preferred_candidate_id": "hold",
+            "phase": "route_tracking",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "none",
+                "none"
+              ]
+            ],
+            "continuation": [],
+            "clearance": [],
+            "pending_ids": [],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [
+              [
+                "A",
+                "conditional_pass",
+                "independently_assessed_no_risk_label"
+              ]
+            ],
+            "traffic_gates": [
+              [
+                "A",
+                "no_nominal_conflict_in_window"
+              ]
+            ],
+            "cross_track_m": 0.0,
+            "course_error_rad": 0.0
+          }
+        ],
+        "minimum_truth_gap_m": null,
+        "maximum_position_residual_m": null,
+        "maximum_heading_residual_rad": null,
+        "event": {
+          "time_s": 0.0,
+          "reason": "peer_position_bound_exceeded",
+          "vessel_id": "B",
+          "peer_id": "A",
+          "value": 20.0
+        }
+      }
+    ],
+    "expected": "truth_or_execution_monitor_halt",
+    "matches": true,
+    "profiles": [
+      {
+        "actor": "A",
+        "profile_id": "fleet_A",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 4.459952365673236,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.024,
+          "x_beta_r": -0.03324577743071161,
+          "x_rr": 0.021811728474539046,
+          "x_beta4": 0.467,
+          "y_beta": -0.316,
+          "y_r": 0.08913567010516424,
+          "y_beta3": -0.876,
+          "y_beta2_r": 0.069,
+          "y_beta_r2": -0.244,
+          "y_r3": -0.014,
+          "n_beta": -0.115,
+          "n_r": -0.054,
+          "n_beta3": -0.047,
+          "n_beta2_r": -0.227,
+          "n_beta_r2": 0.012,
+          "n_r3": -0.017
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=0; sample=0; case=S13",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      },
+      {
+        "actor": "B",
+        "profile_id": "fleet_B",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 6.359947296753899,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.037,
+          "x_beta_r": -0.05107696817369056,
+          "x_rr": 0.02781449223714697,
+          "x_beta4": 0.419,
+          "y_beta": -0.29,
+          "y_r": 0.06502780412476612,
+          "y_beta3": -0.852,
+          "y_beta2_r": 0.029,
+          "y_beta_r2": -0.277,
+          "y_r3": -0.047,
+          "n_beta": -0.121,
+          "n_r": -0.05,
+          "n_beta3": -0.007,
+          "n_beta2_r": -0.222,
+          "n_beta_r2": -0.004,
+          "n_r3": -0.012
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=1; sample=1; case=S14",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      }
+    ],
+    "configuration": {
+      "execution_steps": 5,
+      "max_cycles": 2,
+      "max_vessels": 3,
+      "minimum_truth_hull_gap_m": 10
+    }
+  },
+  "initial_overlap": {
+    "status": "truth_or_execution_monitor_halt",
+    "reason": "initial_fleet_truth_hull_margin_failed",
+    "end_s": 0.0,
+    "minimum_truth_gap_m": -12.280493494227848,
+    "event": {
+      "time_s": 0.0,
+      "reason": "initial_fleet_truth_hull_margin_failed",
+      "vessel_id": "A",
+      "peer_id": "B",
+      "value": -12.280493494227848
+    },
+    "agents": [
+      {
+        "id": "A",
+        "profile_id": "fleet_A",
+        "phase": "route_tracking",
+        "pending_ids": [],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 0.0,
+        "executed_steps": 0,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 0.0,
+            "y_m": 0.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0,
+            "shaft_rps": 4.459952365673236
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "profile_id": "fleet_B",
+        "phase": "route_tracking",
+        "pending_ids": [],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 0.0,
+        "executed_steps": 0,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 40.0,
+            "y_m": 0.0,
+            "heading_rad": 3.141592653589793,
+            "rudder_rad": 0,
+            "shaft_rps": 4.459952365673236
+          }
+        ]
+      }
+    ],
+    "cycles": [],
+    "expected": "truth_or_execution_monitor_halt",
+    "matches": true,
+    "profiles": [
+      {
+        "actor": "A",
+        "profile_id": "fleet_A",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 4.459952365673236,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.024,
+          "x_beta_r": -0.03324577743071161,
+          "x_rr": 0.021811728474539046,
+          "x_beta4": 0.467,
+          "y_beta": -0.316,
+          "y_r": 0.08913567010516424,
+          "y_beta3": -0.876,
+          "y_beta2_r": 0.069,
+          "y_beta_r2": -0.244,
+          "y_r3": -0.014,
+          "n_beta": -0.115,
+          "n_r": -0.054,
+          "n_beta3": -0.047,
+          "n_beta2_r": -0.227,
+          "n_beta_r2": 0.012,
+          "n_r3": -0.017
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=0; sample=0; case=S13",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      },
+      {
+        "actor": "B",
+        "profile_id": "fleet_B",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 4.459952365673236,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.024,
+          "x_beta_r": -0.03324577743071161,
+          "x_rr": 0.021811728474539046,
+          "x_beta4": 0.467,
+          "y_beta": -0.316,
+          "y_r": 0.08913567010516424,
+          "y_beta3": -0.876,
+          "y_beta2_r": 0.069,
+          "y_beta_r2": -0.244,
+          "y_r3": -0.014,
+          "n_beta": -0.115,
+          "n_r": -0.054,
+          "n_beta3": -0.047,
+          "n_beta2_r": -0.227,
+          "n_beta_r2": 0.012,
+          "n_r3": -0.017
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=0; sample=0; case=S13",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      }
+    ],
+    "configuration": {
+      "execution_steps": 5,
+      "max_cycles": 4,
+      "max_vessels": 3,
+      "minimum_truth_hull_gap_m": 10
+    }
+  },
+  "close_head_on_no_candidate": {
+    "status": "no_conditionally_eligible_candidate",
+    "reason": "no_local_preference",
+    "end_s": 0.0,
+    "minimum_truth_gap_m": 247.71950650577216,
+    "event": {
+      "time_s": 0.0,
+      "reason": "no_local_preference",
+      "vessel_id": "A",
+      "peer_id": null,
+      "value": null
+    },
+    "agents": [
+      {
+        "id": "A",
+        "profile_id": "fleet_A",
+        "phase": "avoidance_pending_clearance",
+        "pending_ids": [
+          "B"
+        ],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 0.0,
+        "executed_steps": 0,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 0.0,
+            "y_m": 0.0,
+            "heading_rad": 0.0,
+            "rudder_rad": 0,
+            "shaft_rps": 4.459952365673236
+          }
+        ]
+      },
+      {
+        "id": "B",
+        "profile_id": "fleet_B",
+        "phase": "avoidance_pending_clearance",
+        "pending_ids": [
+          "A"
+        ],
+        "active_overtaking_ids": [],
+        "final_cross_track_m": 0.0,
+        "executed_steps": 0,
+        "trajectory": [
+          {
+            "time_s": 0.0,
+            "x_m": 300.0,
+            "y_m": 0.0,
+            "heading_rad": 3.141592653589793,
+            "rudder_rad": 0,
+            "shaft_rps": 4.459952365673236
+          }
+        ]
+      }
+    ],
+    "cycles": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.0,
+        "committed_steps": 0,
+        "agents": [
+          {
+            "vessel_id": "A",
+            "profile_id": "fleet_A",
+            "plan_status": "no_conditionally_eligible_candidate",
+            "preferred_candidate_id": null,
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "B",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "B",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "B",
+                "instantaneous_encounter": "head_on",
+                "instantaneous_reason": "reciprocal_courses_mutual_ahead",
+                "episode_start_s": 0.0,
+                "retained": false,
+                "effective_reason": "reciprocal_courses_mutual_ahead",
+                "reference_heading_rad": 0.0,
+                "reference_course_rad": 0.0,
+                "committed_sample_count": 1
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "B"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [],
+            "traffic_gates": [],
+            "cross_track_m": 0.0,
+            "course_error_rad": 0.0
+          },
+          {
+            "vessel_id": "B",
+            "profile_id": "fleet_B",
+            "plan_status": "no_conditionally_eligible_candidate",
+            "preferred_candidate_id": null,
+            "phase": "avoidance_pending_clearance",
+            "tracks": [
+              {
+                "target_id": "A",
+                "ingest": "accepted",
+                "prediction_status": "predicted",
+                "used_model": "cv",
+                "reason": "constant_ground_velocity"
+              }
+            ],
+            "encounters": [
+              [
+                "A",
+                "head_on",
+                "mutual_head_on"
+              ]
+            ],
+            "continuation": [
+              {
+                "target_id": "A",
+                "instantaneous_encounter": "head_on",
+                "instantaneous_reason": "reciprocal_courses_mutual_ahead",
+                "episode_start_s": 0.0,
+                "retained": false,
+                "effective_reason": "reciprocal_courses_mutual_ahead",
+                "reference_heading_rad": 3.141592653589793,
+                "reference_course_rad": 3.141592653589793,
+                "committed_sample_count": 1
+              }
+            ],
+            "clearance": [],
+            "pending_ids": [
+              "A"
+            ],
+            "joint_resolution": "no_joint_review_trigger",
+            "rule_gates": [],
+            "traffic_gates": [],
+            "cross_track_m": 0.0,
+            "course_error_rad": 0.0
+          }
+        ],
+        "minimum_truth_gap_m": null,
+        "maximum_position_residual_m": null,
+        "maximum_heading_residual_rad": null,
+        "event": {
+          "time_s": 0.0,
+          "reason": "no_local_preference",
+          "vessel_id": "A",
+          "peer_id": null,
+          "value": null
+        }
+      }
+    ],
+    "expected": "no_conditionally_eligible_candidate",
+    "matches": true,
+    "profiles": [
+      {
+        "actor": "A",
+        "profile_id": "fleet_A",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 4.459952365673236,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.024,
+          "x_beta_r": -0.03324577743071161,
+          "x_rr": 0.021811728474539046,
+          "x_beta4": 0.467,
+          "y_beta": -0.316,
+          "y_r": 0.08913567010516424,
+          "y_beta3": -0.876,
+          "y_beta2_r": 0.069,
+          "y_beta_r2": -0.244,
+          "y_r3": -0.014,
+          "n_beta": -0.115,
+          "n_r": -0.054,
+          "n_beta3": -0.047,
+          "n_beta2_r": -0.227,
+          "n_beta_r2": 0.012,
+          "n_r3": -0.017
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=0; sample=0; case=S13",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      },
+      {
+        "actor": "B",
+        "profile_id": "fleet_B",
+        "evidence_status": "empirical_scenario",
+        "loading": {
+          "lpp_m": 48.41,
+          "hydrostatic_beam_m": 9.0,
+          "draft_m": 3.0,
+          "displacement_mass_kg": 1000000.0,
+          "water_density_kg_m3": 1025.0
+        },
+        "nominal_speed_mps": 4.5,
+        "nominal_shaft_rate_rps": 4.459952365673236,
+        "resistance_h_over_t": null,
+        "hull_derivatives": {
+          "x_beta_beta": -0.024,
+          "x_beta_r": -0.03324577743071161,
+          "x_rr": 0.021811728474539046,
+          "x_beta4": 0.467,
+          "y_beta": -0.316,
+          "y_r": 0.08913567010516424,
+          "y_beta3": -0.876,
+          "y_beta2_r": 0.069,
+          "y_beta_r2": -0.244,
+          "y_r3": -0.014,
+          "n_beta": -0.115,
+          "n_r": -0.054,
+          "n_beta3": -0.047,
+          "n_beta2_r": -0.227,
+          "n_beta_r2": 0.012,
+          "n_r3": -0.017
+        },
+        "source_references": [
+          "/workspace/scratch/bb01a4d19602/p5-work/data/reference_vessels/target_cargo_1000t_design_basis/design_envelope.yaml",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/yoshimura_2025_s1_s20_public_subset.csv",
+          "/workspace/scratch/bb01a4d19602/p5-work/data/empirical_priors/wageningen_b_series_re2e6.csv",
+          "prior seed=20261210; count=2; index=0; sample=0; case=S13",
+          "resistance=holtrop_1984_082; Y_beta=knn_s1_s20; water_domain=seawater; operating_mode=constant_speed"
+        ]
+      }
+    ],
+    "configuration": {
+      "execution_steps": 5,
+      "max_cycles": 4,
+      "max_vessels": 3,
+      "minimum_truth_hull_gap_m": 10
+    }
+  }
+}

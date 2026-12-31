@@ -1,0 +1,107 @@
+{
+  "coarse": {
+    "width_m": 400.0,
+    "additional_angles_deg": [],
+    "status": "no_conditionally_eligible_candidate",
+    "end_s": 0.0,
+    "passed_at_s": null,
+    "first_bilateral_clearance_s": null,
+    "minimum_hull_gap_m": 667.7195065057722,
+    "event": {
+      "time_s": 0.0,
+      "reason": "no_local_preference",
+      "vessel_id": "B",
+      "peer_id": null,
+      "value": null
+    },
+    "agents": [
+      {
+        "id": "A",
+        "phase": "avoidance_pending_clearance",
+        "peak_cross_track_m": 0.0,
+        "final_cross_track_m": 0.0,
+        "padded_corridor_margin_m": 170.85975325288607,
+        "padding_m": 29.140246747113924
+      },
+      {
+        "id": "B",
+        "phase": "avoidance_pending_clearance",
+        "peak_cross_track_m": 0.0,
+        "final_cross_track_m": 0.0,
+        "padded_corridor_margin_m": 170.85975325288607,
+        "padding_m": 29.140246747113924
+      }
+    ],
+    "matches": true
+  },
+  "narrow": {
+    "width_m": 200.0,
+    "additional_angles_deg": [
+      -10,
+      -20
+    ],
+    "status": "no_conditionally_eligible_candidate",
+    "end_s": 30.0,
+    "passed_at_s": null,
+    "first_bilateral_clearance_s": null,
+    "minimum_hull_gap_m": 402.3386327315774,
+    "event": {
+      "time_s": 30.0,
+      "reason": "no_local_preference",
+      "vessel_id": "B",
+      "peer_id": null,
+      "value": null
+    },
+    "agents": [
+      {
+        "id": "A",
+        "phase": "avoidance_pending_clearance",
+        "peak_cross_track_m": 7.067180112828614,
+        "final_cross_track_m": 7.067180112828614,
+        "padded_corridor_margin_m": 63.79257314005747,
+        "padding_m": 29.140246747113924
+      },
+      {
+        "id": "B",
+        "phase": "avoidance_pending_clearance",
+        "peak_cross_track_m": 7.783329623302336,
+        "final_cross_track_m": 7.783329623302336,
+        "padded_corridor_margin_m": 63.07642362958374,
+        "padding_m": 29.140246747113924
+      }
+    ],
+    "matches": true
+  },
+  "refined": {
+    "width_m": 400.0,
+    "additional_angles_deg": [
+      -10,
+      -20
+    ],
+    "status": "route_rejoined_in_simulation",
+    "end_s": 220.0,
+    "passed_at_s": 82.0,
+    "first_bilateral_clearance_s": 100.0,
+    "minimum_hull_gap_m": 38.94285914516283,
+    "event": null,
+    "agents": [
+      {
+        "id": "A",
+        "phase": "route_rejoined",
+        "peak_cross_track_m": 68.24637794330961,
+        "final_cross_track_m": 4.266838894865798,
+        "padded_corridor_margin_m": 102.61337530957648,
+        "padding_m": 29.140246747113924
+      },
+      {
+        "id": "B",
+        "phase": "route_rejoined",
+        "peak_cross_track_m": 73.05596755791547,
+        "final_cross_track_m": 2.9618637934116903,
+        "padded_corridor_margin_m": 97.80378569497061,
+        "padding_m": 29.140246747113924
+      }
+    ],
+    "matches": true
+  }
+}

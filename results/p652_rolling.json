@@ -1,0 +1,222 @@
+{
+  "casadi": "3.7.2",
+  "servo": {
+    "rudder_tau_s": 2.0,
+    "shaft_tau_s": 4.0,
+    "source": "P6.4 synthetic lag sensitivity, not vessel measurements",
+    "saturated": true
+  },
+  "initial_separation_m": 140,
+  "archived_p514": {
+    "steady": {
+      "status": "route_rejoined_in_simulation",
+      "reason": "stable_simulated_route_rejoin",
+      "end_s": 280.0,
+      "min_gap_m": 18.121638646094297,
+      "max_xte_m": 114.7065406283579,
+      "pending": [],
+      "active": [],
+      "release_s": 180.0
+    },
+    "slow": {
+      "status": "route_rejoined_in_simulation",
+      "reason": "stable_simulated_route_rejoin",
+      "end_s": 280.0,
+      "min_gap_m": 25.908692650084177,
+      "max_xte_m": 108.50472600448802,
+      "pending": [],
+      "active": [],
+      "release_s": 150.0
+    },
+    "turn": {
+      "status": "review_halt",
+      "reason": "fresh_plan_or_clearance_requires_review",
+      "end_s": 160.0,
+      "min_gap_m": 23.466004858477078,
+      "max_xte_m": 147.93749499168777,
+      "pending": [
+        "B"
+      ],
+      "active": [
+        "B"
+      ],
+      "release_s": null
+    },
+    "outside": {
+      "status": "truth_or_execution_monitor_halt",
+      "reason": "target_heading_bound_exceeded",
+      "end_s": 34.0,
+      "min_gap_m": 35.23982778380346,
+      "max_xte_m": 27.618337655141747,
+      "pending": [
+        "B"
+      ],
+      "active": [
+        "B"
+      ],
+      "release_s": null
+    }
+  },
+  "strict_initial": {
+    "status": "review_halt",
+    "reason": "no verified servo preview",
+    "end_s": 0.0,
+    "min_gap_m": null,
+    "max_xte_m": 0.0,
+    "pending": [
+      "B"
+    ],
+    "active": [
+      "B"
+    ],
+    "release_s": null,
+    "cycles": 1,
+    "rejected": 4,
+    "min_expanded_gap_m": null,
+    "last_rejections": [
+      [
+        "route_06_00",
+        "below seed reserve"
+      ],
+      [
+        "route_08_01",
+        "traffic veto: potential_conflict"
+      ],
+      [
+        "route_07_00",
+        "traffic veto: potential_conflict"
+      ],
+      [
+        "route_08_00",
+        "below seed reserve"
+      ]
+    ]
+  },
+  "original_lag_initial": {
+    "status": "review_halt",
+    "reason": "no verified servo preview",
+    "end_s": 0.0,
+    "min_gap_m": null,
+    "max_xte_m": 0.0,
+    "pending": [
+      "B"
+    ],
+    "active": [
+      "B"
+    ],
+    "release_s": null,
+    "cycles": 1,
+    "rejected": 4,
+    "min_expanded_gap_m": null,
+    "last_rejections": [
+      [
+        "route_06_00",
+        "traffic veto: potential_conflict"
+      ],
+      [
+        "route_08_01",
+        "traffic veto: potential_conflict"
+      ],
+      [
+        "route_07_00",
+        "traffic veto: potential_conflict"
+      ],
+      [
+        "route_08_00",
+        "traffic veto: potential_conflict"
+      ]
+    ]
+  },
+  "matched_p514_screen": {
+    "steady": {
+      "status": "route_rejoined_in_simulation",
+      "reason": "stable_simulated_route_rejoin",
+      "end_s": 280.0,
+      "min_gap_m": 19.212942264120514,
+      "max_xte_m": 115.08203361349754,
+      "pending": [],
+      "active": [],
+      "release_s": 190.0,
+      "cycles": 28,
+      "rejected": 1,
+      "min_expanded_gap_m": 0.13310245125997255,
+      "last_rejections": []
+    },
+    "slow": {
+      "status": "route_rejoined_in_simulation",
+      "reason": "stable_simulated_route_rejoin",
+      "end_s": 280.0,
+      "min_gap_m": 28.88132095831135,
+      "max_xte_m": 109.86648947794386,
+      "pending": [],
+      "active": [],
+      "release_s": 150.0,
+      "cycles": 28,
+      "rejected": 0,
+      "min_expanded_gap_m": 0.23378414985300822,
+      "last_rejections": []
+    },
+    "turn": {
+      "status": "route_rejoined_in_simulation",
+      "reason": "stable_simulated_route_rejoin",
+      "end_s": 290.0,
+      "min_gap_m": 25.861659105637585,
+      "max_xte_m": 155.84679959739225,
+      "pending": [],
+      "active": [],
+      "release_s": 190.0,
+      "cycles": 29,
+      "rejected": 1,
+      "min_expanded_gap_m": 0.23378414985300822,
+      "last_rejections": []
+    },
+    "outside": {
+      "status": "truth_or_execution_monitor_halt",
+      "reason": "target_heading_bound_exceeded",
+      "end_s": 34.0,
+      "min_gap_m": 34.81184143690554,
+      "max_xte_m": 26.81995839458097,
+      "pending": [
+        "B"
+      ],
+      "active": [
+        "B"
+      ],
+      "release_s": null,
+      "cycles": 4,
+      "rejected": 0,
+      "min_expanded_gap_m": 0.23378414985300822,
+      "last_rejections": []
+    }
+  },
+  "sensitivity_160m": {
+    "steady": {
+      "status": "route_rejoined_in_simulation",
+      "reason": "stable_simulated_route_rejoin",
+      "end_s": 240.0,
+      "min_gap_m": 15.269209760872116,
+      "max_xte_m": 74.81079007071183,
+      "pending": [],
+      "active": [],
+      "release_s": 140.0,
+      "cycles": 24,
+      "rejected": 0,
+      "min_expanded_gap_m": 3.014544683402839,
+      "last_rejections": []
+    },
+    "slow": {
+      "status": "route_rejoined_in_simulation",
+      "reason": "stable_simulated_route_rejoin",
+      "end_s": 230.0,
+      "min_gap_m": 9.92573560705933,
+      "max_xte_m": 70.89629449295622,
+      "pending": [],
+      "active": [],
+      "release_s": 120.0,
+      "cycles": 23,
+      "rejected": 0,
+      "min_expanded_gap_m": 3.014544683402839,
+      "last_rejections": []
+    }
+  }
+}

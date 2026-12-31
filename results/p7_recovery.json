@@ -1,0 +1,569 @@
+{
+  "head_on": {
+    "status": "route_rejoined_in_simulation",
+    "reason": "stable_simulated_route_rejoin",
+    "end_s": 255.0,
+    "min_gap_m": 95.54081155730121,
+    "peak_m": 198.899513244971,
+    "events": [
+      {
+        "time_s": 90.0,
+        "action": "recover",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "passed",
+        "decision": {
+          "risk_clear": true,
+          "return_feasible": true,
+          "route_valid": true,
+          "task_valid": true
+        },
+        "route": []
+      },
+      {
+        "time_s": 105.0,
+        "action": "recover",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "passed",
+        "decision": {
+          "risk_clear": true,
+          "return_feasible": true,
+          "route_valid": true,
+          "task_valid": true
+        },
+        "route": []
+      },
+      {
+        "time_s": 120.0,
+        "action": "recover",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "passed",
+        "decision": {
+          "risk_clear": true,
+          "return_feasible": true,
+          "route_valid": true,
+          "task_valid": true
+        },
+        "route": []
+      },
+      {
+        "time_s": 135.0,
+        "action": "recover",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "passed",
+        "decision": {
+          "risk_clear": true,
+          "return_feasible": true,
+          "route_valid": true,
+          "task_valid": true
+        },
+        "route": []
+      },
+      {
+        "time_s": 150.0,
+        "action": "recover",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "passed",
+        "decision": {
+          "risk_clear": true,
+          "return_feasible": true,
+          "route_valid": true,
+          "task_valid": true
+        },
+        "route": []
+      },
+      {
+        "time_s": 165.0,
+        "action": "recover",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "passed",
+        "decision": {
+          "risk_clear": true,
+          "return_feasible": true,
+          "route_valid": true,
+          "task_valid": true
+        },
+        "route": []
+      },
+      {
+        "time_s": 180.0,
+        "action": "recover",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "passed",
+        "decision": {
+          "risk_clear": true,
+          "return_feasible": true,
+          "route_valid": true,
+          "task_valid": true
+        },
+        "route": []
+      },
+      {
+        "time_s": 195.0,
+        "action": "recover",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "passed",
+        "decision": {
+          "risk_clear": true,
+          "return_feasible": true,
+          "route_valid": true,
+          "task_valid": true
+        },
+        "route": []
+      },
+      {
+        "time_s": 210.0,
+        "action": "recover",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "passed",
+        "decision": {
+          "risk_clear": true,
+          "return_feasible": true,
+          "route_valid": true,
+          "task_valid": true
+        },
+        "route": []
+      },
+      {
+        "time_s": 225.0,
+        "action": "recover",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "passed",
+        "decision": {
+          "risk_clear": true,
+          "return_feasible": true,
+          "route_valid": true,
+          "task_valid": true
+        },
+        "route": []
+      },
+      {
+        "time_s": 240.0,
+        "action": "recover",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "passed",
+        "decision": {
+          "risk_clear": true,
+          "return_feasible": true,
+          "route_valid": true,
+          "task_valid": true
+        },
+        "route": []
+      }
+    ],
+    "cycles": [
+      {
+        "time": 0.0,
+        "phase": "avoidance_pending_clearance",
+        "steps": 90,
+        "xte_m": 146.96935365930926,
+        "course_rad": 0.6621516212105494,
+        "pending": [
+          "head"
+        ],
+        "choice": "route_01_01"
+      },
+      {
+        "time": 90.0,
+        "phase": "route_recovery",
+        "steps": 15,
+        "xte_m": 180.31055676232316,
+        "course_rad": 0.5197485402601916,
+        "pending": [],
+        "choice": "route_02_00"
+      },
+      {
+        "time": 105.0,
+        "phase": "route_recovery",
+        "steps": 15,
+        "xte_m": 198.07426449852613,
+        "course_rad": 0.11255672204666611,
+        "pending": [],
+        "choice": "route_02_00"
+      },
+      {
+        "time": 120.0,
+        "phase": "route_recovery",
+        "steps": 15,
+        "xte_m": 193.50947352085547,
+        "course_rad": 0.3171564419948991,
+        "pending": [],
+        "choice": "route_02_00"
+      },
+      {
+        "time": 135.0,
+        "phase": "route_recovery",
+        "steps": 15,
+        "xte_m": 170.63122469034974,
+        "course_rad": 0.6538264874105248,
+        "pending": [],
+        "choice": "hold"
+      },
+      {
+        "time": 150.0,
+        "phase": "route_recovery",
+        "steps": 15,
+        "xte_m": 138.71297303684568,
+        "course_rad": 0.8088797689957268,
+        "pending": [],
+        "choice": "route_00_00"
+      },
+      {
+        "time": 165.0,
+        "phase": "route_recovery",
+        "steps": 15,
+        "xte_m": 99.71722625645855,
+        "course_rad": 0.9375951903822477,
+        "pending": [],
+        "choice": "route_01_00"
+      },
+      {
+        "time": 180.0,
+        "phase": "route_recovery",
+        "steps": 15,
+        "xte_m": 61.68399921123202,
+        "course_rad": 0.7434574785685983,
+        "pending": [],
+        "choice": "route_00_00"
+      },
+      {
+        "time": 195.0,
+        "phase": "route_recovery",
+        "steps": 15,
+        "xte_m": 29.49994402267747,
+        "course_rad": 0.5412109389826734,
+        "pending": [],
+        "choice": "route_01_00"
+      },
+      {
+        "time": 210.0,
+        "phase": "route_recovery",
+        "steps": 15,
+        "xte_m": 9.479117809267773,
+        "course_rad": 0.2738865367416108,
+        "pending": [],
+        "choice": "route_00_00"
+      },
+      {
+        "time": 225.0,
+        "phase": "route_recovery",
+        "steps": 15,
+        "xte_m": 0.475775372710342,
+        "course_rad": 0.11062627686861637,
+        "pending": [],
+        "choice": "route_00_00"
+      },
+      {
+        "time": 240.0,
+        "phase": "route_rejoined",
+        "steps": 15,
+        "xte_m": 3.212438884478572,
+        "course_rad": 0.002001442665733766,
+        "pending": [],
+        "choice": "route_00_00"
+      }
+    ]
+  },
+  "renewed_risk": {
+    "status": "review_halt",
+    "reason": "fresh_plan_or_clearance_requires_review",
+    "end_s": 105.0,
+    "min_gap_m": 95.54081155730121,
+    "peak_m": 180.31055676232316,
+    "events": [
+      {
+        "time_s": 90.0,
+        "action": "recover",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "passed",
+        "decision": {
+          "risk_clear": true,
+          "return_feasible": true,
+          "route_valid": true,
+          "task_valid": true
+        },
+        "route": []
+      },
+      {
+        "time_s": 105.0,
+        "action": "interrupt",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "fresh_plan_or_clearance_requires_review",
+        "decision": null,
+        "route": []
+      }
+    ],
+    "cycles": [
+      {
+        "time": 0.0,
+        "phase": "avoidance_pending_clearance",
+        "steps": 90,
+        "xte_m": 146.96935365930926,
+        "course_rad": 0.6621516212105494,
+        "pending": [
+          "head"
+        ],
+        "choice": "route_01_01"
+      },
+      {
+        "time": 90.0,
+        "phase": "route_recovery",
+        "steps": 15,
+        "xte_m": 180.31055676232316,
+        "course_rad": 0.5197485402601916,
+        "pending": [],
+        "choice": "route_02_00"
+      },
+      {
+        "time": 105.0,
+        "phase": "recovery_suspended",
+        "steps": 0,
+        "xte_m": 180.31055676232316,
+        "course_rad": 0.5197485402601916,
+        "pending": [],
+        "choice": null
+      }
+    ]
+  },
+  "budget": {
+    "status": "review_halt",
+    "reason": "failed:task_valid",
+    "end_s": 90.0,
+    "min_gap_m": 95.54081155730121,
+    "peak_m": 146.96935365930926,
+    "events": [
+      {
+        "time_s": 90.0,
+        "action": "task_review",
+        "revision": [
+          1,
+          1
+        ],
+        "reason": "failed:task_valid",
+        "decision": {
+          "risk_clear": true,
+          "return_feasible": true,
+          "route_valid": true,
+          "task_valid": false
+        },
+        "route": []
+      }
+    ],
+    "cycles": [
+      {
+        "time": 0.0,
+        "phase": "avoidance_pending_clearance",
+        "steps": 90,
+        "xte_m": 146.96935365930926,
+        "course_rad": 0.6621516212105494,
+        "pending": [
+          "head"
+        ],
+        "choice": "route_01_01"
+      },
+      {
+        "time": 90.0,
+        "phase": "recovery_suspended",
+        "steps": 0,
+        "xte_m": 146.96935365930926,
+        "course_rad": 0.6621516212105494,
+        "pending": [],
+        "choice": null
+      }
+    ]
+  },
+  "missing": {
+    "status": "review_halt",
+    "reason": "missing_or_stale_evidence",
+    "end_s": 90.0,
+    "min_gap_m": 95.54081155730121,
+    "peak_m": 146.96935365930926,
+    "events": [
+      {
+        "time_s": 90.0,
+        "action": "review",
+        "revision": null,
+        "reason": "missing_or_stale_evidence",
+        "decision": null,
+        "route": []
+      }
+    ],
+    "cycles": [
+      {
+        "time": 0.0,
+        "phase": "avoidance_pending_clearance",
+        "steps": 90,
+        "xte_m": 146.96935365930926,
+        "course_rad": 0.6621516212105494,
+        "pending": [
+          "head"
+        ],
+        "choice": "route_01_01"
+      }
+    ]
+  },
+  "detour": {
+    "status": "cycle_budget_completed",
+    "reason": "cycle_budget",
+    "end_s": 20.0,
+    "min_gap_m": 999.9390810729249,
+    "peak_m": 6.465327425234271,
+    "events": [
+      {
+        "time_s": 5.0,
+        "action": "global_replan",
+        "revision": [
+          1,
+          2
+        ],
+        "reason": "revision_changed",
+        "decision": null,
+        "route": [
+          [
+            22.499999999970417,
+            0.0
+          ],
+          [
+            1500.0,
+            0.0
+          ]
+        ]
+      }
+    ],
+    "cycles": [
+      {
+        "time": 0.0,
+        "phase": "route_tracking",
+        "steps": 5,
+        "xte_m": 6.465327425234271,
+        "course_rad": 0.2914567944778672,
+        "pending": [],
+        "choice": "hold"
+      },
+      {
+        "time": 5.0,
+        "phase": "route_tracking",
+        "steps": 5,
+        "xte_m": 0.0,
+        "course_rad": 0.0,
+        "pending": [],
+        "choice": "hold"
+      },
+      {
+        "time": 10.0,
+        "phase": "route_tracking",
+        "steps": 5,
+        "xte_m": 0.0,
+        "course_rad": 0.0,
+        "pending": [],
+        "choice": "hold"
+      },
+      {
+        "time": 15.0,
+        "phase": "route_tracking",
+        "steps": 5,
+        "xte_m": 1.4210854715202004e-14,
+        "course_rad": 0.0,
+        "pending": [],
+        "choice": "hold"
+      }
+    ]
+  },
+  "blocked": {
+    "status": "review_halt",
+    "reason": "global_replan_failed",
+    "end_s": 5.0,
+    "min_gap_m": 999.9390810729249,
+    "peak_m": 6.465327425234271,
+    "events": [
+      {
+        "time_s": 5.0,
+        "action": "task_review",
+        "revision": [
+          1,
+          2
+        ],
+        "reason": "global_replan_failed",
+        "decision": null,
+        "route": []
+      }
+    ],
+    "cycles": [
+      {
+        "time": 0.0,
+        "phase": "route_tracking",
+        "steps": 5,
+        "xte_m": 6.465327425234271,
+        "course_rad": 0.2914567944778672,
+        "pending": [],
+        "choice": "hold"
+      }
+    ]
+  },
+  "stale": {
+    "status": "review_halt",
+    "reason": "missing_or_stale_evidence",
+    "end_s": 5.0,
+    "min_gap_m": null,
+    "peak_m": 1.7763568394002505e-15,
+    "events": [
+      {
+        "time_s": 5.0,
+        "action": "review",
+        "revision": null,
+        "reason": "missing_or_stale_evidence",
+        "decision": null,
+        "route": []
+      }
+    ],
+    "cycles": [
+      {
+        "time": 0.0,
+        "phase": "route_tracking",
+        "steps": 5,
+        "xte_m": 0.0,
+        "course_rad": 0.0,
+        "pending": [],
+        "choice": "hold"
+      }
+    ]
+  }
+}

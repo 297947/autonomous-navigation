@@ -1,0 +1,489 @@
+{
+  "status": "synthetic_and_conditional_model_fixtures_not_operational_validation",
+  "policy": {
+    "fore_length_factor": 0.25,
+    "aft_length_factor": 0.1,
+    "port_beam_factor": 0.25,
+    "starboard_beam_factor": 0.5,
+    "response_time_s": 2,
+    "turn_radius_factor": 0.05
+  },
+  "configuration": {
+    "horizon_s": 10,
+    "max_segment_s": 10,
+    "max_observation_age_s": 5,
+    "covariance_scale": 2,
+    "max_heading_change_rad": 2,
+    "separation_tolerance_m": 1e-08
+  },
+  "case_count": 10,
+  "matched_cases": 10,
+  "cases": [
+    {
+      "case": "parallel",
+      "expected": [
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window"
+      ],
+      "actual": [
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window"
+      ],
+      "matches": true,
+      "screen": {
+        "target_id": "parallel",
+        "hull": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 10.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "own_domain": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 6.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "expanded_own_domain": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 6.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "target_covariance_scope": "explicit_or_unavailable"
+      },
+      "combined": "no_nominal_conflict_in_window"
+    },
+    {
+      "case": "uncertain",
+      "expected": [
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window",
+        "potential_conflict"
+      ],
+      "actual": [
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window",
+        "potential_conflict"
+      ],
+      "matches": true,
+      "screen": {
+        "target_id": "uncertain",
+        "hull": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 10.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "own_domain": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 6.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "expanded_own_domain": {
+          "status": "potential_conflict",
+          "reason": "continuous_axis_separation_not_established",
+          "minimum_axis_gap_bound_m": -2.0,
+          "first_possible_segment_start_s": 0,
+          "circular_fallback_segments": 0
+        },
+        "target_covariance_scope": "explicit_or_unavailable"
+      },
+      "combined": "potential_conflict"
+    },
+    {
+      "case": "no_heading",
+      "expected": [
+        "no_nominal_conflict_in_window",
+        "potential_conflict",
+        "potential_conflict"
+      ],
+      "actual": [
+        "no_nominal_conflict_in_window",
+        "potential_conflict",
+        "potential_conflict"
+      ],
+      "matches": true,
+      "screen": {
+        "target_id": "no_heading",
+        "hull": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 2.5596934910894493,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 1
+        },
+        "own_domain": {
+          "status": "potential_conflict",
+          "reason": "continuous_axis_separation_not_established",
+          "minimum_axis_gap_bound_m": -1.4403065089105507,
+          "first_possible_segment_start_s": 0,
+          "circular_fallback_segments": 1
+        },
+        "expanded_own_domain": {
+          "status": "potential_conflict",
+          "reason": "continuous_axis_separation_not_established",
+          "minimum_axis_gap_bound_m": -1.4403065089105507,
+          "first_possible_segment_start_s": 0,
+          "circular_fallback_segments": 1
+        },
+        "target_covariance_scope": "explicit_or_unavailable"
+      },
+      "combined": "potential_conflict"
+    },
+    {
+      "case": "no_error",
+      "expected": [
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window",
+        "unknown"
+      ],
+      "actual": [
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window",
+        "unknown"
+      ],
+      "matches": true,
+      "screen": {
+        "target_id": "no_error",
+        "hull": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 293.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "own_domain": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 289.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "expanded_own_domain": {
+          "status": "unknown",
+          "reason": "missing_uncertainty_or_invalid_segment",
+          "minimum_axis_gap_bound_m": null,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "target_covariance_scope": "explicit_or_unavailable"
+      },
+      "combined": "unknown"
+    },
+    {
+      "case": "crossing",
+      "expected": [
+        "potential_conflict",
+        "potential_conflict",
+        "potential_conflict"
+      ],
+      "actual": [
+        "potential_conflict",
+        "potential_conflict",
+        "potential_conflict"
+      ],
+      "matches": true,
+      "screen": {
+        "target_id": "crossing",
+        "hull": {
+          "status": "potential_conflict",
+          "reason": "continuous_axis_separation_not_established",
+          "minimum_axis_gap_bound_m": -39.0,
+          "first_possible_segment_start_s": 0,
+          "circular_fallback_segments": 0
+        },
+        "own_domain": {
+          "status": "potential_conflict",
+          "reason": "continuous_axis_separation_not_established",
+          "minimum_axis_gap_bound_m": -43.0,
+          "first_possible_segment_start_s": 0,
+          "circular_fallback_segments": 0
+        },
+        "expanded_own_domain": {
+          "status": "potential_conflict",
+          "reason": "continuous_axis_separation_not_established",
+          "minimum_axis_gap_bound_m": -43.0,
+          "first_possible_segment_start_s": 0,
+          "circular_fallback_segments": 0
+        },
+        "target_covariance_scope": "explicit_or_unavailable"
+      },
+      "combined": "potential_conflict"
+    },
+    {
+      "case": "missing_hull",
+      "expected": [
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "actual": [
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "matches": true,
+      "screen": {
+        "target_id": "missing_hull",
+        "hull": {
+          "status": "unknown",
+          "reason": "missing_hull_envelope",
+          "minimum_axis_gap_bound_m": null,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "own_domain": {
+          "status": "unknown",
+          "reason": "missing_hull_envelope",
+          "minimum_axis_gap_bound_m": null,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "expanded_own_domain": {
+          "status": "unknown",
+          "reason": "missing_hull_envelope",
+          "minimum_axis_gap_bound_m": null,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "target_covariance_scope": "explicit_or_unavailable"
+      },
+      "combined": "unknown"
+    },
+    {
+      "case": "stale",
+      "expected": [
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "actual": [
+        "unknown",
+        "unknown",
+        "unknown"
+      ],
+      "matches": true,
+      "screen": {
+        "target_id": "stale",
+        "hull": {
+          "status": "unknown",
+          "reason": "stale_or_future_path",
+          "minimum_axis_gap_bound_m": null,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "own_domain": {
+          "status": "unknown",
+          "reason": "stale_or_future_path",
+          "minimum_axis_gap_bound_m": null,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "expanded_own_domain": {
+          "status": "unknown",
+          "reason": "stale_or_future_path",
+          "minimum_axis_gap_bound_m": null,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "target_covariance_scope": "explicit_or_unavailable"
+      },
+      "combined": "unknown"
+    },
+    {
+      "case": "ahead",
+      "expected": [
+        "no_nominal_conflict_in_window",
+        "potential_conflict",
+        "potential_conflict"
+      ],
+      "actual": [
+        "no_nominal_conflict_in_window",
+        "potential_conflict",
+        "potential_conflict"
+      ],
+      "matches": true,
+      "screen": {
+        "target_id": "ahead",
+        "hull": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 32.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "own_domain": {
+          "status": "potential_conflict",
+          "reason": "continuous_axis_separation_not_established",
+          "minimum_axis_gap_bound_m": -11.0,
+          "first_possible_segment_start_s": 0,
+          "circular_fallback_segments": 0
+        },
+        "expanded_own_domain": {
+          "status": "potential_conflict",
+          "reason": "continuous_axis_separation_not_established",
+          "minimum_axis_gap_bound_m": -11.0,
+          "first_possible_segment_start_s": 0,
+          "circular_fallback_segments": 0
+        },
+        "target_covariance_scope": "explicit_or_unavailable"
+      },
+      "combined": "potential_conflict"
+    },
+    {
+      "case": "astern",
+      "expected": [
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window"
+      ],
+      "actual": [
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window"
+      ],
+      "matches": true,
+      "screen": {
+        "target_id": "astern",
+        "hull": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 32.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "own_domain": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 28.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "expanded_own_domain": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 28.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "target_covariance_scope": "explicit_or_unavailable"
+      },
+      "combined": "no_nominal_conflict_in_window"
+    },
+    {
+      "case": "p51_cv",
+      "expected": [
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window"
+      ],
+      "actual": [
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window",
+        "no_nominal_conflict_in_window"
+      ],
+      "matches": true,
+      "screen": {
+        "target_id": "p51_cv",
+        "hull": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 43.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "own_domain": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 39.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "expanded_own_domain": {
+          "status": "no_nominal_conflict_in_window",
+          "reason": "conditional_chord_separation",
+          "minimum_axis_gap_bound_m": 39.0,
+          "first_possible_segment_start_s": null,
+          "circular_fallback_segments": 0
+        },
+        "target_covariance_scope": "unavailable"
+      },
+      "combined": "no_nominal_conflict_in_window"
+    }
+  ],
+  "parallel_comparison": {
+    "p50_circle_status": "potential_conflict",
+    "oriented_hull_status": "no_nominal_conflict_in_window",
+    "oriented_hull_axis_gap_m": 10.0
+  },
+  "speed_sizing": [
+    {
+      "speed_mps": 2,
+      "fore_m": 38.0,
+      "aft_m": 24.0,
+      "port_m": 8.0,
+      "starboard_m": 10.0
+    },
+    {
+      "speed_mps": 4,
+      "fore_m": 54.0,
+      "aft_m": 24.0,
+      "port_m": 8.0,
+      "starboard_m": 10.0
+    },
+    {
+      "speed_mps": 6,
+      "fore_m": 78.0,
+      "aft_m": 24.0,
+      "port_m": 8.0,
+      "starboard_m": 10.0
+    }
+  ],
+  "conditional_cargo_model_interface": [
+    {
+      "profile_id": "salt_fixture",
+      "water_domain": "seawater",
+      "resistance_h_over_t": null,
+      "draft_m": 3.0,
+      "water_density_kg_m3": 1025.0,
+      "assumed_loa_m": 51.5,
+      "assumed_maximum_beam_m": 9,
+      "synthetic_braking_deceleration_mps2": 0.5,
+      "synthetic_turn_radius_m": 50,
+      "speed_mps": 4.5,
+      "fore_extent_m": 67.875,
+      "mmg_final_position_m": [
+        44.9999999998848,
+        0.0
+      ],
+      "fixture_expected_clear": true
+    },
+    {
+      "profile_id": "fresh_shallow_fixture",
+      "water_domain": "freshwater",
+      "resistance_h_over_t": 1.2,
+      "draft_m": 3.0749999999999997,
+      "water_density_kg_m3": 1000.0,
+      "assumed_loa_m": 51.5,
+      "assumed_maximum_beam_m": 9,
+      "synthetic_braking_deceleration_mps2": 0.3,
+      "synthetic_turn_radius_m": 50,
+      "speed_mps": 4.5,
+      "fore_extent_m": 81.375,
+      "mmg_final_position_m": [
+        44.999999999860265,
+        0.0
+      ],
+      "fixture_expected_clear": true
+    }
+  ]
+}

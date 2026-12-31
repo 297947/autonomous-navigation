@@ -1,0 +1,1103 @@
+{
+  "casadi": "3.7.2",
+  "servo": {
+    "rudder_tau_s": 2.0,
+    "shaft_tau_s": 4.0,
+    "source": "P6.4 synthetic lag sensitivity, not vessel measurements",
+    "saturated": true
+  },
+  "baseline": "p662_blocking.json",
+  "pairs": [
+    {
+      "case": "slow",
+      "width_m": 200,
+      "initial": {
+        "iterations": 35,
+        "bank_m": 11.776226566253662,
+        "min_gap_m": 19.736925639377485,
+        "reserve_m": 19.126788772466064,
+        "moves": 23
+      },
+      "reason": "no_preference_without_external_review"
+    },
+    {
+      "case": "head",
+      "width_m": 320,
+      "initial": {
+        "iterations": 31,
+        "bank_m": 14.124429690441303,
+        "min_gap_m": 39.25940505177556,
+        "reserve_m": 37.825325178864375,
+        "moves": 23
+      },
+      "fresh": {
+        "iterations": 25,
+        "bank_m": 27.160855559276754,
+        "min_gap_m": 30.014496673780844,
+        "reserve_m": 28.08800299259964,
+        "moves": 34
+      },
+      "shifted": {
+        "iterations": 24,
+        "bank_m": 27.16085556030184,
+        "min_gap_m": 30.014496674801528,
+        "reserve_m": 28.08800299259964,
+        "moves": 34
+      }
+    },
+    {
+      "case": "cross",
+      "width_m": 340,
+      "initial": {
+        "iterations": 36,
+        "bank_m": 9.067817840455604,
+        "min_gap_m": 36.187117080482196,
+        "reserve_m": 29.070039588865868,
+        "moves": 34
+      },
+      "fresh": {
+        "iterations": 35,
+        "bank_m": 12.213595519891427,
+        "min_gap_m": 40.01749342058179,
+        "reserve_m": 30.59877186286192,
+        "moves": 34
+      },
+      "shifted": {
+        "iterations": 25,
+        "bank_m": 12.213595753901217,
+        "min_gap_m": 40.017493370585306,
+        "reserve_m": 30.59877186286192,
+        "moves": 34
+      }
+    }
+  ],
+  "rolling": [
+    {
+      "width_m": 200,
+      "baseline_end_s": 0.0,
+      "baseline_peak_m": 0.0,
+      "attempts": 2,
+      "warm_attempts": 0,
+      "verified_long": 0,
+      "distance_m": 140,
+      "slow": false,
+      "status": "review_halt",
+      "reason": "no verified lateral preview",
+      "end_s": 0.0,
+      "final_speed_mps": 4.5,
+      "min_hull_gap_m": null,
+      "peak_m": 0.0,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [
+            [
+              "route_06_00",
+              "bank veto"
+            ],
+            [
+              "route_08_01",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ],
+            [
+              "route_07_00",
+              "bank veto"
+            ],
+            [
+              "route_08_00",
+              "bank veto"
+            ],
+            [
+              "route_06_00@100s",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ],
+            [
+              "route_06_00@100s",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ]
+          ],
+          "following": {
+            "room_m": 86.72550784648149,
+            "screen_s": 56,
+            "closure_m": 87.50937575216415,
+            "veto": "insufficient room before speed match"
+          },
+          "preferred_m": 1.142012727715155,
+          "attempts": [
+            {
+              "block_s": 4,
+              "warm": false,
+              "reason": "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            },
+            {
+              "block_s": 2,
+              "warm": false,
+              "reason": "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            }
+          ],
+          "temporary": {
+            "mode": "minimum_shaft",
+            "target_mps": 2.5,
+            "surge_mps": 4.5,
+            "terminal_mps": 3.2927764324001783,
+            "shaft_rps": 1.4318167771446149,
+            "minimum_lead_m": -37.62046193254082,
+            "veto": "predicted pass in follow-only mode"
+          }
+        }
+      ]
+    },
+    {
+      "width_m": 200,
+      "baseline_end_s": 110.0,
+      "baseline_peak_m": 10.672643603038155,
+      "attempts": 2,
+      "warm_attempts": 0,
+      "verified_long": 0,
+      "distance_m": 300,
+      "slow": false,
+      "status": "review_halt",
+      "reason": "no verified lateral preview",
+      "end_s": 110.0,
+      "final_speed_mps": 3.6639317137014666,
+      "min_hull_gap_m": 98.99055181996056,
+      "peak_m": 10.672643603038155,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [],
+          "following": {
+            "room_m": 246.72550784648152,
+            "screen_s": 431,
+            "closure_m": 211.38454750567416,
+            "mode": "minimum_shaft",
+            "target_mps": 2.5,
+            "surge_mps": 4.5,
+            "terminal_mps": 3.2927764324001783,
+            "shaft_rps": 1.4318167771446149,
+            "minimum_lead_m": 122.37953806745918,
+            "reserve_m": 25.097459576932984,
+            "min_gap_m": 36.661838177631836,
+            "guide": "route_01_00"
+          },
+          "mode": "follow",
+          "bank_m": 71.38039399177964,
+          "min_gap_m": 36.661838177631836,
+          "reserve_m": 25.097459576932984
+        },
+        {
+          "time_s": 10.0,
+          "rejected": [],
+          "following": {
+            "room_m": 227.28160622869393,
+            "screen_s": 421,
+            "closure_m": 191.9406458878866,
+            "mode": "minimum_shaft",
+            "target_mps": 2.5,
+            "surge_mps": 4.357928520483958,
+            "terminal_mps": 3.2268948516718807,
+            "shaft_rps": 1.4318167771446149,
+            "minimum_lead_m": 114.78623482395096,
+            "reserve_m": 23.625493893895452,
+            "min_gap_m": 29.577929396736437,
+            "guide": "hold"
+          },
+          "mode": "follow",
+          "bank_m": 71.38039399177964,
+          "min_gap_m": 29.577929396736437,
+          "reserve_m": 23.625493893895452
+        },
+        {
+          "time_s": 20.0,
+          "rejected": [],
+          "following": {
+            "room_m": 209.66160676937864,
+            "screen_s": 411,
+            "closure_m": 174.3206464285713,
+            "mode": "minimum_shaft",
+            "target_mps": 2.5,
+            "surge_mps": 4.169533492372743,
+            "terminal_mps": 3.1667547468799087,
+            "shaft_rps": 1.4318167771446149,
+            "minimum_lead_m": 107.82251256350162,
+            "reserve_m": 22.595632763385396,
+            "min_gap_m": 23.071273885231506,
+            "guide": "hold"
+          },
+          "mode": "follow",
+          "bank_m": 71.38039399177964,
+          "min_gap_m": 23.071273885231506,
+          "reserve_m": 22.595632763385396
+        },
+        {
+          "time_s": 30.0,
+          "rejected": [],
+          "following": {
+            "room_m": 193.80480894575453,
+            "screen_s": 401,
+            "closure_m": 158.46384860494732,
+            "mode": "minimum_shaft",
+            "target_mps": 2.5,
+            "surge_mps": 4.006106459662638,
+            "terminal_mps": 3.1117645649991927,
+            "shaft_rps": 1.4318167771446149,
+            "minimum_lead_m": 101.43398171692837,
+            "reserve_m": 17.05429006546958,
+            "min_gap_m": 17.094045545728697,
+            "guide": "hold"
+          },
+          "mode": "follow",
+          "bank_m": 71.38039399177964,
+          "min_gap_m": 17.094045545728697,
+          "reserve_m": 17.05429006546958
+        },
+        {
+          "time_s": 40.0,
+          "rejected": [],
+          "following": {
+            "room_m": 179.46571887471725,
+            "screen_s": 391,
+            "closure_m": 144.12475853390993,
+            "mode": "minimum_shaft",
+            "target_mps": 2.5,
+            "surge_mps": 3.8647784904137605,
+            "terminal_mps": 3.0614072142612048,
+            "shaft_rps": 1.4318167771446149,
+            "minimum_lead_m": 95.57178547662272,
+            "reserve_m": 11.599626922752165,
+            "min_gap_m": 11.60295195938933,
+            "guide": "hold"
+          },
+          "mode": "follow",
+          "bank_m": 71.38039399177964,
+          "min_gap_m": 11.60295195938933,
+          "reserve_m": 11.599626922752165
+        },
+        {
+          "time_s": 50.0,
+          "rejected": [],
+          "following": {
+            "room_m": 166.45293264449737,
+            "screen_s": 381,
+            "closure_m": 131.11197230368998,
+            "mode": "minimum_shaft",
+            "target_mps": 2.5,
+            "surge_mps": 3.7403623849866787,
+            "terminal_mps": 3.015228690403135,
+            "shaft_rps": 1.4318167771446149,
+            "minimum_lead_m": 90.19191396105327,
+            "reserve_m": 6.558450118131539,
+            "min_gap_m": 6.558727518426544,
+            "guide": "hold"
+          },
+          "mode": "follow",
+          "bank_m": 71.38039399177964,
+          "min_gap_m": 6.558727518426544,
+          "reserve_m": 6.558450118131539
+        },
+        {
+          "time_s": 60.0,
+          "rejected": [],
+          "following": {
+            "room_m": 154.6108833946207,
+            "screen_s": 371,
+            "closure_m": 119.26992305381327,
+            "mode": "minimum_shaft",
+            "target_mps": 2.5,
+            "surge_mps": 3.6302395721727954,
+            "terminal_mps": 2.97278156983178,
+            "shaft_rps": 1.4318167771446149,
+            "minimum_lead_m": 85.25472462606706,
+            "reserve_m": 1.9260136412023385,
+            "min_gap_m": 1.9260367313218154,
+            "guide": "hold"
+          },
+          "mode": "follow",
+          "bank_m": 71.38039399177964,
+          "min_gap_m": 1.9260367313218154,
+          "reserve_m": 1.9260136412023385
+        },
+        {
+          "time_s": 70.0,
+          "rejected": [],
+          "following": {
+            "room_m": 143.8075939601901,
+            "screen_s": 361,
+            "closure_m": 108.46663361938272,
+            "mode": "minimum_shaft",
+            "target_mps": 2.5,
+            "surge_mps": 3.5322941170315927,
+            "terminal_mps": 2.9335700544526637,
+            "shaft_rps": 1.4318167771446149,
+            "minimum_lead_m": 80.72553256084154,
+            "veto": "traffic veto: potential_conflict"
+          },
+          "preferred_m": 4.669241672960158,
+          "mode": "lateral",
+          "shaft_scale": 1.0,
+          "guide": "route_01_00",
+          "min_gap_m": 5.2475504750522575,
+          "reserve_m": 4.669241672960158,
+          "bank_m": 12.919809535971055
+        },
+        {
+          "time_s": 80.0,
+          "rejected": [],
+          "preferred_m": 6.477889465273847,
+          "mode": "lateral",
+          "shaft_scale": 1.0,
+          "guide": "route_01_00",
+          "min_gap_m": 7.080781995602756,
+          "reserve_m": 6.477889465273847,
+          "bank_m": 6.5842390392118375
+        },
+        {
+          "time_s": 90.0,
+          "rejected": [
+            [
+              "route_01_00",
+              "bank veto"
+            ]
+          ],
+          "preferred_m": 8.611210045543984,
+          "mode": "lateral",
+          "shaft_scale": 1.0,
+          "guide": "route_01_01",
+          "min_gap_m": 13.555154706913989,
+          "reserve_m": 13.1563336252973,
+          "bank_m": 3.9142007235800094
+        },
+        {
+          "time_s": 100.0,
+          "rejected": [
+            [
+              "route_01_00",
+              "bank veto"
+            ],
+            [
+              "hold",
+              "bank veto"
+            ],
+            [
+              "route_01_01",
+              "bank veto"
+            ],
+            [
+              "route_02_00",
+              "bank veto"
+            ],
+            [
+              "route_02_01",
+              "bank veto"
+            ],
+            [
+              "route_04_01",
+              "bank veto"
+            ],
+            [
+              "route_04_00",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ],
+            [
+              "route_03_00",
+              "bank veto"
+            ],
+            [
+              "route_06_01",
+              "bank veto"
+            ],
+            [
+              "route_03_01",
+              "bank veto"
+            ],
+            [
+              "route_08_01",
+              "bank veto"
+            ],
+            [
+              "route_06_00",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ],
+            [
+              "route_08_00",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ],
+            [
+              "route_05_01",
+              "bank veto"
+            ],
+            [
+              "route_05_00",
+              "bank veto"
+            ],
+            [
+              "route_07_01",
+              "bank veto"
+            ],
+            [
+              "route_07_00",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ],
+            [
+              "route_01_00@0.95",
+              "bank veto"
+            ],
+            [
+              "route_01_00@0.85",
+              "bank veto"
+            ],
+            [
+              "hold@0.95",
+              "bank veto"
+            ]
+          ],
+          "preferred_m": 11.151512021962823,
+          "mode": "lateral",
+          "shaft_scale": 0.85,
+          "guide": "hold",
+          "min_gap_m": 17.874287952182208,
+          "reserve_m": 14.571950709732487,
+          "bank_m": 0.2807878502736685
+        },
+        {
+          "time_s": 110.0,
+          "rejected": [
+            [
+              "route_01_00",
+              "bank veto"
+            ],
+            [
+              "route_01_01",
+              "bank veto"
+            ],
+            [
+              "hold",
+              "bank veto"
+            ],
+            [
+              "route_02_00",
+              "bank veto"
+            ],
+            [
+              "route_02_01",
+              "bank veto"
+            ],
+            [
+              "route_04_01",
+              "bank veto"
+            ],
+            [
+              "route_04_00",
+              "bank veto"
+            ],
+            [
+              "route_06_01",
+              "bank veto"
+            ],
+            [
+              "route_08_01",
+              "bank veto"
+            ],
+            [
+              "route_03_00",
+              "bank veto"
+            ],
+            [
+              "route_03_01",
+              "bank veto"
+            ],
+            [
+              "route_06_00",
+              "bank veto"
+            ],
+            [
+              "route_08_00",
+              "bank veto"
+            ],
+            [
+              "route_05_01",
+              "bank veto"
+            ],
+            [
+              "route_05_00",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ],
+            [
+              "route_07_01",
+              "bank veto"
+            ],
+            [
+              "route_07_00",
+              "bank veto"
+            ],
+            [
+              "route_01_01@0.95",
+              "bank veto"
+            ],
+            [
+              "route_01_01@0.85",
+              "bank veto"
+            ],
+            [
+              "route_01_00@100s",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ],
+            [
+              "route_01_00@100s",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ]
+          ],
+          "preferred_m": 14.64671495520917,
+          "attempts": [
+            {
+              "block_s": 4,
+              "warm": false,
+              "reason": "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            },
+            {
+              "block_s": 2,
+              "warm": false,
+              "reason": "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width_m": 200,
+      "baseline_end_s": 100.0,
+      "baseline_peak_m": 16.338745774452892,
+      "attempts": 3,
+      "warm_attempts": 1,
+      "verified_long": 1,
+      "distance_m": 400,
+      "slow": true,
+      "status": "review_halt",
+      "reason": "no verified lateral preview",
+      "end_s": 100.0,
+      "final_speed_mps": 3.6868455217993397,
+      "min_hull_gap_m": 170.6918746317478,
+      "peak_m": 16.338745774452892,
+      "active": [
+        "B"
+      ],
+      "trace": [
+        {
+          "time_s": 0.0,
+          "rejected": [],
+          "following": {
+            "room_m": 346.7255078464815,
+            "screen_s": 431,
+            "closure_m": 211.38454750567416,
+            "mode": "minimum_shaft",
+            "target_mps": 2.5,
+            "surge_mps": 4.5,
+            "terminal_mps": 3.2927764324001783,
+            "shaft_rps": 1.4318167771446149,
+            "minimum_lead_m": 222.37953806745918,
+            "reserve_m": 56.091266444847236,
+            "min_gap_m": 136.66183817763184,
+            "guide": "hold"
+          },
+          "mode": "follow",
+          "bank_m": 71.38039399177964,
+          "min_gap_m": 136.66183817763184,
+          "reserve_m": 56.091266444847236
+        },
+        {
+          "time_s": 10.0,
+          "rejected": [],
+          "following": {
+            "room_m": 327.28160622869393,
+            "screen_s": 421,
+            "closure_m": 191.9406458878866,
+            "mode": "minimum_shaft",
+            "target_mps": 2.5,
+            "surge_mps": 4.357928520483958,
+            "terminal_mps": 3.2268948516718807,
+            "shaft_rps": 1.4318167771446149,
+            "minimum_lead_m": 214.78623482395096,
+            "reserve_m": 45.98715465843931,
+            "min_gap_m": 129.57792939673644,
+            "guide": "route_00_00"
+          },
+          "mode": "follow",
+          "bank_m": 71.38039399177964,
+          "min_gap_m": 129.57792939673644,
+          "reserve_m": 45.98715465843931
+        },
+        {
+          "time_s": 20.0,
+          "rejected": [],
+          "following": {
+            "room_m": 309.66160676937864,
+            "screen_s": 411,
+            "closure_m": 174.3206464285713,
+            "mode": "minimum_shaft",
+            "target_mps": 2.5,
+            "surge_mps": 4.169533492372743,
+            "terminal_mps": 3.1667547468799087,
+            "shaft_rps": 1.4318167771446149,
+            "minimum_lead_m": 207.82251256350162,
+            "reserve_m": 37.65369948499168,
+            "min_gap_m": 123.0712738852315,
+            "guide": "route_00_00"
+          },
+          "mode": "follow",
+          "bank_m": 71.38039399177964,
+          "min_gap_m": 123.0712738852315,
+          "reserve_m": 37.65369948499168
+        },
+        {
+          "time_s": 30.0,
+          "rejected": [],
+          "following": {
+            "room_m": 293.80480894575453,
+            "screen_s": 401,
+            "closure_m": 158.46384860494732,
+            "mode": "minimum_shaft",
+            "target_mps": 2.5,
+            "surge_mps": 4.006106459662638,
+            "terminal_mps": 3.1117645649991927,
+            "shaft_rps": 1.4318167771446149,
+            "minimum_lead_m": 201.43398171692837,
+            "reserve_m": 29.610259066177463,
+            "min_gap_m": 117.0940455457287,
+            "guide": "route_00_00"
+          },
+          "mode": "follow",
+          "bank_m": 71.38039399177964,
+          "min_gap_m": 117.0940455457287,
+          "reserve_m": 29.610259066177463
+        },
+        {
+          "time_s": 40.0,
+          "rejected": [
+            [
+              "route_01_00",
+              "reserve veto"
+            ]
+          ],
+          "following": {
+            "room_m": 276.96571887471725,
+            "veto": "minimum shaft sustains closing"
+          },
+          "preferred_m": 19.87733209659993,
+          "mode": "lateral",
+          "shaft_scale": 1.0,
+          "guide": "route_01_01",
+          "min_gap_m": 44.171721044133676,
+          "reserve_m": 43.191006875616296,
+          "bank_m": 14.64638902976617
+        },
+        {
+          "time_s": 50.0,
+          "rejected": [],
+          "preferred_m": 5.15434676448109,
+          "mode": "lateral",
+          "shaft_scale": 1.0,
+          "guide": "route_00_01",
+          "min_gap_m": 5.9039880367852575,
+          "reserve_m": 5.15434676448109,
+          "bank_m": 62.87675563825478
+        },
+        {
+          "time_s": 60.0,
+          "rejected": [
+            [
+              "route_01_00",
+              "reserve veto"
+            ]
+          ],
+          "preferred_m": 25.017676156127614,
+          "mode": "lateral",
+          "shaft_scale": 1.0,
+          "guide": "route_01_01",
+          "min_gap_m": 32.81421714056495,
+          "reserve_m": 32.540473075101914,
+          "bank_m": 8.819194834826227
+        },
+        {
+          "time_s": 70.0,
+          "rejected": [
+            [
+              "hold",
+              "reserve veto"
+            ],
+            [
+              "route_01_00",
+              "bank veto"
+            ],
+            [
+              "route_01_01",
+              "reserve veto"
+            ],
+            [
+              "route_02_00",
+              "bank veto"
+            ],
+            [
+              "route_02_01",
+              "bank veto"
+            ],
+            [
+              "route_04_01",
+              "bank veto"
+            ],
+            [
+              "route_04_00",
+              "bank veto"
+            ],
+            [
+              "route_03_00",
+              "bank veto"
+            ],
+            [
+              "route_03_01",
+              "bank veto"
+            ],
+            [
+              "route_06_01",
+              "bank veto"
+            ],
+            [
+              "route_08_01",
+              "bank veto"
+            ],
+            [
+              "route_06_00",
+              "bank veto"
+            ],
+            [
+              "route_08_00",
+              "bank veto"
+            ],
+            [
+              "route_05_01",
+              "bank veto"
+            ],
+            [
+              "route_05_00",
+              "bank veto"
+            ],
+            [
+              "route_07_01",
+              "bank veto"
+            ],
+            [
+              "route_07_00",
+              "bank veto"
+            ]
+          ],
+          "preferred_m": 6.380638590498009,
+          "mode": "lateral",
+          "shaft_scale": 0.95,
+          "guide": "hold",
+          "min_gap_m": 6.537699987800966,
+          "reserve_m": 6.380638590498009,
+          "bank_m": 31.553214970945334
+        },
+        {
+          "time_s": 80.0,
+          "rejected": [
+            [
+              "route_01_00",
+              "bank veto"
+            ],
+            [
+              "hold",
+              "reserve veto"
+            ],
+            [
+              "route_01_01",
+              "bank veto"
+            ],
+            [
+              "route_02_00",
+              "bank veto"
+            ],
+            [
+              "route_02_01",
+              "bank veto"
+            ],
+            [
+              "route_04_00",
+              "bank veto"
+            ],
+            [
+              "route_04_01",
+              "bank veto"
+            ],
+            [
+              "route_03_00",
+              "bank veto"
+            ],
+            [
+              "route_03_01",
+              "bank veto"
+            ],
+            [
+              "route_06_01",
+              "bank veto"
+            ],
+            [
+              "route_08_01",
+              "bank veto"
+            ],
+            [
+              "route_06_00",
+              "bank veto"
+            ],
+            [
+              "route_08_00",
+              "bank veto"
+            ],
+            [
+              "route_05_01",
+              "bank veto"
+            ],
+            [
+              "route_05_00",
+              "bank veto"
+            ],
+            [
+              "route_07_01",
+              "bank veto"
+            ],
+            [
+              "route_07_00",
+              "bank veto"
+            ],
+            [
+              "route_01_00@0.95",
+              "bank veto"
+            ],
+            [
+              "route_01_00@0.85",
+              "bank veto"
+            ],
+            [
+              "hold@0.95",
+              "reserve veto"
+            ],
+            [
+              "hold@0.85",
+              "reserve veto"
+            ]
+          ],
+          "preferred_m": 26.22616085999924,
+          "mode": "lateral",
+          "shaft_scale": 0.95,
+          "guide": "route_01_01",
+          "min_gap_m": 30.112198525366622,
+          "reserve_m": 29.43838734897316,
+          "bank_m": 0.5029407522841893
+        },
+        {
+          "time_s": 90.0,
+          "rejected": [
+            [
+              "route_01_00",
+              "bank veto"
+            ],
+            [
+              "hold",
+              "reserve veto"
+            ],
+            [
+              "route_01_01",
+              "bank veto"
+            ],
+            [
+              "route_02_00",
+              "bank veto"
+            ],
+            [
+              "route_02_01",
+              "bank veto"
+            ],
+            [
+              "route_04_01",
+              "bank veto"
+            ],
+            [
+              "route_04_00",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ],
+            [
+              "route_03_00",
+              "bank veto"
+            ],
+            [
+              "route_06_01",
+              "bank veto"
+            ],
+            [
+              "route_03_01",
+              "bank veto"
+            ],
+            [
+              "route_08_01",
+              "bank veto"
+            ],
+            [
+              "route_06_00",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ],
+            [
+              "route_08_00",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ],
+            [
+              "route_05_01",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ],
+            [
+              "route_05_00",
+              "bank veto"
+            ],
+            [
+              "route_07_01",
+              "bank veto"
+            ],
+            [
+              "route_07_00",
+              "bank veto"
+            ],
+            [
+              "hold@0.95",
+              "reserve veto"
+            ],
+            [
+              "hold@0.85",
+              "reserve veto"
+            ],
+            [
+              "route_01_01@0.95",
+              "bank veto"
+            ],
+            [
+              "route_01_01@0.85",
+              "bank veto"
+            ]
+          ],
+          "preferred_m": 28.05875536115275,
+          "attempts": [
+            {
+              "block_s": 8,
+              "warm": false,
+              "iterations": 47
+            }
+          ],
+          "iterations": 47,
+          "bank_m": 0.010000840494541308,
+          "min_gap_m": 28.977180873772046,
+          "reserve_m": 28.05875536115275,
+          "moves": 23,
+          "mode": "long_preview",
+          "guide": "route_01_00"
+        },
+        {
+          "time_s": 100.0,
+          "rejected": [
+            [
+              "route_01_00",
+              "bank veto"
+            ],
+            [
+              "route_01_01",
+              "bank veto"
+            ],
+            [
+              "hold",
+              "bank veto"
+            ],
+            [
+              "route_02_00",
+              "bank veto"
+            ],
+            [
+              "route_02_01",
+              "bank veto"
+            ],
+            [
+              "route_04_01",
+              "bank veto"
+            ],
+            [
+              "route_04_00",
+              "bank veto"
+            ],
+            [
+              "route_06_01",
+              "bank veto"
+            ],
+            [
+              "route_08_01",
+              "bank veto"
+            ],
+            [
+              "route_06_00",
+              "bank veto"
+            ],
+            [
+              "route_03_00",
+              "bank veto"
+            ],
+            [
+              "route_03_01",
+              "bank veto"
+            ],
+            [
+              "route_08_00",
+              "bank veto"
+            ],
+            [
+              "route_05_01",
+              "bank veto"
+            ],
+            [
+              "route_05_00",
+              "bank veto"
+            ],
+            [
+              "route_07_01",
+              "bank veto"
+            ],
+            [
+              "route_07_00",
+              "bank veto"
+            ],
+            [
+              "route_01_00@100s",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ],
+            [
+              "route_01_00@100s",
+              "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            ]
+          ],
+          "preferred_m": 31.13313969416268,
+          "attempts": [
+            {
+              "block_s": 4,
+              "warm": true,
+              "reason": "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            },
+            {
+              "block_s": 2,
+              "warm": false,
+              "reason": "Solver failed. You may use opti.debug.value to investigate the latest values of variables. return_status is 'Maximum_Iterations_Exceeded'"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

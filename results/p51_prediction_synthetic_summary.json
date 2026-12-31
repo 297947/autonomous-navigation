@@ -1,0 +1,112 @@
+{
+  "status": "synthetic_analytic_truth_not_real_traffic_validation",
+  "observation_times_s": [
+    0,
+    10
+  ],
+  "forecast_offsets_s": [
+    0,
+    10,
+    20,
+    30,
+    40
+  ],
+  "initial_speed_mps": 5,
+  "constant_turn_course_rate_radps": 0.03,
+  "acceleration_mps2": 0.05,
+  "scenarios": [
+    {
+      "scenario": "straight",
+      "models": {
+        "cv": {
+          "used_model": "cv",
+          "endpoint_error_m": 0.0,
+          "mean_displacement_error_m": 0.0,
+          "rmse_m": 0.0,
+          "errors_m": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "ctrv": {
+          "used_model": "ctrv",
+          "endpoint_error_m": 0.0,
+          "mean_displacement_error_m": 0.0,
+          "rmse_m": 0.0,
+          "errors_m": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "constant_turn",
+      "models": {
+        "cv": {
+          "used_model": "cv",
+          "endpoint_error_m": 115.27632077429688,
+          "mean_displacement_error_m": 43.690731650752426,
+          "rmse_m": 60.96242060633635,
+          "errors_m": [
+            0.0,
+            7.48126874263727,
+            29.701198117715798,
+            65.9948706191122,
+            115.27632077429688
+          ]
+        },
+        "ctrv": {
+          "used_model": "ctrv",
+          "endpoint_error_m": 4.0194366942304644e-14,
+          "mean_displacement_error_m": 2.2760144492806704e-14,
+          "rmse_m": 2.658607475875344e-14,
+          "errors_m": [
+            0.0,
+            1.5888218580782548e-14,
+            2.929642751054232e-14,
+            2.842170943040401e-14,
+            4.0194366942304644e-14
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "acceleration",
+      "models": {
+        "cv": {
+          "used_model": "cv",
+          "endpoint_error_m": 40.0,
+          "mean_displacement_error_m": 15.0,
+          "rmse_m": 21.03568396796263,
+          "errors_m": [
+            0.0,
+            2.5,
+            10.0,
+            22.5,
+            40.0
+          ]
+        },
+        "ctrv": {
+          "used_model": "ctrv",
+          "endpoint_error_m": 40.0,
+          "mean_displacement_error_m": 15.0,
+          "rmse_m": 21.03568396796263,
+          "errors_m": [
+            0.0,
+            2.5,
+            10.0,
+            22.5,
+            40.0
+          ]
+        }
+      }
+    }
+  ]
+}
