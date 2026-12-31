@@ -8,6 +8,7 @@ A halted simulation freezes the simulated clock; it is NOT an emergency stop.
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from copy import deepcopy
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from math import atan2, cos, hypot, isfinite, pi, sin
@@ -76,6 +77,7 @@ from shipnav.schemas.navigation import ShipState
 from shipnav.schemas.vessel import HullEnvelope
 from shipnav.ship_model.model_factory import create_dynamics_model
 from shipnav.ship_model.vessel_profile import VesselProfile
+from shipnav.simulation import recovery as rec
 
 CLEAR = ScreenStatus.NO_NOMINAL_CONFLICT
 
@@ -276,6 +278,7 @@ class Phase(StrEnum):
     AVOIDING = "avoidance_pending_clearance"
     RECOVERING = "route_recovery"
     REJOINED = "route_rejoined"
+    SUSPENDED = "recovery_suspended"
 
 
 class SimulationStatus(StrEnum):
@@ -366,6 +369,7 @@ class ClosedLoopResult:
     final_cross_track_m: float
     final_along_route_m: float
     servo_diagnostics: tuple[dict, ...] = ()
+    recovery_events: tuple[rec.Event, ...] = ()
 
 
 def _track_contacts(
@@ -590,6 +594,8 @@ def run_closed_loop(
     require_seed_reserve: bool = True, follow_only: bool = False,
     hybrid_width_m: float | None = None, channel_nmpc: bool = False,
     long_preview: bool = False, adaptive_preview: bool = False, protection=None,
+    recovery: rec.RecoveryPolicy | None = None, recovery_response=None,
+    recovery_backup: bool = True,
 ) -> ClosedLoopResult:
     """Replan on fresh observations, execute only validated prefixes in simulator.
 
@@ -639,6 +645,13 @@ def run_closed_loop(
         rolling.require_seed_reserve = require_seed_reserve
         rolling.follow_only = follow_only
         rolling.hybrid_width_m = hybrid_width_m
+    recovery_servo = None
+    if recovery_response is not None:
+        if (recovery is None or rolling is not None or envelope is None
+                or len(targets) != 1 or config.recovery_execution_steps != 1):
+            raise ValueError("recovery servo requires P7, one contact, envelope, one step")
+        from shipnav.simulation.rolling_traffic import RollingTraffic
+        recovery_servo = RollingTraffic(setup, recovery_response)
     tracker = TargetTracker(tracking)
     assessor = (EncounterAssessor(encounter) if config.continuation_policy is None else
                 ContinuingEncounterAssessor(encounter, config.continuation_policy))
@@ -653,6 +666,9 @@ def run_closed_loop(
     cycles = []
     executed = [RolloutPoint(now, state.model_copy(deep=True), _ground(state), current)]
     min_gap, max_xte = None, xte
+    events = []
+    revision = None
+    last_replan = -float("inf")
     for _ in range(config.max_cycles):
         start = now
         snapshot = sensor(now, state.model_copy(deep=True), tuple(t.at(now) for t in targets))
@@ -662,24 +678,83 @@ def run_closed_loop(
             fault = observation_fault(rolling, contacts, complete)
             if fault:
                 complete = False
+        if recovery is not None:
+            evidence = recovery.observe(now)
+            if (not isinstance(evidence, rec.Evidence)
+                    or not evidence.valid(now, recovery.revision())):
+                status, reason = SimulationStatus.REVIEW_HALT, "missing_or_stale_evidence"
+                events.append(rec.Event(now, "review", None, reason))
+                break
+            changed = revision is not None and revision != evidence.revision
+            if changed and any(x < y for x, y in zip(evidence.revision, revision)):
+                status, reason = SimulationStatus.REVIEW_HALT, "revision_rollback"
+                events.append(rec.Event(now, "review", evidence.revision, reason))
+                break
+            revision = evidence.revision
+            setup = replace(setup, water=evidence.water)
+            live = replace(setup, initial=state, current=current, now_s=now, route=route)
+            if not complete:
+                events.append(rec.Event(now, "review", revision, fault or "incomplete_traffic"))
+            elif changed or not rec.route_valid(live, evidence):
+                trigger = "revision_changed" if changed else "remaining_route_invalid"
+                replacement = None
+                if now-last_replan >= recovery.cooldown_s and channel is None:
+                    for option in rec.routes(live, recovery):
+                        trial = replace(live, route=option)
+                        if not rec.route_valid(trial, evidence):
+                            continue
+                        # No speculative encounter updates escape the trial.
+                        trial_plan = _run_plan(trial, state, current, option, deepcopy(assessor),
+                                               contacts, now, complete, config.joint_mode)
+                        if envelope is not None:
+                            trial_plan = select_independent(trial_plan, trial, contacts,
+                                                            now, envelope)
+                        preview = next((c for c in trial_plan.candidates
+                                        if c.intent.candidate_id ==
+                                        trial_plan.preferred_candidate_id), None)
+                        if (trial_plan.status == PlanStatus.RANKED and preview is not None
+                                and preview.status == CandidateStatus.ELIGIBLE
+                                and rec.task_valid(trial, evidence, preview.rollout)):
+                            replacement = option
+                            break
+                if replacement is None:
+                    status, reason = SimulationStatus.REVIEW_HALT, "global_replan_failed"
+                    if now-last_replan < recovery.cooldown_s:
+                        reason = "replan_cooldown"
+                    elif channel is not None:
+                        reason = "channel_requires_rebuild"
+                    events.append(rec.Event(now, "task_review", revision, reason))
+                    break
+                if not evidence.valid(now, recovery.revision()):
+                    status, reason = SimulationStatus.REVIEW_HALT, "stale_plan"
+                    events.append(rec.Event(now, "review", revision, reason))
+                    break
+                route = replacement
+                cumulative = cumulative_route_lengths(route.points_m)
+                route, progress, xte, course_error = _route_metrics(route, cumulative, state)
+                stable_rejoin, last_replan = 0, now
+                if ever_avoided:
+                    phase = Phase.AVOIDING
+                events.append(rec.Event(now, "global_replan", revision, trigger,
+                                        route=route.points_m))
         plan = _run_plan(setup, state, current, route, assessor, contacts, now, complete,
                          config.joint_mode)
         lookup = {c.path.vessel_id: c for c in contacts}
         checks = []
         replan_after_release = False
-        for evidence in snapshot.clearance:
-            checked = _clearance_guard(evidence, lookup.get(evidence.target_id), state, setup,
+        for proof in snapshot.clearance:
+            checked = _clearance_guard(proof, lookup.get(proof.target_id), state, setup,
                                        config, assessor, plan, now, complete)
             if checked.accepted and envelope is not None and not hold_clear(
-                plan, setup, lookup[evidence.target_id], now, envelope
+                plan, setup, lookup[proof.target_id], now, envelope
             ):
                 checked = replace(checked, accepted=False, reason="alternative_hold_not_clear")
             checks.append(checked)
             active_episode = (isinstance(assessor, ContinuingEncounterAssessor)
-                              and assessor.has_episode(setup.own_id, evidence.target_id))
+                              and assessor.has_episode(setup.own_id, proof.target_id))
             if checked.accepted and (active_episode
-                                     or assessor.active_duty(setup.own_id, evidence.target_id)):
-                assessor.confirm_past_and_clear(setup.own_id, evidence.target_id,
+                                     or assessor.active_duty(setup.own_id, proof.target_id)):
+                assessor.confirm_past_and_clear(setup.own_id, proof.target_id,
                                                 assessed_at_s=now)
                 replan_after_release = True
         if replan_after_release:
@@ -702,6 +777,8 @@ def run_closed_loop(
             for tid in pending
         )
         if pending:
+            if recovery is not None and phase in (Phase.RECOVERING, Phase.REJOINED):
+                events.append(rec.Event(now, "interrupt", revision, "renewed_duty"))
             phase = Phase.AVOIDING
             stable_rejoin = 0
         elif ever_avoided:
@@ -728,16 +805,54 @@ def run_closed_loop(
                       if phase in (Phase.RECOVERING, Phase.REJOINED) else config.execution_steps)
             if protection is not None:
                 prefix = 1
+            if recovery_servo is not None:
+                # Once active, retain the servo and its one-step limit on renewed risk.
+                if phase in (Phase.RECOVERING, Phase.REJOINED):
+                    rolling = recovery_servo
+                if rolling is not None:
+                    prefix = 1
             rollout = chosen.rollout
             if rolling is not None:
                 try:
                     snapshot = replace(setup, initial=state, current=current,
                                        route=route, now_s=now)
-                    chosen, rollout, commands = rolling.track(
-                        snapshot, plan, contacts, envelope, prefix)
+                    try:
+                        chosen, rollout, commands = rolling.track(
+                            snapshot, plan, contacts, envelope, prefix)
+                    except rec.NoVerifiedPreview:
+                        if rolling is not recovery_servo or not recovery_backup:
+                            raise
+                        chosen, rollout, commands = rec.replay_backup(
+                            rolling, snapshot, plan, contacts, envelope)
                 except (ValueError, RuntimeError, ArithmeticError) as exc:
                     status, reason = SimulationStatus.REVIEW_HALT, str(exc)
                     chosen, prefix = None, 0
+            if recovery is not None and prefix:
+                live = replace(setup, initial=state, current=current, route=route, now_s=now)
+                if not evidence.valid(now, recovery.revision()):
+                    status, reason = SimulationStatus.REVIEW_HALT, "stale_plan"
+                    events.append(rec.Event(now, "review", revision, reason))
+                    prefix = 0
+                elif phase in (Phase.RECOVERING, Phase.REJOINED):
+                    decision = rec.Decision(
+                        rec.clear(contacts, roles, ids, pending, complete),
+                        rec.return_feasible(live, config, rollout, contacts, roles, envelope),
+                        rec.route_valid(live, evidence), rec.task_valid(live, evidence, rollout),
+                    )
+                    if decision.allowed:
+                        events.append(rec.Event(now, "recover", revision, "passed", decision))
+                    else:
+                        status = SimulationStatus.REVIEW_HALT
+                        reason = "failed:" + ",".join(decision.failed)
+                        action = "interrupt" if not decision.risk_clear else "task_review"
+                        events.append(rec.Event(now, action, revision, reason, decision))
+                        phase, stable_rejoin, prefix = Phase.SUSPENDED, 0, 0
+                elif not rec.task_valid(live, evidence, rollout):
+                    status, reason = SimulationStatus.REVIEW_HALT, "task_constraint_failed"
+                    events.append(rec.Event(now, "task_review", revision, reason))
+                    prefix = 0
+                if not prefix:
+                    chosen = None
             for i in range(prefix):
                 previous = executed[-1]
                 prediction = rollout[i+1]
@@ -795,6 +910,10 @@ def run_closed_loop(
                     min_gap = gap if min_gap is None else min(min_gap, gap)
                 if err is not None:
                     cycle_error = err if cycle_error is None else max(cycle_error, err)
+                if recovery is not None and revision != recovery.revision():
+                    status, reason = SimulationStatus.REVIEW_HALT, "stale_plan"
+                    events.append(rec.Event(now, "review", revision, reason))
+                    break
                 # Commit only simulated states that passed the monitor.
                 executed.append(proposed)
                 now, state, current = proposed.time_s, actual, proposed.actuators
@@ -816,6 +935,16 @@ def run_closed_loop(
             else:
                 stable_rejoin = 0
                 phase = Phase.RECOVERING
+        if (recovery is not None and phase in (Phase.RECOVERING, Phase.REJOINED)
+                and status not in (SimulationStatus.BUDGET_COMPLETE,
+                                   SimulationStatus.ROUTE_REJOINED)):
+            phase = Phase.SUSPENDED
+            events.append(rec.Event(now, "interrupt", revision, reason))
+        if (recovery is not None and status not in (
+                SimulationStatus.BUDGET_COMPLETE, SimulationStatus.ROUTE_REJOINED)
+                and (not events or events[-1].time_s < start
+                     or events[-1].action in ("recover", "global_replan"))):
+            events.append(rec.Event(now, "review", revision, reason))
         if protection is not None:
             if not rolling.log or rolling.log[-1]["time_s"] != start:
                 rolling.log.append(dict(time_s=start, mode="review", rejected=[]))
@@ -844,9 +973,21 @@ def run_closed_loop(
         ))
         if status != SimulationStatus.BUDGET_COMPLETE:
             break
+    if (recovery is not None and phase in (Phase.RECOVERING, Phase.REJOINED)
+            and status == SimulationStatus.REVIEW_HALT):
+        phase = Phase.SUSPENDED
+        events.append(rec.Event(now, "interrupt", revision, reason))
     return ClosedLoopResult(
         status, reason, phase, setup.profile.profile_id, tuple(cycles), tuple(executed),
         tuple(sorted(tid for tid in ids if assessor.active_duty(setup.own_id, tid) is not None)),
         tuple(sorted(pending)), min_gap, max_xte, xte, progress,
-        tuple(rolling.log) if rolling is not None else (),
+        tuple(recovery_servo.log) if recovery_servo is not None else (
+            tuple(rolling.log) if rolling is not None else ()
+        ), tuple(events),
     )
+
+def run_recovery(*args, recovery: rec.RecoveryPolicy, **kwargs) -> ClosedLoopResult:
+    """Strict P7 entry. Historical P5/P6 replay remains available separately."""
+    if not isinstance(recovery, rec.RecoveryPolicy):
+        raise ValueError("P7 requires explicit current evidence")
+    return run_closed_loop(*args, recovery=recovery, **kwargs)

@@ -10,6 +10,7 @@ from shipnav.local_planner.nmpc_tracking import TrackingExperiment
 from shipnav.local_planner.nmpc_traffic import verify
 from shipnav.local_planner.noncooperative import alternatives
 from shipnav.ship_model.servo_mmg import numeric_step
+from shipnav.simulation.recovery import NoVerifiedPreview
 
 
 def pair(c):
@@ -93,7 +94,7 @@ class RollingTraffic:
                 continue
             row.update(guide=key, min_gap_m=min(gaps))
             return candidate, points, commands
-        raise ValueError("no verified servo preview")
+        raise NoVerifiedPreview("no verified servo preview")
 
     def propose(self, a, guide):
         ref = [(p.state.x_m, p.state.y_m, p.state.heading_rad) for p in guide[1:13]]

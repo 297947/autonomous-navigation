@@ -364,3 +364,7 @@ jobs:
         run: |
           ruff check src/shipnav/local_planner/dynamic_domain.py scripts/run_p69_timing.py tests/test_p69_timing.py
           OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p69_timing.py
+      - name: Check P7 recovery decisions, replanning and one-step servo
+        run: |
+          ruff check src/shipnav/simulation/recovery.py src/shipnav/simulation/closed_loop_colav.py scripts/run_p7_recovery.py tests/test_p7_recovery.py
+          OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_p7_recovery.py
